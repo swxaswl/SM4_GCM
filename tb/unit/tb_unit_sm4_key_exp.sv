@@ -3,19 +3,29 @@
 // 状态：TC-ALG-2（轮密钥 32/32 KAT 比对）+ TC-KEY-1 M2 语义（双缓冲 bank 包边界生效）
 // 依据：PROJECT_RULES §7（自检/期望值来源/回归）；doc/verification_matrix.md TC-ALG-2/TC-KEY-1；
 //       doc/verification_plan_draft_v0.2.md §3（M2 sm4_key_exp 用例条目）；
-//       doc/m2_sm4_key_exp_rtl_selfcheck.md §7（M2↔M3 会签）/§8（包边界生效语义〔②-6〕）；
+//       doc/m2_sm4_key_exp_rtl_selfcheck.md §7（M2↔M3 会签表 + 装载时序契约 T-L1~T-L7
+//       〔D-2026-12-07-7〕）/§8（包边界生效语义〔②-6〕）；
 //       tools/golden/vectors/sm4_block_kat_v0.txt（GB/T 32907-2016 附录 A.1：KEY/CT/RK 标准值）；
 //       tools/golden/vectors/gcm_vectors_v0.txt（GCM-D05：第二把钥 KEY/RK 标准值，换钥用）。
 // 红线（§7.3）：期望值只来自 golden/KAT 文件（KEY/RK/CT 均取文件字段），采样输出端口
-//       o_rk_data/o_rk_valid 比对，禁止读 DUT 内部信号生成期望。
+//       o_rk_load_{valid,sid,bank,addr,data}/o_rk_bank_sel/o_rk_valid 比对，禁止读 DUT
+//       内部信号生成期望。
+// 接口（D-2026-12-07-7 改后）：原 o_rk_data 全表并行读口已删除；轮密钥经**装载通道**字自描述
+//       传输（valid/ready 握手），TB 模拟 M3 装载侧：i_rk_load_ready 恒 1〔T-L7〕+ 读出缓存
+//       替身（装载字→影子缓存→bank_sel 读选通视图，行为与 M3 读出缓存一致）；RK 比对
+//       双口径：①装载通道逐字 vs golden RK（端口直采）②读出视图整表 vs golden RK（原 o_rk_data
+//       切片判据的替身口径，布局/语义不变）。
 // 用例矩阵：
-//   TC-ALG-2 : 写入 KAT 密钥（4 流各一次）→ 采样 o_rk_data 该流切片 RK[0..31] 逐个与
-//              sm4_block_kat_v0.txt 标准 RK 比对；判据=不一致数 0（128 处全对）。
-//   TC-KEY-1 : 换钥序列（M2 语义部分）：sid1 在途包（i_ctx_idle[1]=0）时换 GCM-D05 密钥，
-//              EXPAND/COMMIT 等待期 o_rk_data 保持旧钥（在途包按旧钥〔②-6〕）；包边界
-//              （i_ctx_idle[1] 释放）后整表原子切换为新钥；其余流切片不受影响。
+//   TC-ALG-2 : 写入 KAT 密钥（4 流各一次）→ 装载批 32 字逐字 + 读出视图 RK[0..31] 逐个与
+//              sm4_block_kat_v0.txt 标准 RK 比对；判据=不一致数 0（128 处视图比对 + 128 字）。
+//   TC-KEY-1 : 换钥序列（M2 语义部分，按 T-L1~T-L7 重锚定）：sid1 在途包（i_ctx_idle[1]=0）
+//              时换 GCM-D05 密钥，换钥全程=EXPAND→LOAD 32 拍→COMMIT〔T-L7〕，全程装载/等待
+//              期视图保持旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）；包边界
+//              （i_ctx_idle[1] 释放）后视图原子切换为新钥；其余流切片不受影响。
+//              随行 T-L1/T-L2/T-L4/T-L6 端口级契约检查（addr 顺序/批 32 字/翻转条件）+
+//              T-L7 反压/分批抽测窗口 A/B/C（ready=0 源端暂停：待发字保持稳定、不丢不重）。
 // PASS 标记（§6）：ALL TESTS PASSED / TB_RESULT: PASS
-// 编制：小孙（仿真验证）| 日期：2026-12-07
+// 编制：小孙（仿真验证）| 日期：2026-12-07（R-M2-8 适配：装载通道 + T-L1~T-L7 重锚定）
 //======================================================================
 `timescale 1ns / 1ps
 
@@ -31,7 +41,6 @@ module tb_unit_sm4_key_exp;
   localparam int RK_NUM     = 32;
   localparam int RK_W       = 32;
   localparam int KEY_W      = 128;
-  localparam int TABLE_W    = RK_NUM * STREAM_NUM * RK_W;   // 4096b
 
   //--------------------------------------------------------------------
   // golden 文件（plusarg 可覆盖）
@@ -41,7 +50,7 @@ module tb_unit_sm4_key_exp;
   string lock_file;   // GmSSL 版本锁定文件（D4 指纹对账）
 
   //--------------------------------------------------------------------
-  // DUT 接口信号（M2 sm4_key_exp，接口契约见 rtl 头注释 + 自审 §7）
+  // DUT 接口信号（M2 sm4_key_exp，接口契约见 rtl 头注释 + 自审 §7 会签表〔D-2026-12-07-7〕）
   //--------------------------------------------------------------------
   logic               clk_data;
   logic               rst_data_n;
@@ -50,32 +59,46 @@ module tb_unit_sm4_key_exp;
   logic               i_key_wr;
   logic               o_key_ack;
   logic [STREAM_NUM-1:0] i_ctx_idle;
-  logic [TABLE_W-1:0] w_rk_data;
+  // 装载通道（TB 模拟 M3 装载侧：i_rk_load_ready 恒 1〔T-L7〕）
+  logic               o_rk_load_valid;
+  logic [1:0]         o_rk_load_sid;
+  logic               o_rk_load_bank;
+  logic [4:0]         o_rk_load_addr;
+  logic [RK_W-1:0]    o_rk_load_data;
+  logic               i_rk_load_ready;
+  logic [STREAM_NUM-1:0] o_rk_bank_sel;
   logic [STREAM_NUM-1:0] w_rk_valid;
   logic               o_h_we;
   logic [KEY_W-1:0]   o_h_wdata;
 
   // DUT 实例（红线：不改 RTL、不读 DUT 内部信号）
   sm4_key_exp u_dut (
-    .clk_data    (clk_data),
-    .rst_data_n  (rst_data_n),
-    .i_key_sid   (i_key_sid),
-    .i_key_data  (i_key_data),
-    .i_key_wr    (i_key_wr),
-    .o_key_ack   (o_key_ack),
-    .i_ctx_idle  (i_ctx_idle),
-    .o_rk_data   (w_rk_data),
-    .o_rk_valid  (w_rk_valid),
-    .o_h_we      (o_h_we),
-    .o_h_wdata   (o_h_wdata)
+    .clk_data         (clk_data),
+    .rst_data_n       (rst_data_n),
+    .i_key_sid        (i_key_sid),
+    .i_key_data       (i_key_data),
+    .i_key_wr         (i_key_wr),
+    .o_key_ack        (o_key_ack),
+    .i_ctx_idle       (i_ctx_idle),
+    .o_rk_load_valid  (o_rk_load_valid),
+    .o_rk_load_sid    (o_rk_load_sid),
+    .o_rk_load_bank   (o_rk_load_bank),
+    .o_rk_load_addr   (o_rk_load_addr),
+    .o_rk_load_data   (o_rk_load_data),
+    .i_rk_load_ready  (i_rk_load_ready),
+    .o_rk_bank_sel    (o_rk_bank_sel),
+    .o_rk_valid       (w_rk_valid),
+    .o_h_we           (o_h_we),
+    .o_h_wdata        (o_h_wdata)
   );
 
   // 驱动信号初始化（防 X 传播进激励口）
   initial begin
-    i_key_sid  = '0;
-    i_key_data = '0;
-    i_key_wr   = 1'b0;
-    i_ctx_idle = {STREAM_NUM{1'b1}};   // 复位后默认全空闲
+    i_key_sid      = '0;
+    i_key_data     = '0;
+    i_key_wr       = 1'b0;
+    i_rk_load_ready = 1'b1;               // TB 模拟 M3 装载侧：本版恒 1〔T-L7〕
+    i_ctx_idle     = {STREAM_NUM{1'b1}};  // 复位后默认全空闲
   end
 
   //--------------------------------------------------------------------
@@ -96,6 +119,95 @@ module tb_unit_sm4_key_exp;
   tb_scoreboard sb;
   int unsigned  n_tc_pass;
   int unsigned  n_tc_fail;
+
+  //--------------------------------------------------------------------
+  // TB 侧 M3 读出缓存替身〔D-2026-12-07-7〕：装载通道握手字→影子缓存（行为与
+  // M3 读出缓存 w_rk_cache 一致，只写非活跃 bank），读出口视图=o_rk_bank_sel
+  // 选通（组合直用、不打拍〔T-L3〕）。只观察输出端口，不读 DUT 内部信号。
+  //--------------------------------------------------------------------
+  logic [RK_W-1:0] rk_shadow [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+
+  always @(posedge clk_data) begin
+    if (rst_data_n === 1'b1 && o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+      rk_shadow[o_rk_load_bank][o_rk_load_sid][o_rk_load_addr] <= o_rk_load_data;
+    end
+  end
+
+  //--------------------------------------------------------------------
+  // 装载通道监视器（端口级 T-L1/T-L2/T-L4/T-L6 契约检查 + 传输记录队列）
+  // 观察输出端口 o_rk_load_*/o_rk_bank_sel 与 i_ctx_idle，不读 DUT 内部。
+  //--------------------------------------------------------------------
+  typedef struct {
+    logic [1:0]      sid;
+    logic            bank;
+    logic [4:0]      addr;
+    logic [RK_W-1:0] data;
+  } ld_rec_t;
+
+  ld_rec_t     ld_q[$];               // 全部装载握手记录（批数据比对用）
+  int unsigned stall_cycles;          // 反压抽测占用拍数（T-L7 换钥全程拍数核算用）
+  int unsigned ld_addr_exp;           // 批内下一期望 addr（0..31 循环）〔T-L1〕
+  int unsigned ld_in_batch;           // 当前批已握手字数〔T-L1/T-L2〕
+  logic [1:0]  ld_batch_sid;          // 批内 sid 恒定〔T-L1〕
+  int unsigned ld_words_sid [0:STREAM_NUM-1]; // 自上次 bank 翻转/复位以来该流装载字数
+  logic [STREAM_NUM-1:0] bank_sel_q;
+
+  initial begin
+    ld_addr_exp = 0;
+    ld_in_batch = 0;
+    ld_batch_sid = '0;
+    foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+    bank_sel_q = '0;
+  end
+
+  always @(posedge clk_data) begin
+    if (rst_data_n !== 1'b1) begin
+      ld_addr_exp = 0;
+      ld_in_batch = 0;
+      foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+      bank_sel_q  = '0;
+      if (o_rk_load_valid === 1'b1)                     // T-L6：复位期不得发射
+        sb.fail("T-L6", "o_rk_load_valid=1 during reset");
+    end
+    else begin
+      // ---- T-L1：valid&&ready 完成 1 字握手；addr=0..31 顺序、批 32 字、批内 sid 恒定；
+      //      目标 bank=写侧非活跃 bank（T-L5：活跃 bank/旧钥不被写）----
+      if (o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+        ld_rec_t r;
+        r.sid  = o_rk_load_sid;
+        r.bank = o_rk_load_bank;
+        r.addr = o_rk_load_addr;
+        r.data = o_rk_load_data;
+        ld_q.push_back(r);
+        if (int'(o_rk_load_addr) != ld_addr_exp)
+          sb.fail("T-L1", $sformatf("load addr exp=%0d act=%0d (expect 0..31 sequential)",
+                                    ld_addr_exp, o_rk_load_addr));
+        if (ld_in_batch == 0)      ld_batch_sid = o_rk_load_sid;
+        else if (o_rk_load_sid !== ld_batch_sid)
+          sb.fail("T-L1", $sformatf("sid changed within batch: %0d -> %0d",
+                                    ld_batch_sid, o_rk_load_sid));
+        if (o_rk_load_bank !== ~o_rk_bank_sel[o_rk_load_sid])
+          sb.fail("T-L1", $sformatf("sid%0d load bank=%b but active bank=%b (must write non-active [T-L5])",
+                                    o_rk_load_sid, o_rk_load_bank, o_rk_bank_sel[o_rk_load_sid]));
+        ld_words_sid[o_rk_load_sid] = ld_words_sid[o_rk_load_sid] + 1;
+        ld_addr_exp = (ld_addr_exp + 1) % RK_NUM;
+        ld_in_batch = (ld_in_batch + 1) % RK_NUM;
+      end
+      // ---- T-L2/T-L4：bank 翻转仅在该流零在途（i_ctx_idle=1）拍发生，且翻转前该流
+      //      恰完成 32 字装载（预装载 bank 必然完整）----
+      for (int s = 0; s < STREAM_NUM; s++) begin
+        if (o_rk_bank_sel[s] !== bank_sel_q[s]) begin
+          if (i_ctx_idle[s] !== 1'b1)
+            sb.fail("T-L2", $sformatf("bank flip for sid%0d while i_ctx_idle=0 (在途包冲突)", s));
+          if (ld_words_sid[s] != RK_NUM)
+            sb.fail("T-L2", $sformatf("bank flip for sid%0d after %0d load words (exp 32)",
+                                      s, ld_words_sid[s]));
+          ld_words_sid[s] = 0;
+        end
+      end
+      bank_sel_q = o_rk_bank_sel;
+    end
+  end
 
   //--------------------------------------------------------------------
   // golden 期望值装载（只读 golden 文件字段）
@@ -185,10 +297,11 @@ module tb_unit_sm4_key_exp;
   endfunction
 
   //--------------------------------------------------------------------
-  // o_rk_data 切片访问（会签布局：[(k*STREAM_NUM+sid)*RK_W +: RK_W] = RK[k]）
+  // 读出视图访问（M3 读出缓存读出口替身：影子缓存 + o_rk_bank_sel 读选通；
+  // 原 o_rk_data 切片判据的替身口径，布局/语义不变〔T-L3〕）
   //--------------------------------------------------------------------
-  function automatic logic [RK_W-1:0] rk_slice(input int sid, input int k);
-    return w_rk_data[((k * STREAM_NUM + sid) * RK_W) +: RK_W];
+  function automatic logic [RK_W-1:0] rk_view(input int sid, input int k);
+    return rk_shadow[o_rk_bank_sel[sid]][sid][k];
   endfunction
 
   // 整表逐项比对（TC-ALG-2 判据：不一致数=0；失败打 ID+RK 序号+期望/实际）
@@ -197,7 +310,7 @@ module tb_unit_sm4_key_exp;
                                 ref int unsigned mism);
     logic [RK_W-1:0] act;
     for (int k = 0; k < RK_NUM; k++) begin
-      act = rk_slice(sid, k);
+      act = rk_view(sid, k);
       if (act !== exp_rk[k]) begin
         mism++;
         sb.fail(tc, $sformatf("sid=%0d RK[%0d] exp=%08x act=%08x", sid, k, exp_rk[k], act));
@@ -210,9 +323,33 @@ module tb_unit_sm4_key_exp;
     int n;
     n = 0;
     for (int k = 0; k < RK_NUM; k++)
-      if (rk_slice(sid, k) === exp_rk[k]) n++;
+      if (rk_view(sid, k) === exp_rk[k]) n++;
     return n;
   endfunction
+
+  //--------------------------------------------------------------------
+  // 装载批逐字比对（装载通道端口直采字 vs golden RK；批=32 字〔T-L1/T-L2〕）
+  //--------------------------------------------------------------------
+  task automatic check_load_batch(input string tc, input int mark, input int sid,
+                                  input logic [31:0] exp_rk[0:31],
+                                  ref int unsigned mism);
+    int unsigned n;
+    n = ld_q.size() - mark;
+    if (n != RK_NUM) begin
+      mism++;
+      sb.fail(tc, $sformatf("sid=%0d load batch words=%0d (exp 32) [T-L2]", sid, n));
+      return;
+    end
+    for (int i = 0; i < RK_NUM; i++) begin
+      ld_rec_t r;
+      r = ld_q[mark + i];
+      if (r.data !== exp_rk[int'(r.addr)]) begin
+        mism++;
+        sb.fail(tc, $sformatf("sid=%0d LOAD RK[%0d] exp=%08x act=%08x",
+                              sid, r.addr, exp_rk[int'(r.addr)], r.data));
+      end
+    end
+  endtask
 
   //--------------------------------------------------------------------
   // M2 装载握手驱动（C1：req 保持至 ack；ack=1 拍脉冲；negedge 驱动/采样）
@@ -250,6 +387,40 @@ module tb_unit_sm4_key_exp;
     end
   endtask
 
+  // T-L7 反压暂停抽测：ready=0 期间源端暂停——待发字（valid&&载荷）须保持稳定、
+  // 握手不得完成（契约 T-L1「valid 可间断/分批」+ T-L7「若拉低则暂停发射并保持」）
+  task automatic t_rk_stall_hold(input string tc, input int n_cyc);
+    logic    armed;
+    ld_rec_t r0;
+    int unsigned q0;
+    armed = (o_rk_load_valid === 1'b1);
+    r0.sid  = o_rk_load_sid;
+    r0.bank = o_rk_load_bank;
+    r0.addr = o_rk_load_addr;
+    r0.data = o_rk_load_data;
+    q0 = ld_q.size();
+    i_rk_load_ready = 1'b0;
+    for (int c = 0; c < n_cyc; c++) begin
+      @(negedge clk_data);
+      if (armed) begin
+        if (o_rk_load_valid !== 1'b1 || o_rk_load_sid !== r0.sid || o_rk_load_bank !== r0.bank
+            || o_rk_load_addr !== r0.addr || o_rk_load_data !== r0.data)
+          sb.fail(tc, $sformatf("T-L7 stall: offered word not held stable (ready=0), cyc=%0d", c));
+      end
+      else if (o_rk_load_valid === 1'b1) begin
+        armed   = 1'b1;
+        r0.sid  = o_rk_load_sid;
+        r0.bank = o_rk_load_bank;
+        r0.addr = o_rk_load_addr;
+        r0.data = o_rk_load_data;
+      end
+    end
+    if (ld_q.size() != q0)
+      sb.fail(tc, "T-L7 stall: handshake completed while ready=0");
+    i_rk_load_ready = 1'b1;
+    stall_cycles = stall_cycles + n_cyc;
+  endtask
+
   //--------------------------------------------------------------------
   // 主流程
   //--------------------------------------------------------------------
@@ -261,7 +432,10 @@ module tb_unit_sm4_key_exp;
     logic [KEY_W-1:0] d05_key;
     logic [31:0]      d05_rk[0:31];
     int unsigned mism_alg2, mism_key1;
-    int unsigned m_sid;
+    int unsigned m_sid, m_batch;
+    int unsigned mark;                 // 装载记录队列批起点
+    int unsigned c_wait;               // 换钥全程拍数观测（T-L7）
+    bit          stall_b, stall_c;     // T-L7 反压抽测窗口一次性触发
     int          n_old, n_new;
     int          sid;
 
@@ -323,17 +497,21 @@ module tb_unit_sm4_key_exp;
 
     //------------------------------------------------------------------
     // TC-ALG-2：KAT 密钥扩展 32 轮子密钥逐个比对（判据：不一致数=0）
-    // 4 流各装载一次 GB32907-A1 KEY，采样 o_rk_data 该流切片 vs 标准 RK
+    // 4 流各装载一次 GB32907-A1 KEY；双口径比对：装载通道逐字 + 读出视图 vs 标准 RK
     //------------------------------------------------------------------
     mism_alg2 = 0;
-    sb.check(w_rk_valid === 4'b0, "TC-ALG-2", "o_rk_valid=0 after reset (KEY_VALID 语义)");
+    sb.check(w_rk_valid === 4'b0, "TC-ALG-2", "o_rk_valid=0 after reset (KEY_VALID 语义 [T-L6])");
     for (sid = 0; sid < STREAM_NUM; sid++) begin
       m_sid = 0;
+      m_batch = 0;
+      mark = ld_q.size();
       t_key_load(2'(sid), kat_key);
-      t_wait_rk_valid(sid);
+      t_wait_rk_valid(sid);                          // EXPAND→LOAD 32 字→COMMIT〔T-L7〕
+      check_load_batch("TC-ALG-2", mark, sid, kat_rk, m_batch);
       check_rk_table("TC-ALG-2", sid, kat_rk, m_sid);
-      $display("[KAT] sid=%0d: RK match %0d/32（期望 32/32）", sid, 32 - m_sid);
-      mism_alg2 += m_sid;
+      $display("[KAT] sid=%0d: 装载字 match %0d/32、RK 视图 match %0d/32（期望各 32/32）",
+               sid, 32 - m_batch, 32 - m_sid);
+      mism_alg2 += m_sid + m_batch;
     end
     $display("[TESTCASE] TC-ALG-2 : %s (mismatch=%0d / 128 处比对)",
              (mism_alg2 == 0) ? "PASS" : "FAIL", mism_alg2);
@@ -341,21 +519,53 @@ module tb_unit_sm4_key_exp;
     else begin n_tc_fail++; sb.report_first_fail(); end
 
     //------------------------------------------------------------------
-    // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕
+    // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕，按 T-L1~T-L7 重锚定
     // 场景：sid1 在途包（i_ctx_idle[1]=0）→ 换 GCM-D05 密钥 →
-    //   EXPAND(32 拍)+COMMIT 等待期 o_rk_data[sid1] 保持旧钥（在途包按旧钥）→
-    //   释放包边界（i_ctx_idle[1]=1）→ 整表原子切换新钥 → 其余流切片不变
+    //   换钥全程=EXPAND(32 拍)→LOAD(32 字)→COMMIT 等待〔T-L7〕，全程视图[sid1] 保持
+    //   旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）→
+    //   释放包边界（i_ctx_idle[1]=1）→ 视图原子切换新钥 → 其余流切片不变
     //------------------------------------------------------------------
     mism_key1 = 0;
     sid       = 1;
     $display("[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...");
     i_ctx_idle = 4'b1101;                 // bit1=0：sid1 无包边界
+    // 反压窗口 A〔T-L7〕：无待发字时 ready=0（valid_r=0 组合；源端暂停保持 FSM）
+    stall_cycles = 0;
+    t_rk_stall_hold("TC-KEY-1", 3);
+    stall_cycles = 0;                    // 窗口 A 在换钥全程之外，不计入 EXPAND+LOAD 核算
+    mark = ld_q.size();
     t_key_load(2'(sid), d05_key);
-    // EXPAND 32 拍 + COMMIT 等待（idle=0 不得翻转）：持续比对旧钥
-    for (int c = 0; c < 40; c++) begin
+    // EXPAND 32 拍 → LOAD：等装载批 32 字全部握手完成〔T-L1/T-L2〕，期间逐拍比对旧钥；
+    // 反压窗口 B〔T-L1 分批/T-L7〕：中批 ready=0（待发字持有、暂停发射）
+    c_wait  = 0;
+    stall_b = 0;
+    stall_c = 0;
+    while (((ld_q.size() - mark) < RK_NUM) && (c_wait < 120)) begin
+      @(negedge clk_data);
+      check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥〔T-L5〕
+      c_wait++;
+      if (!stall_b && ((ld_q.size() - mark) >= 10)) begin
+        stall_b = 1;
+        t_rk_stall_hold("TC-KEY-1", 3);
+      end
+      // 反压窗口 C〔T-L7〕：addr=31 末字已发射待接收时 ready=0（w_ld_done 组合 + 末字保持）
+      if (!stall_c && o_rk_load_valid === 1'b1 && o_rk_load_addr === 5'd31) begin
+        stall_c = 1;
+        t_rk_stall_hold("TC-KEY-1", 3);
+      end
+    end
+    sb.check((ld_q.size() - mark) == RK_NUM, "TC-KEY-1",
+             "装载批 32 字未在 120 拍内完成（T-L2）");
+    // T-L7：换钥 EXPAND+LOAD ≥64 拍（EXPAND 32 + LOAD ≥32）；全程含 COMMIT ≥65 拍
+    sb.check((c_wait + stall_cycles) >= 64, "TC-KEY-1",
+             $sformatf("EXPAND+LOAD 仅 %0d 拍（契约 ≥64，T-L7）", c_wait + stall_cycles));
+    $display("[KEY1] 装载批 %0d 字完成，EXPAND+LOAD=%0d 拍（含反压抽测 %0d 拍；T-L7 契约：EXPAND 32+LOAD≥32）",
+             ld_q.size() - mark, c_wait + stall_cycles, stall_cycles);
+    // COMMIT 等待期（i_ctx_idle[1]=0 不得翻转）：持续比对旧钥 + 其余流抽样
+    for (int c = 0; c < 20; c++) begin
       @(negedge clk_data);
       check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥
-      if (c == 20) begin                                     // 其余流不受影响（抽样）
+      if (c == 10) begin                                    // 其余流不受影响（抽样）
         check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
         check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
         check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
@@ -385,6 +595,8 @@ module tb_unit_sm4_key_exp;
     check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
     check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
     check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
+    // 装载批逐字=新钥 32/32（端口直采 vs GCM-D05 golden RK）
+    check_load_batch("TC-KEY-1", mark, sid, d05_rk, mism_key1);
     sb.check(w_rk_valid === 4'b1111, "TC-KEY-1", "o_rk_valid all set after re-key");
     $display("[TESTCASE] TC-KEY-1 : %s (mismatch=%0d)",
              (mism_key1 == 0) ? "PASS" : "FAIL", mism_key1);

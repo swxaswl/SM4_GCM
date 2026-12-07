@@ -1,0 +1,14 @@
+Design Module List
+
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 73.59  87.58  70.00  64.74  66.67  78.94 
+
+
+Total modules in report: 3
+-------------------------------------------------------------------------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                   
+ 63.23  81.16  50.00  65.49 --      56.25 tb_unit_sm4_enc_core   
+ 70.00  71.17  78.57  69.10  66.67  64.49 \LIB_RTL.sm4_key_exp   
+ 83.35  99.35  70.00  64.41 --      99.62 \LIB_RTL.sm4_enc_core  
+

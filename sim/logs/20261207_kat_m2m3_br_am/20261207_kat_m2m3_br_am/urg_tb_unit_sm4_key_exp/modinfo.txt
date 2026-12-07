@@ -1,0 +1,3239 @@
+===============================================================================
+Module : tb_unit_sm4_key_exp
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 57.97  82.82  51.72  37.62 --      59.72 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_sm4_key_exp.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 57.97  82.82  51.72  37.62 --      59.72 tb_unit_sm4_key_exp 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_sm4_key_exp
+
+             Line No.   Total   Covered  Percent
+TOTAL                      326      270    82.82
+INITIAL            97        5        5   100.00
+INITIAL           107        1        1   100.00
+ALWAYS            108        2        2   100.00
+INITIAL           111        4        4   100.00
+ALWAYS            131        2        2   100.00
+INITIAL           156        6        6   100.00
+ALWAYS            164       33       27    81.82
+ROUTINE           229       66       55    83.33
+ROUTINE           287        4        4   100.00
+ROUTINE           294        4        3    75.00
+ROUTINE           304        1        1   100.00
+ROUTINE           312        5        3    60.00
+ROUTINE           324        5        5   100.00
+ROUTINE           337       10        5    50.00
+ROUTINE           359       16       12    75.00
+ROUTINE           379        8        6    75.00
+ROUTINE           396       23       16    69.57
+INITIAL           442      131      113    86.26
+
+96                        initial begin
+97         1/1              i_key_sid      = '0;
+98         1/1              i_key_data     = '0;
+99         1/1              i_key_wr       = 1'b0;
+100        1/1              i_rk_load_ready = 1'b1;               // TB 模拟 M3 装载侧：本版恒 1〔T-L7〕
+101        1/1              i_ctx_idle     = {STREAM_NUM{1'b1}};  // 复位后默认全空闲
+102                       end
+103                     
+104                       //--------------------------------------------------------------------
+105                       // 时钟/复位（clk_data 200MHz；rst_data_n 异步低有效）
+106                       //--------------------------------------------------------------------
+107        1/1            initial clk_data = 1'b0;
+108        2/2            always #2.5 clk_data = ~clk_data;
+109                     
+110                       initial begin
+111        1/1              rst_data_n = 1'b0;
+112        2/2              #100;
+113        1/1              rst_data_n = 1'b1;
+114                       end
+115                     
+116                       //--------------------------------------------------------------------
+117                       // 自检记分板（§7.2：PASS/FAIL + 错误计数 + 首个不匹配位置）
+118                       //--------------------------------------------------------------------
+119                       tb_scoreboard sb;
+120                       int unsigned  n_tc_pass;
+121                       int unsigned  n_tc_fail;
+122                     
+123                       //--------------------------------------------------------------------
+124                       // TB 侧 M3 读出缓存替身〔D-2026-12-07-7〕：装载通道握手字→影子缓存（行为与
+125                       // M3 读出缓存 w_rk_cache 一致，只写非活跃 bank），读出口视图=o_rk_bank_sel
+126                       // 选通（组合直用、不打拍〔T-L3〕）。只观察输出端口，不读 DUT 内部信号。
+127                       //--------------------------------------------------------------------
+128                       logic [RK_W-1:0] rk_shadow [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+129                     
+130                       always @(posedge clk_data) begin
+131        1/1              if (rst_data_n === 1'b1 && o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+132        1/1                rk_shadow[o_rk_load_bank][o_rk_load_sid][o_rk_load_addr] <= o_rk_load_data;
+133                         end
+                        MISSING_ELSE
+134                       end
+135                     
+136                       //--------------------------------------------------------------------
+137                       // 装载通道监视器（端口级 T-L1/T-L2/T-L4/T-L6 契约检查 + 传输记录队列）
+138                       // 观察输出端口 o_rk_load_*/o_rk_bank_sel 与 i_ctx_idle，不读 DUT 内部。
+139                       //--------------------------------------------------------------------
+140                       typedef struct {
+141                         logic [1:0]      sid;
+142                         logic            bank;
+143                         logic [4:0]      addr;
+144                         logic [RK_W-1:0] data;
+145                       } ld_rec_t;
+146                     
+147                       ld_rec_t     ld_q[$];               // 全部装载握手记录（批数据比对用）
+148                       int unsigned stall_cycles;          // 反压抽测占用拍数（T-L7 换钥全程拍数核算用）
+149                       int unsigned ld_addr_exp;           // 批内下一期望 addr（0..31 循环）〔T-L1〕
+150                       int unsigned ld_in_batch;           // 当前批已握手字数〔T-L1/T-L2〕
+151                       logic [1:0]  ld_batch_sid;          // 批内 sid 恒定〔T-L1〕
+152                       int unsigned ld_words_sid [0:STREAM_NUM-1]; // 自上次 bank 翻转/复位以来该流装载字数
+153                       logic [STREAM_NUM-1:0] bank_sel_q;
+154                     
+155                       initial begin
+156        1/1              ld_addr_exp = 0;
+157        1/1              ld_in_batch = 0;
+158        1/1              ld_batch_sid = '0;
+159        2/2              foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+160        1/1              bank_sel_q = '0;
+161                       end
+162                     
+163                       always @(posedge clk_data) begin
+164        1/1              if (rst_data_n !== 1'b1) begin
+165        1/1                ld_addr_exp = 0;
+166        1/1                ld_in_batch = 0;
+167        2/2                foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+168        1/1                bank_sel_q  = '0;
+169        1/1                if (o_rk_load_valid === 1'b1)                     // T-L6：复位期不得发射
+170        0/1     ==>          sb.fail("T-L6", "o_rk_load_valid=1 during reset");
+                        MISSING_ELSE
+171                         end
+172                         else begin
+173                           // ---- T-L1：valid&&ready 完成 1 字握手；addr=0..31 顺序、批 32 字、批内 sid 恒定；
+174                           //      目标 bank=写侧非活跃 bank（T-L5：活跃 bank/旧钥不被写）----
+175        1/1                if (o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+176                             ld_rec_t r;
+177        1/1                  r.sid  = o_rk_load_sid;
+178        1/1                  r.bank = o_rk_load_bank;
+179        1/1                  r.addr = o_rk_load_addr;
+180        1/1                  r.data = o_rk_load_data;
+181        1/1                  ld_q.push_back(r);
+182        1/1                  if (int'(o_rk_load_addr) != ld_addr_exp)
+183        0/1     ==>            sb.fail("T-L1", $sformatf("load addr exp=%0d act=%0d (expect 0..31 sequential)",
+                        MISSING_ELSE
+184                                                         ld_addr_exp, o_rk_load_addr));
+185        2/2                  if (ld_in_batch == 0)      ld_batch_sid = o_rk_load_sid;
+186        1/1                  else if (o_rk_load_sid !== ld_batch_sid)
+187        0/1     ==>            sb.fail("T-L1", $sformatf("sid changed within batch: %0d -> %0d",
+                        MISSING_ELSE
+188                                                         ld_batch_sid, o_rk_load_sid));
+189        1/1                  if (o_rk_load_bank !== ~o_rk_bank_sel[o_rk_load_sid])
+190        0/1     ==>            sb.fail("T-L1", $sformatf("sid%0d load bank=%b but active bank=%b (must write non-active [T-L5])",
+                        MISSING_ELSE
+191                                                         o_rk_load_sid, o_rk_load_bank, o_rk_bank_sel[o_rk_load_sid]));
+192        1/1                  ld_words_sid[o_rk_load_sid] = ld_words_sid[o_rk_load_sid] + 1;
+193        1/1                  ld_addr_exp = (ld_addr_exp + 1) % RK_NUM;
+194        1/1                  ld_in_batch = (ld_in_batch + 1) % RK_NUM;
+195                           end
+                        MISSING_ELSE
+196                           // ---- T-L2/T-L4：bank 翻转仅在该流零在途（i_ctx_idle=1）拍发生，且翻转前该流
+197                           //      恰完成 32 字装载（预装载 bank 必然完整）----
+198        1/1                for (int s = 0; s < STREAM_NUM; s++) begin
+199        1/1                  if (o_rk_bank_sel[s] !== bank_sel_q[s]) begin
+200        1/1                    if (i_ctx_idle[s] !== 1'b1)
+201        0/1     ==>              sb.fail("T-L2", $sformatf("bank flip for sid%0d while i_ctx_idle=0 (在途包冲突)", s));
+                        MISSING_ELSE
+202        1/1                    if (ld_words_sid[s] != RK_NUM)
+203        0/1     ==>              sb.fail("T-L2", $sformatf("bank flip for sid%0d after %0d load words (exp 32)",
+                        MISSING_ELSE
+204                                                           s, ld_words_sid[s]));
+205        1/1                    ld_words_sid[s] = 0;
+206                             end
+                        MISSING_ELSE
+207                           end
+208        1/1                bank_sel_q = o_rk_bank_sel;
+209                         end
+210                       end
+211                     
+212                       //--------------------------------------------------------------------
+213                       // golden 期望值装载（只读 golden 文件字段）
+214                       //--------------------------------------------------------------------
+215                       // KAT 记录扫描：golden_file_pkg.commit_kat 只校验不落库，本任务取出
+216                       // want_id 记录的 KEY/PT/CT/RK 字段（期望值来源=sm4_block_kat_v0.txt）
+217                       task automatic kat_scan(input string path, input string want_id,
+218                                               output logic [KEY_W-1:0] o_key,
+219                                               output logic [KEY_W-1:0] o_pt,
+220                                               output logic [KEY_W-1:0] o_ct,
+221                                               output logic [31:0]      o_rk[0:31]);
+222                         int           fd, ci;
+223                         string        line, nm, vl;
+224                         string        words[$];
+225                         string        cur_id;
+226                         logic [KEY_W-1:0] t_key, t_pt, t_ct;
+227                         logic [31:0]      t_rk[0:31];
+228                         bit           in_rec, got;
+229        3/3              o_key = '0; o_pt = '0; o_ct = '0;
+230        2/2              foreach (o_rk[i]) o_rk[i] = '0;
+231        3/3              t_key = '0; t_pt = '0; t_ct = '0;
+232        2/2              foreach (t_rk[i]) t_rk[i] = '0;
+233        3/3              in_rec = 0; got = 0; cur_id = "";
+234        1/1              fd = $fopen(path, "r");
+235        1/1              if (fd == 0) begin
+236        0/1     ==>        sb.fail("kat_scan", {"cannot open golden KAT file ", path});
+237        0/1     ==>        return;
+238                         end
+                        MISSING_ELSE
+239        1/1              while (fget_line(fd, line)) begin
+240        1/2     ==>        if (line.len() == 0) continue;
+                        MISSING_ELSE
+241        1/1                if (line == "[VECTOR]") begin
+242        2/2                  in_rec = 1; cur_id = "";
+243        3/3                  t_key = '0; t_pt = '0; t_ct = '0;
+244        2/2                  foreach (t_rk[i]) t_rk[i] = '0;
+245        1/1                  continue;
+246                           end
+                        MISSING_ELSE
+247        1/1                if (line == "[END]") begin
+248        1/1                  if (in_rec && cur_id == want_id && !got) begin
+249        3/3                    o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+250        2/2                    foreach (t_rk[i]) o_rk[i] = t_rk[i];
+251        1/1                    got = 1;
+252                             end
+                        MISSING_ELSE
+253        1/1                  in_rec = 0;
+254        1/1                  continue;
+255                           end
+                        MISSING_ELSE
+256        2/2                if (!in_rec) continue;
+                        MISSING_ELSE
+257        1/2     ==>        if (line.substr(0, 0) == "#") continue;
+                        MISSING_ELSE
+258        1/1                ci = str_find_byte(line, ":");
+259        1/2     ==>        if (ci <= 0) continue;
+                        MISSING_ELSE
+260        1/1                nm = strip(line.substr(0, ci - 1));
+261        1/1                vl = strip(line.substr(ci + 1, line.len() - 1));
+262        1/1                case (nm)
+263        1/1                  "ID":  cur_id = vl;
+264        1/2     ==>          "KEY": if ($sscanf(vl, "%h", t_key) != 1) sb.fail("kat_scan", {"bad KEY hex: ", vl});
+                        MISSING_ELSE
+265        1/2     ==>          "PT":  if ($sscanf(vl, "%h", t_pt)  != 1) sb.fail("kat_scan", {"bad PT hex: ", vl});
+                        MISSING_ELSE
+266        1/2     ==>          "CT":  if ($sscanf(vl, "%h", t_ct)  != 1) sb.fail("kat_scan", {"bad CT hex: ", vl});
+                        MISSING_ELSE
+267                             "RK": begin
+268        1/1                    split_ws(vl, words);
+269        1/1                    if (words.size() != 32)
+270        0/1     ==>              sb.fail("kat_scan", $sformatf("%s.RK: expect 32 words, got %0d", cur_id, words.size()));
+271                               else
+272        1/1                      foreach (words[i])
+273        1/1                        if ($sscanf(words[i], "%h", t_rk[i]) != 1)
+274        0/1     ==>                  sb.fail("kat_scan", {"bad RK word: ", words[i]});
+                        MISSING_ELSE
+275                             end
+276        1/1                  default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+277                           endcase
+278                         end
+                   ==>  WHILE_FALSE
+279        1/1              $fclose(fd);
+280        1/2     ==>      if (!got) sb.fail("kat_scan", {"KAT record not found: ", want_id});
+                        MISSING_ELSE
+281                       endtask
+282                     
+283                       // 16B 字节队列 → 128b（golden hex 大端：首字节在最高位）
+284                       function automatic logic [KEY_W-1:0] bytes2blk(byte_q_t q);
+285                         logic [KEY_W-1:0] r;
+286                         int i;
+287        1/1              r = '0;
+288        2/2              for (i = 0; i < 16; i++) r = {r[119:0], q[i]};
+289        1/1              return r;
+290                       endfunction
+291                     
+292                       // 按 ID 查 GCM golden 记录
+293                       function automatic golden_vec find_vec(golden_parser p, string id);
+294        1/1              foreach (p.vecs[i])
+295        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+296        0/1     ==>      return null;
+297                       endfunction
+298                     
+299                       //--------------------------------------------------------------------
+300                       // 读出视图访问（M3 读出缓存读出口替身：影子缓存 + o_rk_bank_sel 读选通；
+301                       // 原 o_rk_data 切片判据的替身口径，布局/语义不变〔T-L3〕）
+302                       //--------------------------------------------------------------------
+303                       function automatic logic [RK_W-1:0] rk_view(input int sid, input int k);
+304        1/1              return rk_shadow[o_rk_bank_sel[sid]][sid][k];
+305                       endfunction
+306                     
+307                       // 整表逐项比对（TC-ALG-2 判据：不一致数=0；失败打 ID+RK 序号+期望/实际）
+308                       task automatic check_rk_table(input string tc, input int sid,
+309                                                     input logic [31:0] exp_rk[0:31],
+310                                                     ref int unsigned mism);
+311                         logic [RK_W-1:0] act;
+312        1/1              for (int k = 0; k < RK_NUM; k++) begin
+313        1/1                act = rk_view(sid, k);
+314        1/1                if (act !== exp_rk[k]) begin
+315        0/1     ==>          mism++;
+316        0/1     ==>          sb.fail(tc, $sformatf("sid=%0d RK[%0d] exp=%08x act=%08x", sid, k, exp_rk[k], act));
+317                           end
+                        MISSING_ELSE
+318                         end
+319                       endtask
+320                     
+321                       // 匹配计数（包边界原子性判读用）
+322                       function automatic int count_match(input int sid, input logic [31:0] exp_rk[0:31]);
+323                         int n;
+324        1/1              n = 0;
+325        1/1              for (int k = 0; k < RK_NUM; k++)
+326        2/2                if (rk_view(sid, k) === exp_rk[k]) n++;
+                        MISSING_ELSE
+327        1/1              return n;
+328                       endfunction
+329                     
+330                       //--------------------------------------------------------------------
+331                       // 装载批逐字比对（装载通道端口直采字 vs golden RK；批=32 字〔T-L1/T-L2〕）
+332                       //--------------------------------------------------------------------
+333                       task automatic check_load_batch(input string tc, input int mark, input int sid,
+334                                                       input logic [31:0] exp_rk[0:31],
+335                                                       ref int unsigned mism);
+336                         int unsigned n;
+337        1/1              n = ld_q.size() - mark;
+338        1/1              if (n != RK_NUM) begin
+339        0/1     ==>        mism++;
+340        0/1     ==>        sb.fail(tc, $sformatf("sid=%0d load batch words=%0d (exp 32) [T-L2]", sid, n));
+341        0/1     ==>        return;
+342                         end
+                        MISSING_ELSE
+343        1/1              for (int i = 0; i < RK_NUM; i++) begin
+344                           ld_rec_t r;
+345        1/1                r = ld_q[mark + i];
+346        1/1                if (r.data !== exp_rk[int'(r.addr)]) begin
+347        0/1     ==>          mism++;
+348        0/1     ==>          sb.fail(tc, $sformatf("sid=%0d LOAD RK[%0d] exp=%08x act=%08x",
+349                                                   sid, r.addr, exp_rk[int'(r.addr)], r.data));
+350                           end
+                        MISSING_ELSE
+351                         end
+352                       endtask
+353                     
+354                       //--------------------------------------------------------------------
+355                       // M2 装载握手驱动（C1：req 保持至 ack；ack=1 拍脉冲；negedge 驱动/采样）
+356                       //--------------------------------------------------------------------
+357                       task automatic t_key_load(input logic [1:0] sid, input logic [KEY_W-1:0] key);
+358                         int guard;
+359        2/2              @(negedge clk_data);
+360        1/1              i_key_sid  = sid;
+361        1/1              i_key_data = key;
+362        1/1              i_key_wr   = 1'b1;
+363        1/1              guard = 0;
+364        1/1              forever begin
+365        2/2                @(negedge clk_data);
+366        2/2                if (o_key_ack === 1'b1) break;
+                   ==>  MISSING_ELSE
+367        0/1     ==>        guard++;
+368        0/1     ==>        if (guard > 200) begin
+369        0/1     ==>          sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+370        0/1     ==>          break;
+371                           end
+                   ==>  MISSING_ELSE
+372                         end
+373        1/1              i_key_wr = 1'b0;   // ack 后立即撤 req，防回 IDLE 后重复接受
+374                       endtask
+375                     
+376                       // 首次装载后等 KEY_VALID（复位后 0→1）
+377                       task automatic t_wait_rk_valid(input int sid);
+378                         int guard;
+379        1/1              guard = 0;
+380        1/1              while (w_rk_valid[sid] !== 1'b1) begin
+381        2/2                @(negedge clk_data);
+382        1/1                guard++;
+383        1/1                if (guard > 200) begin
+384        0/1     ==>          sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+385        0/1     ==>          return;
+386                           end
+                        MISSING_ELSE
+387                         end
+388                       endtask
+389                     
+390                       // T-L7 反压暂停抽测：ready=0 期间源端暂停——待发字（valid&&载荷）须保持稳定、
+391                       // 握手不得完成（契约 T-L1「valid 可间断/分批」+ T-L7「若拉低则暂停发射并保持」）
+392                       task automatic t_rk_stall_hold(input string tc, input int n_cyc);
+393                         logic    armed;
+394                         ld_rec_t r0;
+395                         int unsigned q0;
+396        1/1              armed = (o_rk_load_valid === 1'b1);
+397        1/1              r0.sid  = o_rk_load_sid;
+398        1/1              r0.bank = o_rk_load_bank;
+399        1/1              r0.addr = o_rk_load_addr;
+400        1/1              r0.data = o_rk_load_data;
+401        1/1              q0 = ld_q.size();
+402        1/1              i_rk_load_ready = 1'b0;
+403        1/1              for (int c = 0; c < n_cyc; c++) begin
+404        2/2                @(negedge clk_data);
+405        1/1                if (armed) begin
+406        1/1                  if (o_rk_load_valid !== 1'b1 || o_rk_load_sid !== r0.sid || o_rk_load_bank !== r0.bank
+407                                 || o_rk_load_addr !== r0.addr || o_rk_load_data !== r0.data)
+408        0/1     ==>            sb.fail(tc, $sformatf("T-L7 stall: offered word not held stable (ready=0), cyc=%0d", c));
+                        MISSING_ELSE
+409                           end
+410        1/1                else if (o_rk_load_valid === 1'b1) begin
+411        0/1     ==>          armed   = 1'b1;
+412        0/1     ==>          r0.sid  = o_rk_load_sid;
+413        0/1     ==>          r0.bank = o_rk_load_bank;
+414        0/1     ==>          r0.addr = o_rk_load_addr;
+415        0/1     ==>          r0.data = o_rk_load_data;
+416                           end
+                        MISSING_ELSE
+417                         end
+418        1/1              if (ld_q.size() != q0)
+419        0/1     ==>        sb.fail(tc, "T-L7 stall: handshake completed while ready=0");
+                        MISSING_ELSE
+420        1/1              i_rk_load_ready = 1'b1;
+421        1/1              stall_cycles = stall_cycles + n_cyc;
+422                       endtask
+423                     
+424                       //--------------------------------------------------------------------
+425                       // 主流程
+426                       //--------------------------------------------------------------------
+427                       initial begin
+428                         golden_parser  p, pg;
+429                         golden_vec     vd5;
+430                         logic [KEY_W-1:0] kat_key, kat_pt, kat_ct;
+431                         logic [31:0]      kat_rk[0:31];
+432                         logic [KEY_W-1:0] d05_key;
+433                         logic [31:0]      d05_rk[0:31];
+434                         int unsigned mism_alg2, mism_key1;
+435                         int unsigned m_sid, m_batch;
+436                         int unsigned mark;                 // 装载记录队列批起点
+437                         int unsigned c_wait;               // 换钥全程拍数观测（T-L7）
+438                         bit          stall_b, stall_c;     // T-L7 反压抽测窗口一次性触发
+439                         int          n_old, n_new;
+440                         int          sid;
+441                     
+442        1/1              sb        = new();
+443        1/1              n_tc_pass = 0;
+444        1/1              n_tc_fail = 0;
+445                     
+446        1/1              if (!$value$plusargs("KAT_FILE=%s", kat_file))
+447        1/1                kat_file = "../tools/golden/vectors/sm4_block_kat_v0.txt";
+                   ==>  MISSING_ELSE
+448        1/1              if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+449        1/1                gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                   ==>  MISSING_ELSE
+450        1/1              if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+451        1/1                lock_file = "../tools/golden/gmssl.version.lock";
+                   ==>  MISSING_ELSE
+452                     
+453        1/1              $display("================================================================");
+454        1/1              $display("TB_UNIT_SM4_KEY_EXP：M2 密钥扩展 KAT（TC-ALG-2）+ 双缓冲包边界（TC-KEY-1 M2）");
+455        1/1              $display("  kat_file  = %s", kat_file);
+456        1/1              $display("  gcm_file  = %s", gcm_file);
+457        1/1              $display("  lock_file = %s", lock_file);
+458        1/1              $display("================================================================");
+459                     
+460                         //------------------------------------------------------------------
+461                         // 0) golden 文件格式自检 + 版本指纹对账（D4；对账不过禁止判 RTL 缺陷）
+462                         //------------------------------------------------------------------
+463        1/1              p = new(sb);
+464        1/1              p.parse_file(kat_file);
+465        1/1              p.check_fingerprint(lock_file);
+466        1/1              pg = new(sb);
+467        1/1              pg.parse_file(gcm_file);
+468        1/1              if (sb.err_cnt != 0) begin
+469        0/1     ==>        $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+470        0/1     ==>        sb.report_first_fail();
+471        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+472        0/1     ==>        $finish;
+473                         end
+                        MISSING_ELSE
+474                     
+475                         // KAT GB32907-A1（KEY/PT/CT/RK 标准值，GB/T 32907-2016 附录 A.1）
+476        1/1              kat_scan(kat_file, "GB32907-A1", kat_key, kat_pt, kat_ct, kat_rk);
+477                         // GCM-D05（第二把钥：换钥语义用；KEY/RK 均为 golden 字段）
+478        1/1              vd5 = find_vec(pg, "GCM-D05");
+479        1/1              if (vd5 == null) begin
+480        0/1     ==>        sb.fail("TC-KEY-1", "GCM-D05 not found in gcm golden file");
+481        0/1     ==>        d05_key = '0;
+482        0/2     ==>        foreach (d05_rk[i]) d05_rk[i] = '0;
+483                         end else begin
+484        1/1                d05_key = bytes2blk(vd5.key);
+485        2/2                foreach (d05_rk[i]) d05_rk[i] = vd5.rk[i];
+486                         end
+487        1/1              $display("[GOLDEN] GB32907-A1 : KEY=%032x CT=%032x RK[0]=%08x RK[31]=%08x",
+488                                  kat_key, kat_ct, kat_rk[0], kat_rk[31]);
+489        1/1              $display("[GOLDEN] GCM-D05   : KEY=%032x RK[0]=%08x RK[31]=%08x（换钥新钥期望）",
+490                                  d05_key, d05_rk[0], d05_rk[31]);
+491                     
+492                         //------------------------------------------------------------------
+493                         // 复位释放后开始
+494                         //------------------------------------------------------------------
+495        2/2              wait (rst_data_n === 1'b1);
+496        2/2              @(negedge clk_data);
+497                     
+498                         //------------------------------------------------------------------
+499                         // TC-ALG-2：KAT 密钥扩展 32 轮子密钥逐个比对（判据：不一致数=0）
+500                         // 4 流各装载一次 GB32907-A1 KEY；双口径比对：装载通道逐字 + 读出视图 vs 标准 RK
+501                         //------------------------------------------------------------------
+502        1/1              mism_alg2 = 0;
+503        1/1              sb.check(w_rk_valid === 4'b0, "TC-ALG-2", "o_rk_valid=0 after reset (KEY_VALID 语义 [T-L6])");
+504        1/1              for (sid = 0; sid < STREAM_NUM; sid++) begin
+505        1/1                m_sid = 0;
+506        1/1                m_batch = 0;
+507        1/1                mark = ld_q.size();
+508        1/1                t_key_load(2'(sid), kat_key);
+509        1/1                t_wait_rk_valid(sid);                          // EXPAND→LOAD 32 字→COMMIT〔T-L7〕
+510        1/1                check_load_batch("TC-ALG-2", mark, sid, kat_rk, m_batch);
+511        1/1                check_rk_table("TC-ALG-2", sid, kat_rk, m_sid);
+512        1/1                $display("[KAT] sid=%0d: 装载字 match %0d/32、RK 视图 match %0d/32（期望各 32/32）",
+513                                    sid, 32 - m_batch, 32 - m_sid);
+514        1/1                mism_alg2 += m_sid + m_batch;
+515                         end
+516        1/1              $display("[TESTCASE] TC-ALG-2 : %s (mismatch=%0d / 128 处比对)",
+517                                  (mism_alg2 == 0) ? "PASS" : "FAIL", mism_alg2);
+518        2/2              if (mism_alg2 == 0) n_tc_pass++;
+519        0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end
+520                     
+521                         //------------------------------------------------------------------
+522                         // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕，按 T-L1~T-L7 重锚定
+523                         // 场景：sid1 在途包（i_ctx_idle[1]=0）→ 换 GCM-D05 密钥 →
+524                         //   换钥全程=EXPAND(32 拍)→LOAD(32 字)→COMMIT 等待〔T-L7〕，全程视图[sid1] 保持
+525                         //   旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）→
+526                         //   释放包边界（i_ctx_idle[1]=1）→ 视图原子切换新钥 → 其余流切片不变
+527                         //------------------------------------------------------------------
+528        1/1              mism_key1 = 0;
+529        1/1              sid       = 1;
+530        1/1              $display("[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...");
+531        1/1              i_ctx_idle = 4'b1101;                 // bit1=0：sid1 无包边界
+532                         // 反压窗口 A〔T-L7〕：无待发字时 ready=0（valid_r=0 组合；源端暂停保持 FSM）
+533        1/1              stall_cycles = 0;
+534        1/1              t_rk_stall_hold("TC-KEY-1", 3);
+535        1/1              stall_cycles = 0;                    // 窗口 A 在换钥全程之外，不计入 EXPAND+LOAD 核算
+536        1/1              mark = ld_q.size();
+537        1/1              t_key_load(2'(sid), d05_key);
+538                         // EXPAND 32 拍 → LOAD：等装载批 32 字全部握手完成〔T-L1/T-L2〕，期间逐拍比对旧钥；
+539                         // 反压窗口 B〔T-L1 分批/T-L7〕：中批 ready=0（待发字持有、暂停发射）
+540        1/1              c_wait  = 0;
+541        1/1              stall_b = 0;
+542        1/1              stall_c = 0;
+543        1/1              while (((ld_q.size() - mark) < RK_NUM) && (c_wait < 120)) begin
+544        2/2                @(negedge clk_data);
+545        1/1                check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥〔T-L5〕
+546        1/1                c_wait++;
+547        1/1                if (!stall_b && ((ld_q.size() - mark) >= 10)) begin
+548        1/1                  stall_b = 1;
+549        1/1                  t_rk_stall_hold("TC-KEY-1", 3);
+550                           end
+                        MISSING_ELSE
+551                           // 反压窗口 C〔T-L7〕：addr=31 末字已发射待接收时 ready=0（w_ld_done 组合 + 末字保持）
+552        1/1                if (!stall_c && o_rk_load_valid === 1'b1 && o_rk_load_addr === 5'd31) begin
+553        1/1                  stall_c = 1;
+554        1/1                  t_rk_stall_hold("TC-KEY-1", 3);
+555                           end
+                        MISSING_ELSE
+556                         end
+                   ==>  WHILE_FALSE
+557        1/1              sb.check((ld_q.size() - mark) == RK_NUM, "TC-KEY-1",
+558                                  "装载批 32 字未在 120 拍内完成（T-L2）");
+559                         // T-L7：换钥 EXPAND+LOAD ≥64 拍（EXPAND 32 + LOAD ≥32）；全程含 COMMIT ≥65 拍
+560        1/1              sb.check((c_wait + stall_cycles) >= 64, "TC-KEY-1",
+561                                  $sformatf("EXPAND+LOAD 仅 %0d 拍（契约 ≥64，T-L7）", c_wait + stall_cycles));
+562        1/1              $display("[KEY1] 装载批 %0d 字完成，EXPAND+LOAD=%0d 拍（含反压抽测 %0d 拍；T-L7 契约：EXPAND 32+LOAD≥32）",
+563                                  ld_q.size() - mark, c_wait + stall_cycles, stall_cycles);
+564                         // COMMIT 等待期（i_ctx_idle[1]=0 不得翻转）：持续比对旧钥 + 其余流抽样
+565        1/1              for (int c = 0; c < 20; c++) begin
+566        2/2                @(negedge clk_data);
+567        1/1                check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥
+568        1/1                if (c == 10) begin                                    // 其余流不受影响（抽样）
+569        1/1                  check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
+570        1/1                  check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
+571        1/1                  check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
+572                           end
+                        MISSING_ELSE
+573                         end
+574        1/1              $display("[KEY1] 阶段2：包边界释放（i_ctx_idle[1]=1），bank 翻转生效 ...");
+575        2/2              @(negedge clk_data);
+576        1/1              i_ctx_idle = 4'b1111;
+577                         // 观测点 1（翻转边界）：原子性——整表必须全旧或全新，禁止混合
+578        2/2              @(negedge clk_data);
+579        1/1              n_old = count_match(sid, kat_rk);
+580        1/1              n_new = count_match(sid, d05_rk);
+581        1/1              if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+582        0/1     ==>        mism_key1++;
+583        0/1     ==>        sb.fail("TC-KEY-1", $sformatf("bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)",
+584                                                          n_old, n_new));
+585                         end
+586        1/1              else if (n_old == RK_NUM) begin
+587        0/1     ==>        $display("[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥");
+588                         end
+                        MISSING_ELSE
+589                         // 观测点 2/3：必须整表新钥，且稳定
+590        1/1              for (int c = 0; c < 2; c++) begin
+591        2/2                @(negedge clk_data);
+592        1/1                check_rk_table("TC-KEY-1", sid, d05_rk, mism_key1);
+593                         end
+594                         // 其余流保持旧钥（换钥只翻转目标流）
+595        1/1              check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
+596        1/1              check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
+597        1/1              check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
+598                         // 装载批逐字=新钥 32/32（端口直采 vs GCM-D05 golden RK）
+599        1/1              check_load_batch("TC-KEY-1", mark, sid, d05_rk, mism_key1);
+600        1/1              sb.check(w_rk_valid === 4'b1111, "TC-KEY-1", "o_rk_valid all set after re-key");
+601        1/1              $display("[TESTCASE] TC-KEY-1 : %s (mismatch=%0d)",
+602                                  (mism_key1 == 0) ? "PASS" : "FAIL", mism_key1);
+603        2/2              if (mism_key1 == 0) n_tc_pass++;
+604        0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end
+605                     
+606                         //------------------------------------------------------------------
+607                         // 汇总（§7.2 + §6 PASS 标记）
+608                         //------------------------------------------------------------------
+609        1/1              $display("================================================================");
+610        1/1              $display("用例汇总：total=%0d PASS=%0d FAIL=%0d", n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+611        1/1              $display("[KAT] TC-ALG-2  : RK 不一致数=%0d（判据=0）", mism_alg2);
+612        1/1              $display("[KEY1] TC-KEY-1 : 不一致数=%0d（判据=0）", mism_key1);
+613        1/1              if (sb.err_cnt == 0) begin
+614        1/1                $display("ALL TESTS PASSED");
+615        1/1                $display("TB_RESULT: PASS");
+616                         end else begin
+617        0/1     ==>        sb.report_first_fail();
+618        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+619        0/1     ==>        $display("  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）");
+620                         end
+621        1/1              $display("================================================================");
+622        1/1              $finish;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_sm4_key_exp
+
+               Total   Covered  Percent
+Conditions         29       15    51.72
+Logical            29       15    51.72
+Non-Logical         0        0
+Event               0        0
+
+ LINE       235
+ EXPRESSION (fd == 0)
+            ----1----
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       248
+ EXPRESSION (in_rec && (cur_id == want_id) && ((!got)))
+             ---1--    ---------2---------    ----3---
+
+-1- -2- -3- Status
+ 0   1   1  Not Covered
+ 1   0   1  Not Covered
+ 1   1   0  Not Covered
+ 1   1   1  Covered
+
+ LINE       248
+ SUB-EXPRESSION (cur_id == want_id)
+                ---------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       338
+ EXPRESSION (n != RK_NUM)
+            ------1------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       182
+ EXPRESSION (int'(o_rk_load_addr) != ld_addr_exp)
+            ------------------1------------------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       185
+ EXPRESSION (ld_in_batch == 0)
+            ---------1--------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       518
+ EXPRESSION (mism_alg2 == 0)
+            --------1-------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       581
+ EXPRESSION ( ! ((n_old == RK_NUM) || (n_new == RK_NUM)) )
+                --------------------1-------------------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       581
+ SUB-EXPRESSION ((n_old == RK_NUM) || (n_new == RK_NUM))
+                 --------1--------    --------2--------
+
+-1- -2- Status
+ 0   0  Not Covered
+ 0   1  Covered
+ 1   0  Not Covered
+
+ LINE       581
+ SUB-EXPRESSION (n_old == RK_NUM)
+                --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       581
+ SUB-EXPRESSION (n_new == RK_NUM)
+                --------1--------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       586
+ EXPRESSION (n_old == RK_NUM)
+            --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       603
+ EXPRESSION (mism_key1 == 0)
+            --------1-------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_sm4_key_exp
+                Total Covered Percent 
+Totals          19    11      57.89   
+Total Bits      646   243     37.62   
+Total Bits 0->1 323   143     44.27   
+Total Bits 1->0 323   100     30.96   
+
+                                
+Signals          19  11  57.89  
+Signal Bits      646 243 37.62  
+Signal Bits 0->1 323 143 44.27  
+Signal Bits 1->0 323 100 30.96  
+
+Signal Details
+                     Toggle Toggle 1->0 Toggle 0->1 
+clk_data             Yes    Yes         Yes         
+rst_data_n           No     No          Yes         
+i_key_sid[1:0]       Yes    Yes         Yes         
+i_key_data[3:0]      No     No          Yes         
+i_key_data[4]        Yes    Yes         Yes         
+i_key_data[8:5]      No     No          No          
+i_key_data[11:9]     No     No          Yes         
+i_key_data[13:12]    Yes    Yes         Yes         
+i_key_data[15:14]    No     No          No          
+i_key_data[16]       No     No          Yes         
+i_key_data[17]       No     No          No          
+i_key_data[19:18]    No     No          Yes         
+i_key_data[20]       Yes    Yes         Yes         
+i_key_data[21]       No     No          No          
+i_key_data[22]       Yes    Yes         Yes         
+i_key_data[24:23]    No     No          No          
+i_key_data[25]       Yes    Yes         Yes         
+i_key_data[27:26]    No     No          Yes         
+i_key_data[30:28]    Yes    Yes         Yes         
+i_key_data[31]       No     No          No          
+i_key_data[33:32]    No     No          Yes         
+i_key_data[34]       No     No          No          
+i_key_data[35]       No     No          Yes         
+i_key_data[36]       Yes    Yes         Yes         
+i_key_data[38:37]    No     No          No          
+i_key_data[39]       Yes    Yes         Yes         
+i_key_data[40]       No     No          No          
+i_key_data[41]       No     No          Yes         
+i_key_data[42]       No     No          No          
+i_key_data[43]       No     No          Yes         
+i_key_data[45:44]    Yes    Yes         Yes         
+i_key_data[46]       No     No          No          
+i_key_data[47]       Yes    Yes         Yes         
+i_key_data[48]       No     No          Yes         
+i_key_data[49]       No     No          No          
+i_key_data[50]       Yes    Yes         Yes         
+i_key_data[51]       No     No          Yes         
+i_key_data[52]       Yes    Yes         Yes         
+i_key_data[53]       No     No          No          
+i_key_data[55:54]    Yes    Yes         Yes         
+i_key_data[56]       No     No          No          
+i_key_data[58:57]    Yes    Yes         Yes         
+i_key_data[59]       No     No          Yes         
+i_key_data[63:60]    Yes    Yes         Yes         
+i_key_data[66:64]    No     No          Yes         
+i_key_data[67]       Yes    Yes         Yes         
+i_key_data[68]       No     No          No          
+i_key_data[72:69]    Yes    Yes         Yes         
+i_key_data[74:73]    No     No          Yes         
+i_key_data[75]       Yes    Yes         Yes         
+i_key_data[77:76]    No     No          No          
+i_key_data[79:78]    Yes    Yes         Yes         
+i_key_data[80]       No     No          Yes         
+i_key_data[81]       Yes    Yes         Yes         
+i_key_data[82]       No     No          Yes         
+i_key_data[83]       Yes    Yes         Yes         
+i_key_data[84]       No     No          No          
+i_key_data[85]       Yes    Yes         Yes         
+i_key_data[86]       No     No          No          
+i_key_data[88:87]    Yes    Yes         Yes         
+i_key_data[89]       No     No          No          
+i_key_data[90]       No     No          Yes         
+i_key_data[91]       Yes    Yes         Yes         
+i_key_data[94:92]    No     No          No          
+i_key_data[95]       Yes    Yes         Yes         
+i_key_data[97:96]    No     No          Yes         
+i_key_data[98]       Yes    Yes         Yes         
+i_key_data[100:99]   No     No          No          
+i_key_data[102:101]  Yes    Yes         Yes         
+i_key_data[103]      No     No          No          
+i_key_data[104]      Yes    Yes         Yes         
+i_key_data[105]      No     No          Yes         
+i_key_data[106]      Yes    Yes         Yes         
+i_key_data[109:107]  No     No          No          
+i_key_data[110]      Yes    Yes         Yes         
+i_key_data[111]      No     No          No          
+i_key_data[112]      No     No          Yes         
+i_key_data[113]      Yes    Yes         Yes         
+i_key_data[116:114]  No     No          No          
+i_key_data[117]      Yes    Yes         Yes         
+i_key_data[119:118]  No     No          No          
+i_key_data[120]      Yes    Yes         Yes         
+i_key_data[127:121]  No     No          No          
+i_key_wr             Yes    Yes         Yes         
+o_key_ack            Yes    Yes         Yes         
+i_ctx_idle[0]        No     No          No          
+i_ctx_idle[1]        Yes    Yes         Yes         
+i_ctx_idle[3:2]      No     No          No          
+o_rk_load_valid      Yes    Yes         Yes         
+o_rk_load_sid[1:0]   Yes    Yes         Yes         
+o_rk_load_bank       Yes    Yes         Yes         
+o_rk_load_addr[4:0]  Yes    Yes         Yes         
+o_rk_load_data[31:0] Yes    Yes         Yes         
+i_rk_load_ready      Yes    Yes         Yes         
+o_rk_bank_sel[0]     No     No          Yes         
+o_rk_bank_sel[1]     Yes    Yes         Yes         
+o_rk_bank_sel[3:2]   No     No          Yes         
+w_rk_valid[3:0]      No     No          Yes         
+o_h_we               No     No          No          
+o_h_wdata[127:0]     No     No          No          
+ld_batch_sid[1:0]    Yes    Yes         Yes         
+bank_sel_q[0]        No     No          Yes         
+bank_sel_q[1]        Yes    Yes         Yes         
+bank_sel_q[3:2]      No     No          Yes         
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_sm4_key_exp
+         Line No. Total Covered Percent 
+Branches          72    43      59.72   
+IF       131      2     2       100.00  
+IF       164      10    6       60.00   
+IF       446      2     1       50.00   
+IF       448      2     1       50.00   
+IF       450      2     1       50.00   
+IF       468      2     1       50.00   
+IF       479      2     1       50.00   
+IF       518      2     1       50.00   
+IF       547      2     2       100.00  
+IF       552      2     2       100.00  
+IF       581      3     1       33.33   
+IF       603      2     1       50.00   
+IF       613      2     1       50.00   
+IF       235      2     1       50.00   
+IF       240      2     1       50.00   
+IF       241      2     2       100.00  
+IF       247      3     3       100.00  
+IF       256      2     2       100.00  
+IF       257      2     1       50.00   
+IF       259      2     1       50.00   
+CASE     262      10    6       60.00   
+IF       280      2     1       50.00   
+IF       338      2     1       50.00   
+IF       366      2     1       50.00   
+IF       368      2     0       0.00    
+IF       383      2     1       50.00   
+IF       418      2     1       50.00   
+
+
+131            if (rst_data_n === 1'b1 && o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+               -1-  
+132              rk_shadow[o_rk_load_bank][o_rk_load_sid][o_rk_load_addr] <= o_rk_load_data;
+                 ==>
+133            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+164            if (rst_data_n !== 1'b1) begin
+               -1-  
+165              ld_addr_exp = 0;
+166              ld_in_batch = 0;
+167              foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+168              bank_sel_q  = '0;
+169              if (o_rk_load_valid === 1'b1)                     // T-L6：复位期不得发射
+                 -2-  
+170                sb.fail("T-L6", "o_rk_load_valid=1 during reset");
+                   ==>
+                   MISSING_ELSE
+                   ==>
+171            end
+172            else begin
+173              // ---- T-L1：valid&&ready 完成 1 字握手；addr=0..31 顺序、批 32 字、批内 sid 恒定；
+174              //      目标 bank=写侧非活跃 bank（T-L5：活跃 bank/旧钥不被写）----
+175              if (o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+                 -3-  
+176                ld_rec_t r;
+177                r.sid  = o_rk_load_sid;
+178                r.bank = o_rk_load_bank;
+179                r.addr = o_rk_load_addr;
+180                r.data = o_rk_load_data;
+181                ld_q.push_back(r);
+182                if (int'(o_rk_load_addr) != ld_addr_exp)
+                   -4-  
+183                  sb.fail("T-L1", $sformatf("load addr exp=%0d act=%0d (expect 0..31 sequential)",
+                     ==>
+                     MISSING_ELSE
+                     ==>
+184                                            ld_addr_exp, o_rk_load_addr));
+185                if (ld_in_batch == 0)      ld_batch_sid = o_rk_load_sid;
+                   -5-  
+                   ==>
+186                else if (o_rk_load_sid !== ld_batch_sid)
+                        -6-  
+187                  sb.fail("T-L1", $sformatf("sid changed within batch: %0d -> %0d",
+                     ==>
+                     MISSING_ELSE
+                     ==>
+188                                            ld_batch_sid, o_rk_load_sid));
+189                if (o_rk_load_bank !== ~o_rk_bank_sel[o_rk_load_sid])
+                   -7-  
+190                  sb.fail("T-L1", $sformatf("sid%0d load bank=%b but active bank=%b (must write non-active [T-L5])",
+                     ==>
+                     MISSING_ELSE
+                     ==>
+191                                            o_rk_load_sid, o_rk_load_bank, o_rk_bank_sel[o_rk_load_sid]));
+192                ld_words_sid[o_rk_load_sid] = ld_words_sid[o_rk_load_sid] + 1;
+193                ld_addr_exp = (ld_addr_exp + 1) % RK_NUM;
+194                ld_in_batch = (ld_in_batch + 1) % RK_NUM;
+195              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- -3- -4- -5- -6- -7- Status      
+1   1   -   -   -   -   -   Not Covered 
+1   0   -   -   -   -   -   Covered     
+0   -   1   1   -   -   -   Not Covered 
+0   -   1   0   -   -   -   Covered     
+0   -   1   -   1   -   -   Covered     
+0   -   1   -   0   1   -   Not Covered 
+0   -   1   -   0   0   -   Covered     
+0   -   1   -   -   -   1   Not Covered 
+0   -   1   -   -   -   0   Covered     
+0   -   0   -   -   -   -   Covered     
+
+
+446            if (!$value$plusargs("KAT_FILE=%s", kat_file))
+               -1-  
+447              kat_file = "../tools/golden/vectors/sm4_block_kat_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+448            if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+               -1-  
+449              gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+450            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               -1-  
+451              lock_file = "../tools/golden/gmssl.version.lock";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+468            if (sb.err_cnt != 0) begin
+               -1-  
+469              $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+                 ==>
+470              sb.report_first_fail();
+471              $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+472              $finish;
+473            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+479            if (vd5 == null) begin
+               -1-  
+480              sb.fail("TC-KEY-1", "GCM-D05 not found in gcm golden file");
+                 ==>
+481              d05_key = '0;
+482              foreach (d05_rk[i]) d05_rk[i] = '0;
+483            end else begin
+484              d05_key = bytes2blk(vd5.key);
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+518            if (mism_alg2 == 0) n_tc_pass++;
+               -1-  
+               ==>
+519            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+547              if (!stall_b && ((ld_q.size() - mark) >= 10)) begin
+                 -1-  
+548                stall_b = 1;
+                   ==>
+549                t_rk_stall_hold("TC-KEY-1", 3);
+550              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+552              if (!stall_c && o_rk_load_valid === 1'b1 && o_rk_load_addr === 5'd31) begin
+                 -1-  
+553                stall_c = 1;
+                   ==>
+554                t_rk_stall_hold("TC-KEY-1", 3);
+555              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+581            if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+               -1-  
+582              mism_key1++;
+                 ==>
+583              sb.fail("TC-KEY-1", $sformatf("bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)",
+584                                             n_old, n_new));
+585            end
+586            else if (n_old == RK_NUM) begin
+                    -2-  
+587              $display("[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥");
+                 ==>
+588            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- -2- Status      
+1   -   Not Covered 
+0   1   Not Covered 
+0   0   Covered     
+
+
+603            if (mism_key1 == 0) n_tc_pass++;
+               -1-  
+               ==>
+604            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+613            if (sb.err_cnt == 0) begin
+               -1-  
+614              $display("ALL TESTS PASSED");
+                 ==>
+615              $display("TB_RESULT: PASS");
+616            end else begin
+617              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+235            if (fd == 0) begin
+               -1-  
+236              sb.fail("kat_scan", {"cannot open golden KAT file ", path});
+                 ==>
+237              return;
+238            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+240              if (line.len() == 0) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+241              if (line == "[VECTOR]") begin
+                 -1-  
+242                in_rec = 1; cur_id = "";
+                   ==>
+243                t_key = '0; t_pt = '0; t_ct = '0;
+244                foreach (t_rk[i]) t_rk[i] = '0;
+245                continue;
+246              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+247              if (line == "[END]") begin
+                 -1-  
+248                if (in_rec && cur_id == want_id && !got) begin
+                   -2-  
+249                  o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+                     ==>
+250                  foreach (t_rk[i]) o_rk[i] = t_rk[i];
+251                  got = 1;
+252                end
+                   MISSING_ELSE
+                   ==>
+253                in_rec = 0;
+254                continue;
+255              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- Status  
+1   1   Covered 
+1   0   Covered 
+0   -   Covered 
+
+
+256              if (!in_rec) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+257              if (line.substr(0, 0) == "#") continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+259              if (ci <= 0) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+262              case (nm)
+                 -1-  
+263                "ID":  cur_id = vl;
+                   ==>
+264                "KEY": if ($sscanf(vl, "%h", t_key) != 1) sb.fail("kat_scan", {"bad KEY hex: ", vl});
+                          -2-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+265                "PT":  if ($sscanf(vl, "%h", t_pt)  != 1) sb.fail("kat_scan", {"bad PT hex: ", vl});
+                          -3-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+266                "CT":  if ($sscanf(vl, "%h", t_ct)  != 1) sb.fail("kat_scan", {"bad CT hex: ", vl});
+                          -4-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+267                "RK": begin
+268                  split_ws(vl, words);
+269                  if (words.size() != 32)
+                     -5-  
+270                    sb.fail("kat_scan", $sformatf("%s.RK: expect 32 words, got %0d", cur_id, words.size()));
+                       ==>
+271                  else
+272                    foreach (words[i])
+                       ==>
+273                      if ($sscanf(words[i], "%h", t_rk[i]) != 1)
+274                        sb.fail("kat_scan", {"bad RK word: ", words[i]});
+275                end
+276                default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+                   ==>
+
+Branches:
+
+-1-     -2- -3- -4- -5- Status      
+"ID"    -   -   -   -   Covered     
+"KEY"   1   -   -   -   Not Covered 
+"KEY"   0   -   -   -   Covered     
+"PT"    -   1   -   -   Not Covered 
+"PT"    -   0   -   -   Covered     
+"CT"    -   -   1   -   Not Covered 
+"CT"    -   -   0   -   Covered     
+"RK"    -   -   -   1   Not Covered 
+"RK"    -   -   -   0   Covered     
+default -   -   -   -   Covered     
+
+
+280            if (!got) sb.fail("kat_scan", {"KAT record not found: ", want_id});
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+338            if (n != RK_NUM) begin
+               -1-  
+339              mism++;
+                 ==>
+340              sb.fail(tc, $sformatf("sid=%0d load batch words=%0d (exp 32) [T-L2]", sid, n));
+341              return;
+342            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+366              if (o_key_ack === 1'b1) break;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+368              if (guard > 200) begin
+                 -1-  
+369                sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+                   ==>
+370                break;
+371              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Not Covered 
+
+
+383              if (guard > 200) begin
+                 -1-  
+384                sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+                   ==>
+385                return;
+386              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+418            if (ld_q.size() != q0)
+               -1-  
+419              sb.fail(tc, "T-L7 stall: handshake completed while ready=0");
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_sm4_key_exp
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 57.97  82.82  51.72  37.62 --      59.72 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 68.43  76.93  75.44  59.01  66.67  64.08 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 57.97  82.82  51.72  37.62 --      59.72 tb_unit_sm4_key_exp 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 74.49  71.17 100.00  69.40  66.67  65.22 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.sm4_key_exp 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 74.49  71.17 100.00  69.40  66.67  65.22 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/sm4_key_exp/sm4_key_exp.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                      
+ 74.49  71.17 100.00  69.40  66.67  65.22 tb_unit_sm4_key_exp.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.sm4_key_exp 
+
+             Line No.   Total   Covered  Percent
+TOTAL                      333      237    71.17
+ROUTINE           112      258      163    63.18
+ROUTINE           376        1        1   100.00
+ROUTINE           385        2        2   100.00
+ALWAYS            444       13       13   100.00
+ALWAYS            472        2        2   100.00
+ALWAYS            481        2        2   100.00
+ALWAYS            490       17       17   100.00
+ALWAYS            517       38       37    97.37
+
+111                         function automatic logic [7:0] sm4_sbox(input logic [7:0] i_sbox_data);
+112        1/1                  case (i_sbox_data)
+113        1/1                  8'h00: sm4_sbox = 8'hD6;
+114        1/1                  8'h01: sm4_sbox = 8'h90;
+115        1/1                  8'h02: sm4_sbox = 8'hE9;
+116        1/1                  8'h03: sm4_sbox = 8'hFE;
+117        1/1                  8'h04: sm4_sbox = 8'hCC;
+118        1/1                  8'h05: sm4_sbox = 8'hE1;
+119        0/1     ==>          8'h06: sm4_sbox = 8'h3D;
+120        1/1                  8'h07: sm4_sbox = 8'hB7;
+121        0/1     ==>          8'h08: sm4_sbox = 8'h16;
+122        1/1                  8'h09: sm4_sbox = 8'hB6;
+123        0/1     ==>          8'h0A: sm4_sbox = 8'h14;
+124        1/1                  8'h0B: sm4_sbox = 8'hC2;
+125        0/1     ==>          8'h0C: sm4_sbox = 8'h28;
+126        1/1                  8'h0D: sm4_sbox = 8'hFB;
+127        1/1                  8'h0E: sm4_sbox = 8'h2C;
+128        0/1     ==>          8'h0F: sm4_sbox = 8'h05;
+129        1/1                  8'h10: sm4_sbox = 8'h2B;
+130        1/1                  8'h11: sm4_sbox = 8'h67;
+131        1/1                  8'h12: sm4_sbox = 8'h9A;
+132        0/1     ==>          8'h13: sm4_sbox = 8'h76;
+133        1/1                  8'h14: sm4_sbox = 8'h2A;
+134        1/1                  8'h15: sm4_sbox = 8'hBE;
+135        0/1     ==>          8'h16: sm4_sbox = 8'h04;
+136        0/1     ==>          8'h17: sm4_sbox = 8'hC3;
+137        1/1                  8'h18: sm4_sbox = 8'hAA;
+138        1/1                  8'h19: sm4_sbox = 8'h44;
+139        1/1                  8'h1A: sm4_sbox = 8'h13;
+140        1/1                  8'h1B: sm4_sbox = 8'h26;
+141        1/1                  8'h1C: sm4_sbox = 8'h49;
+142        1/1                  8'h1D: sm4_sbox = 8'h86;
+143        1/1                  8'h1E: sm4_sbox = 8'h06;
+144        1/1                  8'h1F: sm4_sbox = 8'h99;
+145        1/1                  8'h20: sm4_sbox = 8'h9C;
+146        1/1                  8'h21: sm4_sbox = 8'h42;
+147        0/1     ==>          8'h22: sm4_sbox = 8'h50;
+148        1/1                  8'h23: sm4_sbox = 8'hF4;
+149        0/1     ==>          8'h24: sm4_sbox = 8'h91;
+150        1/1                  8'h25: sm4_sbox = 8'hEF;
+151        0/1     ==>          8'h26: sm4_sbox = 8'h98;
+152        1/1                  8'h27: sm4_sbox = 8'h7A;
+153        1/1                  8'h28: sm4_sbox = 8'h33;
+154        0/1     ==>          8'h29: sm4_sbox = 8'h54;
+155        0/1     ==>          8'h2A: sm4_sbox = 8'h0B;
+156        0/1     ==>          8'h2B: sm4_sbox = 8'h43;
+157        0/1     ==>          8'h2C: sm4_sbox = 8'hED;
+158        1/1                  8'h2D: sm4_sbox = 8'hCF;
+159        1/1                  8'h2E: sm4_sbox = 8'hAC;
+160        1/1                  8'h2F: sm4_sbox = 8'h62;
+161        1/1                  8'h30: sm4_sbox = 8'hE4;
+162        0/1     ==>          8'h31: sm4_sbox = 8'hB3;
+163        1/1                  8'h32: sm4_sbox = 8'h1C;
+164        1/1                  8'h33: sm4_sbox = 8'hA9;
+165        1/1                  8'h34: sm4_sbox = 8'hC9;
+166        0/1     ==>          8'h35: sm4_sbox = 8'h08;
+167        1/1                  8'h36: sm4_sbox = 8'hE8;
+168        1/1                  8'h37: sm4_sbox = 8'h95;
+169        1/1                  8'h38: sm4_sbox = 8'h80;
+170        0/1     ==>          8'h39: sm4_sbox = 8'hDF;
+171        1/1                  8'h3A: sm4_sbox = 8'h94;
+172        0/1     ==>          8'h3B: sm4_sbox = 8'hFA;
+173        1/1                  8'h3C: sm4_sbox = 8'h75;
+174        1/1                  8'h3D: sm4_sbox = 8'h8F;
+175        1/1                  8'h3E: sm4_sbox = 8'h3F;
+176        0/1     ==>          8'h3F: sm4_sbox = 8'hA6;
+177        1/1                  8'h40: sm4_sbox = 8'h47;
+178        1/1                  8'h41: sm4_sbox = 8'h07;
+179        1/1                  8'h42: sm4_sbox = 8'hA7;
+180        1/1                  8'h43: sm4_sbox = 8'hFC;
+181        1/1                  8'h44: sm4_sbox = 8'hF3;
+182        1/1                  8'h45: sm4_sbox = 8'h73;
+183        0/1     ==>          8'h46: sm4_sbox = 8'h17;
+184        0/1     ==>          8'h47: sm4_sbox = 8'hBA;
+185        0/1     ==>          8'h48: sm4_sbox = 8'h83;
+186        0/1     ==>          8'h49: sm4_sbox = 8'h59;
+187        1/1                  8'h4A: sm4_sbox = 8'h3C;
+188        1/1                  8'h4B: sm4_sbox = 8'h19;
+189        1/1                  8'h4C: sm4_sbox = 8'hE6;
+190        0/1     ==>          8'h4D: sm4_sbox = 8'h85;
+191        0/1     ==>          8'h4E: sm4_sbox = 8'h4F;
+192        0/1     ==>          8'h4F: sm4_sbox = 8'hA8;
+193        1/1                  8'h50: sm4_sbox = 8'h68;
+194        0/1     ==>          8'h51: sm4_sbox = 8'h6B;
+195        1/1                  8'h52: sm4_sbox = 8'h81;
+196        1/1                  8'h53: sm4_sbox = 8'hB2;
+197        0/1     ==>          8'h54: sm4_sbox = 8'h71;
+198        1/1                  8'h55: sm4_sbox = 8'h64;
+199        0/1     ==>          8'h56: sm4_sbox = 8'hDA;
+200        1/1                  8'h57: sm4_sbox = 8'h8B;
+201        1/1                  8'h58: sm4_sbox = 8'hF8;
+202        1/1                  8'h59: sm4_sbox = 8'hEB;
+203        1/1                  8'h5A: sm4_sbox = 8'h0F;
+204        0/1     ==>          8'h5B: sm4_sbox = 8'h4B;
+205        1/1                  8'h5C: sm4_sbox = 8'h70;
+206        0/1     ==>          8'h5D: sm4_sbox = 8'h56;
+207        1/1                  8'h5E: sm4_sbox = 8'h9D;
+208        1/1                  8'h5F: sm4_sbox = 8'h35;
+209        1/1                  8'h60: sm4_sbox = 8'h1E;
+210        0/1     ==>          8'h61: sm4_sbox = 8'h24;
+211        1/1                  8'h62: sm4_sbox = 8'h0E;
+212        1/1                  8'h63: sm4_sbox = 8'h5E;
+213        0/1     ==>          8'h64: sm4_sbox = 8'h63;
+214        1/1                  8'h65: sm4_sbox = 8'h58;
+215        1/1                  8'h66: sm4_sbox = 8'hD1;
+216        1/1                  8'h67: sm4_sbox = 8'hA2;
+217        0/1     ==>          8'h68: sm4_sbox = 8'h25;
+218        1/1                  8'h69: sm4_sbox = 8'h22;
+219        1/1                  8'h6A: sm4_sbox = 8'h7C;
+220        1/1                  8'h6B: sm4_sbox = 8'h3B;
+221        1/1                  8'h6C: sm4_sbox = 8'h01;
+222        0/1     ==>          8'h6D: sm4_sbox = 8'h21;
+223        1/1                  8'h6E: sm4_sbox = 8'h78;
+224        0/1     ==>          8'h6F: sm4_sbox = 8'h87;
+225        1/1                  8'h70: sm4_sbox = 8'hD4;
+226        0/1     ==>          8'h71: sm4_sbox = 8'h00;
+227        0/1     ==>          8'h72: sm4_sbox = 8'h46;
+228        1/1                  8'h73: sm4_sbox = 8'h57;
+229        1/1                  8'h74: sm4_sbox = 8'h9F;
+230        0/1     ==>          8'h75: sm4_sbox = 8'hD3;
+231        1/1                  8'h76: sm4_sbox = 8'h27;
+232        0/1     ==>          8'h77: sm4_sbox = 8'h52;
+233        1/1                  8'h78: sm4_sbox = 8'h4C;
+234        0/1     ==>          8'h79: sm4_sbox = 8'h36;
+235        1/1                  8'h7A: sm4_sbox = 8'h02;
+236        0/1     ==>          8'h7B: sm4_sbox = 8'hE7;
+237        0/1     ==>          8'h7C: sm4_sbox = 8'hA0;
+238        1/1                  8'h7D: sm4_sbox = 8'hC4;
+239        1/1                  8'h7E: sm4_sbox = 8'hC8;
+240        1/1                  8'h7F: sm4_sbox = 8'h9E;
+241        1/1                  8'h80: sm4_sbox = 8'hEA;
+242        0/1     ==>          8'h81: sm4_sbox = 8'hBF;
+243        1/1                  8'h82: sm4_sbox = 8'h8A;
+244        1/1                  8'h83: sm4_sbox = 8'hD2;
+245        1/1                  8'h84: sm4_sbox = 8'h40;
+246        1/1                  8'h85: sm4_sbox = 8'hC7;
+247        0/1     ==>          8'h86: sm4_sbox = 8'h38;
+248        1/1                  8'h87: sm4_sbox = 8'hB5;
+249        0/1     ==>          8'h88: sm4_sbox = 8'hA3;
+250        0/1     ==>          8'h89: sm4_sbox = 8'hF7;
+251        1/1                  8'h8A: sm4_sbox = 8'hF2;
+252        1/1                  8'h8B: sm4_sbox = 8'hCE;
+253        1/1                  8'h8C: sm4_sbox = 8'hF9;
+254        1/1                  8'h8D: sm4_sbox = 8'h61;
+255        0/1     ==>          8'h8E: sm4_sbox = 8'h15;
+256        1/1                  8'h8F: sm4_sbox = 8'hA1;
+257        1/1                  8'h90: sm4_sbox = 8'hE0;
+258        1/1                  8'h91: sm4_sbox = 8'hAE;
+259        1/1                  8'h92: sm4_sbox = 8'h5D;
+260        1/1                  8'h93: sm4_sbox = 8'hA4;
+261        1/1                  8'h94: sm4_sbox = 8'h9B;
+262        1/1                  8'h95: sm4_sbox = 8'h34;
+263        1/1                  8'h96: sm4_sbox = 8'h1A;
+264        1/1                  8'h97: sm4_sbox = 8'h55;
+265        0/1     ==>          8'h98: sm4_sbox = 8'hAD;
+266        1/1                  8'h99: sm4_sbox = 8'h93;
+267        1/1                  8'h9A: sm4_sbox = 8'h32;
+268        1/1                  8'h9B: sm4_sbox = 8'h30;
+269        0/1     ==>          8'h9C: sm4_sbox = 8'hF5;
+270        0/1     ==>          8'h9D: sm4_sbox = 8'h8C;
+271        1/1                  8'h9E: sm4_sbox = 8'hB1;
+272        1/1                  8'h9F: sm4_sbox = 8'hE3;
+273        0/1     ==>          8'hA0: sm4_sbox = 8'h1D;
+274        1/1                  8'hA1: sm4_sbox = 8'hF6;
+275        0/1     ==>          8'hA2: sm4_sbox = 8'hE2;
+276        0/1     ==>          8'hA3: sm4_sbox = 8'h2E;
+277        1/1                  8'hA4: sm4_sbox = 8'h82;
+278        1/1                  8'hA5: sm4_sbox = 8'h66;
+279        0/1     ==>          8'hA6: sm4_sbox = 8'hCA;
+280        0/1     ==>          8'hA7: sm4_sbox = 8'h60;
+281        0/1     ==>          8'hA8: sm4_sbox = 8'hC0;
+282        1/1                  8'hA9: sm4_sbox = 8'h29;
+283        0/1     ==>          8'hAA: sm4_sbox = 8'h23;
+284        0/1     ==>          8'hAB: sm4_sbox = 8'hAB;
+285        1/1                  8'hAC: sm4_sbox = 8'h0D;
+286        0/1     ==>          8'hAD: sm4_sbox = 8'h53;
+287        1/1                  8'hAE: sm4_sbox = 8'h4E;
+288        1/1                  8'hAF: sm4_sbox = 8'h6F;
+289        1/1                  8'hB0: sm4_sbox = 8'hD5;
+290        0/1     ==>          8'hB1: sm4_sbox = 8'hDB;
+291        1/1                  8'hB2: sm4_sbox = 8'h37;
+292        1/1                  8'hB3: sm4_sbox = 8'h45;
+293        0/1     ==>          8'hB4: sm4_sbox = 8'hDE;
+294        0/1     ==>          8'hB5: sm4_sbox = 8'hFD;
+295        0/1     ==>          8'hB6: sm4_sbox = 8'h8E;
+296        1/1                  8'hB7: sm4_sbox = 8'h2F;
+297        1/1                  8'hB8: sm4_sbox = 8'h03;
+298        1/1                  8'hB9: sm4_sbox = 8'hFF;
+299        1/1                  8'hBA: sm4_sbox = 8'h6A;
+300        1/1                  8'hBB: sm4_sbox = 8'h72;
+301        1/1                  8'hBC: sm4_sbox = 8'h6D;
+302        1/1                  8'hBD: sm4_sbox = 8'h6C;
+303        1/1                  8'hBE: sm4_sbox = 8'h5B;
+304        1/1                  8'hBF: sm4_sbox = 8'h51;
+305        1/1                  8'hC0: sm4_sbox = 8'h8D;
+306        0/1     ==>          8'hC1: sm4_sbox = 8'h1B;
+307        1/1                  8'hC2: sm4_sbox = 8'hAF;
+308        0/1     ==>          8'hC3: sm4_sbox = 8'h92;
+309        1/1                  8'hC4: sm4_sbox = 8'hBB;
+310        0/1     ==>          8'hC5: sm4_sbox = 8'hDD;
+311        1/1                  8'hC6: sm4_sbox = 8'hBC;
+312        0/1     ==>          8'hC7: sm4_sbox = 8'h7F;
+313        1/1                  8'hC8: sm4_sbox = 8'h11;
+314        0/1     ==>          8'hC9: sm4_sbox = 8'hD9;
+315        1/1                  8'hCA: sm4_sbox = 8'h5C;
+316        1/1                  8'hCB: sm4_sbox = 8'h41;
+317        1/1                  8'hCC: sm4_sbox = 8'h1F;
+318        1/1                  8'hCD: sm4_sbox = 8'h10;
+319        0/1     ==>          8'hCE: sm4_sbox = 8'h5A;
+320        0/1     ==>          8'hCF: sm4_sbox = 8'hD8;
+321        1/1                  8'hD0: sm4_sbox = 8'h0A;
+322        1/1                  8'hD1: sm4_sbox = 8'hC1;
+323        1/1                  8'hD2: sm4_sbox = 8'h31;
+324        1/1                  8'hD3: sm4_sbox = 8'h88;
+325        0/1     ==>          8'hD4: sm4_sbox = 8'hA5;
+326        0/1     ==>          8'hD5: sm4_sbox = 8'hCD;
+327        1/1                  8'hD6: sm4_sbox = 8'h7B;
+328        1/1                  8'hD7: sm4_sbox = 8'hBD;
+329        0/1     ==>          8'hD8: sm4_sbox = 8'h2D;
+330        0/1     ==>          8'hD9: sm4_sbox = 8'h74;
+331        1/1                  8'hDA: sm4_sbox = 8'hD0;
+332        0/1     ==>          8'hDB: sm4_sbox = 8'h12;
+333        1/1                  8'hDC: sm4_sbox = 8'hB8;
+334        1/1                  8'hDD: sm4_sbox = 8'hE5;
+335        0/1     ==>          8'hDE: sm4_sbox = 8'hB4;
+336        1/1                  8'hDF: sm4_sbox = 8'hB0;
+337        0/1     ==>          8'hE0: sm4_sbox = 8'h89;
+338        1/1                  8'hE1: sm4_sbox = 8'h69;
+339        0/1     ==>          8'hE2: sm4_sbox = 8'h97;
+340        0/1     ==>          8'hE3: sm4_sbox = 8'h4A;
+341        1/1                  8'hE4: sm4_sbox = 8'h0C;
+342        1/1                  8'hE5: sm4_sbox = 8'h96;
+343        1/1                  8'hE6: sm4_sbox = 8'h77;
+344        0/1     ==>          8'hE7: sm4_sbox = 8'h7E;
+345        0/1     ==>          8'hE8: sm4_sbox = 8'h65;
+346        1/1                  8'hE9: sm4_sbox = 8'hB9;
+347        0/1     ==>          8'hEA: sm4_sbox = 8'hF1;
+348        1/1                  8'hEB: sm4_sbox = 8'h09;
+349        1/1                  8'hEC: sm4_sbox = 8'hC5;
+350        1/1                  8'hED: sm4_sbox = 8'h6E;
+351        1/1                  8'hEE: sm4_sbox = 8'hC6;
+352        0/1     ==>          8'hEF: sm4_sbox = 8'h84;
+353        0/1     ==>          8'hF0: sm4_sbox = 8'h18;
+354        1/1                  8'hF1: sm4_sbox = 8'hF0;
+355        1/1                  8'hF2: sm4_sbox = 8'h7D;
+356        0/1     ==>          8'hF3: sm4_sbox = 8'hEC;
+357        0/1     ==>          8'hF4: sm4_sbox = 8'h3A;
+358        0/1     ==>          8'hF5: sm4_sbox = 8'hDC;
+359        0/1     ==>          8'hF6: sm4_sbox = 8'h4D;
+360        1/1                  8'hF7: sm4_sbox = 8'h20;
+361        0/1     ==>          8'hF8: sm4_sbox = 8'h79;
+362        0/1     ==>          8'hF9: sm4_sbox = 8'hEE;
+363        1/1                  8'hFA: sm4_sbox = 8'h5F;
+364        1/1                  8'hFB: sm4_sbox = 8'h3E;
+365        0/1     ==>          8'hFC: sm4_sbox = 8'hD7;
+366        0/1     ==>          8'hFD: sm4_sbox = 8'hCB;
+367        0/1     ==>          8'hFE: sm4_sbox = 8'h39;
+368        1/1                  8'hFF: sm4_sbox = 8'h48;
+369        1/1                  default: sm4_sbox = 8'h00;
+370                             endcase
+371                         endfunction : sm4_sbox
+372                     
+373                         // L′ 线性变换（密钥扩展用，GB/T 32907-2016）：B ^ (B<<<13) ^ (B<<<23)
+374                         // （与轮函数 L 的 4 项旋转 (2,10,18,24) 区分；基准=GmSSL 3.2.0 src/sm4.c L32_ 宏）
+375                         function automatic logic [31:0] sm4_lmat_key(input logic [31:0] i_lmat_key_data);
+376        1/1                  sm4_lmat_key = i_lmat_key_data
+377                                          ^ (i_lmat_key_data << 13 | i_lmat_key_data >> 19)
+378                                          ^ (i_lmat_key_data << 23 | i_lmat_key_data >>  9);
+379                         endfunction : sm4_lmat_key
+380                     
+381                         // CK 常数（GB/T 32907-2016）：CK[i] 字节 c_{i,j} = (4*i+j)*7 mod 256，j=0..3 为
+382                         // 高位字节→低位字节；如 CK[0]=00070e15、CK[31]=646b7279（自审附录 A 核对）
+383                         function automatic logic [31:0] sm4_ck(input logic [5:0] i_ck_idx);
+384                             int w_ck_idx;
+385        1/1                  w_ck_idx = int'(i_ck_idx);
+386        1/1                  sm4_ck = { 8'(7 * ((4 * w_ck_idx) + 0)),
+387                                        8'(7 * ((4 * w_ck_idx) + 1)),
+388                                        8'(7 * ((4 * w_ck_idx) + 2)),
+389                                        8'(7 * ((4 * w_ck_idx) + 3)) };
+390                         endfunction : sm4_ck
+391                     
+392                         // =========================================================================
+393                         // 内部寄存器/线网（w_ 前缀〔规则 §3〕）
+394                         // =========================================================================
+395                         logic [1:0]              w_state;
+396                         logic [SID_W-1:0]        w_sid;          // 本次换钥目标流
+397                         logic [RK_W-1:0]         w_key_w0;       // K[i]   迭代寄存器
+398                         logic [RK_W-1:0]         w_key_w1;       // K[i+1]
+399                         logic [RK_W-1:0]         w_key_w2;       // K[i+2]
+400                         logic [RK_W-1:0]         w_key_w3;       // K[i+3]
+401                         logic [4:0]              w_exp_cnt;      // 迭代轮号 0..31（cnt 词根〔词典〕）
+402                     
+403                         // 轮密钥存储：双缓冲 bank × 流 × 轮〔微架构 §2 M2；②-6 在途包按旧钥〕。
+404                         // **真 BRAM 行为级推断**〔U-C，D-2026-12-07-1/7 严格执行〕：简单双口 RAM（口 A 写=
+405                         // 密钥扩展、口 B 读=装载通道），ram_style="block" 属性锁块 RAM 映射（属性非原语
+406                         // 〔②-13〕），写口/读口各独立 always_ff、无原语例化；地址 {bank, sid, rk_idx}
+407                         // （1+SID_W+5=8b，2×4×32=256 行 ×32b=8kb）；阵列内容不复位（复位后 o_rk_valid=0
+408                         // 无效〔微架构 异常路径〕）。
+409                         (* ram_style = "block" *) logic [RK_W-1:0] w_rk_ram [0:2*STREAM_NUM*RK_NUM-1];
+410                     
+411                         logic [STREAM_NUM-1:0]   w_bank_sel;              // 每流活跃 bank（0/1），直出 o_rk_bank_sel
+412                         logic [STREAM_NUM-1:0]   w_rk_valid_r;            // 每流 KEY_VALID
+413                     
+414                         // 密钥扩展写端口（微架构 §2 M2 I/O 行 w_rk_wdata/w_rk_waddr/w_rk_we 组织落实；
+415                         // 行宽取 RK_W=32b/行——M3 契约每流每轮 32b〔会签〕，见 R-M2-2 勘误口径）
+416                         logic [RK_W-1:0]         w_rk_wdata;
+417                         logic [4:0]              w_rk_waddr;
+418                         logic                    w_rk_we;
+419                         logic [SID_W-1:0]        w_rk_wsid;
+420                         logic                    w_rk_wbank;              // 非活跃 bank（预写侧）
+421                         logic [1+SID_W+5-1:0]    w_rk_wfull;              // BRAM 口 A 写地址 {bank,sid,addr}
+422                     
+423                         // 装载通道读端口（BRAM 口 B）+ 发射控制（valid/ready 源端模式〔T-L1/T-L7〕）
+424                         logic                    w_rk_ren;
+425                         logic [1+SID_W+5-1:0]    w_rk_raddr;              // {bank,sid,addr}
+426                         logic [RK_W-1:0]         w_rk_rdata;              // BRAM 读数据寄存（不复位=输出寄存推断）
+427                         logic [5:0]              w_ld_cnt;                // 读请求发射计数 0..RK_NUM
+428                         logic                    w_ld_valid_r;            // 读出寄存持有待发送字
+429                         logic                    w_ld_issue;              // 本拍发新读请求
+430                         logic                    w_ld_done;               // 批完成（计数到顶且无未发字）
+431                         logic [SID_W-1:0]        w_ld_sid_r;              // 与 rdata 对齐的自描述字段
+432                         logic                    w_ld_bank_r;
+433                         logic [4:0]              w_ld_addr_r;
+434                     
+435                         // 本轮轮密钥 RK[i] = K[i+4]（组合）
+436                         logic [RK_W-1:0]         w_key_x;                 // K[i+1]^K[i+2]^K[i+3]^CK[i]
+437                         logic [RK_W-1:0]         w_tau_out;               // τ(·)：4×S 盒
+438                         logic [RK_W-1:0]         w_rk_next;               // K[i] ^ L′(τ(·))
+439                     
+440                         // =========================================================================
+441                         // 组合逻辑：T′ 迭代步（4×S 盒 + L′〔微架构 §2 M2〕）
+442                         // =========================================================================
+443                         always_comb begin
+444        1/1                  w_key_x   = w_key_w1 ^ w_key_w2 ^ w_key_w3 ^ sm4_ck({1'b0, w_exp_cnt});
+445        1/1                  w_tau_out = { sm4_sbox(w_key_x[31:24]),
+446                                           sm4_sbox(w_key_x[23:16]),
+447                                           sm4_sbox(w_key_x[15: 8]),
+448                                           sm4_sbox(w_key_x[ 7: 0]) };
+449        1/1                  w_rk_next = w_key_w0 ^ sm4_lmat_key(w_tau_out);
+450                     
+451        1/1                  w_rk_wdata = w_rk_next;
+452        1/1                  w_rk_waddr = w_exp_cnt;
+453        1/1                  w_rk_we    = (w_state == ST_KEY_EXPAND);
+454        1/1                  w_rk_wsid  = w_sid;
+455        1/1                  w_rk_wbank = ~w_bank_sel[w_sid];
+456        1/1                  w_rk_wfull = {w_rk_wbank, w_rk_wsid, w_rk_waddr};
+457                     
+458                             // 装载发射（valid/ready 源端模式〔T-L1〕）：读出寄存空闲或本拍被接收才发新读请求
+459        1/1                  w_ld_issue = (w_state == ST_KEY_LOAD) && (w_ld_cnt != 6'(RK_NUM))
+460                                          && (!w_ld_valid_r || i_rk_load_ready);
+461        1/1                  w_rk_ren   = w_ld_issue;
+462        1/1                  w_rk_raddr = {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]};
+463                             // 批完成〔T-L2〕：32 字全部发完且无未接收字 → 方可进 COMMIT 翻转
+464        1/1                  w_ld_done  = (w_state == ST_KEY_LOAD) && (w_ld_cnt == 6'(RK_NUM))
+465                                          && (!w_ld_valid_r || i_rk_load_ready);
+466                         end
+467                     
+468                         // =========================================================================
+469                         // BRAM 口 A 写（密钥扩展）：行为级推断、无复位（BRAM 写口，内容由装载流程重建）
+470                         // =========================================================================
+471                         always_ff @(posedge clk_data) begin
+472        1/1                  if (w_rk_we) begin
+473        1/1                      w_rk_ram[w_rk_wfull] <= w_rk_wdata;
+474                             end
+                        MISSING_ELSE
+475                         end
+476                     
+477                         // =========================================================================
+478                         // BRAM 口 B 读（装载通道）：读使能 + 读数据寄存（不复位=BRAM 输出寄存推断）
+479                         // =========================================================================
+480                         always_ff @(posedge clk_data) begin
+481        1/1                  if (w_rk_ren) begin
+482        1/1                      w_rk_rdata <= w_rk_ram[w_rk_raddr];
+483                             end
+                        MISSING_ELSE
+484                         end
+485                     
+486                         // =========================================================================
+487                         // 装载通道发射寄存（与 w_rk_rdata 对齐；w_ld_valid_r 复位 0）
+488                         // =========================================================================
+489                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+490        1/1                  if (!rst_data_n) begin
+491        1/1                      w_ld_cnt     <= '0;
+492        1/1                      w_ld_valid_r <= 1'b0;
+493        1/1                      w_ld_sid_r   <= '0;
+494        1/1                      w_ld_bank_r  <= 1'b0;
+495        1/1                      w_ld_addr_r  <= '0;
+496                             end
+497        1/1                  else if (w_state == ST_KEY_IDLE) begin
+498        1/1                      w_ld_cnt     <= '0;      // 每换钥批清零（IDLE 期间保持 0，单一驱动〔规则 §4.7〕）
+499        1/1                      w_ld_valid_r <= 1'b0;
+500                             end
+501        1/1                  else if (w_ld_issue) begin
+502        1/1                      w_ld_cnt     <= w_ld_cnt + 6'd1;
+503        1/1                      w_ld_valid_r <= 1'b1;
+504        1/1                      w_ld_sid_r   <= w_sid;
+505        1/1                      w_ld_bank_r  <= ~w_bank_sel[w_sid];
+506        1/1                      w_ld_addr_r  <= w_ld_cnt[4:0];
+507                             end
+508        1/1                  else if (i_rk_load_ready) begin
+509        1/1                      w_ld_valid_r <= 1'b0;
+510                             end
+                        MISSING_ELSE
+511                         end
+512                     
+513                         // =========================================================================
+514                         // 时序逻辑：状态机 + 迭代寄存（异步低有效复位〔答 3.4〕；RAM 写口独立，见上）
+515                         // =========================================================================
+516                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+517        1/1                  if (!rst_data_n) begin
+518        1/1                      w_state      <= ST_KEY_IDLE;
+519        1/1                      w_sid        <= '0;
+520        1/1                      w_key_w0     <= '0;
+521        1/1                      w_key_w1     <= '0;
+522        1/1                      w_key_w2     <= '0;
+523        1/1                      w_key_w3     <= '0;
+524        1/1                      w_exp_cnt    <= '0;
+525        1/1                      w_rk_valid_r <= '0;
+526        1/1                      o_key_ack    <= 1'b0;
+527        1/1                      o_h_we       <= 1'b0;
+528        1/1                      o_h_wdata    <= '0;
+529        1/1                      w_bank_sel   <= '0;
+530                             end
+531                             else begin
+532        1/1                      o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+533                     
+534        1/1                      case (w_state)
+535                                     // ---------------------------------------------------------
+536                                     ST_KEY_IDLE: begin
+537                                         // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+538        1/1                              if (i_key_wr) begin
+539        1/1                                  w_key_w0  <= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+540        1/1                                  w_key_w1  <= i_key_data[ 95:64] ^ FK1;
+541        1/1                                  w_key_w2  <= i_key_data[ 63:32] ^ FK2;
+542        1/1                                  w_key_w3  <= i_key_data[ 31: 0] ^ FK3;
+543        1/1                                  w_sid     <= i_key_sid;
+544        1/1                                  w_exp_cnt <= '0;
+545        1/1                                  o_key_ack <= 1'b1;
+546        1/1                                  w_state   <= ST_KEY_EXPAND;
+547                                         end
+                        MISSING_ELSE
+548                                     end
+549                     
+550                                     // ---------------------------------------------------------
+551                                     ST_KEY_EXPAND: begin
+552                                         // 迭代步：RK[i] 经 BRAM 口 A 写非活跃 bank（独立 RAM 写块，见上），
+553                                         // K 寄存器推进（换钥时重算〔微架构〕）
+554        1/1                              w_key_w0 <= w_key_w1;
+555        1/1                              w_key_w1 <= w_key_w2;
+556        1/1                              w_key_w2 <= w_key_w3;
+557        1/1                              w_key_w3 <= w_rk_next;
+558        1/1                              if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+559        1/1                                  w_state <= ST_KEY_LOAD;
+560                                         end
+561                                         else begin
+562        1/1                                  w_exp_cnt <= w_exp_cnt + 5'd1;
+563                                         end
+564                                     end
+565                     
+566                                     // ---------------------------------------------------------
+567                                     ST_KEY_LOAD: begin
+568                                         // 轮密钥批量装载〔D-2026-12-07-7〕：BRAM 非活跃 bank → M3 读出缓存
+569                                         // （字自描述 + valid/ready 握手，支持分批〔T-L1〕）；
+570                                         // 32 字全部握手完成才进 COMMIT〔T-L2〕→ 翻转前 M3 预装载 bank 必然完整
+571        1/1                              if (w_ld_done) begin
+572        1/1                                  w_state <= ST_KEY_COMMIT;
+573                                         end
+                        MISSING_ELSE
+574                                     end
+575                     
+576                                     // ---------------------------------------------------------
+577                                     ST_KEY_COMMIT: begin
+578                                         // 包边界生效〔②-6 答〕：仅在该流无在途包的拍翻转 bank_sel；
+579                                         // 在途包继续读旧 bank（旧钥）完成，新包自下一拍起读新 bank
+580        1/1                              if (i_ctx_idle[w_sid]) begin
+581        1/1                                  w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
+582        1/1                                  w_rk_valid_r[w_sid] <= 1'b1;
+583        1/1                                  w_state            <= ST_KEY_IDLE;
+584                                         end
+                        MISSING_ELSE
+585                                     end
+586                     
+587                                     // ---------------------------------------------------------
+588                                     default: begin
+589        0/1     ==>                      w_state <= ST_KEY_IDLE;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.sm4_key_exp 
+
+               Total   Covered  Percent
+Conditions         28       28   100.00
+Logical            28       28   100.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       453
+ EXPRESSION (w_state == ST_KEY_EXPAND)
+            -------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       459
+ EXPRESSION ((w_state == ST_KEY_LOAD) && (w_ld_cnt != 6'(RK_NUM)) && (((!w_ld_valid_r)) || i_rk_load_ready))
+             ------------1-----------    ------------2-----------    -------------------3------------------
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Covered
+ 1   1   1  Covered
+
+ LINE       459
+ SUB-EXPRESSION (w_state == ST_KEY_LOAD)
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       459
+ SUB-EXPRESSION (w_ld_cnt != 6'(RK_NUM))
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       459
+ SUB-EXPRESSION (((!w_ld_valid_r)) || i_rk_load_ready)
+                 --------1--------    -------2-------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       464
+ EXPRESSION ((w_state == ST_KEY_LOAD) && (w_ld_cnt == 6'(RK_NUM)) && (((!w_ld_valid_r)) || i_rk_load_ready))
+             ------------1-----------    ------------2-----------    -------------------3------------------
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Covered
+ 1   1   1  Covered
+
+ LINE       464
+ SUB-EXPRESSION (w_state == ST_KEY_LOAD)
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       464
+ SUB-EXPRESSION (w_ld_cnt == 6'(RK_NUM))
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       464
+ SUB-EXPRESSION (((!w_ld_valid_r)) || i_rk_load_ready)
+                 --------1--------    -------2-------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       497
+ EXPRESSION (w_state == ST_KEY_IDLE)
+            ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       558
+ EXPRESSION (w_exp_cnt == 5'((RK_NUM - 1)))
+            ---------------1---------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.sm4_key_exp 
+                Total Covered Percent 
+Totals          45    36      80.00   
+Total Bits      1330  923     69.40   
+Total Bits 0->1 665   485     72.93   
+Total Bits 1->0 665   438     65.86   
+
+                              
+Ports          17  10  58.82  
+Port Bits      634 234 36.91  
+Port Bits 0->1 317 137 43.22  
+Port Bits 1->0 317 97  30.60  
+
+                                
+Signals          28  26  92.86  
+Signal Bits      696 689 98.99  
+Signal Bits 0->1 348 348 100.00 
+Signal Bits 1->0 348 341 97.99  
+
+Port Details
+                     Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_data             Yes    Yes         Yes         INPUT     
+rst_data_n           No     No          Yes         INPUT     
+i_key_sid[1:0]       Yes    Yes         Yes         INPUT     
+i_key_data[3:0]      No     No          Yes         INPUT     
+i_key_data[4]        Yes    Yes         Yes         INPUT     
+i_key_data[8:5]      No     No          No          INPUT     
+i_key_data[11:9]     No     No          Yes         INPUT     
+i_key_data[13:12]    Yes    Yes         Yes         INPUT     
+i_key_data[15:14]    No     No          No          INPUT     
+i_key_data[16]       No     No          Yes         INPUT     
+i_key_data[17]       No     No          No          INPUT     
+i_key_data[19:18]    No     No          Yes         INPUT     
+i_key_data[20]       Yes    Yes         Yes         INPUT     
+i_key_data[21]       No     No          No          INPUT     
+i_key_data[22]       Yes    Yes         Yes         INPUT     
+i_key_data[24:23]    No     No          No          INPUT     
+i_key_data[25]       Yes    Yes         Yes         INPUT     
+i_key_data[27:26]    No     No          Yes         INPUT     
+i_key_data[30:28]    Yes    Yes         Yes         INPUT     
+i_key_data[31]       No     No          No          INPUT     
+i_key_data[33:32]    No     No          Yes         INPUT     
+i_key_data[34]       No     No          No          INPUT     
+i_key_data[35]       No     No          Yes         INPUT     
+i_key_data[36]       Yes    Yes         Yes         INPUT     
+i_key_data[38:37]    No     No          No          INPUT     
+i_key_data[39]       Yes    Yes         Yes         INPUT     
+i_key_data[40]       No     No          No          INPUT     
+i_key_data[41]       No     No          Yes         INPUT     
+i_key_data[42]       No     No          No          INPUT     
+i_key_data[43]       No     No          Yes         INPUT     
+i_key_data[45:44]    Yes    Yes         Yes         INPUT     
+i_key_data[46]       No     No          No          INPUT     
+i_key_data[47]       Yes    Yes         Yes         INPUT     
+i_key_data[48]       No     No          Yes         INPUT     
+i_key_data[49]       No     No          No          INPUT     
+i_key_data[50]       Yes    Yes         Yes         INPUT     
+i_key_data[51]       No     No          Yes         INPUT     
+i_key_data[52]       Yes    Yes         Yes         INPUT     
+i_key_data[53]       No     No          No          INPUT     
+i_key_data[55:54]    Yes    Yes         Yes         INPUT     
+i_key_data[56]       No     No          No          INPUT     
+i_key_data[58:57]    Yes    Yes         Yes         INPUT     
+i_key_data[59]       No     No          Yes         INPUT     
+i_key_data[63:60]    Yes    Yes         Yes         INPUT     
+i_key_data[66:64]    No     No          Yes         INPUT     
+i_key_data[67]       Yes    Yes         Yes         INPUT     
+i_key_data[68]       No     No          No          INPUT     
+i_key_data[72:69]    Yes    Yes         Yes         INPUT     
+i_key_data[74:73]    No     No          Yes         INPUT     
+i_key_data[75]       Yes    Yes         Yes         INPUT     
+i_key_data[77:76]    No     No          No          INPUT     
+i_key_data[79:78]    Yes    Yes         Yes         INPUT     
+i_key_data[80]       No     No          Yes         INPUT     
+i_key_data[81]       Yes    Yes         Yes         INPUT     
+i_key_data[82]       No     No          Yes         INPUT     
+i_key_data[83]       Yes    Yes         Yes         INPUT     
+i_key_data[84]       No     No          No          INPUT     
+i_key_data[85]       Yes    Yes         Yes         INPUT     
+i_key_data[86]       No     No          No          INPUT     
+i_key_data[88:87]    Yes    Yes         Yes         INPUT     
+i_key_data[89]       No     No          No          INPUT     
+i_key_data[90]       No     No          Yes         INPUT     
+i_key_data[91]       Yes    Yes         Yes         INPUT     
+i_key_data[94:92]    No     No          No          INPUT     
+i_key_data[95]       Yes    Yes         Yes         INPUT     
+i_key_data[97:96]    No     No          Yes         INPUT     
+i_key_data[98]       Yes    Yes         Yes         INPUT     
+i_key_data[100:99]   No     No          No          INPUT     
+i_key_data[102:101]  Yes    Yes         Yes         INPUT     
+i_key_data[103]      No     No          No          INPUT     
+i_key_data[104]      Yes    Yes         Yes         INPUT     
+i_key_data[105]      No     No          Yes         INPUT     
+i_key_data[106]      Yes    Yes         Yes         INPUT     
+i_key_data[109:107]  No     No          No          INPUT     
+i_key_data[110]      Yes    Yes         Yes         INPUT     
+i_key_data[111]      No     No          No          INPUT     
+i_key_data[112]      No     No          Yes         INPUT     
+i_key_data[113]      Yes    Yes         Yes         INPUT     
+i_key_data[116:114]  No     No          No          INPUT     
+i_key_data[117]      Yes    Yes         Yes         INPUT     
+i_key_data[119:118]  No     No          No          INPUT     
+i_key_data[120]      Yes    Yes         Yes         INPUT     
+i_key_data[127:121]  No     No          No          INPUT     
+i_key_wr             Yes    Yes         Yes         INPUT     
+o_key_ack            Yes    Yes         Yes         OUTPUT    
+i_ctx_idle[0]        No     No          No          INPUT     
+i_ctx_idle[1]        Yes    Yes         Yes         INPUT     
+i_ctx_idle[3:2]      No     No          No          INPUT     
+o_rk_load_valid      Yes    Yes         Yes         OUTPUT    
+o_rk_load_sid[1:0]   Yes    Yes         Yes         OUTPUT    
+o_rk_load_bank       Yes    Yes         Yes         OUTPUT    
+o_rk_load_addr[4:0]  Yes    Yes         Yes         OUTPUT    
+o_rk_load_data[31:0] Yes    Yes         Yes         OUTPUT    
+i_rk_load_ready      Yes    Yes         Yes         INPUT     
+o_rk_bank_sel[0]     No     No          Yes         OUTPUT    
+o_rk_bank_sel[1]     Yes    Yes         Yes         OUTPUT    
+o_rk_bank_sel[3:2]   No     No          Yes         OUTPUT    
+o_rk_valid[3:0]      No     No          Yes         OUTPUT    
+o_h_we               No     No          No          OUTPUT    
+o_h_wdata[127:0]     No     No          No          OUTPUT    
+
+Signal Details
+                  Toggle Toggle 1->0 Toggle 0->1 
+w_state[1:0]      Yes    Yes         Yes         
+w_sid[1:0]        Yes    Yes         Yes         
+w_key_w0[31:0]    Yes    Yes         Yes         
+w_key_w1[31:0]    Yes    Yes         Yes         
+w_key_w2[31:0]    Yes    Yes         Yes         
+w_key_w3[31:0]    Yes    Yes         Yes         
+w_exp_cnt[4:0]    Yes    Yes         Yes         
+w_bank_sel[0]     No     No          Yes         
+w_bank_sel[1]     Yes    Yes         Yes         
+w_bank_sel[3:2]   No     No          Yes         
+w_rk_valid_r[3:0] No     No          Yes         
+w_rk_wdata[31:0]  Yes    Yes         Yes         
+w_rk_waddr[4:0]   Yes    Yes         Yes         
+w_rk_we           Yes    Yes         Yes         
+w_rk_wsid[1:0]    Yes    Yes         Yes         
+w_rk_wbank        Yes    Yes         Yes         
+w_rk_wfull[7:0]   Yes    Yes         Yes         
+w_rk_ren          Yes    Yes         Yes         
+w_rk_raddr[7:0]   Yes    Yes         Yes         
+w_rk_rdata[31:0]  Yes    Yes         Yes         
+w_ld_cnt[5:0]     Yes    Yes         Yes         
+w_ld_valid_r      Yes    Yes         Yes         
+w_ld_issue        Yes    Yes         Yes         
+w_ld_done         Yes    Yes         Yes         
+w_ld_sid_r[1:0]   Yes    Yes         Yes         
+w_ld_bank_r       Yes    Yes         Yes         
+w_ld_addr_r[4:0]  Yes    Yes         Yes         
+w_key_x[31:0]     Yes    Yes         Yes         
+w_tau_out[31:0]   Yes    Yes         Yes         
+w_rk_next[31:0]   Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.sm4_key_exp 
+Summary for FSM :: w_state
+            Total Covered Percent                         
+States      4     4       100.00  (Not included in score) 
+Transitions 6     4       66.67                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state
+-------------------------------------------------------------------------------
+states        Line No. Covered 
+ST_KEY_COMMIT 572      Covered 
+ST_KEY_EXPAND 546      Covered 
+ST_KEY_IDLE   518      Covered 
+ST_KEY_LOAD   559      Covered 
+
+transitions                Line No. Covered     
+ST_KEY_COMMIT->ST_KEY_IDLE 518      Covered     
+ST_KEY_EXPAND->ST_KEY_IDLE 518      Not Covered 
+ST_KEY_EXPAND->ST_KEY_LOAD 559      Covered     
+ST_KEY_IDLE->ST_KEY_EXPAND 546      Covered     
+ST_KEY_LOAD->ST_KEY_COMMIT 572      Covered     
+ST_KEY_LOAD->ST_KEY_IDLE   518      Not Covered 
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.sm4_key_exp 
+         Line No. Total Covered Percent 
+Branches          276   180     65.22   
+IF       472      2     2       100.00  
+IF       481      2     2       100.00  
+IF       490      5     5       100.00  
+IF       517      10    9       90.00   
+CASE     112      257   162     63.04   
+
+
+472                if (w_rk_we) begin
+                   -1-  
+473                    w_rk_ram[w_rk_wfull] <= w_rk_wdata;
+                       ==>
+474                end
+                   MISSING_ELSE
+                   ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+481                if (w_rk_ren) begin
+                   -1-  
+482                    w_rk_rdata <= w_rk_ram[w_rk_raddr];
+                       ==>
+483                end
+                   MISSING_ELSE
+                   ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+490                if (!rst_data_n) begin
+                   -1-  
+491                    w_ld_cnt     <= '0;
+                       ==>
+492                    w_ld_valid_r <= 1'b0;
+493                    w_ld_sid_r   <= '0;
+494                    w_ld_bank_r  <= 1'b0;
+495                    w_ld_addr_r  <= '0;
+496                end
+497                else if (w_state == ST_KEY_IDLE) begin
+                        -2-  
+498                    w_ld_cnt     <= '0;      // 每换钥批清零（IDLE 期间保持 0，单一驱动〔规则 §4.7〕）
+                       ==>
+499                    w_ld_valid_r <= 1'b0;
+500                end
+501                else if (w_ld_issue) begin
+                        -3-  
+502                    w_ld_cnt     <= w_ld_cnt + 6'd1;
+                       ==>
+503                    w_ld_valid_r <= 1'b1;
+504                    w_ld_sid_r   <= w_sid;
+505                    w_ld_bank_r  <= ~w_bank_sel[w_sid];
+506                    w_ld_addr_r  <= w_ld_cnt[4:0];
+507                end
+508                else if (i_rk_load_ready) begin
+                        -4-  
+509                    w_ld_valid_r <= 1'b0;
+                       ==>
+510                end
+                   MISSING_ELSE
+                   ==>
+
+Branches:
+
+-1- -2- -3- -4- Status  
+1   -   -   -   Covered 
+0   1   -   -   Covered 
+0   0   1   -   Covered 
+0   0   0   1   Covered 
+0   0   0   0   Covered 
+
+
+517                if (!rst_data_n) begin
+                   -1-  
+518                    w_state      <= ST_KEY_IDLE;
+                       ==>
+519                    w_sid        <= '0;
+520                    w_key_w0     <= '0;
+521                    w_key_w1     <= '0;
+522                    w_key_w2     <= '0;
+523                    w_key_w3     <= '0;
+524                    w_exp_cnt    <= '0;
+525                    w_rk_valid_r <= '0;
+526                    o_key_ack    <= 1'b0;
+527                    o_h_we       <= 1'b0;
+528                    o_h_wdata    <= '0;
+529                    w_bank_sel   <= '0;
+530                end
+531                else begin
+532                    o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+533        
+534                    case (w_state)
+                       -2-  
+535                        // ---------------------------------------------------------
+536                        ST_KEY_IDLE: begin
+537                            // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+538                            if (i_key_wr) begin
+                               -3-  
+539                                w_key_w0  <= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+                                   ==>
+540                                w_key_w1  <= i_key_data[ 95:64] ^ FK1;
+541                                w_key_w2  <= i_key_data[ 63:32] ^ FK2;
+542                                w_key_w3  <= i_key_data[ 31: 0] ^ FK3;
+543                                w_sid     <= i_key_sid;
+544                                w_exp_cnt <= '0;
+545                                o_key_ack <= 1'b1;
+546                                w_state   <= ST_KEY_EXPAND;
+547                            end
+                               MISSING_ELSE
+                               ==>
+548                        end
+549        
+550                        // ---------------------------------------------------------
+551                        ST_KEY_EXPAND: begin
+552                            // 迭代步：RK[i] 经 BRAM 口 A 写非活跃 bank（独立 RAM 写块，见上），
+553                            // K 寄存器推进（换钥时重算〔微架构〕）
+554                            w_key_w0 <= w_key_w1;
+555                            w_key_w1 <= w_key_w2;
+556                            w_key_w2 <= w_key_w3;
+557                            w_key_w3 <= w_rk_next;
+558                            if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+                               -4-  
+559                                w_state <= ST_KEY_LOAD;
+                                   ==>
+560                            end
+561                            else begin
+562                                w_exp_cnt <= w_exp_cnt + 5'd1;
+                                   ==>
+563                            end
+564                        end
+565        
+566                        // ---------------------------------------------------------
+567                        ST_KEY_LOAD: begin
+568                            // 轮密钥批量装载〔D-2026-12-07-7〕：BRAM 非活跃 bank → M3 读出缓存
+569                            // （字自描述 + valid/ready 握手，支持分批〔T-L1〕）；
+570                            // 32 字全部握手完成才进 COMMIT〔T-L2〕→ 翻转前 M3 预装载 bank 必然完整
+571                            if (w_ld_done) begin
+                               -5-  
+572                                w_state <= ST_KEY_COMMIT;
+                                   ==>
+573                            end
+                               MISSING_ELSE
+                               ==>
+574                        end
+575        
+576                        // ---------------------------------------------------------
+577                        ST_KEY_COMMIT: begin
+578                            // 包边界生效〔②-6 答〕：仅在该流无在途包的拍翻转 bank_sel；
+579                            // 在途包继续读旧 bank（旧钥）完成，新包自下一拍起读新 bank
+580                            if (i_ctx_idle[w_sid]) begin
+                               -6-  
+581                                w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
+                                   ==>
+582                                w_rk_valid_r[w_sid] <= 1'b1;
+583                                w_state            <= ST_KEY_IDLE;
+584                            end
+                               MISSING_ELSE
+                               ==>
+585                        end
+586        
+587                        // ---------------------------------------------------------
+588                        default: begin
+589                            w_state <= ST_KEY_IDLE;
+                               ==>
+
+Branches:
+
+-1- -2-            -3- -4- -5- -6- Status      
+1   -              -   -   -   -   Covered     
+0   ST_KEY_IDLE    1   -   -   -   Covered     
+0   ST_KEY_IDLE    0   -   -   -   Covered     
+0   ST_KEY_EXPAND  -   1   -   -   Covered     
+0   ST_KEY_EXPAND  -   0   -   -   Covered     
+0   ST_KEY_LOAD    -   -   1   -   Covered     
+0   ST_KEY_LOAD    -   -   0   -   Covered     
+0   ST_KEY_COMMIT  -   -   -   1   Covered     
+0   ST_KEY_COMMIT  -   -   -   0   Covered     
+0   default        -   -   -   -   Not Covered 
+
+
+112                case (i_sbox_data)
+                   -1-  
+113                8'h00: sm4_sbox = 8'hD6;
+                   ==>
+114                8'h01: sm4_sbox = 8'h90;
+                   ==>
+115                8'h02: sm4_sbox = 8'hE9;
+                   ==>
+116                8'h03: sm4_sbox = 8'hFE;
+                   ==>
+117                8'h04: sm4_sbox = 8'hCC;
+                   ==>
+118                8'h05: sm4_sbox = 8'hE1;
+                   ==>
+119                8'h06: sm4_sbox = 8'h3D;
+                   ==>
+120                8'h07: sm4_sbox = 8'hB7;
+                   ==>
+121                8'h08: sm4_sbox = 8'h16;
+                   ==>
+122                8'h09: sm4_sbox = 8'hB6;
+                   ==>
+123                8'h0A: sm4_sbox = 8'h14;
+                   ==>
+124                8'h0B: sm4_sbox = 8'hC2;
+                   ==>
+125                8'h0C: sm4_sbox = 8'h28;
+                   ==>
+126                8'h0D: sm4_sbox = 8'hFB;
+                   ==>
+127                8'h0E: sm4_sbox = 8'h2C;
+                   ==>
+128                8'h0F: sm4_sbox = 8'h05;
+                   ==>
+129                8'h10: sm4_sbox = 8'h2B;
+                   ==>
+130                8'h11: sm4_sbox = 8'h67;
+                   ==>
+131                8'h12: sm4_sbox = 8'h9A;
+                   ==>
+132                8'h13: sm4_sbox = 8'h76;
+                   ==>
+133                8'h14: sm4_sbox = 8'h2A;
+                   ==>
+134                8'h15: sm4_sbox = 8'hBE;
+                   ==>
+135                8'h16: sm4_sbox = 8'h04;
+                   ==>
+136                8'h17: sm4_sbox = 8'hC3;
+                   ==>
+137                8'h18: sm4_sbox = 8'hAA;
+                   ==>
+138                8'h19: sm4_sbox = 8'h44;
+                   ==>
+139                8'h1A: sm4_sbox = 8'h13;
+                   ==>
+140                8'h1B: sm4_sbox = 8'h26;
+                   ==>
+141                8'h1C: sm4_sbox = 8'h49;
+                   ==>
+142                8'h1D: sm4_sbox = 8'h86;
+                   ==>
+143                8'h1E: sm4_sbox = 8'h06;
+                   ==>
+144                8'h1F: sm4_sbox = 8'h99;
+                   ==>
+145                8'h20: sm4_sbox = 8'h9C;
+                   ==>
+146                8'h21: sm4_sbox = 8'h42;
+                   ==>
+147                8'h22: sm4_sbox = 8'h50;
+                   ==>
+148                8'h23: sm4_sbox = 8'hF4;
+                   ==>
+149                8'h24: sm4_sbox = 8'h91;
+                   ==>
+150                8'h25: sm4_sbox = 8'hEF;
+                   ==>
+151                8'h26: sm4_sbox = 8'h98;
+                   ==>
+152                8'h27: sm4_sbox = 8'h7A;
+                   ==>
+153                8'h28: sm4_sbox = 8'h33;
+                   ==>
+154                8'h29: sm4_sbox = 8'h54;
+                   ==>
+155                8'h2A: sm4_sbox = 8'h0B;
+                   ==>
+156                8'h2B: sm4_sbox = 8'h43;
+                   ==>
+157                8'h2C: sm4_sbox = 8'hED;
+                   ==>
+158                8'h2D: sm4_sbox = 8'hCF;
+                   ==>
+159                8'h2E: sm4_sbox = 8'hAC;
+                   ==>
+160                8'h2F: sm4_sbox = 8'h62;
+                   ==>
+161                8'h30: sm4_sbox = 8'hE4;
+                   ==>
+162                8'h31: sm4_sbox = 8'hB3;
+                   ==>
+163                8'h32: sm4_sbox = 8'h1C;
+                   ==>
+164                8'h33: sm4_sbox = 8'hA9;
+                   ==>
+165                8'h34: sm4_sbox = 8'hC9;
+                   ==>
+166                8'h35: sm4_sbox = 8'h08;
+                   ==>
+167                8'h36: sm4_sbox = 8'hE8;
+                   ==>
+168                8'h37: sm4_sbox = 8'h95;
+                   ==>
+169                8'h38: sm4_sbox = 8'h80;
+                   ==>
+170                8'h39: sm4_sbox = 8'hDF;
+                   ==>
+171                8'h3A: sm4_sbox = 8'h94;
+                   ==>
+172                8'h3B: sm4_sbox = 8'hFA;
+                   ==>
+173                8'h3C: sm4_sbox = 8'h75;
+                   ==>
+174                8'h3D: sm4_sbox = 8'h8F;
+                   ==>
+175                8'h3E: sm4_sbox = 8'h3F;
+                   ==>
+176                8'h3F: sm4_sbox = 8'hA6;
+                   ==>
+177                8'h40: sm4_sbox = 8'h47;
+                   ==>
+178                8'h41: sm4_sbox = 8'h07;
+                   ==>
+179                8'h42: sm4_sbox = 8'hA7;
+                   ==>
+180                8'h43: sm4_sbox = 8'hFC;
+                   ==>
+181                8'h44: sm4_sbox = 8'hF3;
+                   ==>
+182                8'h45: sm4_sbox = 8'h73;
+                   ==>
+183                8'h46: sm4_sbox = 8'h17;
+                   ==>
+184                8'h47: sm4_sbox = 8'hBA;
+                   ==>
+185                8'h48: sm4_sbox = 8'h83;
+                   ==>
+186                8'h49: sm4_sbox = 8'h59;
+                   ==>
+187                8'h4A: sm4_sbox = 8'h3C;
+                   ==>
+188                8'h4B: sm4_sbox = 8'h19;
+                   ==>
+189                8'h4C: sm4_sbox = 8'hE6;
+                   ==>
+190                8'h4D: sm4_sbox = 8'h85;
+                   ==>
+191                8'h4E: sm4_sbox = 8'h4F;
+                   ==>
+192                8'h4F: sm4_sbox = 8'hA8;
+                   ==>
+193                8'h50: sm4_sbox = 8'h68;
+                   ==>
+194                8'h51: sm4_sbox = 8'h6B;
+                   ==>
+195                8'h52: sm4_sbox = 8'h81;
+                   ==>
+196                8'h53: sm4_sbox = 8'hB2;
+                   ==>
+197                8'h54: sm4_sbox = 8'h71;
+                   ==>
+198                8'h55: sm4_sbox = 8'h64;
+                   ==>
+199                8'h56: sm4_sbox = 8'hDA;
+                   ==>
+200                8'h57: sm4_sbox = 8'h8B;
+                   ==>
+201                8'h58: sm4_sbox = 8'hF8;
+                   ==>
+202                8'h59: sm4_sbox = 8'hEB;
+                   ==>
+203                8'h5A: sm4_sbox = 8'h0F;
+                   ==>
+204                8'h5B: sm4_sbox = 8'h4B;
+                   ==>
+205                8'h5C: sm4_sbox = 8'h70;
+                   ==>
+206                8'h5D: sm4_sbox = 8'h56;
+                   ==>
+207                8'h5E: sm4_sbox = 8'h9D;
+                   ==>
+208                8'h5F: sm4_sbox = 8'h35;
+                   ==>
+209                8'h60: sm4_sbox = 8'h1E;
+                   ==>
+210                8'h61: sm4_sbox = 8'h24;
+                   ==>
+211                8'h62: sm4_sbox = 8'h0E;
+                   ==>
+212                8'h63: sm4_sbox = 8'h5E;
+                   ==>
+213                8'h64: sm4_sbox = 8'h63;
+                   ==>
+214                8'h65: sm4_sbox = 8'h58;
+                   ==>
+215                8'h66: sm4_sbox = 8'hD1;
+                   ==>
+216                8'h67: sm4_sbox = 8'hA2;
+                   ==>
+217                8'h68: sm4_sbox = 8'h25;
+                   ==>
+218                8'h69: sm4_sbox = 8'h22;
+                   ==>
+219                8'h6A: sm4_sbox = 8'h7C;
+                   ==>
+220                8'h6B: sm4_sbox = 8'h3B;
+                   ==>
+221                8'h6C: sm4_sbox = 8'h01;
+                   ==>
+222                8'h6D: sm4_sbox = 8'h21;
+                   ==>
+223                8'h6E: sm4_sbox = 8'h78;
+                   ==>
+224                8'h6F: sm4_sbox = 8'h87;
+                   ==>
+225                8'h70: sm4_sbox = 8'hD4;
+                   ==>
+226                8'h71: sm4_sbox = 8'h00;
+                   ==>
+227                8'h72: sm4_sbox = 8'h46;
+                   ==>
+228                8'h73: sm4_sbox = 8'h57;
+                   ==>
+229                8'h74: sm4_sbox = 8'h9F;
+                   ==>
+230                8'h75: sm4_sbox = 8'hD3;
+                   ==>
+231                8'h76: sm4_sbox = 8'h27;
+                   ==>
+232                8'h77: sm4_sbox = 8'h52;
+                   ==>
+233                8'h78: sm4_sbox = 8'h4C;
+                   ==>
+234                8'h79: sm4_sbox = 8'h36;
+                   ==>
+235                8'h7A: sm4_sbox = 8'h02;
+                   ==>
+236                8'h7B: sm4_sbox = 8'hE7;
+                   ==>
+237                8'h7C: sm4_sbox = 8'hA0;
+                   ==>
+238                8'h7D: sm4_sbox = 8'hC4;
+                   ==>
+239                8'h7E: sm4_sbox = 8'hC8;
+                   ==>
+240                8'h7F: sm4_sbox = 8'h9E;
+                   ==>
+241                8'h80: sm4_sbox = 8'hEA;
+                   ==>
+242                8'h81: sm4_sbox = 8'hBF;
+                   ==>
+243                8'h82: sm4_sbox = 8'h8A;
+                   ==>
+244                8'h83: sm4_sbox = 8'hD2;
+                   ==>
+245                8'h84: sm4_sbox = 8'h40;
+                   ==>
+246                8'h85: sm4_sbox = 8'hC7;
+                   ==>
+247                8'h86: sm4_sbox = 8'h38;
+                   ==>
+248                8'h87: sm4_sbox = 8'hB5;
+                   ==>
+249                8'h88: sm4_sbox = 8'hA3;
+                   ==>
+250                8'h89: sm4_sbox = 8'hF7;
+                   ==>
+251                8'h8A: sm4_sbox = 8'hF2;
+                   ==>
+252                8'h8B: sm4_sbox = 8'hCE;
+                   ==>
+253                8'h8C: sm4_sbox = 8'hF9;
+                   ==>
+254                8'h8D: sm4_sbox = 8'h61;
+                   ==>
+255                8'h8E: sm4_sbox = 8'h15;
+                   ==>
+256                8'h8F: sm4_sbox = 8'hA1;
+                   ==>
+257                8'h90: sm4_sbox = 8'hE0;
+                   ==>
+258                8'h91: sm4_sbox = 8'hAE;
+                   ==>
+259                8'h92: sm4_sbox = 8'h5D;
+                   ==>
+260                8'h93: sm4_sbox = 8'hA4;
+                   ==>
+261                8'h94: sm4_sbox = 8'h9B;
+                   ==>
+262                8'h95: sm4_sbox = 8'h34;
+                   ==>
+263                8'h96: sm4_sbox = 8'h1A;
+                   ==>
+264                8'h97: sm4_sbox = 8'h55;
+                   ==>
+265                8'h98: sm4_sbox = 8'hAD;
+                   ==>
+266                8'h99: sm4_sbox = 8'h93;
+                   ==>
+267                8'h9A: sm4_sbox = 8'h32;
+                   ==>
+268                8'h9B: sm4_sbox = 8'h30;
+                   ==>
+269                8'h9C: sm4_sbox = 8'hF5;
+                   ==>
+270                8'h9D: sm4_sbox = 8'h8C;
+                   ==>
+271                8'h9E: sm4_sbox = 8'hB1;
+                   ==>
+272                8'h9F: sm4_sbox = 8'hE3;
+                   ==>
+273                8'hA0: sm4_sbox = 8'h1D;
+                   ==>
+274                8'hA1: sm4_sbox = 8'hF6;
+                   ==>
+275                8'hA2: sm4_sbox = 8'hE2;
+                   ==>
+276                8'hA3: sm4_sbox = 8'h2E;
+                   ==>
+277                8'hA4: sm4_sbox = 8'h82;
+                   ==>
+278                8'hA5: sm4_sbox = 8'h66;
+                   ==>
+279                8'hA6: sm4_sbox = 8'hCA;
+                   ==>
+280                8'hA7: sm4_sbox = 8'h60;
+                   ==>
+281                8'hA8: sm4_sbox = 8'hC0;
+                   ==>
+282                8'hA9: sm4_sbox = 8'h29;
+                   ==>
+283                8'hAA: sm4_sbox = 8'h23;
+                   ==>
+284                8'hAB: sm4_sbox = 8'hAB;
+                   ==>
+285                8'hAC: sm4_sbox = 8'h0D;
+                   ==>
+286                8'hAD: sm4_sbox = 8'h53;
+                   ==>
+287                8'hAE: sm4_sbox = 8'h4E;
+                   ==>
+288                8'hAF: sm4_sbox = 8'h6F;
+                   ==>
+289                8'hB0: sm4_sbox = 8'hD5;
+                   ==>
+290                8'hB1: sm4_sbox = 8'hDB;
+                   ==>
+291                8'hB2: sm4_sbox = 8'h37;
+                   ==>
+292                8'hB3: sm4_sbox = 8'h45;
+                   ==>
+293                8'hB4: sm4_sbox = 8'hDE;
+                   ==>
+294                8'hB5: sm4_sbox = 8'hFD;
+                   ==>
+295                8'hB6: sm4_sbox = 8'h8E;
+                   ==>
+296                8'hB7: sm4_sbox = 8'h2F;
+                   ==>
+297                8'hB8: sm4_sbox = 8'h03;
+                   ==>
+298                8'hB9: sm4_sbox = 8'hFF;
+                   ==>
+299                8'hBA: sm4_sbox = 8'h6A;
+                   ==>
+300                8'hBB: sm4_sbox = 8'h72;
+                   ==>
+301                8'hBC: sm4_sbox = 8'h6D;
+                   ==>
+302                8'hBD: sm4_sbox = 8'h6C;
+                   ==>
+303                8'hBE: sm4_sbox = 8'h5B;
+                   ==>
+304                8'hBF: sm4_sbox = 8'h51;
+                   ==>
+305                8'hC0: sm4_sbox = 8'h8D;
+                   ==>
+306                8'hC1: sm4_sbox = 8'h1B;
+                   ==>
+307                8'hC2: sm4_sbox = 8'hAF;
+                   ==>
+308                8'hC3: sm4_sbox = 8'h92;
+                   ==>
+309                8'hC4: sm4_sbox = 8'hBB;
+                   ==>
+310                8'hC5: sm4_sbox = 8'hDD;
+                   ==>
+311                8'hC6: sm4_sbox = 8'hBC;
+                   ==>
+312                8'hC7: sm4_sbox = 8'h7F;
+                   ==>
+313                8'hC8: sm4_sbox = 8'h11;
+                   ==>
+314                8'hC9: sm4_sbox = 8'hD9;
+                   ==>
+315                8'hCA: sm4_sbox = 8'h5C;
+                   ==>
+316                8'hCB: sm4_sbox = 8'h41;
+                   ==>
+317                8'hCC: sm4_sbox = 8'h1F;
+                   ==>
+318                8'hCD: sm4_sbox = 8'h10;
+                   ==>
+319                8'hCE: sm4_sbox = 8'h5A;
+                   ==>
+320                8'hCF: sm4_sbox = 8'hD8;
+                   ==>
+321                8'hD0: sm4_sbox = 8'h0A;
+                   ==>
+322                8'hD1: sm4_sbox = 8'hC1;
+                   ==>
+323                8'hD2: sm4_sbox = 8'h31;
+                   ==>
+324                8'hD3: sm4_sbox = 8'h88;
+                   ==>
+325                8'hD4: sm4_sbox = 8'hA5;
+                   ==>
+326                8'hD5: sm4_sbox = 8'hCD;
+                   ==>
+327                8'hD6: sm4_sbox = 8'h7B;
+                   ==>
+328                8'hD7: sm4_sbox = 8'hBD;
+                   ==>
+329                8'hD8: sm4_sbox = 8'h2D;
+                   ==>
+330                8'hD9: sm4_sbox = 8'h74;
+                   ==>
+331                8'hDA: sm4_sbox = 8'hD0;
+                   ==>
+332                8'hDB: sm4_sbox = 8'h12;
+                   ==>
+333                8'hDC: sm4_sbox = 8'hB8;
+                   ==>
+334                8'hDD: sm4_sbox = 8'hE5;
+                   ==>
+335                8'hDE: sm4_sbox = 8'hB4;
+                   ==>
+336                8'hDF: sm4_sbox = 8'hB0;
+                   ==>
+337                8'hE0: sm4_sbox = 8'h89;
+                   ==>
+338                8'hE1: sm4_sbox = 8'h69;
+                   ==>
+339                8'hE2: sm4_sbox = 8'h97;
+                   ==>
+340                8'hE3: sm4_sbox = 8'h4A;
+                   ==>
+341                8'hE4: sm4_sbox = 8'h0C;
+                   ==>
+342                8'hE5: sm4_sbox = 8'h96;
+                   ==>
+343                8'hE6: sm4_sbox = 8'h77;
+                   ==>
+344                8'hE7: sm4_sbox = 8'h7E;
+                   ==>
+345                8'hE8: sm4_sbox = 8'h65;
+                   ==>
+346                8'hE9: sm4_sbox = 8'hB9;
+                   ==>
+347                8'hEA: sm4_sbox = 8'hF1;
+                   ==>
+348                8'hEB: sm4_sbox = 8'h09;
+                   ==>
+349                8'hEC: sm4_sbox = 8'hC5;
+                   ==>
+350                8'hED: sm4_sbox = 8'h6E;
+                   ==>
+351                8'hEE: sm4_sbox = 8'hC6;
+                   ==>
+352                8'hEF: sm4_sbox = 8'h84;
+                   ==>
+353                8'hF0: sm4_sbox = 8'h18;
+                   ==>
+354                8'hF1: sm4_sbox = 8'hF0;
+                   ==>
+355                8'hF2: sm4_sbox = 8'h7D;
+                   ==>
+356                8'hF3: sm4_sbox = 8'hEC;
+                   ==>
+357                8'hF4: sm4_sbox = 8'h3A;
+                   ==>
+358                8'hF5: sm4_sbox = 8'hDC;
+                   ==>
+359                8'hF6: sm4_sbox = 8'h4D;
+                   ==>
+360                8'hF7: sm4_sbox = 8'h20;
+                   ==>
+361                8'hF8: sm4_sbox = 8'h79;
+                   ==>
+362                8'hF9: sm4_sbox = 8'hEE;
+                   ==>
+363                8'hFA: sm4_sbox = 8'h5F;
+                   ==>
+364                8'hFB: sm4_sbox = 8'h3E;
+                   ==>
+365                8'hFC: sm4_sbox = 8'hD7;
+                   ==>
+366                8'hFD: sm4_sbox = 8'hCB;
+                   ==>
+367                8'hFE: sm4_sbox = 8'h39;
+                   ==>
+368                8'hFF: sm4_sbox = 8'h48;
+                   ==>
+369                default: sm4_sbox = 8'h00;
+                   ==>
+
+Branches:
+
+-1-     Status      
+8'h00   Covered     
+8'h01   Covered     
+8'h02   Covered     
+8'h03   Covered     
+8'h04   Covered     
+8'h05   Covered     
+8'h06   Not Covered 
+8'h07   Covered     
+8'h08   Not Covered 
+8'h09   Covered     
+8'h0a   Not Covered 
+8'h0b   Covered     
+8'h0c   Not Covered 
+8'h0d   Covered     
+8'h0e   Covered     
+8'h0f   Not Covered 
+8'h10   Covered     
+8'h11   Covered     
+8'h12   Covered     
+8'h13   Not Covered 
+8'h14   Covered     
+8'h15   Covered     
+8'h16   Not Covered 
+8'h17   Not Covered 
+8'h18   Covered     
+8'h19   Covered     
+8'h1a   Covered     
+8'h1b   Covered     
+8'h1c   Covered     
+8'h1d   Covered     
+8'h1e   Covered     
+8'h1f   Covered     
+8'h20   Covered     
+8'h21   Covered     
+8'h22   Not Covered 
+8'h23   Covered     
+8'h24   Not Covered 
+8'h25   Covered     
+8'h26   Not Covered 
+8'h27   Covered     
+8'h28   Covered     
+8'h29   Not Covered 
+8'h2a   Not Covered 
+8'h2b   Not Covered 
+8'h2c   Not Covered 
+8'h2d   Covered     
+8'h2e   Covered     
+8'h2f   Covered     
+8'h30   Covered     
+8'h31   Not Covered 
+8'h32   Covered     
+8'h33   Covered     
+8'h34   Covered     
+8'h35   Not Covered 
+8'h36   Covered     
+8'h37   Covered     
+8'h38   Covered     
+8'h39   Not Covered 
+8'h3a   Covered     
+8'h3b   Not Covered 
+8'h3c   Covered     
+8'h3d   Covered     
+8'h3e   Covered     
+8'h3f   Not Covered 
+8'h40   Covered     
+8'h41   Covered     
+8'h42   Covered     
+8'h43   Covered     
+8'h44   Covered     
+8'h45   Covered     
+8'h46   Not Covered 
+8'h47   Not Covered 
+8'h48   Not Covered 
+8'h49   Not Covered 
+8'h4a   Covered     
+8'h4b   Covered     
+8'h4c   Covered     
+8'h4d   Not Covered 
+8'h4e   Not Covered 
+8'h4f   Not Covered 
+8'h50   Covered     
+8'h51   Not Covered 
+8'h52   Covered     
+8'h53   Covered     
+8'h54   Not Covered 
+8'h55   Covered     
+8'h56   Not Covered 
+8'h57   Covered     
+8'h58   Covered     
+8'h59   Covered     
+8'h5a   Covered     
+8'h5b   Not Covered 
+8'h5c   Covered     
+8'h5d   Not Covered 
+8'h5e   Covered     
+8'h5f   Covered     
+8'h60   Covered     
+8'h61   Not Covered 
+8'h62   Covered     
+8'h63   Covered     
+8'h64   Not Covered 
+8'h65   Covered     
+8'h66   Covered     
+8'h67   Covered     
+8'h68   Not Covered 
+8'h69   Covered     
+8'h6a   Covered     
+8'h6b   Covered     
+8'h6c   Covered     
+8'h6d   Not Covered 
+8'h6e   Covered     
+8'h6f   Not Covered 
+8'h70   Covered     
+8'h71   Not Covered 
+8'h72   Not Covered 
+8'h73   Covered     
+8'h74   Covered     
+8'h75   Not Covered 
+8'h76   Covered     
+8'h77   Not Covered 
+8'h78   Covered     
+8'h79   Not Covered 
+8'h7a   Covered     
+8'h7b   Not Covered 
+8'h7c   Not Covered 
+8'h7d   Covered     
+8'h7e   Covered     
+8'h7f   Covered     
+8'h80   Covered     
+8'h81   Not Covered 
+8'h82   Covered     
+8'h83   Covered     
+8'h84   Covered     
+8'h85   Covered     
+8'h86   Not Covered 
+8'h87   Covered     
+8'h88   Not Covered 
+8'h89   Not Covered 
+8'h8a   Covered     
+8'h8b   Covered     
+8'h8c   Covered     
+8'h8d   Covered     
+8'h8e   Not Covered 
+8'h8f   Covered     
+8'h90   Covered     
+8'h91   Covered     
+8'h92   Covered     
+8'h93   Covered     
+8'h94   Covered     
+8'h95   Covered     
+8'h96   Covered     
+8'h97   Covered     
+8'h98   Not Covered 
+8'h99   Covered     
+8'h9a   Covered     
+8'h9b   Covered     
+8'h9c   Not Covered 
+8'h9d   Not Covered 
+8'h9e   Covered     
+8'h9f   Covered     
+8'ha0   Not Covered 
+8'ha1   Covered     
+8'ha2   Not Covered 
+8'ha3   Not Covered 
+8'ha4   Covered     
+8'ha5   Covered     
+8'ha6   Not Covered 
+8'ha7   Not Covered 
+8'ha8   Not Covered 
+8'ha9   Covered     
+8'haa   Not Covered 
+8'hab   Not Covered 
+8'hac   Covered     
+8'had   Not Covered 
+8'hae   Covered     
+8'haf   Covered     
+8'hb0   Covered     
+8'hb1   Not Covered 
+8'hb2   Covered     
+8'hb3   Covered     
+8'hb4   Not Covered 
+8'hb5   Not Covered 
+8'hb6   Not Covered 
+8'hb7   Covered     
+8'hb8   Covered     
+8'hb9   Covered     
+8'hba   Covered     
+8'hbb   Covered     
+8'hbc   Covered     
+8'hbd   Covered     
+8'hbe   Covered     
+8'hbf   Covered     
+8'hc0   Covered     
+8'hc1   Not Covered 
+8'hc2   Covered     
+8'hc3   Not Covered 
+8'hc4   Covered     
+8'hc5   Not Covered 
+8'hc6   Covered     
+8'hc7   Not Covered 
+8'hc8   Covered     
+8'hc9   Not Covered 
+8'hca   Covered     
+8'hcb   Covered     
+8'hcc   Covered     
+8'hcd   Covered     
+8'hce   Not Covered 
+8'hcf   Not Covered 
+8'hd0   Covered     
+8'hd1   Covered     
+8'hd2   Covered     
+8'hd3   Covered     
+8'hd4   Not Covered 
+8'hd5   Not Covered 
+8'hd6   Covered     
+8'hd7   Covered     
+8'hd8   Not Covered 
+8'hd9   Not Covered 
+8'hda   Covered     
+8'hdb   Not Covered 
+8'hdc   Covered     
+8'hdd   Covered     
+8'hde   Not Covered 
+8'hdf   Covered     
+8'he0   Not Covered 
+8'he1   Covered     
+8'he2   Not Covered 
+8'he3   Not Covered 
+8'he4   Covered     
+8'he5   Covered     
+8'he6   Covered     
+8'he7   Not Covered 
+8'he8   Not Covered 
+8'he9   Covered     
+8'hea   Not Covered 
+8'heb   Covered     
+8'hec   Covered     
+8'hed   Covered     
+8'hee   Covered     
+8'hef   Not Covered 
+8'hf0   Not Covered 
+8'hf1   Covered     
+8'hf2   Covered     
+8'hf3   Not Covered 
+8'hf4   Not Covered 
+8'hf5   Not Covered 
+8'hf6   Not Covered 
+8'hf7   Covered     
+8'hf8   Not Covered 
+8'hf9   Not Covered 
+8'hfa   Covered     
+8'hfb   Covered     
+8'hfc   Not Covered 
+8'hfd   Not Covered 
+8'hfe   Not Covered 
+8'hff   Covered     
+default Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_sm4_key_exp.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 74.49  71.17 100.00  69.40  66.67  65.22 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 74.49  71.17 100.00  69.40  66.67  65.22 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                  
+ 74.49  71.17 100.00  69.40  66.67  65.22 \LIB_RTL.sm4_key_exp  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 57.97  82.82  51.72  37.62 --      59.72 tb_unit_sm4_key_exp 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

@@ -3,8 +3,9 @@
 // 状态：TC-ALG-1（SM4 已知答案向量：密钥→RK→单块加密，CT 逐字节一致）
 // 依据：PROJECT_RULES §7；doc/verification_matrix.md TC-ALG-1 判据（不一致向量数=0）；
 //       doc/verification_plan_draft_v0.2.md §3（M3 sm4_enc_core 用例条目）；
-//       rtl/sm4_enc_core/sm4_enc_core.sv 头注释（i_rk_data 契约/33 拍流水/字序反转）；
-//       doc/m2_sm4_key_exp_rtl_selfcheck.md §7（M2↔M3 会签布局）；
+//       rtl/sm4_enc_core/sm4_enc_core.sv 头注释（装载通道/读出缓存契约〔D-2026-12-07-7〕、
+//       33 拍流水/字序反转）；
+//       doc/m2_sm4_key_exp_rtl_selfcheck.md §7（M2↔M3 会签表 + 装载时序契约 T-L1~T-L7）；
 //       tools/golden/vectors/sm4_block_kat_v0.txt（GB/T 32907-2016 附录 A.1 KEY/PT/CT）；
 //       tools/golden/vectors/gcm_vectors_v0.txt + expected_file_format.md §3.1
 //       （KS 第 1 块 = E_K(inc32^1(J0)) = E_K({IV,32'd2})，作第二把钥的单块加密期望）。
@@ -15,8 +16,11 @@
 //              CT 与 KAT CT 逐字节一致（16 处）；
 //   TC-ALG-1B：跨流 key-mux 抽测——sid1 换 GCM-D05 密钥后与 KAT 密钥流交错送拍，
 //              sid1 期望 CT=KS 第 1 块（{IV,32'd2} 加密值），sid0/2/3 期望 KAT CT。
-// 结构：M2 供 o_rk_data→i_rk_data（会签布局逐位直连）；i_ctx_idle 恒空闲（装载即生效）；
-//       J0 注入口不驱动（i_j0_valid=0，M5/M6 范围）。
+// 结构（D-2026-12-07-7 改后）：M2 供**装载通道**（o_rk_load_{valid,sid,bank,addr,data} +
+//       i_rk_load_ready，M3 真实装载侧握手）+ o_rk_bank_sel→i_rk_bank_sel（读选通不打拍
+//       〔T-L3〕）；M3 读出缓存为 RTL 内实体。换钥生效=o_rk_bank_sel 翻转（EXPAND→LOAD
+//       32 字→COMMIT〔T-L7〕），t_wait_bank_flip 端口观测锚定；
+//       i_ctx_idle 恒空闲（装载即生效）；J0 注入口不驱动（i_j0_valid=0，M5/M6 范围）。
 // PASS 标记（§6）：ALL TESTS PASSED / TB_RESULT: PASS
 // 编制：小孙（仿真验证）| 日期：2026-12-07
 //======================================================================
@@ -35,7 +39,6 @@ module tb_unit_sm4_enc_core;
   localparam int RK_W       = 32;
   localparam int KEY_W      = 128;
   localparam int BLK_W      = 128;
-  localparam int TABLE_W    = RK_NUM * STREAM_NUM * RK_W;   // 4096b
 
   //--------------------------------------------------------------------
   // golden 文件（plusarg 可覆盖）
@@ -58,12 +61,19 @@ module tb_unit_sm4_enc_core;
   logic                  i_key_wr;
   logic                  o_key_ack;
   logic [STREAM_NUM-1:0] i_ctx_idle;
-  logic [TABLE_W-1:0]    w_rk_data;
+  // 装载通道 + 活跃 bank 号（M2→M3 会签接口〔D-2026-12-07-7〕）
+  logic                  w_rk_load_valid;
+  logic [1:0]            w_rk_load_sid;
+  logic                  w_rk_load_bank;
+  logic [4:0]            w_rk_load_addr;
+  logic [RK_W-1:0]       w_rk_load_data;
+  logic                  w_rk_load_ready;
+  logic [STREAM_NUM-1:0] w_rk_bank_sel;
   logic [STREAM_NUM-1:0] w_rk_valid;
   logic                  o_h_we;
   logic [KEY_W-1:0]      o_h_wdata;
 
-  // M2 实例（供 M3 轮密钥；红线：不改 RTL）
+  // M2 实例（供 M3 轮密钥：装载通道 + bank_sel；红线：不改 RTL）
   sm4_key_exp u_key_exp (
     .clk_data    (clk_data),
     .rst_data_n  (rst_data_n),
@@ -72,7 +82,13 @@ module tb_unit_sm4_enc_core;
     .i_key_wr    (i_key_wr),
     .o_key_ack   (o_key_ack),
     .i_ctx_idle  (i_ctx_idle),
-    .o_rk_data   (w_rk_data),
+    .o_rk_load_valid (w_rk_load_valid),
+    .o_rk_load_sid   (w_rk_load_sid),
+    .o_rk_load_bank  (w_rk_load_bank),
+    .o_rk_load_addr  (w_rk_load_addr),
+    .o_rk_load_data  (w_rk_load_data),
+    .i_rk_load_ready (w_rk_load_ready),
+    .o_rk_bank_sel   (w_rk_bank_sel),
     .o_rk_valid  (w_rk_valid),
     .o_h_we      (o_h_we),
     .o_h_wdata   (o_h_wdata)
@@ -96,11 +112,17 @@ module tb_unit_sm4_enc_core;
   logic                  o_j0_valid;
   logic [1:0]            o_j0_sid;
 
-  // M3 实例（i_rk_data 与 M2 o_rk_data 会签布局逐位直连）
+  // M3 实例（装载通道/bank_sel 与 M2 会签逐信号直连〔D-2026-12-07-7〕；M3 读出缓存为 RTL 内实体）
   sm4_enc_core u_enc_core (
     .clk_data     (clk_data),
     .rst_data_n   (rst_data_n),
-    .i_rk_data    (w_rk_data),
+    .i_rk_load_valid (w_rk_load_valid),
+    .i_rk_load_sid   (w_rk_load_sid),
+    .i_rk_load_bank  (w_rk_load_bank),
+    .i_rk_load_addr  (w_rk_load_addr),
+    .i_rk_load_data  (w_rk_load_data),
+    .o_rk_load_ready (w_rk_load_ready),
+    .i_rk_bank_sel   (w_rk_bank_sel),
     .i_blk_adv    (i_blk_adv),
     .i_blk_data   (i_blk_data),
     .i_blk_valid  (i_blk_valid),
@@ -252,6 +274,26 @@ module tb_unit_sm4_enc_core;
         return;
       end
     end
+  endtask
+
+  // 换钥生效等待（T-L3/T-L7 锚定）：换钥全程=EXPAND→LOAD 32 字→COMMIT，
+  // 端口观测=o_rk_bank_sel[sid] 翻转（翻转即新钥可读〔T-L3〕）
+  task automatic t_wait_bank_flip(input int sid);
+    logic old_sel;
+    int   guard;
+    old_sel = w_rk_bank_sel[sid];
+    guard   = 0;
+    while (w_rk_bank_sel[sid] === old_sel) begin
+      @(negedge clk_data);
+      guard++;
+      if (guard > 200) begin
+        sb.fail("t_wait_bank_flip",
+                $sformatf("o_rk_bank_sel[%0d] no flip within 200 cycles (T-L7 换钥全程)", sid));
+        return;
+      end
+    end
+    $display("[REKEY] sid%0d bank_sel %b->%b（换钥全程 %0d 拍，EXPAND→LOAD 32 字→COMMIT〔T-L7〕）",
+             sid, old_sel, w_rk_bank_sel[sid], guard);
   endtask
 
   //--------------------------------------------------------------------
@@ -463,7 +505,8 @@ module tb_unit_sm4_enc_core;
     n1b = mism_mon;
     $display("[ALG1B] sid1 换钥 GCM-D05（i_ctx_idle 恒空闲→包边界即生效）...");
     t_key_load(2'd1, d05_key);
-    repeat (40) @(negedge clk_data);   // EXPAND 32 拍 + COMMIT 生效
+    t_wait_bank_flip(1);                // EXPAND→LOAD 32 字→COMMIT〔T-L7〕；bank_sel 翻转=新钥生效〔T-L3〕
+    @(negedge clk_data);                // T+1 生效窗口后送拍（新包按新钥〔②-6〕）
     push_exp("TC-ALG-1B-sid0", 2'd0, 4'hF, kat_ct,  kat_ct,  kat_ct,  kat_ct);
     t_send_beat(2'd0, 4'hF, kat_pt, kat_pt, kat_pt, kat_pt);
     push_exp("TC-ALG-1B-sid1a", 2'd1, 4'hF, d05_ks1, d05_ks1, d05_ks1, d05_ks1);
