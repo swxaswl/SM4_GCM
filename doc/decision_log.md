@@ -131,6 +131,15 @@
   2. **T-L7 反压抽测窗口保留**（属 T-L1/T-L7 契约场景，判据不受影响）；
   3. S 盒 case 覆盖（162/257）走**随机密钥回归**补覆盖（与 R-A 同处置，全量向量阶段执行）。
 - 影响：覆盖率残余项全部有归属；验证计划下轮修订同步（小孙）。
+
+### D-2026-12-07-10 三套框图验收 + 文档状态勘误 + arch_microarch.drawio 废止
+- 事项：小宋三套框图交付（arch_top v0.2 / arch_block / arch_logic_m1~m10 共 13 件，自检全 PASS）；其报出文档状态残差与旧图处置。
+- 决策（经理裁定）：
+  1. 三套框图+图说 v0.2 **验收通过**，入设计文档基线；
+  2. **arch_microarch.drawio（v0.1 旧图）废止留档**（M7~M10 旧模块名与词典 v1.2 冲突；内容由 arch_logic_m1~m10 逐模块逻辑图承接），图说标 deprecated，文件不删；
+  3. 文档状态勘误：ICD §7 寄存器映射转「已签字冻结（D-2026-12-07-1 A 项）」（v0.5）；microarch v0.3 头部加全局勘误声明（各处〔③-8 提案待签〕字样按已冻结理解，逐字改写留 v0.4）；v0.1/v0.2 历史留档不改；
+  4. 词根流程提醒：RTL 若引入 desc/keystream 等新词根，按 D-4 流程先入词典再使用。
+- 影响：设计文档基线含 13 件框图；③-8 状态表述全链一致；旧图歧义消除。
 - **实施随访（2026-12-07，xiaoliu）**：①M2=真 BRAM 简单双口推断（ram_style="block"，禁原语）+ 新增 ST_KEY_LOAD 装载态；M3=读出缓存（双 bank 寄存器缓存=原 i_rk_data 读口替身，4:1 key-mux 结构不变）；接口=装载通道（rk_load_* 字自描述 valid/ready 握手，批量/分批）+ o_rk_bank_sel，M2↔M3 会签表随改重出（M2 自审 §7，装载时序契约 T-L1~T-L7 固化）。②命名随访：新词根 `load`/`sel` 入表 naming_dictionary 追加行 4（词典 v1.2）。③快检：sim/vlogan_m2、sim/vlogan_m3 error=0；verilator lint 双模块 UNDRIVEN/UNUSED=0 且 0 警告（WIDTH 项修复，R-M2-4 关闭）；KAT 模型级 RK 32/32 不回退（m2_kat_rk_check_log RECHECK 注记）。④R-M2-1/R-M2-4/R-M2-5 关闭；新增 R-M2-8（TB 适配+KAT 回归重跑移交小孙）、R-M2-9（资源影响：M2 BRAM ≈1 块 8kb、M3 读出缓存 ≈8k FF/实例×8 实例集成口径 ≈65k FF（估算），小涛复核）。
 
 ---

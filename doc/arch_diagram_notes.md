@@ -1,179 +1,119 @@
-# SM4-GCM 架构/微架构框图 图说（TPL-004 交付物之三）
+# SM4-GCM 架构/微架构框图 图说 v0.2（TPL-004 交付物）
 
-> **性质**：`doc/arch_top.drawio` 与 `doc/arch_microarch.drawio` 的框图说明与依据追溯（模板：doc/prompts.md TPL-004；起草：xiaosong（架构可视化），2026-12-04）。
-> **输入基线**：`doc/microarch_v0.1.md`（框图信息主源）、`doc/icd_draft_v0.1.md`（v0.3 接口契约，IF-1~IF-10 / TUSER 位段）、`doc/decision_log.md`（D-2026-12-04-6 五项已签、D-2026-12-04-7 三项裁定，**AAD_LEN 8b / 上限 255B、PKT_LEN 36b 字节粒度、err=输入侧**）、`doc/SM4-GCM_需求卡_v0.1.md`（M1~M10 划分）。
-> **红线**：框图信息与 ICD/微架构文档一致，不新增未定义接口、不改方案结构；差异一律进 §4「一致性与差异报告」，不自行改结构。
+> **性质**：三套框图（总体架构 / 模块框图 / 逐模块逻辑框图）的说明、依据追溯与一致性自查（起草：xiaosong 架构可视化，2026-12-07）。
+> **输入基线**：`doc/microarch_v0.3.md`（**模块逻辑框图主源**：§1 顶层、§2 M1~M10、§3 SM4 结构、§4 GHASH 结构、§5 CDC 落点表）；`doc/icd_draft_v0.1.md`（v0.4：IF-1~IF-10、TUSER 48b 位段、Tag 口、双向存转 64KB）；`doc/naming_dictionary.md`（v1.2 模块名基线）；`doc/decision_log.md`（D-2026-12-04-7/8、D-2026-12-07-1/4/7/8/9）。
+> **红线**：不新增未定义接口、不改方案结构；全部信息可溯源至上述文档；差异一律进 §5「风险与待确认」，不自行改结构。
 
 ---
 
-## 0. 绘图规范落实（两图通用）
+## 0. 交付物总目录
+
+| # | 文件 | 内容 | 版本 |
+|---|---|---|---|
+| 1 | `doc/arch_top.drawio` | 工程总体架构：双工端口组、M1~M10 互连、双时钟域分区、CDC C1~C8 隔离带、IF-1~IF-10 对应 | **v0.2 更新** |
+| 2 | `doc/arch_block.drawio` | 模块框图：M1~M10 十模块框 + 信号级互连（512b=4blk/拍、rk_load 装载通道、包描述符、H 供给、J0 通道、寄存器/CDC 侧带），连线标信号组名 | **新建** |
+| 3 | `doc/arch_logic_m1.sm4_gcm_top.drawio` … `arch_logic_m10.gcm_err_obs.drawio` | 十张逐模块逻辑框图（端口框/内部数据通路含关键参数/ST_ 状态机链+错误分支/缓冲 FIFO/时钟复位标注） | **新建 ×10** |
+| 4 | `doc/arch_diagram_notes.md`（本文件） | 三套图总目录+逐图依据+一致性自查 | **v0.2** |
+| — | `tools/gen_arch_lib.py` / `gen_arch_frame.py` / `gen_arch_top.py` / `gen_arch_block.py` / `gen_arch_logic.py` / `gen_arch_logic2.py` | 生成脚本（可复现，`python` 依次执行即重建全部 12 图） | 新建/更新 |
+| — | `tools/check_drawio.py` | 全量自检脚本（良构/坐标 10 倍/ID 唯一语义化/全正交） | 更新 |
+| — | `doc/arch_microarch.drawio`（v0.1 期旧图） | 本次不在交付清单内，保留原状 | 未动 |
+
+**复现方法**：`cd tools && python gen_arch_top.py && python gen_arch_block.py && python gen_arch_logic.py && python gen_arch_logic2.py && cd .. && python tools/check_drawio.py`。
+
+---
+
+## 1. 绘图规范落实（12 图通用）
 
 | 规范项 | 落实 |
 |---|---|
-| 中轴对称 | 画布中轴 `X_center=500`；ENC/DEC 双列等宽（w=280，列间距 40，x=200..480 / 520..800）；GHASH 4 乘法器列对称分布（x=130/320/510/700，跨距中心 500）；FSM 7 态链跨距 105..895 中心 500 |
-| 网格整除 | 全部坐标/尺寸为 10 的整数倍（FIFO 槽位 h=20 亦合规） |
-| 正交走线 | 全部连线 `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;`，拐点以 `Array as="points"` 显式锁定 |
-| CDC/反馈走廊 | 跨域线只走隔离带内走廊 x=140/260/380/500/620/740/860（8 个 CDC 徽标间空隙）；错误反馈线（虚线）走 x=155/185/230 等阶梯差车道，不穿方框内部 |
-| 配色（低饱和微渐变） | 接口/控制/读通路 `#dae8fc→#7ea6e0`；缓存/RAM/仲裁/状态机 `#e1d5e7→#b598c9`；执行/计算/写通路 `#fff2cc→#ffd966`；队列/FIFO `#d5e8d4→#97d077` |
-| 文字 | 标题 `fontSize=12` 加粗、正文 `fontSize=11`；连线标签带白色底 `labelBackgroundColor=#ffffff` |
-| 图元 ID | 语义化：`c_` 容器 / `n_` 模块 / `e_` 连线 / `n_c1~n_c8` CDC 徽标 |
-| 图例 | 左上角（x=40, y=40），含配色域、线型、走廊约定 |
+| 中轴对称 | X_center=500：arch_block 容器 140..860 与端口列 20..120/880..980 严格镜像；M5 乘法器 4 列中心 320/440/560/680 镜像；M6/M7 FSM 链跨距中点=500 |
+| 网格整除 | 全部坐标/尺寸/拐点=10 的整数倍（生成器 `gen_arch_lib.edge` 对拐点做 ×10 吸附，`check_drawio.py` 复核=0 违例） |
+| 正交走线 | 全部连线 `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;`，拐点 `Array as="points"` 显式锁定；1 对多分发用镜像 `exitX/entryX` 锚点 |
+| 走线走廊 | arch_top：CDC 走廊 x=140/260/380/500/620/740/860；arch_block：反馈虚线走廊 x=150/850；逻辑图：反馈走廊 x=200/800（距内容区 260/740 恰 60px）；反馈/异常/CDC 线全虚线且不穿框 |
+| 配色 | 接口/控制/读通路 `#dae8fc→#7ea6e0`；缓存/RAM/状态机 `#e1d5e7→#b598c9`；执行/计算/写通路 `#fff2cc→#ffd966`；队列/FIFO `#d5e8d4→#97d077`；域容器灰、CDC 隔离带白底虚线 |
+| 文本 | 标题 fontSize=12 加粗、正文 11；`whiteSpace=wrap`+左右 8px 内边距；连线标签白底 |
+| 图元 ID | `c_` 容器 / `n_` 模块 / `e_` 连线，语义化唯一（check 脚本核验 dup=0、bad_id=0） |
+| 图例 | 每图左上角（40,30~40），含四色域/线型/走廊约定 |
 
 ---
 
-## 1. 图 1 `arch_top.drawio` —— 顶层架构图
+## 2. 图 1 `arch_top.drawio` v0.2 —— 工程总体架构
 
-### 1.1 容器（时钟域分区）
+结构沿用 v0.1（clk_cfg 域 M8/M9 → CDC 隔离带 C1~C8 徽标 → clk_data 域 M1 内 ENC/DEC 对称列 + 上下文/错误观测 + IF-1~IF-10 端口框），**v0.2 更新点与依据**：
 
-| ID | 框 | 依据 |
+| 更新点 | 图内标注 | 依据 |
 |---|---|---|
-| c_cfg | clk_cfg (100MHz) 域 · 配置通路 | ICD §1 IF-8/IF-9（100M〔答 3.5〕）；microarch §1.1 |
-| c_band | CDC 边界隔离带（含 C1~C8 徽标） | microarch §5 CDC 落点表（〔③-7〕裁决组合） |
-| c_data | clk_data (200MHz) 域（512b@200M=102.4Gbps/向） | ICD §1 IF-9（200M〔答 3.1〕）；带宽核算 microarch §1.3〔①-2〕 |
-| c_m1 | M1 sm4_gcm_top（顶层集成） | 需求卡 §3 M1；microarch §2 M1 |
-| c_enc / c_dec | 加密/解密通路（各自独立实例 100G） | microarch §1.2（双工=方案 A【已签 D-2026-12-04-6】）；〔②-21〕全双工各自 100G |
+| M7~M10 新命名 | M7 gcm_axis_if / M8 gcm_regs / M9 gcm_cfg_cdc / M10 gcm_err_obs | naming_dictionary §2（D-2026-12-07-4 命名勘误） |
+| M2/M3 装载通道 T-L | n_ctx→ENC/DEC 列连线标「装载通道 rk_load_*/o_rk_bank_sel（T-L1~T-L7）」；n_m2 标「轮密钥真 BRAM 推断 ram_style=block〔U-C〕」 | D-2026-12-07-7（选项 B 改 M3 适配真 BRAM）/ D-2026-12-07-8（维持 B）/ D-2026-12-07-9 随访（rk_load_* 握手+ST_KEY_LOAD） |
+| M3 读出缓存标注 | n_m3e/n_m3d 标「32 级全展开·读出缓存(双 bank)〔D-7〕·key-mux 4:1」 | D-2026-12-07-7（M3 加读出缓存）/ microarch §3.3 |
+| M7 输出存转口径 | 「环形存转 64KB（512b×1024+描述符 FIFO 16）」，替换 v0.1「双 bank ping-pong」旧口径 | microarch §2 M7（环形存转）〔D-2026-12-04-8〕 |
+| 寄存器映射状态 | n_m8 标「寄存器映射已签字冻结〔D-2026-12-07-1 A〕」 | decision_log D-2026-12-07-1（A=确认，③-8 闭环）（与 microarch/ICD 旧文「待签」的差异见 §5-2） |
+| R-6 方案① | e_err_enc 标注「J0 空闲槽调度〔R-6=方案①〕」 | D-2026-12-07-1 B（R-6=方案① 空闲槽注入） |
 
-### 1.2 模块框 M1~M10
+其余模块框/端口框/CDC 徽标逐项对应 microarch §1.1/§5 与 ICD §1（IF-1~IF-10 一一对应不新增），沿用 v0.1 连线拓扑（未改结构）。
 
-| ID | 框 | 关键内容（图内标注） | 依据 |
+---
+
+## 3. 图 2 `arch_block.drawio` —— 模块框图（信号级互连）
+
+M1 为大容器（纯结构集成），内含 M2/M4/M10 上排、M3/M5/M6 中排、M7 通栏下排（三列栅格中心 270/500/730 镜像）；M8/M9 置 clk_cfg 域容器；CDC 隔离带三徽标（C1/C2、C3/C4、C5~C8）。**连线信号组名（全部溯源）**：
+
+| 连线 | 信号组名 | 源 |
+|---|---|---|
+| M8→M9 | 寄存器读写侧带（KEY/IV_INIT/CTRL） | microarch §2 M8/§5 C1~C3 |
+| M9→M2 | i_key_in 128b·i_key_load·o_key_ack（C1/C2 落地） | microarch §2 M2 输入输出 |
+| M9→M6 | C3 MODE/CORE_EN 双 FF·C4 软复位 | microarch §5 C3/C4 |
+| M10→M9 | C5 状态影子·C6 计数快照·C7/C8 事件回执 | microarch §5 C5~C8 |
+| M2→M3 | **装载通道 T-L1~T-L7：rk_load_valid/ready/data 128b/addr 5b + o_rk_bank_sel** | D-2026-12-07-9 随访（T-L1~T-L7 装载时序契约）+ naming_dictionary 追加行 4 |
+| M2→M5 | w_h_pow 4×128b（H,H²,H³,H⁴ 按 SID 选通） | microarch §2 M5/§4.2 |
+| M6→M4 | i_pkt_start·i_sid·i_payload_blocks（PKT_LEN/AAD_LEN 换算） | microarch §2 M4 输入输出 |
+| M4→M3 | o_ctr_blocks 4×128b + o_j0 128b（J0 空闲槽注入） | microarch §2 M4/§3.4（R-6=方案①） |
+| M3→M5 | w_j0_enc 128b（E_K(J0)→Tag 异或） | microarch §3.4 + Tag=GHASH⊕E_K(J0)〔标准〕 |
+| M6→M5 | i_blk 4×128b·i_blk_valid 4b·i_phase（AAD/DATA/LEN 切段） | microarch §2 M5 输入输出/§2 M6 切段 |
+| M5→M6 | o_tag_calc 128b·o_tag_match | microarch §2 M5 输出 |
+| M6→M3 | i_block_in 4×128b·i_sid（载荷块→CTR 加密） | microarch §2 M3 输入输出 |
+| M3→M7 | o_block_out 4×128b·o_blk_valid·o_sid（⊕ 载荷块） | microarch §2 M3 输出 |
+| M5→M7 | o_tag_calc 128b→包描述符/Tag FIFO（保持至包尾） | microarch §2 M5 缓冲〔D-2026-12-04-8〕 |
+| M7→M6 | 512b 块流·i_sop/i_tlast/i_tuser 48b·i_pkt_byte_cnt 36b | microarch §2 M6 输入输出/ICD §3 |
+| M6→M7 | 包描述符结论（放行/丢弃）·o_tag_valid·o_bypass·o_ctx_sw | microarch §2 M6/§2 M7 ST_OUT_CHECK |
+| M7→M6 | 反压联动 ready（虚线，x=150 走廊） | microarch §2 M7 异常路径（数据不丢） |
+| M6→M10 | o_err_* E1~E6 脉冲（虚线） | microarch §2 M10/ICD §5 |
+| 端口列 | IF-1/2/7 入、IF-3/5/4/6 出、IF-8→M8、错误端口组 E1~E7 | ICD §1/§2/§5（不新增） |
+
+---
+
+## 4. 图 3a~3j 十张模块逻辑框图（依据 microarch v0.3 §2 逐模块表）
+
+| 图 | 关键内部结构（图内标注） | 状态机 | 依据 |
 |---|---|---|---|
-| n_m2 | M2 sm4_key_exp（全核共享 1 套） | rk[0..31]、H=SM4_K(0)、H²~H⁴ 换钥空闲期计算 | microarch §2 M2、§1.3 共享资源表 |
-| n_m6e/n_m6d | M6 gcm_ctl 包级 FSM | TUSER 切段（U-1）、旁路、Tag 比对 | microarch §2 M6；ICD §3（U-1 已签） |
-| n_m4e/n_m4d | M4 gcm_ctr | J0={IV,1}、CTR 4 块/拍、超限 E1；DEC 侧独立 IV 计数组 | microarch §2 M4、§1.3（IV 计数器独立〔设计提案〕） |
-| n_m3e/n_m3d | M3 sm4_enc_core ×4 | 32 级全展开 + key-mux；解密=rk 逆序〔标准〕 | microarch §2 M3、§3.2/§3.3 |
-| n_m5e/n_m5d | M5 ghash_core | 4 路 Mastrovito、3 级流水 | microarch §4.1/§4.2/§4.3 |
-| n_m7e_in/n_m7d_in | M7 输入侧 | skid(2)+弹性 FIFO(8) | microarch §2 M7 缓冲条目①② |
-| n_m7e_out/n_m7d_out | M7 输出存转 | 双 bank ping-pong + Tag FIFO(4)/期望 Tag FIFO(8)；DEC 校验通过放行 | microarch §2 M7 缓冲条目③④；判据 TC-PKT-2/TC-VER-1 |
-| n_ctx | 4 流上下文 ×4 | 密钥 128b+IV 96b+轮密钥+H 幂；双 bank 旧钥在途〔②-6〕 | microarch §1.3、§2 M2 |
-| n_m10 | M10 err_obs | E1~E7 汇总、32b 回绕计数、ILA 预留 | microarch §2 M10；ICD §5〔②-4/②-5〕 |
-| n_m8 | M8 axi_lite_regs | S_AXI-Lite 32b/12b、密钥/IV/CTRL/STATUS/ERR_FLAG/计数/debug | ICD §7 草表（**提案待签〔③-8〕**，图内已标注） |
-| n_m9 | M9 cfg_cdc | 五类 CDC 结构 | microarch §2 M9、〔③-7〕裁决 |
+| m1 sm4_gcm_top | M2~M10 集成排布、CDC 边界、复位派生 rst_data_n/rst_cfg_n、参数化清单（DATA_W=512/SM4 32 级/GHASH 2~3 级/N=4） | 无（纯结构） | §2 M1〔②-14/②-22〕 |
+| m2 sm4_key_exp | 迭代折叠扩展（sbox+lmat，32 轮）、H/H²~H⁴、**rk 真 BRAM 双 bank（ram_style=block≈1 块 RAMB18/36+DO_REG）**、**装载通道发射 T-L1~T-L7**、C1/C2 数据保持 | ST_KEY_IDLE→EXPAND→H_CALC→H_POW→COMMIT→**LOAD**→IDLE；异常=换钥排队不丢 | §2 M2〔U-C/D-7/D-8/D-9〕 |
+| m3 sm4_enc_core | **读出缓存（双 bank≈8k FF）**、32 级全展开流水（4 lane/级）、单级展开 sbox×4→lmat→rk XOR+**4:1 key-mux 按 sid（≈8k LUT 增量〔§3.3〕）**、解密=rk 倒序复用 | 无（纯流水） | §2 M3/§3.2/§3.3〔D-7〕 |
+| m4 gcm_ctr | IV 96b×8（4 流×2 方向）、块计数 32b×2、J0={IV,1}、CTR={IV,2} 起 4 块/拍 {c..c+3}、超限 >2^32-2 块合规断言 | ST_CTR_IDLE→J0→RUN→OVF→IDLE | §2 M4〔答 4.3/答 1.8〕 |
+| m5 ghash_core | **4 路 Mastrovito×3 级流水**、Y'=(X₁⊕Y)·H⁴⊕X₂·H³⊕X₃·H²⊕X₄·H、y_acc、Tag=GHASH⊕w_j0_enc、尾窗 ≤3 块暂存、AAD 8b 段界 | ST_GH_IDLE→AAD→DATA→LEN→FINAL→IDLE；异常= AAD_LEN=0(E3)/AAD>255B(err+E1) | §2 M5/§4.1~4.3〔D-7/D-8〕 |
+| m6 gcm_ctl | TUSER 48b 解码（[0]SOP/[1]err/[3:2]SID/[39:4]PKT_LEN/[47:40]AAD_LEN）、入口检查（>64KB/err=1→REJ）、8b AAD 切段、包上下文 2 组、Tag 发射/比对、verify_fail 门控 | ST_CTL_IDLE→SOP→AAD→PAYLOAD→FLUSH→TAG/CMP→DONE→IDLE + **REJ/DROP/BYP** 三分支 | §2 M6〔U-1/D-7/D-8〕 |
+| m7 gcm_axis_if | skid(2)、弹性 FIFO 深 8（槽位图示）、字节计数 36b、入口包长检查、旁路/GCM 2:1、**存转缓冲 64KB 环形（RAM 512b×1024+描述符 FIFO 16{起址/字节数/SID/结论/Tag}）**、Tag FIFO(4/8) | ST_OUT_IDLE→FILL→CHECK→DRAIN + **DISCARD（0 输出拍）** | §2 M7〔D-8/U-A〕 |
+| m8 gcm_regs | 4B 对齐地址解码（0x000 全局/0x100+n×0x40 流上下文）、寄存器组、读 mux、保留地址读 0 | ST_LITE_IDLE→WR/RD→RESP→IDLE | §2 M8；映射冻结〔D-2026-12-07-1 A〕 |
+| m9 gcm_cfg_cdc | 多比特握手（C1/C2）、双 FF（C3）、复位同步器（C4）、影子+双 FF（C5/C7/C8）、计数快照（C6） | ST_HS_IDLE→REQ→SYNC→ACK→IDLE（每握手通道） | §2 M9/§5〔③-7〕 |
+| m10 gcm_err_obs | E1~E7 汇总、ERR_FLAG 粘滞位 W1C、32b 回绕计数器组（含 PERF_BYTE_CNT〔②-16〕）、ILA 预留 | 无（组合+计数） | §2 M10/ICD §5〔②-4/②-5〕 |
 
-### 1.3 端口框 IF-1~IF-10（与 ICD §1 逐一对应，不新增）
-
-| ID | 端口 | 依据 |
-|---|---|---|
-| n_p_senc | IF-1 S_AXIS_ENC 512b（TKEEP/TSTRB/TLAST/TUSER 48b） | ICD §2.1；TUSER 位段见 §3（U-1/D-7 已签） |
-| n_p_sdec | IF-2 S_AXIS_DEC 512b | ICD §2.1 |
-| n_p_menc | IF-3 M_AXIS_ENC 512b 密文（Tag 不占线路字节） | ICD §2.2〔②-16〕 |
-| n_p_tagout | IF-4 Tag 输出口 valid+ready+data 128b+sid 2b | ICD §2.3〔②-11〕+U-3 已签 |
-| n_p_mdec | IF-5 M_AXIS_DEC 512b 明文（verify 失败不出明文） | ICD §2.4〔①-1 B〕〔答 2.2〕 |
-| n_p_vfail | IF-6 o_verify_fail（脉冲 1 拍+粘滞） | ICD §2.4〔答 2.2〕 |
-| n_p_tagin | IF-7 Tag 输入口 valid+ready+期望 Tag 128b+sid 2b | ICD §2.5（U-2/U-3 已签） |
-| n_p_axi | IF-8 S_AXI_LITE 32b/12b | ICD §1 IF-8（位宽【AI 提案】照录不改） |
-| n_p_clk | IF-9 i_clk_data/i_clk_cfg + IF-10 i_rst_n | ICD §4（红线：不改时钟/复位） |
-
-### 1.4 CDC 徽标 C1~C8（隔离带内，与 microarch §5 落点表逐行对应）
-
-| 徽标 | 跨域信号 | 同步结构〔③-7〕 | 图中连线 |
-|---|---|---|---|
-| n_c1 | 密钥 KEY 128b×4 | 多比特握手 req/ack+数据保持 | e_c12（M9→M2） |
-| n_c2 | IV 初值 96b×4 | 多比特握手（可与 C1 合并帧） | e_c12 |
-| n_c3 | MODE/CORE_EN 单比特 | 双 FF（包边界生效〔②-8〕） | e_c34e/e_c34d（M9→ENC/DEC 列） |
-| n_c4 | 软复位 SOFT_RST | 异步断言+同步释放 | e_c34e/e_c34d |
-| n_c5 | STATUS/ERR_FLAG 粘滞位 | 双 FF+影子寄存器 | e_c58（M10→M9） |
-| n_c6 | 计数器组 32b | 握手快照（冻结读，TC-OBS-1 偏差=0） | e_c58 |
-| n_c7 | E1~E6 错误脉冲 | 域内转粘滞位后走 C5（脉冲不直接跨域） | e_c58 |
-| n_c8 | 换钥/包边界事件回执 | 域内状态入影子后走 C5 | e_c58 |
-
-### 1.5 连线表（图 1）
-
-| 边 ID | 语义 | 线型 | 依据 |
-|---|---|---|---|
-| e_axi_m8 | IF-8 → M8 | 实线 | ICD §1 IF-8 |
-| e_m8_m9 | 寄存器读写侧带 M8→M9 | 实线 | microarch §2 M8/§5 |
-| e_c12 | C1/C2：密钥+IV 多比特握手（cfg→data） | 虚线 | microarch §5 C1/C2 |
-| e_c34e / e_c34d | C3 MODE 双 FF + C4 软复位（对称落 ENC/DEC 列 M6/M7） | 虚线 | microarch §5 C3/C4 |
-| e_c58 | C5~C8 回读（data→cfg：状态影子/计数快照/事件回执） | 虚线 | microarch §5 C5~C8 |
-| e_senc / e_sdec | IF-1/IF-2 输入流 → M7 输入侧 | 实线 | ICD §2.1 |
-| e_menc / e_mdec | M7 输出存转 → IF-3/IF-5 | 实线 | ICD §2.2/§2.4 |
-| e_tagout / e_tagin | Tag 出口（IF-4）/ 期望 Tag 入口（IF-7） | 实线 | ICD §2.3/§2.5（U-2/U-3） |
-| e_vfail | verify_fail → IF-6 | 实线 | ICD §2.4〔答 2.2〕 |
-| e_clk_cfg / e_clk_data | 时钟/复位分域派生 | 实线 | ICD §4（rst_cfg_n/rst_data_n 各域同步释放） |
-| e_m2_ctx | M2 → 4 流上下文（rk/H 幂写入，换钥包边界生效） | 实线 | microarch §2 M2/§1.3〔②-6〕 |
-| e_ctx_enc / e_ctx_dec | 上下文按 SID 选通 → ENC/DEC 列（M3 rk、M5 H 幂） | 实线 | microarch §2 M3/§4.2 |
-| e_err_enc / e_err_dec | E1~E6 错误脉冲 → M10 | 虚线 | ICD §5；microarch §5 C7（图示为域内脉冲汇总） |
+**M5/M7 实现中声明**：M5（ghash_core）、M7（gcm_axis_if）并行实现中，两图均以 microarch v0.3 为基线绘制并在图内注明「实现中，交付后结构偏差由经理安排勘误」。
 
 ---
 
-## 2. 图 2 `arch_microarch.drawio` —— 微架构图
+## 5. 一致性自查与风险/待确认项
 
-### 2.1 A 带：SM4 全展开流水 + key-mux（microarch §3）
+**自查结论**（`tools/check_drawio.py` 全量 PASS）：
+1. 12 图 XML 良构可直接打开；坐标/尺寸/拐点 10 的整数倍（0 违例）；
+2. 图元 ID 语义化唯一（dup=0、bad_id=0）；连线 100% 正交（orth=edges）；
+3. 并行/多列结构镜像对称（ENC/DEC 列、M5 乘法器 4 列、M6 7 态链、arch_block 三列栅格均对 X=500 对称）；
+4. 反馈/异常/CDC 线全虚线并走左右走廊，不穿框；文字带 wrap+内边距，连线标签白底；
+5. 未新增未定义接口：IF-1~IF-10 与 ICD §1 逐一对应；内部信号名全部取自 microarch §2 端口表/decision_log 随访/naming_dictionary 词根。
 
-| ID | 框/线 | 依据 |
-|---|---|---|
-| n_blk_in / n_blk_out | 块输入 4×128b/拍 = 512b/拍 | 〔答 3.1〕；microarch §3.2 吞吐论证 |
-| n_st1~n_st3 | 级 1 / 级 2~31 / 级 32：每级 1 轮（S盒→L→⊕rk）+ 128b 级间寄存 | microarch §2 M3、§3.1/§3.2 候选 A（全展开 32 级） |
-| n_keymux | 每级 128b 4:1 key-mux（sid 2b 随块流转）≈128 LUT6/级；32 级×2 方向 ≈8k LUT（估算） | microarch §3.3（**跨包混流必须支持**；增量未入〔小涛 §1〕，风险 R-3） |
-| n_rk | 轮密钥 rk[0..31]×4 流，M2 双 bank | microarch §2 M2（在途包按旧钥〔②-6〕） |
-| n_j0 | J0 块注入 SM4 空闲槽 → E_K(J0)（方案一） | microarch §3.4（空闲槽存在性证明；备选=第 5 条流水，风险 R-6） |
-| A 带容器注 | 4 条/方向 ×2=8 条；解密=轮密钥逆序的同一轮结构〔标准〕 | microarch §3.2 理由 4 |
-
-### 2.2 B 带：GHASH 4 路 Mastrovito + 3 级流水（microarch §4）
-
-| ID | 框/线 | 依据 |
-|---|---|---|
-| n_window | 4 块窗口公式 Y'=(X₁⊕Y)·H⁴ ⊕ X₂·H³ ⊕ X₃·H² ⊕ X₄·H（恰好 4 次乘法/拍/方向） | microarch §4.2（线性性推导；4 路=线速下限〔小涛 S3〕） |
-| n_mx0~n_mx3 | 4 路 Mastrovito 位并行 GF 乘法器（纯 LUT 阵列，不可映射 DSP） | microarch §4.1（首选 Mastrovito，备选 Montgomery/Karatsuba 留档） |
-| n_mx*_s0~s2 | 3 级流水：S1 部分积 AND+XOR / S2 XOR 树+GF 约减 / S3 ⊕y_acc | microarch §4.3（单级 ≤1.2ns；吸收 P3 串联深度〔小涛 §3.1 P3〕） |
-| n_yacc | y_acc 累加寄存（每包 Y=0〔标准〕）；尾窗/段界暂存 ≤3 块 | microarch §2 M5 缓冲条目 |
-| n_tag | Tag=GHASH_final ⊕ E_K(J0)（ENC 出 / DEC 比对） | 〔标准〕；microarch §2 M5 |
-| H 幂来源 | H~H⁴ 由 M2 预计算、按 SID 选通（两方向共享） | microarch §4.2、§1.3 |
-
-### 2.3 C 带：包控 FSM 阶段 + FIFO 位置（microarch §2 M6/§2 M7）
-
-| ID | 框/线 | 依据 |
-|---|---|---|
-| n_s0~n_s6 | ST_CTL_IDLE→SOP→AAD→PAYLOAD→FLUSH→TAG/CMP→DONE→IDLE | microarch §2 M6 状态机行（状态名 ST_ 前缀〔规则 §3〕） |
-| n_s1 注 | SOP 拍采样 TUSER 48b（SID/err/AAD_LEN/PKT_LEN） | ICD §3（U-1/D-7 已签）；microarch §2 M6 |
-| n_s5 注 | ENC 发射 Tag / DEC 等期望 Tag 比对 | microarch §2 M6③；ICD §2.5 |
-| n_drop | ST_CTL_DROP：吞包至 TLAST、清缓冲、报错 E1~E6 | microarch §2 M6 异常路径〔②-7〕 |
-| n_byp | ST_CTL_BYP：原文直出、不出 Tag、err 不拉高 | 〔②-8 答〕；microarch §2 M6④ |
-| n_ctx2 | 包上下文 ×2/方向（当前包+旧钥在途包） | microarch §2 M6 缓冲条目 |
-| e_c_d1~d3 | 错误分支虚线：E2/E6（PAYLOAD）、E3/E5（SOP）、E4（TAG/CMP） | ICD §5 E1~E6；microarch §2 M6 异常路径 |
-| e_c_byp | 旁路分支虚线（CTRL.MODE=1，包边界采样生效） | 〔②-8〕；microarch §2 M6④ |
-| n_f0 | 输入 skid 2 级 | microarch §2 M7 缓冲① |
-| n_f1 | 输入弹性 FIFO 深度 8（吸收反压毛刺/时序切级） | microarch §2 M7 缓冲②（估算〔本文推算〕） |
-| n_f2 | ENC Tag FIFO 深度 4（防 Tag 口反压阻塞主流水） | microarch §2 M7 缓冲④ |
-| n_f3 | DEC 期望 Tag FIFO 深度 8（Tag 可早到/迟到） | microarch §2 M7 缓冲④；ICD §7 一致性表 IF-7 |
-| n_f4 | 输出存转 bank×2（PKT_BUF_DEPTH 参数化，默认 2^14B/bank） | microarch §2 M7 缓冲③；判据 TC-PKT-2/TC-VER-1（风险 R-2） |
-
----
-
-## 3. 一致性与差异报告（**不自行改结构，只报告**）
-
-| # | 发现 | 处理 |
-|---|---|---|
-| D1 | **TUSER 位宽表述不一致**：microarch §2 M6/§6 自审表写「TUSER 40b」，但同表位域写 [47:40]AAD_LEN（即 48b），ICD §3 明确「TUSER 总宽 48b 不变」 | 框图按 **ICD §3 = 48b** 绘制（D-2026-12-04-7 已签：AAD_LEN [47:40] 8b）。microarch 文本「40b」疑为笔误，提请 xiaoliu 勘误登记，不改微架构结构 |
-| D2 | 任务书「Tag 独立口×4」vs ICD 实际 2 个 Tag 口（IF-4 出 / IF-7 入），每口 4 信号（valid/ready/data 128b/sid 2b） | 按 ICD【已签 U-2/U-3】绘 2 个 Tag 口，每口标注 4 信号；若「×4」确指 4 个物理 Tag 口，须 ICD 变更登记后重绘 |
-| D3 | PKT_LEN 位宽：microarch §7 一致性表仍列「36b vs 32b 待用户裁定」，但 D-2026-12-04-7 已裁 36b 字节粒度（ICD v0.3 已签） | 框图按 **D-7 = 36b 字节粒度**；microarch 该行待同步关闭 |
-| D4 | E1 超限类含「AAD>255B 报错拒包」归并（ICD §5 E1，D-7） | 框图 M6 错误分支标注与 ICD §5 一致（E3 仅 0 字节 AAD；>255B 归 E1） |
-| D5 | M3 描述「单条 lane，实例化 8 条」与图中「×4 条/方向」 | 一致（8=4×2 方向），图内注明 |
-
----
-
-## 4. 自检结论
-
-1. **XML 良构**：两文件均通过 `xml.etree.ElementTree` 解析验证，`<mxfile>` 完整包裹，UTF-8 编码，draw.io 可直接打开。
-2. **坐标整除**：生成脚本（`tools/gen_arch_top.py` / `tools/gen_arch_micro.py`）硬约束 10 的整数倍（FIFO 槽 h=20 合规）。
-3. **对称性**：ENC/DEC 双列镜像（等宽等距）；GHASH 4 路列、FSM 状态链、CDC 徽标行跨距中心均落 X=500；无单侧悬空。
-4. **走线**：全部正交折线；1 对多分发（n_window→4 乘法器）经显式拐点锁定；错误/回读虚线走阶梯车道（y=958/962/966、x=155/185/230）不穿框；跨域线只经 CDC 隔离带走廊。
-5. **文字**：所有图元 `whiteSpace=wrap` + 左右 8px 内边距；长文本拆行，未见溢出风险（最长行 <24 汉字）。
-6. **ID 唯一**：72（图 1）+97（图 2）个图元 ID 语义化且唯一（`c_/n_/e_` 前缀）。
-7. **接口零新增**：端口框与 ICD §1 IF-1~IF-10 一一对应；未定义信号（如 RTL 级命名）不出现在框图。
-
----
-
-## 5. 风险与未决项
-
-| # | 项 | 说明 | 建议 |
-|---|---|---|---|
-| 1 | TUSER 40b/48b 表述矛盾（§3 D1） | 微架构文本内部不一致 | 请 xiaoliu 勘误（40b→48b）；框图无需改 |
-| 2 | 「Tag 独立口×4」语义（§3 D2） | 任务书与 ICD 端口数可能口径不同 | 请经理确认口径；若需 4 物理口，走 ICD 变更登记 |
-| 3 | 寄存器映射草表未签〔③-8〕 | 图 1 M8 内容按草表描述并已标「提案待签」 | 设计门签字后复核 M8 框内容 |
-| 4 | E_K(J0) 方案一/二（R-6）、key-mux 资源增量（R-3）、PKT_BUF_DEPTH 降级策略（R-2） | 均为 microarch §8 待裁决项，框图按方案一/推荐值绘制 | 设计门裁决后如改结构则重绘对应局部 |
-| 5 | 器件暂定 xcu250-2L-e（R-8） | 不影响框图 | 定版后无需重绘 |
-
----
-
-*起草：xiaosong（架构可视化）｜2026-12-04｜交付物：doc/arch_top.drawio、doc/arch_microarch.drawio、doc/arch_diagram_notes.md；生成脚本 tools/gen_arch_top.py、tools/gen_arch_micro.py（可复现）。*
+**风险与待确认项（提请经理）**：
+1. **M5/M7 实现中**：两图以 microarch v0.3 为基线；交付后若有结构偏差，按任务约定由经理安排勘误（图内已注明）。
+2. **文档级不一致（已勘误闭环，D-2026-12-07-10）**：microarch v0.3/ICD §7 原「③-8 提案待签」字样——寄存器映射已于 2026-12-07 签字冻结（D-2026-12-07-1 A 项）；ICD 已勘误至 v0.5，microarch v0.3 已加全局勘误声明。框图「已冻结」标注与文档现一致。
+3. **arch_microarch.drawio（v0.1 旧图）已废止留档**（D-2026-12-07-10）：M7~M10 旧模块名与命名词典 v1.2 冲突，内容由 arch_logic_m1~m10 逐模块逻辑图承接；文件保留不删，**不再维护、不作为交付基线**。
+3. **词根入表建议**：图中「包描述符」相关连线采用中文描述（未造 `desc` 信号名）；`w_j0_enc` 由已入表词根 j0+enc 组合而成。若 RTL 实际命名引入 `desc`/`keystream` 等新词根，按 D-2026-12-07-4 流程先入 naming_dictionary 再使用。
+4. **arch_microarch.drawio（v0.1 旧图）未更新**：仍用 M7~M10 旧名（axis_if/axi_lite_regs 等），本次不在交付清单内保留原状；如需三套图命名完全一致，建议下轮一并勘误或废止该图。
+5. **T-L 装载时序契约 T-L1~T-L7 细目**：decision_log D-2026-12-07-9 提及契约固化于 M2 自审 §7，本图仅标注通道与握手信号（rk_load_*/o_rk_bank_sel），细目不展开，避免超源。
