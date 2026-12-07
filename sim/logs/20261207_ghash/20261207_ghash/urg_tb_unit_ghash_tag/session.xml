@@ -1,0 +1,32 @@
+<session version="1.1" release="V-2023.12-SP1" timestp="2026-12-07 19:31:49 GMT">
+  <info>
+    <attr name="datetime" value="Mon Dec  7 19:31:49 2026
+"/>
+    <attr name="command" value="urg -dir vcs_work/simv_tb_unit_ghash_tag.vdb vcs_work/cov_tb_unit_ghash_tag.vdb -report vcs_work/log/urg_tb_unit_ghash_tag -format both"/>
+    <attr name="top_instance" value="tb_unit_ghash_tag"/>
+  </info>
+  <hvp>
+    <datadef>
+      <metdef name="Line" type="ratio" aggregator="average" builtin="1" />
+      <metdef name="Cond" type="ratio" aggregator="average" builtin="1" />
+      <metdef name="Toggle" type="ratio" aggregator="average" builtin="1" />
+      <metdef name="FSM" type="ratio" aggregator="average" builtin="1" />
+      <metdef name="Branch" type="ratio" aggregator="average" builtin="1" />
+    </datadef>
+  </hvp>
+  <old_coverage>
+  <scope type="top" name="top">
+    <metric name="Line" value="1418/1468" />
+    <metric name="Cond" value="140/206" />
+    <metric name="Toggle" value="24276/38332" />
+    <metric name="FSM" value="13/27" />
+    <metric name="Branch" value="600/637" />
+  </scope>
+  <scope type="instance" name="top">
+  </scope>
+  <scope type="group" name="top">
+  </scope>
+  <scope type="assert" name="Statistics">
+  </scope>
+  </old_coverage>
+</session>

@@ -1,0 +1,7 @@
+total lines: 138
+5 //       doc/m6_gcm_ctl_concurrency_conflict_2026-12-07.md（M7 端口核对/E 落位/stride-3 论证）；
+13 //       ⑥ 多流交错调度：stride-3 窗口组轮转 + M5 流级节流预留口（R-M6-1 待裁决，
+14 //          降级态=包原子处理+stride-3 节流，见自审 §7）【设计提案】；
+91     output logic                    o_gh_blk_adv,
+95     output logic [TUSER_W-1:0]      o_gh_tuser,
+109     input  logic [STREAM_NUM-1:0]   i_gh_strm_ready,

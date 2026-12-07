@@ -1,0 +1,27 @@
+Dashboard
+
+Date: Mon Dec  7 20:26:58 2026
+
+User: songwenlong
+
+Version: V-2023.12-SP1
+Command line: urg -dir vcs_work/simv_tb_unit_gcm_ctr.vdb vcs_work/cov_tb_unit_gcm_ctr.vdb -report vcs_work/log/urg_tb_unit_gcm_ctr -format both
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.71  91.77  77.27  38.39  50.00  51.11 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 61.71  91.77  77.27  38.39  50.00  51.11 tb_unit_gcm_ctr 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.71  91.77  77.27  38.39  50.00  51.11 
+

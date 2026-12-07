@@ -1,0 +1,303 @@
+==== [RUN] TB=tb_unit_sm4_key_exp (SEED=1) ====
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_key_exp.sv
+[FLISTS] lib_rtl 文件数: 5
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_key_exp.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:23:50 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .150 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:23:51 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_sm4_key_exp.sv'
+CPU time: .154 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_sm4_key_exp ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:23:52 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_sm4_key_exp
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+
+Warning-[TFIPC] Too few instance port connections
+../tb/unit/tb_unit_sm4_key_exp.sv, 75
+tb_unit_sm4_key_exp, "sm4_key_exp u_dut( .clk_data (clk_data),  .rst_data_n (rst_data_n),  .i_key_sid (i_key_sid),  .i_key_data (i_key_data),  .i_key_wr (i_key_wr),  .o_key_ack (o_key_ack),  .i_ctx_idle (i_ctx_idle),  .o_rk_load_valid (o_rk_load_valid),  .o_rk_load_sid (o_rk_load_sid),  .o_rk_load_bank (o_rk_load_bank),  .o_rk_load_addr (o_rk_load_addr),  .o_rk_load_data (o_rk_load_data),  .i_rk_load_ready (i_rk_load_ready),  .o_rk_bank_sel (o_rk_bank_sel),  .o_rk_valid (w_rk_valid),  .o_h_we (o_h_we),  .o_h_wdata (o_h_wdata));"
+  The above instance has fewer port connections than the module definition.
+  Please use '+lint=TFIPC-L' to print out detailed information of unconnected 
+  ports.
+
+Starting vcs inline pass...
+
+3 modules and 0 UDP read.
+	However, due to incremental compilation, no re-compilation is necessary.
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_sm4_key_exp.daidir -Wl,-rpath=./simv_tb_unit_sm4_key_exp.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1669802_archive_1.so _prev_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp up to date
+CPU time: .433 seconds to compile + .151 seconds to elab + .340 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_sm4_key_exp.tcl generated
+[TCL] vcs_work/dump_fsdb_tb_unit_sm4_key_exp.tcl generated
+==== [SIMULATION] simv TB=tb_unit_sm4_key_exp ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:23 2026
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_sm4_key_exp.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_sm4_key_exp = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_sm4_key_exp.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_sm4_key_exp.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_sm4_key_exp +all
+*Verdi* : Begin traversing the scope (tb_unit_sm4_key_exp), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_SM4_KEY_EXP：M2 密钥扩展 KAT（TC-ALG-2）+ 双缓冲包边界（TC-KEY-1 M2）
+  kat_file  = ../tools/golden/vectors/sm4_block_kat_v0.txt
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] GB32907-A1 : KEY=0123456789abcdeffedcba9876543210 CT=681edf34d206965e86b3e94f536e4246 RK[0]=f12186f9 RK[31]=9124a012
+[GOLDEN] GCM-D05   : KEY=000102030405060708090a0b0c0d0e0f RK[0]=5390401c RK[31]=4df4a6aa（换钥新钥期望）
+[105000][TEST] TC-ALG-2 : PASS (err=0) o_rk_valid=0 after reset (KEY_VALID 语义 [T-L6])
+[KAT] sid=0: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=1: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=2: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=3: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[TESTCASE] TC-ALG-2 : PASS (mismatch=0 / 128 处比对)
+[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...
+[12275000][TEST] TC-KEY-1 : PASS (err=0) 装载批 32 字未在 120 拍内完成（T-L2）
+[12275000][TEST] TC-KEY-1 : PASS (err=0) EXPAND+LOAD 仅 105 拍（契约 ≥64，T-L7）
+[KEY1] 装载批 32 字完成，EXPAND+LOAD=105 拍（含反压抽测 6 拍；T-L7 契约：EXPAND 32+LOAD≥32）
+[KEY1] 阶段2：包边界释放（i_ctx_idle[1]=1），bank 翻转生效 ...
+[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[1] exp=383cb306 act=41662b61
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[2] exp=73ed664d act=5a6ab19a
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[3] exp=239af9be act=7ba92077
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[4] exp=a38a6e46 act=367360f4
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[5] exp=346ee7fe act=776a0c61
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[6] exp=348673d9 act=b6bb89b3
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[7] exp=2602aa61 act=24763151
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[8] exp=5ce7ae19 act=a520307c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[9] exp=b1710aaa act=b7584dbd
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[10] exp=de653691 act=c30753ed
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[11] exp=ad8f5e3d act=7ee55b57
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[12] exp=407d9f5e act=6988608c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[13] exp=a3cd0b6c act=30d895b7
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[14] exp=e2659bee act=44ba14af
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[15] exp=eaff5a8a act=104495a1
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[16] exp=109c04a1 act=d120b428
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[17] exp=b0df95e6 act=73b55fa3
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[18] exp=1113d394 act=cc874966
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[19] exp=809ea499 act=92244439
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[20] exp=47fedc58 act=e89e641f
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[21] exp=78c30d04 act=98ca015a
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[22] exp=5212d5cb act=c7159060
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[23] exp=6c05e888 act=99e1fd2e
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[24] exp=783d6817 act=b79bd80c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[25] exp=f8add9c5 act=1d2115b0
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[26] exp=86efe3eb act=0e228aeb
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[27] exp=6e67aff0 act=f1780c81
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[28] exp=288d728d act=428d3654
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[29] exp=7a3059a3 act=62293496
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[30] exp=76ae1bc7 act=01cf72e5
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[31] exp=4df4a6aa act=9124a012
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[1] exp=383cb306 act=41662b61
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[2] exp=73ed664d act=5a6ab19a
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[3] exp=239af9be act=7ba92077
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[4] exp=a38a6e46 act=367360f4
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[5] exp=346ee7fe act=776a0c61
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[6] exp=348673d9 act=b6bb89b3
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[7] exp=2602aa61 act=24763151
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[8] exp=5ce7ae19 act=a520307c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[9] exp=b1710aaa act=b7584dbd
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[10] exp=de653691 act=c30753ed
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[11] exp=ad8f5e3d act=7ee55b57
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[12] exp=407d9f5e act=6988608c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[13] exp=a3cd0b6c act=30d895b7
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[14] exp=e2659bee act=44ba14af
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[15] exp=eaff5a8a act=104495a1
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[16] exp=109c04a1 act=d120b428
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[17] exp=b0df95e6 act=73b55fa3
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[18] exp=1113d394 act=cc874966
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[19] exp=809ea499 act=92244439
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[20] exp=47fedc58 act=e89e641f
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[21] exp=78c30d04 act=98ca015a
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[22] exp=5212d5cb act=c7159060
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[23] exp=6c05e888 act=99e1fd2e
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[24] exp=783d6817 act=b79bd80c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[25] exp=f8add9c5 act=1d2115b0
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[26] exp=86efe3eb act=0e228aeb
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[27] exp=6e67aff0 act=f1780c81
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[28] exp=288d728d act=428d3654
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[29] exp=7a3059a3 act=62293496
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[30] exp=76ae1bc7 act=01cf72e5
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[31] exp=4df4a6aa act=9124a012
+[12395000][TEST] TC-KEY-1 : PASS (err=0) o_rk_valid all set after re-key
+[TESTCASE] TC-KEY-1 : FAIL (mismatch=64)
+[FIRST_MISMATCH] loc=TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+================================================================
+用例汇总：total=2 PASS=1 FAIL=1
+[KAT] TC-ALG-2  : RK 不一致数=0（判据=0）
+[KEY1] TC-KEY-1 : 不一致数=64（判据=0）
+[FIRST_MISMATCH] loc=TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+TB_RESULT: FAIL (err=64)
+  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）
+================================================================
+$finish called from file "../tb/unit/tb_unit_sm4_key_exp.sv", line 622.
+$finish at simulation time             12395000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 12395000 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:23:53 2026
+==== [JUDGE] tb_unit_sm4_key_exp ====
+[TESTCASE] TC-ALG-2 : PASS (mismatch=0 / 128 处比对)
+[TESTCASE] TC-KEY-1 : FAIL (mismatch=64)
+[JUDGE] 存在 FAIL 用例
+[JUDGE] 未找到 PASS 标记 'TB_RESULT: PASS'
+tb_unit_sm4_key_exp_RESULT: FAIL
+make[2]: *** [Makefile:184: judge] Error 1
+make[1]: *** [Makefile:77: run] Error 2

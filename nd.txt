@@ -1,0 +1,57 @@
+灞?杞瘑閽ュ瓨鍙?|
+| M3 | sm4_enc_core | rtl/sm4_enc_core/sm4_enc_core.sv | SM4 鍔犲瘑杞嚱鏁?|
+| M4 | gcm_ctr | rtl/gcm_ctr/gcm_ctr.sv | J0/璁℃暟鍣紙鉁?宸茶繃瀹★紝鍩虹嚎绀轰緥锛?|
+| M5 | ghash_core | rtl/ghash_core/ghash_core.sv | GHASH/GF(2^128) |
+| M6 | gcm_ctl | rtl/gcm_ctl/gcm_ctl.sv | 鍖呯骇鎺у埗 FSM |
+| M7 | gcm_axis_if | rtl/gcm_axis_if/gcm_axis_if.sv | AXI-S 鎺ュ彛/瀛樿浆缂撳啿锛堟敞锛氶渶姹傚崱鏃у悕 axis_if锛屾寜鎬诲垯琛ュ璞″墠缂€ gcm_锛屼笅杞井鏋舵瀯鍕樿缁熶竴锛?|
+| M8 | gcm_regs | rtl/gcm_regs/gcm_regs.sv | 瀵勫瓨鍣ㄥ潡锛圓XI-Lite锛夛紙闇€姹傚崱鏃у悕 axi_lite_regs锛屽悓涓婄粺涓€锛?|
+| M9 | gcm_cfg_cdc | rtl/gcm_cfg_cdc/gcm_cfg_cdc.sv | 閰嶇疆璺ㄥ煙鍚屾锛堥渶姹傚崱鏃у悕 cfg_cdc锛屽悓涓婄粺涓€锛?|
+| M10 | gcm_err_obs | rtl/gcm_err_obs/gcm_err_obs.sv | 閿欒缁熻涓庤娴嬶紙闇€姹傚崱鏃у悕 err_obs锛屽悓涓婄粺涓€锛?|
+
+> 娉細M7~M10 鐨勬ā鍧楀悕澧炶ˉ瀵硅薄鍓嶇紑 `gcm_` 浣垮崄妯″潡鍛藉悕椋庢牸涓€鑷达紙鍔熻兘璇嶅榻?M4/M5/M6锛夛紱涓?*鍛藉悕鍕樿**锛圖-2026-12-07-4锛夛紝涓嶆敼鍔熻兘鍒掑垎锛屽井鏋舵瀯涓嬭疆淇鍚屾銆?
+## 3. 鍓嶇紑/鍚庣紑绾﹀畾锛圥ROJECT_RULES 搂3 缁ф壙锛?
+| 妯″紡 | 鍚箟 | 绀轰緥 |
+|---|---|---|
+| i_* | 杈撳叆淇″彿 | i_pkt_start |
+| o_* | 杈撳嚭淇″彿 | o_ctr_blocks |
+| w_* | 鍐呴儴绾跨綉/缁勫悎涓棿閲?| w_ctr_base |
+| clk_{鍩焳 | 鏃堕挓 | clk_data銆乧lk_cfg |
+| rst_{鍩焳_n | 浣庢湁鏁堝浣?| rst_data_n |
+| ST_ 鍓嶇紑锛堝ぇ鍐欙級 | 鐘舵€佹満鐘舵€佸父閲?| ST_CTR_IDLE銆丼T_CTR_RUN |
+| 澶у啓 | localparam/甯搁噺 | SID_W銆両V_W |
+| _n 鍚庣紑 | 浣庢湁鏁?| rst_data_n |
+| _q 鍚庣紑 | 瀵勫瓨鍣ㄨ緭鍑猴紙鍙€夛紝闇€鎴愮粍浣跨敤锛?| 鈥旓紙鏆備笉浣跨敤锛岄伩鍏嶉鏍兼贩鏉傦級 |
+
+## 4. 璇嶆牴涓庣缉鍐欒〃锛堣〃澶栫鐢級
+
+| 璇嶆牴 | 鍚箟 | 璇嶆牴 | 鍚箟 |
+|---|---|---|---|
+| sm4 | SM4 绠楁硶 | gcm | GCM 妯″紡 |
+| ctr | 璁℃暟鍣紙counter锛?| ghash | GHASH 杩愮畻 |
+| tag | 璁よ瘉鏍囩 | iv | 鍒濆鍚戦噺 |
+| j0 | GCM 鐨?J0 鍊?| sid | 娴?ID锛坰tream id锛孨=4锛?|
+| pkt | 鍖咃紙packet锛?| blk | 鍧楋紙128b 鍒嗙粍锛?|
+| enc | 鍔犲瘑鏂瑰悜/鍔犲瘑 | dec | 瑙ｅ瘑鏂瑰悜/瑙ｅ瘑 |
+| key | 瀵嗛挜 | rk | 杞瘑閽ワ紙round key锛?|
+| ctx | 涓婁笅鏂囷紙context锛?| err | 閿欒 |
+| ovf | 婧㈠嚭锛坥verflow锛?| cnt | 璁℃暟锛坈ount锛?|
+| cfg | 閰嶇疆 | cdc | 璺ㄦ椂閽熷煙 |
+| reg | 瀵勫瓨鍣?| adv | 鎺ㄨ繘锛坅dvance锛孧4 宸茬敤锛?|
+| wr | 鍐?| rd | 璇?|
+| start | 寮€濮?| last | 鏈€鍚?|
+| len | 闀垮害 | init | 鍒濆鍊?|
+| valid | 鏈夋晥锛堝叏鎷硷紝涓嶇敤 vld锛?| ready | 灏辩华锛堝叏鎷硷級 |
+| sop | 鍖呰捣濮嬶紙start of packet锛?| byp | 鏃佽矾锛坆ypass锛孧6 宸茬敤锛?|
+| drop | 涓㈠純锛圡6 宸茬敤锛?| rej | 鎷掔粷锛坮eject锛孧6 宸茬敤锛?|
+| ack | 鎻℃墜搴旂瓟 | req | 鎻℃墜璇锋眰 |
+
+## 5. 淇″彿鍛藉悕妯″紡绀轰緥锛圡4 鍩虹嚎锛?
+- 鎴愮粍瀵归綈锛歚i_iv_sid / i_iv_init / i_iv_wr`锛堝璞?iv锛屽睘鎬?鍔ㄤ綔鍚庣紑锛夛紱
+- 瀵硅薄_鍔ㄤ綔锛歚i_pkt_start`銆乣i_blk_adv`銆乣i_blk_last`锛?- 瀵硅薄_灞炴€э細`o_ctr_blocks`銆乣o_ctr_valid`銆乣o_j0`銆乣o_j0_valid`锛?- 鍙傛暟锛歚SID_W`銆乣IV_W`銆乣BLK_W`锛堝璞灞炴€?澶у啓锛夈€?
+## 6. 绂佺敤椤规竻鍗?
+1. 鍗?鍙屽瓧姣嶆棤璇箟鍚嶏紙d銆乹銆乼mp銆亁銆乼1锛夛紱
+2. 琛ㄥ缂╁啓锛堝 vld銆乧ntdwn銆乻box鈥斺€擲 鐩掔敤 `sbox` 渚嬪宸插叆琛紵**鍚?*锛孲 鐩掕瘝鏍硅ˉ褰曪細`sbox` = S 鐩掋€乣lmat` = L 绾挎€у彉鎹紝瑙佹湰琛ㄨ拷鍔犺锛夛紱
+3. 鎷奸煶銆侀┘宄版贩鎷硷紙闄?SystemVerilog 绫诲瀷鍚嶅 logic 澶栵紝鏍囪瘑绗﹀叏灏忓啓涓嬪垝绾匡級锛?4. 鍚屽璞″绉嶅啓娉曪紙濡?ctr 涓?counter 娣风敤锛夈€?
+> 杩藉姞琛岋紙2026-12-07锛夛細`sbox` = SM4 S 鐩掞紱`lmat` = SM4 L 绾挎€у彉鎹紱`fk` / `ck` = 瀵嗛挜鎵╁睍甯告暟锛堟爣鍑嗗懡鍚嶏級锛沗xreg` = F 鍑芥暟 32b 杞彉閲?X锛堟爣鍑嗘暀鏉愬懡鍚?X0..X35 娲剧敓锛夈€?> 杩藉姞琛?2锛?026-12-07锛孧3 浜や粯璇嶆牴瑁佸喅 D-2026-12-07-5锛夛細`num` = 鏁伴噺锛堣鏁拌涔変粛鐢?cnt锛屽閿欒璁℃暟锛夛紱`lane` = 姣忔媿骞惰鍧楅€氶亾锛沗stage` = 娴佹按绾э紱`idx` = 绱㈠紩锛沗aad` = 闄勫姞璁よ瘉鏁版嵁锛沗addr` = 鍦板潃锛沗tuser` = AXI-S TUSER 淇″彿鏈悕銆備互涓?M3 寤鸿椤逛笌 M4/pkg 鍕樿鍊欓€変竴骞?*鍏ヨ〃瑙ｅ喅**锛屾棦鏈夋ā鍧椾笉杩斿伐銆?> 杩藉姞琛?3锛?026-12-07锛孧2 浜や粯璇嶆牴瑁佸喅 D-2026-12-07-6锛夛細`expand` = 瀵嗛挜鎵╁睍锛堢姸鎬佸悕锛夛紱`commit` = 鎻愪氦/鐢熸晥锛堢姸鎬佸悕锛夛紱`bank` = 鍙岀紦鍐插瓨鍌ㄤ綋锛沗h` = GCM Hash 瀛愬瘑閽?H锛圙CM 鏍囧噯璁板彿锛岀壒渚嬪厑璁稿崟瀛楁瘝锛屼粎闄?w_h_*/i_h_* 璇锛夈€傝瘝鍏哥増鏈?v1.2銆?> 杩藉姞琛?5锛?026-12-07锛孧5 浜や粯璇嶆牴瑁佸喅 D-2026-12-07-11锛夛細`y` = GHASH 绱姞鍊?Y锛圙CM 鏍囧噯璁板彿锛岀壒渚嬪厑璁稿崟瀛楁瘝锛屼粎闄?GHASH 璇锛夛紱`exp` = 鏈熸湜鍊硷紙expect锛夛紱`phase` = 闃舵锛沗tlast` = AXI-S TLAST 淇″彿鏈悕锛沗pp` = 閮ㄥ垎绉紙partial product锛夛紱`red` = 绾﹀噺锛坮eduction锛夛紱`mult` = 涔樻硶锛沗win` = 绐楀彛锛坵indow锛夈€傝瘝鍏哥増鏈?v1.3銆?> 杩藉姞琛?6锛?026-12-07锛孧7 浜や粯璇嶆牴瑁佸喅 D-2026-12-07-13锛夛細`axis` = AXI-Stream锛沗skid` = skid 缂撳啿锛沗fifo` = FIFO锛沗buf` = 缂撳啿锛坆uffer锛夛紱`ram` = RAM锛沗ptr` = 鎸囬拡锛坧ointer锛夛紱`desc` = 鍖呮弿杩扮锛坉escriptor锛夛紱`f_` = 鍑芥暟/浠诲姟鍚嶅墠缂€锛堝彲閫夛紝鍑芥暟璇锛夈€傝瘝鍏哥増鏈?v1.4銆?> 杩藉姞琛?4锛?026-12-07锛岃杞介€氶亾/璇诲嚭缂撳瓨璇嶆牴瑁佸喅 D-2026-12-07-7锛夛細`load` = 瑁呰浇锛坙oad锛孧2鈫扢3 杞瘑閽ヨ杞介€氶亾 rk_load 瀵硅薄璇嶆牴銆丼T_KEY_LOAD 鐘舵€佸悕锛夛紱`sel` = 閫夋嫨锛坰elect锛宐ank_sel 娲昏穬瀛樺偍浣撻€夋嫨锛涙棦鏈?w_bank_sel 鐢ㄦ硶杩借 + 鏂扮鍙?o_rk_bank_sel锛夈€傝瘝鍏哥増鏈粛涓?v1.2銆?
+---
+*缁存姢锛氳瘝鏍瑰琛ヨ蛋鏈枃浠朵慨璁?+ decision_log 璁板綍锛涘懡鍚嶄簤璁互銆岀洿瑙?涓€鑷淬€嶅弻鍑嗗垯瑁佸喅銆?

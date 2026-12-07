@@ -1,0 +1,176 @@
+[UPLOAD] sim/selfproof/tb_m5_stream_throttle_selfproof.sv ok
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && rm -rf m5_throttle_selfproof && mkdir -p m5_throttle_selfproof && cd m5_throttle_selfproof && vlogan -full64 -sverilog -timescale=1ns/1ps -l vlogan.log ../../rtl/sm4_gcm_pkg.sv ../../rtl/ghash_core/ghash_core.sv ../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv; echo VLOGAN_EXIT=$?; vcs -full64 tb_m5_stream_throttle_selfproof -o simv_thr -l vcs.log; echo VCS_EXIT=$?; for m in 1 2 3; do ./simv_thr +MODE=$m +CYC=40 -l run_mode$m.log > run_mode$m.stdout; echo ==== MODE=$m ====; grep -E '\[SUMMARY\]|\[JUDGE\]' run_mode$m.stdout; done
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 21:07:28 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../../rtl/ghash_core/ghash_core.sv'
+Parsing design file '../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv'
+CPU time: .108 seconds to compile
+VLOGAN_EXIT=0
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 21:07:29 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_m5_stream_throttle_selfproof
+TimeScale is 1 ns / 1 ps
+
+Error-[DTINPCIL] Dynamic type in non-procedural context
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 102
+"force tb_m5_stream_throttle_selfproof.u_dut.w_h_pow[s][q] = {(32'h5eed0000 + 32'(s)), (32'h11110000 + 32'(q)), (32'h22220000 + 32'(s)), (32'h33330000 + 32'(q))};"
+  Argument: s
+  Automatic variable may not be used in non-procedural context.
+
+
+Error-[DTINPCIL] Dynamic type in non-procedural context
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 102
+"force tb_m5_stream_throttle_selfproof.u_dut.w_h_pow[s][q] = {(32'h5eed0000 + 32'(s)), (32'h11110000 + 32'(q)), (32'h22220000 + 32'(s)), (32'h33330000 + 32'(q))};"
+  Argument: s
+  Automatic variable may not be used in non-procedural context.
+
+
+Error-[IFRLHS-MW] Illegal force/release left hand side
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 102
+  Force/Release of memory word is not valid
+  Non constant index expresson along with non constant RHS within a loop body.
+
+
+Error-[IFRLHS-MW] Illegal force/release left hand side
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 102
+  Force/Release of memory word is not valid
+  Non constant index expresson along with non constant RHS within a loop body.
+
+
+Error-[IRFPCA-AUTOVAR] Illegal reference in force/proc assign
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 102
+tb_m5_stream_throttle_selfproof, "s"
+  Automatic variable reference in procedural continuous assignment or 
+  procedural force statement is not allowed. Refer to LRM section related to 
+  task memory usage and concurrent activation. 
+  force tb_m5_stream_throttle_selfproof.u_dut.w_h_pow[s][q] = {(32'h5eed0000 +
+  32'(s)), (32'h11110000 + 32'(q)), (32'h22220000 + 32'(s)), (32'h33330000 + 
+  32'(q))};
+
+
+Error-[DTINPCIL] Dynamic type in non-procedural context
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 107
+"force tb_m5_stream_throttle_selfproof.u_dut.w_asm_blk[q] = {32'hc0de0000, (32'b0 + 32'(q)), 32'h5a5a0000, 32'ha5a50000};"
+  Argument: q
+  Automatic variable may not be used in non-procedural context.
+
+
+Error-[DTINPCIL] Dynamic type in non-procedural context
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 107
+"force tb_m5_stream_throttle_selfproof.u_dut.w_asm_blk[q] = {32'hc0de0000, (32'b0 + 32'(q)), 32'h5a5a0000, 32'ha5a50000};"
+  Argument: q
+  Automatic variable may not be used in non-procedural context.
+
+
+Error-[IFRLHS-MW] Illegal force/release left hand side
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 107
+  Force/Release of memory word is not valid
+  Non constant index expresson along with non constant RHS within a loop body.
+
+
+Error-[IRFPCA-AUTOVAR] Illegal reference in force/proc assign
+../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv, 107
+tb_m5_stream_throttle_selfproof, "q"
+  Automatic variable reference in procedural continuous assignment or 
+  procedural force statement is not allowed. Refer to LRM section related to 
+  task memory usage and concurrent activation. 
+  force tb_m5_stream_throttle_selfproof.u_dut.w_asm_blk[q] = {32'hc0de0000, 
+  (32'b0 + 32'(q)), 32'h5a5a0000, 32'ha5a50000};
+
+9 errors
+CPU time: .142 seconds to compile
+VCS_EXIT=255
+==== MODE=1 ====
+==== MODE=2 ====
+==== MODE=3 ====
+[STDERR]
+Doing common elaboration 
+
+ common elaboration failed
+bash: line 1: ./simv_thr: No such file or directory
+bash: line 1: ./simv_thr: No such file or directory
+bash: line 1: ./simv_thr: No such file or directory
+[EXIT] rc=1
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && cp -f m5_throttle_selfproof/vlogan.log m5_throttle_selfproof/vcs.log m5_throttle_selfproof/run_mode*.log m5_throttle_selfproof/run_mode*.stdout logs/20261207_m5_stream_throttle/ && cd logs && tar czf 20261207_m5_stream_throttle.tgz 20261207_m5_stream_throttle && ls -la 20261207_m5_stream_throttle.tgz
+[STDERR]
+cp: cannot stat 'm5_throttle_selfproof/run_mode*.log': No such file or directory
+[EXIT] rc=1
+[ARCHIVE] downloaded 20261207_m5_stream_throttle.tgz -> D:\DeepSeekWork\SM4_GCM\sim\logs\20261207_m5_stream_throttle

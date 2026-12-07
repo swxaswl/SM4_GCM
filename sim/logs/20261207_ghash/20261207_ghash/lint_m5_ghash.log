@@ -1,0 +1,3 @@
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_gcm_ctr.sv
+[FLISTS] lib_rtl 文件数: 5
+[LINT] verilator --lint-only（优先）

@@ -24,10 +24,12 @@
 //      i_rk_data 表式读口的替身，包内稳定/包边界生效语义不变（时序契约 T-L1~T-L7）；
 //      o_rk_bank_sel[sid]=该流活跃 bank 号（M3 缓存读选通组合直用、不打拍〔T-L3〕）。
 //      原 o_rk_data 全表并行读口**删除**（块 RAM 无 32 读口，R-M2-1 选项 B 改 M3 适配）。
-// 范围外（按任务功能清单，微架构 §2 M2 功能②③ H/H²~H⁴ 未实现，留待补排）：
-//   - o_h_we/o_h_wdata 为微架构 I/O 行 w_h_we/w_h_wdata 的预留写口，本版恒 0；
-//   - 微架构状态机 ST_KEY_H_CALC/ST_KEY_H_POW 本版不建（H=SM4_K(0) 与 GF 幂预计算
-//     待经理补排，见交付报告未决项 R-M2-3）。
+// R-M2-3 补排（2026-12-07）：H=SM4_K(0^128) 供给在本模块实现——新增 ST_KEY_H_CALC 态
+//   （EXPAND 后 32 拍迭代 SM4(0)，复用口 B 读通道读 RK，不动存储/装载结构），尾拍经
+//   o_h_we/o_h_wdata/o_h_sid 送 M5；H²~H⁴ 预计算归 M5 内部（微架构 §2 M2 ③ 两可项
+//   「复用 M5 乘法器 / 专用小型乘法器」按任务默认归属，M5 落地为专用小型乘法器）；
+//   COMMIT 前固定等待 ≥ M5 H 幂预计算时长（w_h_wait_cnt=512 拍 > 384 拍，无新端口，
+//   换钥低频吞吐无关〔T-L7 口径〕）；o_h_sid 为预留口组补齐属性（多流 H 归属必需）。
 // 时钟/复位：clk_data 200MHz 单时钟域；rst_data_n 异步低有效、同步释放（释放点在 M1/M9）。
 // 跨域：无。i_key_* 为 M9 握手落地后的 clk_data 域信号〔③-7 C1〕，o_key_ack 回程由 M9
 //       双 FF 带回 cfg 域；本模块内无跨时钟域〔规则 §4.2/§4.4〕。
@@ -82,18 +84,20 @@ module sm4_key_exp #(
     output logic [STREAM_NUM-1:0]       o_rk_bank_sel,     // 每流活跃 bank（M3 读选通，不打拍〔T-L3〕）
     output logic [STREAM_NUM-1:0]       o_rk_valid,        // 每流 KEY_VALID（已 commit）
 
-    // ---- H 幂写口预留（微架构 §2 M2 I/O 行 w_h_we/w_h_wdata；功能②③本版范围外）----
-    output logic                        o_h_we,            // 本版恒 0
-    output logic [BLK_W-1:0]            o_h_wdata          // 本版恒 0
+    // ---- H 供给口（微架构 §2 M2 I/O 行 w_h_we/w_h_wdata；R-M2-3 补实现）----
+    output logic                        o_h_we,            // H 写脉冲（1 拍，ST_KEY_H_CALC 尾拍）
+    output logic [BLK_W-1:0]            o_h_wdata,         // H = SM4_K(0^128)
+    output logic [SID_W-1:0]            o_h_sid            // 目标流（预留口组补齐属性）
 );
 
     // =========================================================================
     // 常量（localparam 大写〔规则 §3〕；状态常量 ST_ 前缀，名取微架构 §2 M2 原文）
     // =========================================================================
-    localparam logic [1:0] ST_KEY_IDLE   = 2'd0; // 空闲，等待 i_key_wr
-    localparam logic [1:0] ST_KEY_EXPAND = 2'd1; // 32 拍迭代密钥扩展，写非活跃 bank
-    localparam logic [1:0] ST_KEY_COMMIT = 2'd2; // 等包边界（i_ctx_idle）翻转 bank 生效
-    localparam logic [1:0] ST_KEY_LOAD   = 2'd3; // 从 BRAM 非活跃 bank 读出经装载通道送 M3〔D-2026-12-07-7〕
+    localparam logic [2:0] ST_KEY_IDLE   = 3'd0; // 空闲，等待 i_key_wr
+    localparam logic [2:0] ST_KEY_EXPAND = 3'd1; // 32 拍迭代密钥扩展，写非活跃 bank
+    localparam logic [2:0] ST_KEY_COMMIT = 3'd2; // 等包边界（i_ctx_idle）翻转 bank 生效
+    localparam logic [2:0] ST_KEY_LOAD   = 3'd3; // 从 BRAM 非活跃 bank 读出经装载通道送 M3〔D-2026-12-07-7〕
+    localparam logic [2:0] ST_KEY_H_CALC = 3'd4; // H=SM4_K(0^128)：SM4(0) 32 拍迭代〔R-M2-3〕
 
     // FK 系统参数〔GB/T 32907-2016〕
     localparam logic [31:0] FK0 = 32'hA3B1_BAC6;
@@ -378,6 +382,15 @@ module sm4_key_exp #(
                      ^ (i_lmat_key_data << 23 | i_lmat_key_data >>  9);
     endfunction : sm4_lmat_key
 
+    // 加密轮线性变换 L（GB/T 32907-2016；仅 ST_KEY_H_CALC 的 SM4(0) 用，与 L′ 不同）
+    function automatic logic [31:0] sm4_lmat_enc(input logic [31:0] i_lmat_enc_data);
+        sm4_lmat_enc = i_lmat_enc_data
+                     ^ (i_lmat_enc_data <<  2 | i_lmat_enc_data >> 30)
+                     ^ (i_lmat_enc_data << 10 | i_lmat_enc_data >> 22)
+                     ^ (i_lmat_enc_data << 18 | i_lmat_enc_data >> 14)
+                     ^ (i_lmat_enc_data << 24 | i_lmat_enc_data >>  8);
+    endfunction : sm4_lmat_enc
+
     // CK 常数（GB/T 32907-2016）：CK[i] 字节 c_{i,j} = (4*i+j)*7 mod 256，j=0..3 为
     // 高位字节→低位字节；如 CK[0]=00070e15、CK[31]=646b7279（自审附录 A 核对）
     function automatic logic [31:0] sm4_ck(input logic [5:0] i_ck_idx);
@@ -392,7 +405,7 @@ module sm4_key_exp #(
     // =========================================================================
     // 内部寄存器/线网（w_ 前缀〔规则 §3〕）
     // =========================================================================
-    logic [1:0]              w_state;
+    logic [2:0]              w_state;
     logic [SID_W-1:0]        w_sid;          // 本次换钥目标流
     logic [RK_W-1:0]         w_key_w0;       // K[i]   迭代寄存器
     logic [RK_W-1:0]         w_key_w1;       // K[i+1]
@@ -437,6 +450,20 @@ module sm4_key_exp #(
     logic [RK_W-1:0]         w_tau_out;               // τ(·)：4×S 盒
     logic [RK_W-1:0]         w_rk_next;               // K[i] ^ L′(τ(·))
 
+    // ---- H=SM4_K(0^128) 计算（R-M2-3 补实现）：SM4(0) 32 拍迭代，复用口 B 读通道 ----
+    logic [RK_W-1:0]         w_h_x0;                  // SM4(0) 轮变量 X[i]（32b 轮变量
+    logic [RK_W-1:0]         w_h_x1;                  //  命名沿 w_key_x 风格，见自审命名维）
+    logic [RK_W-1:0]         w_h_x2;
+    logic [RK_W-1:0]         w_h_x3;
+    logic [5:0]              w_h_cnt;                 // 轮号/读地址 0..33
+    logic [RK_W-1:0]         w_h_x;                   // X[i+1]^X[i+2]^X[i+3]^RK[i]
+    logic [RK_W-1:0]         w_h_tau;                 // τ(·)：4×S 盒
+    logic [RK_W-1:0]         w_h_t;                   // L(τ(·))
+    logic [RK_W-1:0]         w_h_xn;                  // X[i] ^ T(·) = X[i+4]
+    logic                    w_h_rd;                  // 口 B 读请求（H 计算侧）
+    logic                    w_h_run;                 // 本拍应用 1 轮
+    logic [9:0]              w_h_wait_cnt;            // COMMIT 前固定等待（M5 H 幂预计算）
+
     // =========================================================================
     // 组合逻辑：T′ 迭代步（4×S 盒 + L′〔微架构 §2 M2〕）
     // =========================================================================
@@ -458,8 +485,19 @@ module sm4_key_exp #(
         // 装载发射（valid/ready 源端模式〔T-L1〕）：读出寄存空闲或本拍被接收才发新读请求
         w_ld_issue = (w_state == ST_KEY_LOAD) && (w_ld_cnt != 6'(RK_NUM))
                      && (!w_ld_valid_r || i_rk_load_ready);
-        w_rk_ren   = w_ld_issue;
-        w_rk_raddr = {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]};
+        // H 计算侧读口（复用口 B 读通道，不动存储/装载结构〔R-M2-3 最小改动〕）
+        w_h_rd     = (w_state == ST_KEY_H_CALC) && (w_h_cnt < 6'(RK_NUM));
+        w_h_run    = (w_state == ST_KEY_H_CALC) && (w_h_cnt != 6'd0) && (w_h_cnt <= 6'(RK_NUM));
+        w_h_x      = w_h_x1 ^ w_h_x2 ^ w_h_x3 ^ w_rk_rdata;
+        w_h_tau    = { sm4_sbox(w_h_x[31:24]),
+                       sm4_sbox(w_h_x[23:16]),
+                       sm4_sbox(w_h_x[15: 8]),
+                       sm4_sbox(w_h_x[ 7: 0]) };
+        w_h_t      = sm4_lmat_enc(w_h_tau);
+        w_h_xn     = w_h_x0 ^ w_h_t;
+        w_rk_ren   = w_ld_issue | w_h_rd;
+        w_rk_raddr = w_ld_issue ? {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]}
+                                : {~w_bank_sel[w_sid], w_sid, w_h_cnt[4:0]};
         // 批完成〔T-L2〕：32 字全部发完且无未接收字 → 方可进 COMMIT 翻转
         w_ld_done  = (w_state == ST_KEY_LOAD) && (w_ld_cnt == 6'(RK_NUM))
                      && (!w_ld_valid_r || i_rk_load_ready);
@@ -526,10 +564,20 @@ module sm4_key_exp #(
             o_key_ack    <= 1'b0;
             o_h_we       <= 1'b0;
             o_h_wdata    <= '0;
+            o_h_sid      <= '0;
+            w_h_x0       <= '0;
+            w_h_x1       <= '0;
+            w_h_x2       <= '0;
+            w_h_x3       <= '0;
+            w_h_cnt      <= '0;
+            w_h_wait_cnt <= '0;
             w_bank_sel   <= '0;
         end
         else begin
             o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+            o_h_we    <= 1'b0; // 默认：h_we 为 1 拍脉冲
+            if (w_h_wait_cnt != 10'd0)
+                w_h_wait_cnt <= w_h_wait_cnt - 10'd1;
 
             case (w_state)
                 // ---------------------------------------------------------
@@ -556,10 +604,39 @@ module sm4_key_exp #(
                     w_key_w2 <= w_key_w3;
                     w_key_w3 <= w_rk_next;
                     if (w_exp_cnt == 5'(RK_NUM - 1)) begin
-                        w_state <= ST_KEY_LOAD;
+                        w_h_x0 <= '0;             // SM4(0) 初化 X0..X3 = 0^128
+                        w_h_x1 <= '0;
+                        w_h_x2 <= '0;
+                        w_h_x3 <= '0;
+                        w_h_cnt <= '0;
+                        w_state <= ST_KEY_H_CALC;
                     end
                     else begin
                         w_exp_cnt <= w_exp_cnt + 5'd1;
+                    end
+                end
+
+                // ---------------------------------------------------------
+                ST_KEY_H_CALC: begin
+                    // H=SM4_K(0^128)〔标准，R-M2-3〕：SM4(0) 32 轮迭代（口 B 读 RK[i]，
+                    // 读延迟 1 拍对齐：cnt=i 发读、cnt=i+1 应用第 i 轮）；
+                    // 输出变换 R=(X35,X34,X33,X32)；尾拍经 o_h_* 送 M5（H²~H⁴ 归 M5）
+                    if (w_h_run) begin
+                        w_h_x0 <= w_h_x1;
+                        w_h_x1 <= w_h_x2;
+                        w_h_x2 <= w_h_x3;
+                        w_h_x3 <= w_h_xn;
+                    end
+                    if (w_h_cnt == 6'(RK_NUM + 1)) begin
+                        o_h_we       <= 1'b1;
+                        o_h_wdata    <= {w_h_x3, w_h_x2, w_h_x1, w_h_x0};
+                        o_h_sid      <= w_sid;
+                        w_h_wait_cnt <= 10'd512;   // M5 H 幂预计算 ~384 拍，留裕量
+                        w_h_cnt      <= '0;
+                        w_state      <= ST_KEY_LOAD;
+                    end
+                    else begin
+                        w_h_cnt <= w_h_cnt + 6'd1;
                     end
                 end
 
@@ -575,9 +652,10 @@ module sm4_key_exp #(
 
                 // ---------------------------------------------------------
                 ST_KEY_COMMIT: begin
-                    // 包边界生效〔②-6 答〕：仅在该流无在途包的拍翻转 bank_sel；
-                    // 在途包继续读旧 bank（旧钥）完成，新包自下一拍起读新 bank
-                    if (i_ctx_idle[w_sid]) begin
+                    // 包边界生效〔②-6 答〕：仅在该流无在途包、且 M5 H 幂预计算完成
+                    // （w_h_wait_cnt 见底）的拍翻转 bank_sel；在途包继续读旧 bank（旧钥）
+                    // 完成，新包自下一拍起读新 bank
+                    if (i_ctx_idle[w_sid] && (w_h_wait_cnt == 10'd0)) begin
                         w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
                         w_rk_valid_r[w_sid] <= 1'b1;
                         w_state            <= ST_KEY_IDLE;
@@ -604,7 +682,7 @@ module sm4_key_exp #(
     assign o_rk_bank_sel   = w_bank_sel;
 
     assign o_rk_valid = w_rk_valid_r;
-    // H 幂预留口本版恒 0（功能②③范围外，见头注释/R-M2-3）
-    // o_h_we/o_h_wdata 由复位赋 0 且无其他驱动（寄存器输出恒 0）
+    // H 供给口（R-M2-3 补实现）：o_h_we/o_h_wdata/o_h_sid 为寄存器输出，
+    // 1 拍脉冲于 ST_KEY_H_CALC 尾拍（H=SM4_K(0^128)），供 M5 预计算 H²~H⁴
 
 endmodule : sm4_key_exp

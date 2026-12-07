@@ -1,0 +1,2936 @@
+===============================================================================
+Module : tb_unit_ghash_core
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 71.63  90.91  48.28  88.99 --      58.33 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_ghash_core.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME               
+ 71.63  90.91  48.28  88.99 --      58.33 tb_unit_ghash_core 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_ghash_core
+
+             Line No.   Total   Covered  Percent
+TOTAL                      330      300    90.91
+INITIAL           112       14       14   100.00
+INITIAL           128        1        1   100.00
+ALWAYS            129        2        2   100.00
+INITIAL           132        4        4   100.00
+ALWAYS            152       13       13   100.00
+ROUTINE           177       25       22    88.00
+ROUTINE           205        7        7   100.00
+ROUTINE           220       15       14    93.33
+ROUTINE           239        8        8   100.00
+ROUTINE           248        8        8   100.00
+ROUTINE           257        7        7   100.00
+ROUTINE           267        9        9   100.00
+ROUTINE           281        4        3    75.00
+ROUTINE           301       54       50    92.59
+INITIAL           403      159      138    86.79
+
+111                       initial begin
+112        1/1              i_h_we          = 1'b0;
+113        1/1              i_h_wdata       = '0;
+114        1/1              i_h_sid         = '0;
+115        1/1              i_blk_adv       = 1'b0;
+116        1/1              i_blk_data      = '0;
+117        1/1              i_blk_valid     = 4'h0;
+118        1/1              i_tlast         = 1'b0;
+119        1/1              i_tuser         = '0;
+120        1/1              i_y_init        = '0;                 // 标准语义 GHASH 初值 Y=0
+121        1/1              i_j0_enc        = '0;
+122        1/1              i_j0_valid      = 1'b0;
+123        1/1              i_j0_sid        = '0;
+124        1/1              i_tag_exp       = '0;
+125        1/1              i_tag_exp_valid = 1'b0;
+126                       end
+127                     
+128        1/1            initial clk_data = 1'b0;
+129        2/2            always #2.5 clk_data = ~clk_data;
+130                     
+131                       initial begin
+132        1/1              rst_data_n = 1'b0;
+133        2/2              #100;
+134        1/1              rst_data_n = 1'b1;
+135                       end
+136                     
+137                       //--------------------------------------------------------------------
+138                       // 自检记分板 + 监视器
+139                       //--------------------------------------------------------------------
+140                       tb_scoreboard sb;
+141                       int unsigned  n_tc_pass;
+142                       int unsigned  n_tc_fail;
+143                     
+144                       logic [BLK_W-1:0] y_obs[$];        // o_y_acc 变化序列（窗口提交观测）
+145                       logic [BLK_W-1:0] y_prev;
+146                       int unsigned      tag_pulse_cnt;
+147                       logic [BLK_W-1:0] tag_val_last;
+148                       int unsigned      match_pulse_cnt;
+149                       logic             match_val_last;
+150                     
+151                       always @(negedge clk_data) begin
+152        1/1              if (rst_data_n !== 1'b1) begin
+153        1/1                y_prev          = o_y_acc;
+154        1/1                tag_pulse_cnt   = 0;
+155        1/1                match_pulse_cnt = 0;
+156                         end
+157                         else begin
+158        1/1                if (o_tag_valid === 1'b1) begin
+159        1/1                  tag_pulse_cnt++;
+160        1/1                  tag_val_last  = o_tag_calc;
+161                           end
+                        MISSING_ELSE
+162        1/1                if (o_tag_match_valid === 1'b1) begin
+163        1/1                  match_pulse_cnt++;
+164        1/1                  match_val_last = o_tag_match;
+165                           end
+                        MISSING_ELSE
+166        2/2                if (o_y_acc !== y_prev) y_obs.push_back(o_y_acc);
+                        MISSING_ELSE
+167        1/1                y_prev = o_y_acc;
+168                         end
+169                       end
+170                     
+171                       //--------------------------------------------------------------------
+172                       // 驱动任务（推进式握手：i_blk_adv 保持至 o_blk_ready，消费沿=posedge）
+173                       //--------------------------------------------------------------------
+174                       task automatic send_beat(input logic [511:0] data, input logic [3:0] mask,
+175                                                input logic [47:0] tuser, input logic tlast);
+176                         int guard;
+177        2/2              @(negedge clk_data);
+178        1/1              i_blk_adv   = 1'b1;
+179        1/1              i_blk_data  = data;
+180        1/1              i_blk_valid = mask;
+181        1/1              i_tuser     = tuser;
+182        1/1              i_tlast     = tlast;
+183        1/1              guard = 0;
+184        1/1              forever begin
+185        2/2                #1;                                   // 拍中稳定后采样 o_blk_ready
+186        2/2                if (o_blk_ready === 1'b1) break;
+                        MISSING_ELSE
+187        2/2                @(negedge clk_data);
+188        1/1                guard++;
+189        1/1                if (guard > 3000) begin               // 防挂死：反压 3000 拍未放行即报错脱出
+190        1/1                  sb.fail("send_beat", $sformatf("o_blk_ready 3000 拍未放行（tuser=%012x tlast=%0b）",
+191                                                            tuser, tlast));
+192        1/1                  break;
+193                           end
+                        MISSING_ELSE
+194                         end
+195        2/2              @(posedge clk_data);                    // 消费沿
+196        1/1              if (dbg_en) begin
+197        0/2     ==>        #1;
+198        0/1     ==>        $display("  [DBG][%0t] beat consumed: state=%0d aad_l=%0d data_l=%0d carry_cnt=%0d rep_n=%0d asm=%0d gap=%0d tlast=%0d",
+199                                    $time, u_dut.w_state, u_dut.w_aad_left, u_dut.w_data_left,
+200                                    u_dut.w_carry_cnt, u_dut.w_rep_n, u_dut.w_asm_cnt, u_dut.w_gap, tlast);
+201                         end
+                        MISSING_ELSE
+202                       endtask
+203                     
+204                       task automatic bus_idle();
+205        2/2              @(negedge clk_data);
+206        1/1              i_blk_adv   = 1'b0;
+207        1/1              i_blk_data  = '0;
+208        1/1              i_blk_valid = 4'h0;
+209        1/1              i_tlast     = 1'b0;
+210        1/1              i_tuser     = '0;
+211                       endtask
+212                     
+213                       // 1 包：字节流 = AAD||CT（按 AAD_LEN/PKT_LEN 切分由 DUT 完成，PKT_LEN=AAD+载荷〔D-7〕）
+214                       task automatic send_packet(input int sid, input bit err, input byte_q_t stream,
+215                                                  input int aad_len, input int pt_len);
+216                         int           n_blks, n_beats;
+217                         logic [511:0] data;
+218                         logic [3:0]   mask;
+219                         logic [47:0]  tuser;
+220        1/1              n_blks  = (stream.size() + 15) / 16;
+221        1/1              n_beats = (n_blks + 3) / 4;
+222        1/1              for (int i = 0; i < n_beats; i++) begin
+223        1/2     ==>        if (rev_pack) ghash_beat_pack_rev(stream, i, data, mask);
+224        1/1                else          ghash_beat_pack(stream, i, data, mask);
+225        1/1                tuser = '0;
+226        1/1                if (i == 0) begin
+227        1/1                  tuser[0]     = 1'b1;               // SOP
+228        1/1                  tuser[1]     = err;
+229        1/1                  tuser[3:2]   = sid[1:0];
+230        1/1                  tuser[39:4]  = 36'(aad_len + pt_len);   // PKT_LEN=AAD+载荷〔D-7〕
+231        1/1                  tuser[47:40] = 8'(aad_len);
+232                           end
+                        MISSING_ELSE
+233        1/1                send_beat(data, mask, tuser, (i == n_beats - 1));
+234                         end
+235        1/1              bus_idle();
+236                       endtask
+237                     
+238                       task automatic h_write(input int sid, input logic [BLK_W-1:0] h);
+239        2/2              @(negedge clk_data);
+240        1/1              i_h_we    = 1'b1;
+241        1/1              i_h_wdata = h;
+242        1/1              i_h_sid   = sid[1:0];
+243        2/2              @(negedge clk_data);
+244        1/1              i_h_we    = 1'b0;
+245                       endtask
+246                     
+247                       task automatic j0_write(input int sid, input logic [BLK_W-1:0] j0_enc);
+248        2/2              @(negedge clk_data);
+249        1/1              i_j0_valid = 1'b1;
+250        1/1              i_j0_enc   = j0_enc;
+251        1/1              i_j0_sid   = sid[1:0];
+252        2/2              @(negedge clk_data);
+253        1/1              i_j0_valid = 1'b0;
+254                       endtask
+255                     
+256                       task automatic tag_exp_write(input logic [BLK_W-1:0] exp);
+257        2/2              @(negedge clk_data);
+258        1/1              i_tag_exp       = exp;
+259        1/1              i_tag_exp_valid = 1'b1;
+260        2/2              @(negedge clk_data);
+261        1/1              i_tag_exp_valid = 1'b0;
+262                       endtask
+263                     
+264                       // 等待 o_tag_valid 脉冲（超时返回 0）
+265                       task automatic wait_tag_pulse(input int timeout_cyc, output bit ok);
+266                         int guard;
+267        1/1              ok    = (tag_pulse_cnt != 0);
+268        1/1              guard = 0;
+269        1/1              while (tag_pulse_cnt == 0) begin
+270        2/2                @(negedge clk_data);
+271        1/1                guard++;
+272        2/2                if (guard > timeout_cyc) break;
+                        MISSING_ELSE
+273                         end
+                   ==>  WHILE_FALSE
+274        1/1              ok = (tag_pulse_cnt != 0);
+275                       endtask
+276                     
+277                       //--------------------------------------------------------------------
+278                       // golden 期望值：向量查找 + GHASH_Y 块提取
+279                       //--------------------------------------------------------------------
+280                       function automatic golden_vec find_vec(golden_parser p, string id);
+281        1/1              foreach (p.vecs[i])
+282        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+283        0/1     ==>      return null;
+284                       endfunction
+285                     
+286                       //--------------------------------------------------------------------
+287                       // 单向量主用例（GHASH_Y 观测点比对 + Tag 路径 + DEC 迟到正用例）
+288                       //--------------------------------------------------------------------
+289                       int unsigned g_y_cmp;        // GHASH_Y 累计比对点
+290                       int unsigned g_y_mism;       // GHASH_Y 累计不一致
+291                       int unsigned g_tag_mism;     // Tag 累计不一致
+292                     
+293                       task automatic run_vector(input golden_vec v, input int sid);
+294                         byte_q_t      stream;
+295                         int           n_aad_blk, n_ct_blk;
+296                         int           ends[$];
+297                         logic [BLK_W-1:0] j0_stim, y_last, exp_tag;
+298                         int unsigned  n0_mism, n0_tag;
+299                         bit           okp;
+300                     
+301        1/1              stream   = concat_q(v.aad, v.ct);
+302        1/1              n_aad_blk = (v.aad_len + 15) / 16;
+303        1/1              n_ct_blk  = (v.pt_len + 15) / 16;
+304        1/1              ghash_window_ends(n_aad_blk, n_ct_blk, ends);
+305                         // 插槽激励 = KS 第 1 块（golden 字段；E_K(J0) 真值在 tb_unit_ghash_tag 联合链核对）
+306        1/1              j0_stim = bytes_to_blk(v.ks, 0);
+307        1/1              y_last  = y_entry(v.ghash_y, v.ghash_y_n - 1);
+308        1/1              exp_tag = y_last ^ j0_stim;
+309                     
+310        1/1              $display("[VEC] %s : sid=%0d AAD_LEN=%0d PT_LEN=%0d blk_aad=%0d blk_ct=%0d 观测点=%0d %p",
+311                                  v.id, sid, v.aad_len, v.pt_len, n_aad_blk, n_ct_blk, ends.size(), ends);
+312                     
+313        1/1              n0_mism     = g_y_mism;
+314        1/1              n0_tag      = g_tag_mism;
+315        1/1              y_obs.delete();
+316        1/1              h_write(sid, bytes_to_blk(v.h, 0));
+317        1/1              j0_write(sid, j0_stim);
+318        1/1              tag_pulse_cnt = 0;
+319                     
+320        1/1              send_packet(sid, 1'b0, stream, v.aad_len, v.pt_len);
+321                     
+322                         // ---- 等流水排空（Tag 脉冲为末窗提交锚点），再做 ①/② 比对 ----
+323        1/1              wait_tag_pulse(200, okp);
+324        3/3              repeat (2) @(negedge clk_data);
+                        REPEAT_FALSE
+325                     
+326                         // ---- ① GHASH_Y 可观测点（窗口末块）比对 ----
+327                         begin
+328                           int cmp_n;
+329                           // 观测序列对齐：若首元素为 Y 初值 0（SOP 初始化沿残留）且其后长度吻合则跳过
+330        1/2     ==>        if (y_obs.size() == ends.size() + 1 && y_obs[0] == '0) void'(y_obs.pop_front());
+                        MISSING_ELSE
+331        1/1                cmp_n = (y_obs.size() < ends.size()) ? y_obs.size() : ends.size();
+332        1/1                if (y_obs.size() != ends.size())
+333        1/1                  sb.fail(v.id, $sformatf("GHASH_Y 观测点数=%0d != 窗口数=%0d（y 变化序列）",
+                        MISSING_ELSE
+334                                                     y_obs.size(), ends.size()));
+335        1/1                for (int i = 0; i < cmp_n; i++) begin
+336                             logic [BLK_W-1:0] exp_y;
+337        1/1                  exp_y = y_entry(v.ghash_y, ends[i]);
+338        1/1                  g_y_cmp++;
+339        1/1                  if (y_obs[i] !== exp_y) begin
+340        1/1                    g_y_mism++;
+341        1/1                    if (g_y_mism == 1)
+342        1/1                      sb.fail($sformatf("%s.GHASH_Y blk=%0d", v.id, ends[i] + 1),
+                        MISSING_ELSE
+343                                         $sformatf("expect='%032x' actual='%032x'", exp_y, y_obs[i]));
+344        1/1                    $display("[YCHK][MISM] %s blk=%0d exp=%032x act=%032x", v.id, ends[i] + 1, exp_y, y_obs[i]);
+345                             end
+346                             else begin
+347        0/1     ==>            $display("[YCHK] %s blk=%0d exp=act=%032x", v.id, ends[i] + 1, exp_y);
+348                             end
+349                           end
+350                         end
+351                     
+352                         // ---- ② Tag 路径（Tag = GHASH ⊕ 插槽激励）----
+353        1/1              if (!okp) begin
+354        1/1                g_tag_mism++;
+355        1/1                sb.fail(v.id, "o_tag_valid 未出现（200 拍超时）");
+356                         end
+357                         else begin
+358        1/1                g_y_cmp++;
+359        1/1                if (tag_val_last !== exp_tag) begin
+360        1/1                  g_tag_mism++;
+361        1/1                  sb.fail($sformatf("%s.TAG", v.id),
+362                                     $sformatf("expect='%032x' actual='%032x' (=GHASH_Y_last⊕j0_stim)", exp_tag, tag_val_last));
+363                           end
+364                           else begin
+365        0/1     ==>          $display("[TAG] %s : o_tag_calc=%032x PASS", v.id, tag_val_last);
+366                           end
+367                         end
+368                     
+369                         // ---- ③ DEC 比对正用例（期望 Tag 迟到）----
+370        3/3              repeat (5) @(negedge clk_data);
+                        REPEAT_FALSE
+371        1/1              match_pulse_cnt = 0;
+372        1/1              tag_exp_write(exp_tag);
+373        3/3              repeat (10) @(negedge clk_data);
+                        REPEAT_FALSE
+374        1/1              if (match_pulse_cnt != 1 || match_val_last !== 1'b1) begin
+375        1/1                g_tag_mism++;
+376        1/1                sb.fail($sformatf("%s.DEC+", v.id),
+377                                   $sformatf("期望 Tag 迟到比对：pulse_cnt=%0d match=%0b（期望 1/1）",
+378                                             match_pulse_cnt, match_val_last));
+379                         end
+380                         else begin
+381        0/1     ==>        $display("[DEC+] %s : o_tag_match=1（迟到正用例）PASS", v.id);
+382                         end
+383                     
+384        1/1              $display("[TESTCASE] TC-GCM-1-%s : %s (y_mism=%0d tag_mism=%0d)",
+385                                  v.id, (g_y_mism == n0_mism && g_tag_mism == n0_tag) ? "PASS" : "FAIL",
+386                                  g_y_mism - n0_mism, g_tag_mism - n0_tag);
+387                       endtask
+388                     
+389                       //--------------------------------------------------------------------
+390                       // 主流程
+391                       //--------------------------------------------------------------------
+392                       initial begin
+393                         golden_parser p;
+394                         golden_vec    v;
+395                         string        want_ids[$];
+396                         string        id;
+397                         int           sid;
+398                         int unsigned  n_dec_mism, n_rej_mism;
+399                         int unsigned  tag_cnt0;
+400                         bit           okp2;
+401                         logic [BLK_W-1:0] y_before;
+402                     
+403        1/1              sb        = new();
+404        1/1              n_tc_pass = 0;
+405        1/1              n_tc_fail = 0;
+406        1/1              g_y_cmp   = 0;
+407        1/1              g_y_mism  = 0;
+408        1/1              g_tag_mism = 0;
+409                     
+410        1/1              if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+411        1/1                gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                   ==>  MISSING_ELSE
+412        1/1              if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+413        1/1                lock_file = "../tools/golden/gmssl.version.lock";
+                   ==>  MISSING_ELSE
+414        1/1              rev_pack = $test$plusargs("REV_PACK");
+415        1/1              dbg_en   = $test$plusargs("DBG");
+416        2/2              if (!$value$plusargs("VEC_ONLY=%s", vec_only)) vec_only = "";
+                   ==>  MISSING_ELSE
+417                     
+418        1/1              $display("================================================================");
+419        1/1              $display("TB_UNIT_GHASH_CORE：M5 GHASH/GF(2^128) 单元（TC-GCM-1）");
+420        1/1              $display("  gcm_file  = %s", gcm_file);
+421        1/1              $display("  lock_file = %s", lock_file);
+422        1/1              $display("  rev_pack  = %0d（1=诊断模式反向 lane 打包，不参与判定）", rev_pack);
+423        1/1              $display("================================================================");
+424                     
+425                         // 0) golden 文件格式自检 + 版本指纹对账（D4，§2.3）——通过前不判 RTL 缺陷
+426        1/1              p = new(sb);
+427        1/1              p.parse_file(gcm_file);
+428        1/1              p.check_fingerprint(lock_file);
+429        1/1              if (sb.err_cnt != 0) begin
+430        0/1     ==>        $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+431        0/1     ==>        sb.report_first_fail();
+432        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+433        0/1     ==>        $finish;
+434                         end
+                        MISSING_ELSE
+435        1/1              $display("[GOLDEN] 向量总数=%0d（SM4-GCM）", p.vecs.size());
+436                     
+437        2/2              wait (rst_data_n === 1'b1);
+438        2/2              @(negedge clk_data);
+439                     
+440                         //----------------------------------------------------------------
+441                         // TC-GCM-1：16 条向量（D01..D12 定向 + R001..R004 随机；AAD 1/7/13B 非对齐、
+442                         // 尾块非对齐 D03(PT=17B)/D05(PT=1B) 等）；sid 轮转 0..3 覆盖每流 H 幂表
+443                         //----------------------------------------------------------------
+444        1/1              want_ids.delete();
+445        2/2              for (int d = 1; d <= 12; d++) want_ids.push_back($sformatf("GCM-D%02d", d));
+446        2/2              for (int r = 1; r <= 4;  r++) want_ids.push_back($sformatf("GCM-R%03d", r));
+447                     
+448        1/1              sid = 0;
+449        1/1              foreach (want_ids[i]) begin
+450        1/1                id = want_ids[i];
+451        1/1                if (vec_only != "" && id != vec_only) begin
+452        0/1     ==>          sid = (sid + 1) % STREAM_NUM;
+453        0/1     ==>          continue;
+454                           end
+                        MISSING_ELSE
+455        1/1                v  = find_vec(p, id);
+456        1/1                if (v == null) begin
+457        0/1     ==>          sb.fail(id, "向量不在 golden 文件中");
+458        0/1     ==>          continue;
+459                           end
+                        MISSING_ELSE
+460        1/1                run_vector(v, sid);
+461        1/1                sid = (sid + 1) % STREAM_NUM;
+462                         end
+463        1/1              $display("[GCM1] TC-GCM-1 : GHASH_Y 比对点=%0d 不一致=%0d；Tag 不一致=%0d（判据=0，向量=%0d）",
+464                                  g_y_cmp, g_y_mism, g_tag_mism, want_ids.size());
+465        1/2     ==>      if (g_y_mism == 0 && g_tag_mism == 0 && sb.err_cnt == 0) n_tc_pass++;
+466        2/2              else begin n_tc_fail++; sb.report_first_fail(); end
+467                     
+468                         //----------------------------------------------------------------
+469                         // TC-GCM-1-DEC：早到正用例 / 篡改负用例 / 不发期望 Tag 无比对脉冲
+470                         //----------------------------------------------------------------
+471        1/1              n_dec_mism = 0;
+472        1/1              if (vec_only != "") begin
+473        0/1     ==>        $display("[TESTCASE] TC-GCM-1-DEC : SKIP (VEC_ONLY 调试模式)");
+474                         end
+475                         else begin
+476        1/1              v = find_vec(p, "GCM-D07");
+477        1/2     ==>      if (v == null) sb.fail("TC-GCM-1-DEC", "GCM-D07 not found");
+478                         else begin
+479                           // ① 早到（U-2）：SOP 后即送期望 Tag，calc 晚出 → 双就绪后 1~2 拍出比对脉冲
+480        1/1                y_obs.delete();
+481        1/1                h_write(0, bytes_to_blk(v.h, 0));
+482        1/1                j0_write(0, bytes_to_blk(v.ks, 0));
+483        1/1                tag_pulse_cnt = 0;
+484        1/1                tag_exp_write(bytes_to_blk(v.ghash_y, v.ghash_y_n - 1) ^ bytes_to_blk(v.ks, 0));
+485        1/1                match_pulse_cnt = 0;
+486        1/1                send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+487        3/3                repeat (20) @(negedge clk_data);
+                        REPEAT_FALSE
+488        1/1                if (match_pulse_cnt != 1 || match_val_last !== 1'b1) begin
+489        1/1                  n_dec_mism++;
+490        1/1                  sb.fail("TC-GCM-1-DEC-EARLY",
+491                                     $sformatf("早到比对：pulse_cnt=%0d match=%0b（期望 1/1）", match_pulse_cnt, match_val_last));
+492                           end
+493        0/1     ==>        else $display("[DEC+] EARLY : o_tag_match=1 PASS");
+494                     
+495                           // ② 篡改 Tag（负用例）：期望 Tag 末字节翻转 → 比对失败脉冲
+496        1/1                y_obs.delete();
+497        1/1                h_write(0, bytes_to_blk(v.h, 0));
+498        1/1                j0_write(0, bytes_to_blk(v.ks, 0));
+499        1/1                tag_pulse_cnt = 0;
+500        1/1                send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+501        1/1                wait_tag_pulse(200, okp2);
+502        3/3                repeat (5) @(negedge clk_data);
+                        REPEAT_FALSE
+503        1/1                match_pulse_cnt = 0;
+504        1/1                tag_exp_write((bytes_to_blk(v.ghash_y, v.ghash_y_n - 1) ^ bytes_to_blk(v.ks, 0)) ^ 128'h1);
+505        3/3                repeat (10) @(negedge clk_data);
+                        REPEAT_FALSE
+506        1/1                if (match_pulse_cnt != 1 || match_val_last !== 1'b0) begin
+507        1/1                  n_dec_mism++;
+508        1/1                  sb.fail("TC-GCM-1-DEC-NEG",
+509                                     $sformatf("篡改比对：pulse_cnt=%0d match=%0b（期望 1/0）", match_pulse_cnt, match_val_last));
+510                           end
+511        0/1     ==>        else $display("[DEC-] TAMPER : o_tag_match=0 PASS");
+512                     
+513                           // ③ 不发期望 Tag（ENC 侧）→ 无比对脉冲
+514        1/1                y_obs.delete();
+515        1/1                h_write(0, bytes_to_blk(v.h, 0));
+516        1/1                j0_write(0, bytes_to_blk(v.ks, 0));
+517        1/1                tag_pulse_cnt = 0;
+518        1/1                send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+519        1/1                wait_tag_pulse(200, okp2);
+520        1/1                match_pulse_cnt = 0;
+521        3/3                repeat (20) @(negedge clk_data);
+                        REPEAT_FALSE
+522        1/1                if (match_pulse_cnt != 0) begin
+523        0/1     ==>          n_dec_mism++;
+524        0/1     ==>          sb.fail("TC-GCM-1-DEC-NONE",
+525                                     $sformatf("未发期望 Tag 却出现 %0d 次比对脉冲（期望 0）", match_pulse_cnt));
+526                           end
+527        1/1                else $display("[DEC] NONE : 无比对脉冲 PASS");
+528                         end
+529        1/1              if (vec_only == "") begin
+530        1/1              $display("[TESTCASE] TC-GCM-1-DEC : %s (mismatch=%0d)", (n_dec_mism == 0) ? "PASS" : "FAIL", n_dec_mism);
+531        1/2     ==>      if (n_dec_mism == 0) n_tc_pass++;
+532        2/2              else begin n_tc_fail++; sb.report_first_fail(); end
+533                         end
+                   ==>  MISSING_ELSE
+534                         end
+535                     
+536                         //----------------------------------------------------------------
+537                         // TC-GCM-1-REJ：err=1 包不进 GHASH（ST_GH_REJ 吞至 TLAST）+ 恢复核对
+538                         //----------------------------------------------------------------
+539        1/1              n_rej_mism = 0;
+540        1/1              if (vec_only != "") begin
+541        0/1     ==>        $display("[TESTCASE] TC-GCM-1-REJ : SKIP (VEC_ONLY 调试模式)");
+542                         end
+543                         else begin
+544        1/1              v = find_vec(p, "GCM-D03");
+545        1/2     ==>      if (v == null) sb.fail("TC-GCM-1-REJ", "GCM-D03 not found");
+546                         else begin
+547        1/1                y_before    = o_y_acc;
+548        1/1                tag_cnt0    = tag_pulse_cnt;
+549        1/1                y_obs.delete();
+550                           // err=1：数据内容随意（不进 GHASH），长度字段照给（REJ 仅吞流）
+551        1/1                send_packet(1, 1'b1, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+552        3/3                repeat (20) @(negedge clk_data);
+                        REPEAT_FALSE
+553        1/1                if (tag_pulse_cnt != tag_cnt0) begin
+554        1/1                  n_rej_mism++;
+555        1/1                  sb.fail("TC-GCM-1-REJ", $sformatf("err 包产生了 %0d 个 o_tag_valid（期望 0）",
+556                                                               tag_pulse_cnt - tag_cnt0));
+557                           end
+                   ==>  MISSING_ELSE
+558        1/1                if (y_obs.size() != 0) begin
+559        1/1                  n_rej_mism++;
+560        1/1                  sb.fail("TC-GCM-1-REJ", $sformatf("err 包期间 o_y_acc 变化 %0d 次（期望 0）", y_obs.size()));
+561                           end
+                   ==>  MISSING_ELSE
+562        1/1                if (o_y_acc !== y_before) begin
+563        1/1                  n_rej_mism++;
+564        1/1                  sb.fail("TC-GCM-1-REJ", "err 包后 o_y_acc 被污染");
+565                           end
+                   ==>  MISSING_ELSE
+566                           // 恢复：同向量正常包全链核对（GHASH_Y + Tag）
+567        1/1                g_y_mism   = g_y_mism;   // 不动累计，恢复段单独统计
+568                           begin
+569                             int unsigned ym0, tm0;
+570        1/1                  ym0 = g_y_mism;
+571        1/1                  tm0 = g_tag_mism;
+572        1/1                  run_vector(v, 1);
+573        1/1                  if (g_y_mism != ym0 || g_tag_mism != tm0) begin
+574        1/1                    n_rej_mism++;
+575        1/1                    sb.fail("TC-GCM-1-REJ-RECOVERY", "拒收后正常包核对失败（恢复性受损）");
+576                             end
+                   ==>  MISSING_ELSE
+577                           end
+578                         end
+579        1/1              if (vec_only == "") begin
+580        1/1              $display("[TESTCASE] TC-GCM-1-REJ : %s (mismatch=%0d)", (n_rej_mism == 0) ? "PASS" : "FAIL", n_rej_mism);
+581        1/2     ==>      if (n_rej_mism == 0) n_tc_pass++;
+582        2/2              else begin n_tc_fail++; sb.report_first_fail(); end
+583                         end
+                   ==>  MISSING_ELSE
+584                         end
+585                     
+586                         //----------------------------------------------------------------
+587                         // 汇总（§7.2 + §6 PASS 标记）
+588                         //----------------------------------------------------------------
+589        1/1              $display("================================================================");
+590        1/1              $display("用例汇总：total=%0d PASS=%0d FAIL=%0d", n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+591        1/1              $display("[GCM1] TC-GCM-1 判据：GHASH_Y/Tag 不一致数=%0d（判据=0；比对点=%0d）",
+592                                  g_y_mism + g_tag_mism, g_y_cmp);
+593        1/1              if (sb.err_cnt == 0 && !rev_pack) begin
+594        0/1     ==>        $display("ALL TESTS PASSED");
+595        0/1     ==>        $display("TB_RESULT: PASS");
+596                         end
+597                         else begin
+598        1/1                sb.report_first_fail();
+599        1/1                $display("TB_RESULT: FAIL (err=%0d rev_pack=%0d)", sb.err_cnt, rev_pack);
+600        1/1                $display("  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）");
+601                         end
+602        1/1              $display("================================================================");
+603        1/1              $finish;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_ghash_core
+
+               Total   Covered  Percent
+Conditions         29       14    48.28
+Logical            29       14    48.28
+Non-Logical         0        0
+Event               0        0
+
+ LINE       267
+ EXPRESSION (tag_pulse_cnt != 0)
+            ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       269
+ EXPRESSION (tag_pulse_cnt == 0)
+            ----------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       274
+ EXPRESSION (tag_pulse_cnt != 0)
+            ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       472
+ EXPRESSION (vec_only != "\000")
+            ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       522
+ EXPRESSION (match_pulse_cnt != 0)
+            -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       529
+ EXPRESSION (vec_only == "\000")
+            ----------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       531
+ EXPRESSION (n_dec_mism == 0)
+            --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       540
+ EXPRESSION (vec_only != "\000")
+            ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       553
+ EXPRESSION (tag_pulse_cnt != tag_cnt0)
+            -------------1-------------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       573
+ EXPRESSION ((g_y_mism != ym0) || (g_tag_mism != tm0))
+             --------1--------    ---------2---------
+
+-1- -2- Status
+ 0   0  Not Covered
+ 0   1  Not Covered
+ 1   0  Not Covered
+
+ LINE       573
+ SUB-EXPRESSION (g_y_mism != ym0)
+                --------1--------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       573
+ SUB-EXPRESSION (g_tag_mism != tm0)
+                ---------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       579
+ EXPRESSION (vec_only == "\000")
+            ----------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       581
+ EXPRESSION (n_rej_mism == 0)
+            --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_ghash_core
+                Total Covered Percent 
+Totals          28    19      67.86   
+Total Bits      3216  2862    88.99   
+Total Bits 0->1 1608  1430    88.93   
+Total Bits 1->0 1608  1432    89.05   
+
+                                  
+Signals          28   19   67.86  
+Signal Bits      3216 2862 88.99  
+Signal Bits 0->1 1608 1430 88.93  
+Signal Bits 1->0 1608 1432 89.05  
+
+Signal Details
+                      Toggle Toggle 1->0 Toggle 0->1 
+rev_pack              No     No          No          
+dbg_en                No     No          No          
+clk_data              Yes    Yes         Yes         
+rst_data_n            No     No          Yes         
+i_h_we                Yes    Yes         Yes         
+i_h_wdata[127:0]      Yes    Yes         Yes         
+i_h_sid[1:0]          Yes    Yes         Yes         
+i_blk_adv             Yes    Yes         Yes         
+i_blk_data[511:0]     Yes    Yes         Yes         
+i_blk_valid[3:0]      Yes    Yes         Yes         
+i_tlast               Yes    Yes         Yes         
+i_tuser[11:0]         Yes    Yes         Yes         
+i_tuser[39:12]        No     No          No          
+i_tuser[46:40]        Yes    Yes         Yes         
+i_tuser[47]           No     No          No          
+i_y_init[127:0]       No     No          No          
+o_blk_ready           Yes    Yes         Yes         
+i_j0_enc[127:0]       Yes    Yes         Yes         
+i_j0_valid            Yes    Yes         Yes         
+i_j0_sid[1:0]         Yes    Yes         Yes         
+o_y_acc[127:0]        Yes    Yes         Yes         
+o_tag_calc[27:0]      Yes    Yes         Yes         
+o_tag_calc[28]        No     No          No          
+o_tag_calc[33:29]     Yes    Yes         Yes         
+o_tag_calc[34]        No     No          Yes         
+o_tag_calc[51:35]     Yes    Yes         Yes         
+o_tag_calc[52]        No     No          No          
+o_tag_calc[80:53]     Yes    Yes         Yes         
+o_tag_calc[81]        No     No          Yes         
+o_tag_calc[87:82]     Yes    Yes         Yes         
+o_tag_calc[88]        No     No          Yes         
+o_tag_calc[120:89]    Yes    Yes         Yes         
+o_tag_calc[122:121]   No     No          Yes         
+o_tag_calc[127:123]   Yes    Yes         Yes         
+o_tag_valid           Yes    Yes         Yes         
+o_phase[1:0]          Yes    Yes         Yes         
+i_tag_exp[127:0]      Yes    Yes         Yes         
+i_tag_exp_valid       Yes    Yes         Yes         
+o_tag_match           No     No          No          
+o_tag_match_valid     Yes    Yes         Yes         
+y_prev[127:0]         Yes    Yes         Yes         
+tag_val_last[15:0]    Yes    Yes         Yes         
+tag_val_last[16]      No     Yes         No          
+tag_val_last[27:17]   Yes    Yes         Yes         
+tag_val_last[28]      No     No          No          
+tag_val_last[29]      Yes    Yes         Yes         
+tag_val_last[30]      No     Yes         No          
+tag_val_last[33:31]   Yes    Yes         Yes         
+tag_val_last[34]      No     No          Yes         
+tag_val_last[47:35]   Yes    Yes         Yes         
+tag_val_last[48]      No     Yes         No          
+tag_val_last[51:49]   Yes    Yes         Yes         
+tag_val_last[52]      No     No          No          
+tag_val_last[55:53]   Yes    Yes         Yes         
+tag_val_last[56]      No     Yes         No          
+tag_val_last[57]      Yes    Yes         Yes         
+tag_val_last[59:58]   No     Yes         No          
+tag_val_last[63:60]   Yes    Yes         Yes         
+tag_val_last[64]      No     Yes         No          
+tag_val_last[65]      Yes    Yes         Yes         
+tag_val_last[66]      No     Yes         No          
+tag_val_last[80:67]   Yes    Yes         Yes         
+tag_val_last[81]      No     No          Yes         
+tag_val_last[87:82]   Yes    Yes         Yes         
+tag_val_last[88]      No     No          Yes         
+tag_val_last[89]      No     Yes         No          
+tag_val_last[90]      Yes    Yes         Yes         
+tag_val_last[91]      No     Yes         No          
+tag_val_last[109:92]  Yes    Yes         Yes         
+tag_val_last[110]     No     Yes         No          
+tag_val_last[115:111] Yes    Yes         Yes         
+tag_val_last[116]     No     Yes         No          
+tag_val_last[120:117] Yes    Yes         Yes         
+tag_val_last[121]     No     No          No          
+tag_val_last[122]     No     No          Yes         
+tag_val_last[127:123] Yes    Yes         Yes         
+match_val_last        No     No          No          
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_ghash_core
+         Line No. Total Covered Percent 
+Branches          60    35      58.33   
+IF       152      7     7       100.00  
+IF       410      2     1       50.00   
+IF       412      2     1       50.00   
+IF       416      2     1       50.00   
+IF       429      2     1       50.00   
+IF       465      2     1       50.00   
+IF       472      11    4       36.36   
+IF       540      13    5       38.46   
+IF       593      2     1       50.00   
+IF       186      2     2       100.00  
+IF       189      2     2       100.00  
+IF       196      2     1       50.00   
+IF       272      2     2       100.00  
+IF       330      2     1       50.00   
+IF       332      2     2       100.00  
+IF       353      3     2       66.67   
+IF       374      2     1       50.00   
+
+
+152            if (rst_data_n !== 1'b1) begin
+               -1-  
+153              y_prev          = o_y_acc;
+                 ==>
+154              tag_pulse_cnt   = 0;
+155              match_pulse_cnt = 0;
+156            end
+157            else begin
+158              if (o_tag_valid === 1'b1) begin
+                 -2-  
+159                tag_pulse_cnt++;
+                   ==>
+160                tag_val_last  = o_tag_calc;
+161              end
+                 MISSING_ELSE
+                 ==>
+162              if (o_tag_match_valid === 1'b1) begin
+                 -3-  
+163                match_pulse_cnt++;
+                   ==>
+164                match_val_last = o_tag_match;
+165              end
+                 MISSING_ELSE
+                 ==>
+166              if (o_y_acc !== y_prev) y_obs.push_back(o_y_acc);
+                 -4-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- -3- -4- Status  
+1   -   -   -   Covered 
+0   1   -   -   Covered 
+0   0   -   -   Covered 
+0   -   1   -   Covered 
+0   -   0   -   Covered 
+0   -   -   1   Covered 
+0   -   -   0   Covered 
+
+
+410            if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+               -1-  
+411              gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+412            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               -1-  
+413              lock_file = "../tools/golden/gmssl.version.lock";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+416            if (!$value$plusargs("VEC_ONLY=%s", vec_only)) vec_only = "";
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+429            if (sb.err_cnt != 0) begin
+               -1-  
+430              $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+                 ==>
+431              sb.report_first_fail();
+432              $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+433              $finish;
+434            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+465            if (g_y_mism == 0 && g_tag_mism == 0 && sb.err_cnt == 0) n_tc_pass++;
+               -1-  
+               ==>
+466            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+472            if (vec_only != "") begin
+               -1-  
+473              $display("[TESTCASE] TC-GCM-1-DEC : SKIP (VEC_ONLY 调试模式)");
+                 ==>
+474            end
+475            else begin
+476            v = find_vec(p, "GCM-D07");
+477            if (v == null) sb.fail("TC-GCM-1-DEC", "GCM-D07 not found");
+               -2-  
+               ==>
+478            else begin
+479              // ① 早到（U-2）：SOP 后即送期望 Tag，calc 晚出 → 双就绪后 1~2 拍出比对脉冲
+480              y_obs.delete();
+481              h_write(0, bytes_to_blk(v.h, 0));
+482              j0_write(0, bytes_to_blk(v.ks, 0));
+483              tag_pulse_cnt = 0;
+484              tag_exp_write(bytes_to_blk(v.ghash_y, v.ghash_y_n - 1) ^ bytes_to_blk(v.ks, 0));
+485              match_pulse_cnt = 0;
+486              send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+487              repeat (20) @(negedge clk_data);
+488              if (match_pulse_cnt != 1 || match_val_last !== 1'b1) begin
+                 -3-  
+489                n_dec_mism++;
+                   ==>
+490                sb.fail("TC-GCM-1-DEC-EARLY",
+491                        $sformatf("早到比对：pulse_cnt=%0d match=%0b（期望 1/1）", match_pulse_cnt, match_val_last));
+492              end
+493              else $display("[DEC+] EARLY : o_tag_match=1 PASS");
+                 ==>
+494        
+495              // ② 篡改 Tag（负用例）：期望 Tag 末字节翻转 → 比对失败脉冲
+496              y_obs.delete();
+497              h_write(0, bytes_to_blk(v.h, 0));
+498              j0_write(0, bytes_to_blk(v.ks, 0));
+499              tag_pulse_cnt = 0;
+500              send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+501              wait_tag_pulse(200, okp2);
+502              repeat (5) @(negedge clk_data);
+503              match_pulse_cnt = 0;
+504              tag_exp_write((bytes_to_blk(v.ghash_y, v.ghash_y_n - 1) ^ bytes_to_blk(v.ks, 0)) ^ 128'h1);
+505              repeat (10) @(negedge clk_data);
+506              if (match_pulse_cnt != 1 || match_val_last !== 1'b0) begin
+                 -4-  
+507                n_dec_mism++;
+                   ==>
+508                sb.fail("TC-GCM-1-DEC-NEG",
+509                        $sformatf("篡改比对：pulse_cnt=%0d match=%0b（期望 1/0）", match_pulse_cnt, match_val_last));
+510              end
+511              else $display("[DEC-] TAMPER : o_tag_match=0 PASS");
+                 ==>
+512        
+513              // ③ 不发期望 Tag（ENC 侧）→ 无比对脉冲
+514              y_obs.delete();
+515              h_write(0, bytes_to_blk(v.h, 0));
+516              j0_write(0, bytes_to_blk(v.ks, 0));
+517              tag_pulse_cnt = 0;
+518              send_packet(0, 1'b0, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+519              wait_tag_pulse(200, okp2);
+520              match_pulse_cnt = 0;
+521              repeat (20) @(negedge clk_data);
+522              if (match_pulse_cnt != 0) begin
+                 -5-  
+523                n_dec_mism++;
+                   ==>
+524                sb.fail("TC-GCM-1-DEC-NONE",
+525                        $sformatf("未发期望 Tag 却出现 %0d 次比对脉冲（期望 0）", match_pulse_cnt));
+526              end
+527              else $display("[DEC] NONE : 无比对脉冲 PASS");
+                 ==>
+528            end
+529            if (vec_only == "") begin
+               -6-  
+530            $display("[TESTCASE] TC-GCM-1-DEC : %s (mismatch=%0d)", (n_dec_mism == 0) ? "PASS" : "FAIL", n_dec_mism);
+531            if (n_dec_mism == 0) n_tc_pass++;
+               -7-  
+               ==>
+532            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+533            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- -2- -3- -4- -5- -6- -7- Status      
+1   -   -   -   -   -   -   Not Covered 
+0   1   -   -   -   -   -   Not Covered 
+0   0   1   -   -   -   -   Covered     
+0   0   0   -   -   -   -   Not Covered 
+0   0   -   1   -   -   -   Covered     
+0   0   -   0   -   -   -   Not Covered 
+0   0   -   -   1   -   -   Not Covered 
+0   0   -   -   0   -   -   Covered     
+0   -   -   -   -   1   1   Not Covered 
+0   -   -   -   -   1   0   Covered     
+0   -   -   -   -   0   -   Not Covered 
+
+
+540            if (vec_only != "") begin
+               -1-  
+541              $display("[TESTCASE] TC-GCM-1-REJ : SKIP (VEC_ONLY 调试模式)");
+                 ==>
+542            end
+543            else begin
+544            v = find_vec(p, "GCM-D03");
+545            if (v == null) sb.fail("TC-GCM-1-REJ", "GCM-D03 not found");
+               -2-  
+               ==>
+546            else begin
+547              y_before    = o_y_acc;
+548              tag_cnt0    = tag_pulse_cnt;
+549              y_obs.delete();
+550              // err=1：数据内容随意（不进 GHASH），长度字段照给（REJ 仅吞流）
+551              send_packet(1, 1'b1, concat_q(v.aad, v.ct), v.aad_len, v.pt_len);
+552              repeat (20) @(negedge clk_data);
+553              if (tag_pulse_cnt != tag_cnt0) begin
+                 -3-  
+554                n_rej_mism++;
+                   ==>
+555                sb.fail("TC-GCM-1-REJ", $sformatf("err 包产生了 %0d 个 o_tag_valid（期望 0）",
+556                                                  tag_pulse_cnt - tag_cnt0));
+557              end
+                 MISSING_ELSE
+                 ==>
+558              if (y_obs.size() != 0) begin
+                 -4-  
+559                n_rej_mism++;
+                   ==>
+560                sb.fail("TC-GCM-1-REJ", $sformatf("err 包期间 o_y_acc 变化 %0d 次（期望 0）", y_obs.size()));
+561              end
+                 MISSING_ELSE
+                 ==>
+562              if (o_y_acc !== y_before) begin
+                 -5-  
+563                n_rej_mism++;
+                   ==>
+564                sb.fail("TC-GCM-1-REJ", "err 包后 o_y_acc 被污染");
+565              end
+                 MISSING_ELSE
+                 ==>
+566              // 恢复：同向量正常包全链核对（GHASH_Y + Tag）
+567              g_y_mism   = g_y_mism;   // 不动累计，恢复段单独统计
+568              begin
+569                int unsigned ym0, tm0;
+570                ym0 = g_y_mism;
+571                tm0 = g_tag_mism;
+572                run_vector(v, 1);
+573                if (g_y_mism != ym0 || g_tag_mism != tm0) begin
+                   -6-  
+574                  n_rej_mism++;
+                     ==>
+575                  sb.fail("TC-GCM-1-REJ-RECOVERY", "拒收后正常包核对失败（恢复性受损）");
+576                end
+                   MISSING_ELSE
+                   ==>
+577              end
+578            end
+579            if (vec_only == "") begin
+               -7-  
+580            $display("[TESTCASE] TC-GCM-1-REJ : %s (mismatch=%0d)", (n_rej_mism == 0) ? "PASS" : "FAIL", n_rej_mism);
+581            if (n_rej_mism == 0) n_tc_pass++;
+               -8-  
+               ==>
+582            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+583            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- -2- -3- -4- -5- -6- -7- -8- Status      
+1   -   -   -   -   -   -   -   Not Covered 
+0   1   -   -   -   -   -   -   Not Covered 
+0   0   1   -   -   -   -   -   Covered     
+0   0   0   -   -   -   -   -   Not Covered 
+0   0   -   1   -   -   -   -   Covered     
+0   0   -   0   -   -   -   -   Not Covered 
+0   0   -   -   1   -   -   -   Covered     
+0   0   -   -   0   -   -   -   Not Covered 
+0   0   -   -   -   1   -   -   Covered     
+0   0   -   -   -   0   -   -   Not Covered 
+0   -   -   -   -   -   1   1   Not Covered 
+0   -   -   -   -   -   1   0   Covered     
+0   -   -   -   -   -   0   -   Not Covered 
+
+
+593            if (sb.err_cnt == 0 && !rev_pack) begin
+               -1-  
+594              $display("ALL TESTS PASSED");
+                 ==>
+595              $display("TB_RESULT: PASS");
+596            end
+597            else begin
+598              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+186              if (o_blk_ready === 1'b1) break;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+189              if (guard > 3000) begin               // 防挂死：反压 3000 拍未放行即报错脱出
+                 -1-  
+190                sb.fail("send_beat", $sformatf("o_blk_ready 3000 拍未放行（tuser=%012x tlast=%0b）",
+                   ==>
+191                                               tuser, tlast));
+192                break;
+193              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+196            if (dbg_en) begin
+               -1-  
+197              #1;
+                 ==>
+198              $display("  [DBG][%0t] beat consumed: state=%0d aad_l=%0d data_l=%0d carry_cnt=%0d rep_n=%0d asm=%0d gap=%0d tlast=%0d",
+199                       $time, u_dut.w_state, u_dut.w_aad_left, u_dut.w_data_left,
+200                       u_dut.w_carry_cnt, u_dut.w_rep_n, u_dut.w_asm_cnt, u_dut.w_gap, tlast);
+201            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+272              if (guard > timeout_cyc) break;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+330              if (y_obs.size() == ends.size() + 1 && y_obs[0] == '0) void'(y_obs.pop_front());
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+332              if (y_obs.size() != ends.size())
+                 -1-  
+333                sb.fail(v.id, $sformatf("GHASH_Y 观测点数=%0d != 窗口数=%0d（y 变化序列）",
+                   ==>
+                   MISSING_ELSE
+                   ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+353            if (!okp) begin
+               -1-  
+354              g_tag_mism++;
+                 ==>
+355              sb.fail(v.id, "o_tag_valid 未出现（200 拍超时）");
+356            end
+357            else begin
+358              g_y_cmp++;
+359              if (tag_val_last !== exp_tag) begin
+                 -2-  
+360                g_tag_mism++;
+                   ==>
+361                sb.fail($sformatf("%s.TAG", v.id),
+362                        $sformatf("expect='%032x' actual='%032x' (=GHASH_Y_last⊕j0_stim)", exp_tag, tag_val_last));
+363              end
+364              else begin
+365                $display("[TAG] %s : o_tag_calc=%032x PASS", v.id, tag_val_last);
+                   ==>
+
+Branches:
+
+-1- -2- Status      
+1   -   Covered     
+0   1   Covered     
+0   0   Not Covered 
+
+
+374            if (match_pulse_cnt != 1 || match_val_last !== 1'b1) begin
+               -1-  
+375              g_tag_mism++;
+                 ==>
+376              sb.fail($sformatf("%s.DEC+", v.id),
+377                      $sformatf("期望 Tag 迟到比对：pulse_cnt=%0d match=%0b（期望 1/1）",
+378                                match_pulse_cnt, match_val_last));
+379            end
+380            else begin
+381              $display("[DEC+] %s : o_tag_match=1（迟到正用例）PASS", v.id);
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_ghash_core
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 71.63  90.91  48.28  88.99 --      58.33 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 75.20  94.08  73.75  82.66  52.63  72.90 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME               
+ 71.63  90.91  48.28  88.99 --      58.33 tb_unit_ghash_core 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 80.35  98.36  79.39  79.90  52.63  91.49 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.ghash_core 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 80.35  98.36  79.39  79.90  52.63  91.49 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/ghash_core/ghash_core.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                     
+ 80.35  98.36  79.39  79.90  52.63  91.49 tb_unit_ghash_core.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.ghash_core 
+
+             Line No.   Total   Covered  Percent
+TOTAL                      244      240    98.36
+ALWAYS            203        1        1   100.00
+ALWAYS            211        2        2   100.00
+ALWAYS            231       38       38   100.00
+ALWAYS            300        9        9   100.00
+ALWAYS            328       14       14   100.00
+ALWAYS            358       13       13   100.00
+ALWAYS            380        1        1   100.00
+ALWAYS            385        5        5   100.00
+ALWAYS            398      161      157    97.52
+
+202                         always_comb begin
+203        1/1                  w_mult_z_next = w_mult_z ^ (w_mult_a[BLK_W-1] ? w_mult_v : {BLK_W{1'b0}});
+204                         end
+205                     
+206                         // =========================================================================
+207                         // 组合：节流口（拍接收就绪；依赖本拍块流内容与组装余量）
+208                         // =========================================================================
+209                         logic w_beat_use;   // 本拍块流进入 GHASH（REJ 吞噬拍 / err 起始拍除外）
+210                         always_comb begin
+211        1/1                  o_blk_ready = (w_state != ST_GH_FINAL)
+212                                           && ((w_state != ST_GH_IDLE) || i_tuser[0])
+213                                           && ((w_state == ST_GH_REJ)
+214                                               || (({1'b0, w_asm_cnt} + {1'b0, w_rep_n}) <= 4'd5))
+215                                           && ((w_state == ST_GH_REJ) || !i_tuser[0]
+216                                               || w_h_ready[i_tuser[3:2]]);
+217        1/1                  w_beat_use  = i_blk_adv && o_blk_ready && (w_state != ST_GH_REJ)
+218                                           && !((w_state == ST_GH_IDLE) && i_tuser[1]);
+219                         end
+220                     
+221                         // =========================================================================
+222                         // 组合：字节流重装（64B/拍 → GHASH 块；AAD 段先、密文段后、长度块收口；
+223                         // 段界块拆「AAD 尾块（零填充）+ 密文首块」〔②-3/U-1〕）
+224                         // =========================================================================
+225                         logic [BLK_W-1:0]     v_carry;
+226                         logic [4:0]           v_cnt;
+227                         logic [7:0]           v_aad_left;
+228                         logic [PKT_LEN_W-1:0] v_data_left;
+229                         logic [7:0]           v_bdata;
+230                         always_comb begin
+231        1/1                  v_carry     = w_carry_blk;
+232        1/1                  v_cnt       = w_carry_cnt;
+233                             // SOP 拍即时装载 TUSER 换算（i_tuser 仅 SOP 采样〔ICD §3〕）
+234        1/1                  v_aad_left  = (w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left;
+235        1/1                  v_data_left = (w_state == ST_GH_IDLE) ?
+236                                           (i_tuser[39:4] - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]}) :
+237                                           w_data_left;
+238        1/1                  for (int e = 0; e < 5; e++) begin
+239        1/1                      w_rep_blk[e]  = '0;
+240        1/1                      w_rep_last[e] = 1'b0;
+241                             end
+242        1/1                  w_rep_n        = 3'd0;
+243        1/1                  w_rep_len_emit = 1'b0;
+244                     
+245        1/1                  for (int m = 0; m < 4; m++) begin
+246        1/1                      if (i_blk_valid[m]) begin
+247        1/1                          for (int b = 0; b < 16; b++) begin
+248                                         // 块 m 字节 b（byte0=块内最高字节）：i_blk_data[(3-m)*128 + (15-b)*8]
+249        1/1                              v_bdata = i_blk_data[(3-m)*128 + (15-b)*8 +: 8];
+250        1/1                              if (v_aad_left != 8'd0) begin
+251                                             // AAD 段：入暂存；满 16B 成块；段尽即零填充成块
+252        1/1                                  v_carry    = {v_carry[BLK_W-9:0], v_bdata};
+253        1/1                                  v_aad_left = v_aad_left - 8'd1;
+254        1/1                                  if ((v_cnt == 5'd15) || (v_aad_left == 8'd0)) begin
+255        1/1                                      w_rep_blk[w_rep_n]  = {v_carry[BLK_W-9:0], v_bdata};
+256        1/1                                      w_rep_last[w_rep_n] = (v_aad_left == 8'd0);
+257        1/1                                      w_rep_n             = w_rep_n + 3'd1;
+258        1/1                                      v_carry = '0;
+259        1/1                                      v_cnt   = '0;
+260                                             end
+261                                             else begin
+262        1/1                                      v_cnt = v_cnt + 5'd1;
+263                                             end
+264                                         end
+265        1/1                              else if (v_data_left != {PKT_LEN_W{1'b0}}) begin
+266                                             // 密文段：同构（尾块零填充）
+267        1/1                                  v_carry     = {v_carry[BLK_W-9:0], v_bdata};
+268        1/1                                  v_data_left = v_data_left - {{(PKT_LEN_W-1){1'b0}}, 1'b1};
+269        1/1                                  if ((v_cnt == 5'd15) || (v_data_left == {PKT_LEN_W{1'b0}})) begin
+270        1/1                                      w_rep_blk[w_rep_n]  = {v_carry[BLK_W-9:0], v_bdata};
+271        1/1                                      w_rep_last[w_rep_n] = (v_data_left == {PKT_LEN_W{1'b0}});
+272        1/1                                      w_rep_n             = w_rep_n + 3'd1;
+273        1/1                                      v_carry = '0;
+274        1/1                                      v_cnt   = '0;
+275                                             end
+276                                             else begin
+277        1/1                                      v_cnt = v_cnt + 5'd1;
+278                                             end
+279                                         end
+                        MISSING_ELSE
+280                                     end
+281                                 end
+                        MISSING_ELSE
+282                             end
+283                             // 长度块收口：字节计数耗尽且 i_tlast 已见（PKT_LEN/i_tlast 一致性由 M6 E2 检查）
+284        1/1                  if (!w_len_emit_r && (w_state != ST_GH_IDLE) && (w_state != ST_GH_FINAL)
+285                                 && (v_aad_left == 8'd0) && (v_data_left == {PKT_LEN_W{1'b0}})
+286                                 && (i_tlast || w_tlast_r) && (v_cnt == 5'd0)) begin
+287        1/1                      w_rep_blk[w_rep_n]  = w_len_blk;
+288        1/1                      w_rep_last[w_rep_n] = 1'b1;
+289        1/1                      w_rep_n             = w_rep_n + 3'd1;
+290        1/1                      w_rep_len_emit      = 1'b1;
+291                             end
+                        MISSING_ELSE
+292                         end
+293                     
+294                         // =========================================================================
+295                         // 组合：窗口发射判定（头组规模 = min(4, 首个段尾位 + 1)；不跨段）
+296                         // =========================================================================
+297                         logic [2:0] v_head_k;
+298                         logic       v_head_done;
+299                         always_comb begin
+300        1/1                  v_head_k    = 3'd0;
+301        1/1                  v_head_done = 1'b0;
+302        1/1                  for (int p = 0; p < 4; p++) begin
+303        1/1                      if (!v_head_done && (3'(p) < w_asm_cnt)) begin
+304        1/1                          v_head_k = 3'(p) + 3'd1;
+305        1/1                          if (w_asm_last[p] || (p == 3))
+306        1/1                              v_head_done = 1'b1;
+                        MISSING_ELSE
+307                                 end
+                        MISSING_ELSE
+308                             end
+309        1/1                  w_win_k     = v_head_k;
+310        1/1                  w_win_issue = v_head_done && (w_gap == 2'd0) && (w_asm_cnt >= v_head_k);
+311                         end
+312                     
+313                         // S1/S2 组合结果暂存（always_comb 输出 → always_ff 寄存，单一驱动）
+314                         logic [254:0]     w_s1_pp_lo_next [0:3];
+315                         logic [254:0]     w_s1_pp_hi_next [0:3];
+316                         logic [BLK_W-1:0] w_s2_red_next   [0:3];
+317                     
+318                         // =========================================================================
+319                         // 组合：S1 部分积（4 路 Mastrovito 位并行〔§4.1〕：列 = XOR(AND)，
+320                         // 操作数两半分别折叠（AND+XOR ≤~2 LUT6 层〔§4.3 S1〕））；
+321                         // lane m 常量端 = w_h_pow[sid][3-m]（lane0→H⁴ … lane3→H¹，右对齐窗口功率）
+322                         // =========================================================================
+323                         logic [BLK_W-1:0] w_lane_a [0:3];
+324                         logic [BLK_W-1:0] w_lane_b [0:3];
+325                         logic [254:0]     v_pp_lo;
+326                         logic [254:0]     v_pp_hi;
+327                         always_comb begin
+328        1/1                  for (int m = 0; m < 4; m++) begin
+329        1/1                      w_lane_a[m] = w_r0_blk[m] ^ (w_r0_fold[m] ? w_y_acc : {BLK_W{1'b0}});
+330        1/1                      w_lane_b[m] = w_h_pow[w_r0_sid][3-m];
+331        1/1                      v_pp_lo = '0;
+332        1/1                      v_pp_hi = '0;
+333        1/1                      for (int k = 0; k < 255; k++) begin
+334        1/1                          for (int i = 0; i < 64; i++) begin
+335        1/1                              if ((k >= i) && ((k - i) < 128))
+336        1/1                                  v_pp_lo[k] = v_pp_lo[k] ^ (w_lane_a[m][127-i] & w_lane_b[m][127-(k-i)]);
+                        MISSING_ELSE
+337                                     end
+338        1/1                          for (int i = 64; i < 128; i++) begin
+339        1/1                              if ((k >= i) && ((k - i) < 128))
+340        1/1                                  v_pp_hi[k] = v_pp_hi[k] ^ (w_lane_a[m][127-i] & w_lane_b[m][127-(k-i)]);
+                        MISSING_ELSE
+341                                     end
+342                                 end
+343        1/1                      w_s1_pp_lo_next[m] = v_pp_lo;
+344        1/1                      w_s1_pp_hi_next[m] = v_pp_hi;
+345                             end
+346                         end
+347                     
+348                         // =========================================================================
+349                         // 组合：S2 约减（Mastrovito 矩阵约减，双折叠平坦展开；与
+350                         // scripts/m5_gf_check.py 向下折叠算法同构——2026-12-07 数值核对 PASS）：
+351                         //   reduced[j] = w[j] ^ Σ_{k=128..254} w[k]·[j ∈ fold(x^k mod P)]
+352                         //   fold(x^k) = {k-128,k-127,k-126,k-121}；≥128 项二次折叠
+353                         //   （x^(128+m) = x^m+x^(m+1)+x^(m+2)+x^(m+7)，k≤254 ⇒ 二次即止）
+354                         // =========================================================================
+355                         logic [254:0]     v_prod;
+356                         logic [BLK_W-1:0] v_red;
+357                         always_comb begin
+358        1/1                  for (int m = 0; m < 4; m++) begin
+359        1/1                      for (int k = 0; k < 255; k++)
+360        1/1                          v_prod[k] = w_s1_pp_lo[m][k] ^ w_s1_pp_hi[m][k];
+361        1/1                      for (int j = 0; j < 128; j++) begin
+362        1/1                          v_red[127-j] = v_prod[j];
+363        1/1                          for (int k = 128; k < 255; k++) begin
+364        1/1                              if ((k - 128) == j || (k - 127) == j || (k - 126) == j || (k - 121) == j)
+365        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+366        1/1                              if ((k >= 249) && ((k - 249) == j || (k - 248) == j
+367                                                            || (k - 247) == j || (k - 242) == j))
+368        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+369        1/1                              if ((k == 254) && ((j == 0) || (j == 1) || (j == 2) || (j == 7)))
+370        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+371                                     end
+372                                 end
+373        1/1                      w_s2_red_next[m] = v_red;
+374                             end
+375                         end
+376                     
+377                         // S3 累加和（4 路窗口结果 ⊕）
+378                         logic [BLK_W-1:0] w_s3_sum;
+379                         always_comb begin
+380        1/1                  w_s3_sum = w_s2_red[0] ^ w_s2_red[1] ^ w_s2_red[2] ^ w_s2_red[3];
+381                         end
+382                     
+383                         // 相位观测译码（微架构自审「phase 编码完整」；ILA/M10 观测预留）
+384                         always_comb begin
+385        1/1                  case (w_state)
+386        1/1                      ST_GH_AAD:   o_phase = PHASE_AAD;
+387        1/1                      ST_GH_DATA:  o_phase = PHASE_DATA;
+388        1/1                      ST_GH_LEN:   o_phase = PHASE_LEN;
+389        1/1                      default:     o_phase = PHASE_AAD;
+390                             endcase
+391                         end
+392                     
+393                         // =========================================================================
+394                         // 时序逻辑：H 幂预计算 / 重装寄存 / 窗口组装 / 3 级流水 / Tag / 比对 / FSM
+395                         // =========================================================================
+396                         integer p;
+397                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+398        1/1                  if (!rst_data_n) begin
+399        1/1                      w_h_state    <= ST_H_IDLE;
+400        1/1                      w_h_sid_r    <= '0;
+401        1/1                      w_h_ready    <= '0;
+402        1/1                      w_mult_a     <= '0;
+403        1/1                      w_mult_v     <= '0;
+404        1/1                      w_mult_z     <= '0;
+405        1/1                      w_mult_cnt   <= '0;
+406        1/1                      w_aad_left   <= '0;
+407        1/1                      w_data_left  <= '0;
+408        1/1                      w_carry_blk  <= '0;
+409        1/1                      w_carry_cnt  <= '0;
+410        1/1                      w_len_blk    <= '0;
+411        1/1                      w_len_emit_r <= 1'b0;
+412        1/1                      w_tlast_r    <= 1'b0;
+413        1/1                      w_pkt_sid_r  <= '0;
+414        1/1                      w_state      <= ST_GH_IDLE;
+415        1/1                      w_asm_cnt    <= '0;
+416        1/1                      w_gap        <= '0;
+417        1/1                      w_r0_fold    <= 4'b0001;
+418        1/1                      w_r0_sid     <= '0;
+419        1/1                      w_r0_last    <= 1'b0;
+420        1/1                      w_r0_valid   <= 1'b0;
+421        1/1                      w_s1_sid     <= '0;
+422        1/1                      w_s1_last    <= 1'b0;
+423        1/1                      w_s1_valid   <= 1'b0;
+424        1/1                      w_s2_sid     <= '0;
+425        1/1                      w_s2_last    <= 1'b0;
+426        1/1                      w_s2_valid   <= 1'b0;
+427        1/1                      w_y_acc      <= '0;
+428        1/1                      w_tag_exp_r  <= '0;
+429        1/1                      w_tag_exp_v  <= 1'b0;
+430        1/1                      w_tag_done_r <= 1'b0;
+431        1/1                      o_y_acc      <= '0;
+432        1/1                      o_tag_calc   <= '0;
+433        1/1                      o_tag_valid  <= 1'b0;
+434        1/1                      o_tag_match  <= 1'b0;
+435        1/1                      o_tag_match_valid <= 1'b0;
+436        1/1                      for (p = 0; p < 5; p++) begin
+437        1/1                          w_asm_blk[p]  <= '0;
+438        1/1                          w_asm_last[p] <= 1'b0;
+439                                 end
+440        1/1                      for (p = 0; p < 4; p++) begin
+441        1/1                          w_r0_blk[p]      <= '0;
+442        1/1                          w_s1_pp_lo[p]    <= '0;
+443        1/1                          w_s1_pp_hi[p]    <= '0;
+444        1/1                          w_s2_red[p]      <= '0;
+445        1/1                          w_j0_enc[p]      <= '0;
+446        1/1                          for (int q = 0; q < 4; q++)
+447        1/1                              w_h_pow[p][q] <= '0;
+448                                 end
+449                             end
+450                             else begin
+451        1/1                      o_tag_valid       <= 1'b0;  // 默认：1 拍脉冲
+452        1/1                      o_tag_match_valid <= 1'b0;  // 默认：1 拍脉冲
+453                     
+454                                 // -------------------------------------------------------------
+455                                 // H 幂预计算（i_h_we → H² → H³ → H⁴，串行小乘法器 128 拍/次）
+456                                 // -------------------------------------------------------------
+457        1/1                      if (i_h_we) begin
+458        1/1                          w_h_pow[i_h_sid][0] <= i_h_wdata;
+459        1/1                          w_h_ready[i_h_sid]  <= 1'b0;
+460        1/1                          w_h_sid_r           <= i_h_sid;
+461        1/1                          w_mult_a            <= i_h_wdata;
+462        1/1                          w_mult_v            <= i_h_wdata;
+463        1/1                          w_mult_z            <= '0;
+464        1/1                          w_mult_cnt          <= '0;
+465        1/1                          w_h_state           <= ST_H_SQ;
+466                                 end
+467        1/1                      else if (w_h_state != ST_H_IDLE) begin
+468        1/1                          w_mult_z   <= w_mult_z_next;
+469        1/1                          w_mult_v   <= w_mult_v[0] ? ((w_mult_v >> 1) ^ GF_XTIME_R) : (w_mult_v >> 1);
+470        1/1                          w_mult_a   <= {w_mult_a[BLK_W-2:0], 1'b0};
+471        1/1                          w_mult_cnt <= w_mult_cnt + 7'd1;
+472        1/1                          if (w_mult_cnt == 7'd127) begin
+473        1/1                              w_mult_cnt <= '0;
+474        1/1                              case (w_h_state)
+475                                             ST_H_SQ: begin
+476        1/1                                      w_h_pow[w_h_sid_r][1] <= w_mult_z_next;
+477        1/1                                      w_mult_a   <= w_mult_z_next;
+478        1/1                                      w_mult_v   <= w_h_pow[w_h_sid_r][0];
+479        1/1                                      w_mult_z   <= '0;
+480        1/1                                      w_h_state  <= ST_H_CU;
+481                                             end
+482                                             ST_H_CU: begin
+483        1/1                                      w_h_pow[w_h_sid_r][2] <= w_mult_z_next;
+484        1/1                                      w_mult_a   <= w_h_pow[w_h_sid_r][1];
+485        1/1                                      w_mult_v   <= w_h_pow[w_h_sid_r][1];
+486        1/1                                      w_mult_z   <= '0;
+487        1/1                                      w_h_state  <= ST_H_QR;
+488                                             end
+489                                             default: begin // ST_H_QR：H⁴=H²·H²
+490        1/1                                      w_h_pow[w_h_sid_r][3] <= w_mult_z_next;
+491        1/1                                      w_h_ready[w_h_sid_r]  <= 1'b1;
+492        1/1                                      w_h_state  <= ST_H_IDLE;
+493                                             end
+494                                         endcase
+495                                     end
+                        MISSING_ELSE
+496                                 end
+                        MISSING_ELSE
+497                     
+498                                 // -------------------------------------------------------------
+499                                 // E_K(J0) 回收锁存（对齐 M3 o_j0_* 时序契约，R-6 方案①）
+500                                 // -------------------------------------------------------------
+501        1/1                      if (i_j0_valid) begin
+502        1/1                          w_j0_enc[i_j0_sid] <= i_j0_enc;
+503                                 end
+                        MISSING_ELSE
+504                     
+505                                 // -------------------------------------------------------------
+506                                 // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）
+507                                 // -------------------------------------------------------------
+508        1/1                      if (i_tag_exp_valid) begin
+509        1/1                          w_tag_exp_r <= i_tag_exp;
+510        1/1                          w_tag_exp_v <= 1'b1;
+511                                 end
+                        MISSING_ELSE
+512                     
+513                                 // -------------------------------------------------------------
+514                                 // 包级 FSM（状态名取微架构 §2 M5 原文）
+515                                 // -------------------------------------------------------------
+516        1/1                      case (w_state)
+517                                     ST_GH_IDLE: begin
+518        1/1                              if (i_blk_adv && o_blk_ready && i_tuser[0]) begin
+519        1/1                                  if (i_tuser[1]) begin
+520        0/1     ==>                              w_state <= ST_GH_REJ; // err 包不进 GHASH〔微架构 异常路径〕
+521                                             end
+522                                             else begin
+523        1/1                                      w_pkt_sid_r  <= i_tuser[3:2];
+524        1/1                                      w_y_acc      <= i_y_init;   // 每包 Y=0〔标准〕：集成侧 i_y_init=0
+525        1/1                                  w_aad_left   <= i_tuser[47:40];
+526        1/1                                  w_data_left  <= i_tuser[39:4]
+527                                                             - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]};
+528        1/1                                  w_len_blk    <= { {53'b0, i_tuser[47:40], 3'b0},
+529                                                               {25'b0, (i_tuser[39:4]
+530                                                                - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]}), 3'b0} };
+531        1/1                                  w_len_emit_r <= 1'b0;
+532        1/1                                  w_tlast_r    <= i_tlast;
+533        1/1                                  w_state      <= ST_GH_AAD;
+534                                             end
+535                                         end
+                        MISSING_ELSE
+536                                     end
+537                     
+538                                     ST_GH_REJ: begin
+539                                         // err 包拒收：吞掉至 TLAST、不进 GHASH（与 M6 ST_CTL_REJ 同语义，
+540                                         // 防御纵深；报错/计数归 M6/M10）
+541        0/1     ==>                      if (i_blk_adv && o_blk_ready && i_tlast)
+542        0/1     ==>                          w_state <= ST_GH_IDLE;
+                   ==>  MISSING_ELSE
+543                                     end
+544                     
+545                                     ST_GH_AAD, ST_GH_DATA: begin
+546        1/1                              if (i_blk_adv && o_blk_ready) begin
+547        1/1                                  w_aad_left   <= v_aad_left;
+548        1/1                                  w_data_left  <= v_data_left;
+549        1/1                                  w_carry_blk  <= v_carry;
+550        1/1                                  w_carry_cnt  <= v_cnt;
+551        1/1                                  w_tlast_r    <= w_tlast_r || i_tlast;
+552        1/1                                  w_len_emit_r <= w_len_emit_r || w_rep_len_emit;
+553        1/1                                  if (v_aad_left == 8'd0 && v_data_left == {PKT_LEN_W{1'b0}}
+554                                                 && (i_tlast || w_tlast_r) && v_cnt == 5'd0)
+555        1/1                                      w_state <= ST_GH_LEN;
+556        1/1                                  else if ((v_aad_left == 8'd0) && (w_state == ST_GH_AAD))
+557        1/1                                      w_state <= ST_GH_DATA;
+                        MISSING_ELSE
+558                                         end
+                        MISSING_ELSE
+559                                     end
+560                     
+561                                     ST_GH_LEN: begin
+562        1/1                              w_state <= ST_GH_FINAL;
+563                                     end
+564                     
+565                                     ST_GH_FINAL: begin
+566                                         // 末窗 S3 提交：Tag = GHASH_final ^ E_K(J0)（保持至下次计算覆盖〔D-8〕）
+567        1/1                              if (w_s2_valid && w_s2_last) begin
+568        1/1                                  o_tag_calc   <= w_s3_sum ^ w_j0_enc[w_s2_sid];
+569        1/1                                  o_tag_valid  <= 1'b1;
+570        1/1                                  w_tag_done_r <= 1'b1;
+571        1/1                                  w_state      <= ST_GH_IDLE;
+572                                         end
+                        MISSING_ELSE
+573                                     end
+574                     
+575                                     default: begin
+576        0/1     ==>                      w_state <= ST_GH_IDLE;
+577                                     end
+578                                 endcase
+579                     
+580                                 // -------------------------------------------------------------
+581                                 // Tag 比对（calc/exp 双就绪；与 FSM 并行，ENC 侧无期望 Tag 则不触发）
+582                                 // -------------------------------------------------------------
+583        1/1                      if (w_tag_done_r && w_tag_exp_v) begin
+584        1/1                          o_tag_match       <= (o_tag_calc == w_tag_exp_r);
+585        1/1                          o_tag_match_valid <= 1'b1;
+586        1/1                          w_tag_exp_v       <= 1'b0;
+587        1/1                          w_tag_done_r      <= 1'b0;
+588                                 end
+                        MISSING_ELSE
+589                     
+590                                 // -------------------------------------------------------------
+591                                 // 窗口组装寄存：头部弹出（窗口发射）+ 尾部追加（拍消费）
+592                                 // -------------------------------------------------------------
+593        1/1                      if (w_beat_use && (w_rep_n != 3'd0)) begin
+594        1/1                          for (int e = 0; e < 5; e++) begin
+595        1/1                              if (3'(e) < w_rep_n) begin
+596        1/1                                  w_asm_blk[w_asm_cnt - (w_win_issue ? w_win_k : 3'd0) + 3'(e)]
+597                                                 <= w_rep_blk[e];
+598        1/1                                  w_asm_last[w_asm_cnt - (w_win_issue ? w_win_k : 3'd0) + 3'(e)]
+599                                                 <= w_rep_last[e];
+600                                         end
+                        MISSING_ELSE
+601                                     end
+602                                 end
+                        MISSING_ELSE
+603        1/1                      if (w_win_issue) begin
+604        1/1                          for (int q = 0; q < 4; q++) begin
+605        1/1                              if (3'(q) < (w_asm_cnt - w_win_k)) begin
+606        1/1                                  w_asm_blk[q]  <= w_asm_blk[q + int'(w_win_k)];
+607        1/1                                  w_asm_last[q] <= w_asm_last[q + int'(w_win_k)];
+608                                         end
+                        MISSING_ELSE
+609                                     end
+610                                 end
+                        MISSING_ELSE
+611        1/1                      w_asm_cnt <= w_asm_cnt - (w_win_issue ? w_win_k : 3'd0)
+612                                              + (w_beat_use ? w_rep_n : 3'd0);
+613                     
+614                                 // -------------------------------------------------------------
+615                                 // 窗口发射 → S1 输入边界寄存（右对齐装载；缺席 lane=0〔§4.2〕；
+616                                 // Y 折叠在 S1 级输入（w_r0_fold 独热），保 Y 回环恰 3 级 ⇒ II=3）
+617                                 // -------------------------------------------------------------
+618        1/1                      if (w_win_issue) begin
+619        1/1                          for (int m = 0; m < 4; m++) begin
+620        1/1                              if (3'(m) >= (3'd4 - w_win_k))
+621        1/1                                  w_r0_blk[m] <= w_asm_blk[m - (4 - int'(w_win_k))];
+622                                         else
+623        1/1                                  w_r0_blk[m] <= '0;
+624                                     end
+625        1/1                          w_r0_fold  <= 4'b0001 << (3'd4 - w_win_k);
+626        1/1                          w_r0_sid   <= w_pkt_sid_r;
+627        1/1                          w_r0_last  <= w_asm_last[w_win_k - 3'd1];
+628        1/1                          w_r0_valid <= 1'b1;
+629        1/1                          w_gap      <= 2'd2;
+630                                 end
+631                                 else begin
+632        1/1                          w_r0_valid <= 1'b0;
+633        1/1                          if (w_gap != 2'd0)
+634        1/1                              w_gap <= w_gap - 2'd1;
+                        MISSING_ELSE
+635                                 end
+636                     
+637                                 // -------------------------------------------------------------
+638                                 // S1 → S2 → S3 逐级寄存（3 级流水，P1 链切断不合并〔§4.3〕）
+639                                 // -------------------------------------------------------------
+640        1/1                      w_s1_valid <= w_r0_valid;
+641        1/1                      w_s1_sid   <= w_r0_sid;
+642        1/1                      w_s1_last  <= w_r0_last;
+643        1/1                      for (int m = 0; m < 4; m++) begin
+644        1/1                          w_s1_pp_lo[m] <= w_s1_pp_lo_next[m];
+645        1/1                          w_s1_pp_hi[m] <= w_s1_pp_hi_next[m];
+646                                 end
+647                     
+648        1/1                      w_s2_valid <= w_s1_valid;
+649        1/1                      w_s2_sid   <= w_s1_sid;
+650        1/1                      w_s2_last  <= w_s1_last;
+651        1/1                      for (int m = 0; m < 4; m++) begin
+652        1/1                          w_s2_red[m] <= w_s2_red_next[m];
+653                                 end
+654                     
+655        1/1                      if (w_s2_valid) begin
+656        1/1                          w_y_acc <= w_s3_sum;   // S3 累加：y' = ⊕ 4 路窗口结果（Y 已折叠进首有效 lane）
+657                                 end
+                        MISSING_ELSE
+658        1/1                      o_y_acc <= w_y_acc;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.ghash_core 
+
+               Total   Covered  Percent
+Conditions        131      104    79.39
+Logical           131      104    79.39
+Non-Logical         0        0
+Event               0        0
+
+ LINE       211
+ EXPRESSION 
+ Number  Term
+      1  (w_state != ST_GH_FINAL) && 
+      2  ((w_state != ST_GH_IDLE) || i_tuser[0]) && 
+      3  ((w_state == ST_GH_REJ) || (({1'b0, w_asm_cnt} + {1'b0, w_rep_n}) <= 4'd5)) && 
+      4  ((w_state == ST_GH_REJ) || ((!i_tuser[0])) || w_h_ready[i_tuser[3:2]]))
+
+-1- -2- -3- -4- Status
+ 0   1   1   1  Covered
+ 1   0   1   1  Covered
+ 1   1   0   1  Covered
+ 1   1   1   0  Covered
+ 1   1   1   1  Covered
+
+ LINE       211
+ SUB-EXPRESSION (w_state != ST_GH_FINAL)
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       211
+ SUB-EXPRESSION ((w_state != ST_GH_IDLE) || i_tuser[0])
+                 -----------1-----------    -----2----
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       211
+ SUB-EXPRESSION (w_state != ST_GH_IDLE)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       211
+ SUB-EXPRESSION ((w_state == ST_GH_REJ) || (({1'b0, w_asm_cnt} + {1'b0, w_rep_n}) <= 4'd5))
+                 -----------1----------    -----------------------2-----------------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Not Covered
+
+ LINE       211
+ SUB-EXPRESSION (w_state == ST_GH_REJ)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       211
+ SUB-EXPRESSION ((w_state == ST_GH_REJ) || ((!i_tuser[0])) || w_h_ready[i_tuser[3:2]])
+                 -----------1----------    -------2-------    -----------3-----------
+
+-1- -2- -3- Status
+ 0   0   0  Covered
+ 0   0   1  Covered
+ 0   1   0  Covered
+ 1   0   0  Not Covered
+
+ LINE       211
+ SUB-EXPRESSION (w_state == ST_GH_REJ)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       217
+ EXPRESSION (i_blk_adv && o_blk_ready && (w_state != ST_GH_REJ) && ( ! ((w_state == ST_GH_IDLE) && i_tuser[1]) ))
+             ----1----    -----2-----    -----------3----------    ----------------------4----------------------
+
+-1- -2- -3- -4- Status
+ 0   1   1   1  Covered
+ 1   0   1   1  Covered
+ 1   1   0   1  Not Covered
+ 1   1   1   0  Not Covered
+ 1   1   1   1  Covered
+
+ LINE       217
+ SUB-EXPRESSION (w_state != ST_GH_REJ)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       217
+ SUB-EXPRESSION ( ! ((w_state == ST_GH_IDLE) && i_tuser[1]) )
+                    -------------------1-------------------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       217
+ SUB-EXPRESSION ((w_state == ST_GH_IDLE) && i_tuser[1])
+                 -----------1-----------    -----2----
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Not Covered
+
+ LINE       217
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       234
+ EXPRESSION ((w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left)
+             -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       234
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       235
+ EXPRESSION ((w_state == ST_GH_IDLE) ? ((i_tuser[39:4] - {{(sm4_gcm_pkg::PKT_LEN_W - sm4_gcm_pkg::AAD_LEN_W) {1'b0}}, i_tuser[47:40]})) : w_data_left)
+             -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       235
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       284
+ EXPRESSION 
+ Number  Term
+      1  ((!w_len_emit_r)) && 
+      2  (w_state != ST_GH_IDLE) && 
+      3  (w_state != ST_GH_FINAL) && 
+      4  (v_aad_left == 8'b0) && 
+      5  (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}}) && 
+      6  (i_tlast || w_tlast_r) && 
+      7  (v_cnt == 5'b0))
+
+-1- -2- -3- -4- -5- -6- -7- Status
+ 0   1   1   1   1   1   1  Covered
+ 1   0   1   1   1   1   1  Covered
+ 1   1   0   1   1   1   1  Not Covered
+ 1   1   1   0   1   1   1  Not Covered
+ 1   1   1   1   0   1   1  Covered
+ 1   1   1   1   1   0   1  Not Covered
+ 1   1   1   1   1   1   0  Not Covered
+ 1   1   1   1   1   1   1  Covered
+
+ LINE       284
+ SUB-EXPRESSION (w_state != ST_GH_IDLE)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       284
+ SUB-EXPRESSION (w_state != ST_GH_FINAL)
+                ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       284
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       284
+ SUB-EXPRESSION (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}})
+                ------------------------1-----------------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       284
+ SUB-EXPRESSION (i_tlast || w_tlast_r)
+                 ---1---    ----2----
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       284
+ SUB-EXPRESSION (v_cnt == 5'b0)
+                -------1-------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       310
+ EXPRESSION (v_head_done && (w_gap == 2'b0) && (w_asm_cnt >= v_head_k))
+             -----1-----    -------2-------    -----------3-----------
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Not Covered
+ 1   1   1  Covered
+
+ LINE       310
+ SUB-EXPRESSION (w_gap == 2'b0)
+                -------1-------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       467
+ EXPRESSION (w_h_state != ST_H_IDLE)
+            ------------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       469
+ EXPRESSION (w_mult_v[0] ? (((w_mult_v >> 1) ^ GF_XTIME_R)) : ((w_mult_v >> 1)))
+             -----1-----
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       472
+ EXPRESSION (w_mult_cnt == 7'd127)
+            -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       518
+ EXPRESSION (i_blk_adv && o_blk_ready && i_tuser[0])
+             ----1----    -----2-----    -----3----
+
+-1- -2- -3- Status
+ 0   1   1  Not Covered
+ 1   0   1  Covered
+ 1   1   0  Not Covered
+ 1   1   1  Covered
+
+ LINE       541
+ EXPRESSION (i_blk_adv && o_blk_ready && i_tlast)
+             ----1----    -----2-----    ---3---
+
+-1- -2- -3- Status
+ 0   1   1  Not Covered
+ 1   0   1  Not Covered
+ 1   1   0  Not Covered
+ 1   1   1  Not Covered
+
+ LINE       546
+ EXPRESSION (i_blk_adv && o_blk_ready)
+             ----1----    -----2-----
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       551
+ EXPRESSION (w_tlast_r || i_tlast)
+             ----1----    ---2---
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       552
+ EXPRESSION (w_len_emit_r || w_rep_len_emit)
+             ------1-----    -------2------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Not Covered
+
+ LINE       553
+ EXPRESSION ((v_aad_left == 8'b0) && (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}}) && (i_tlast || w_tlast_r) && (v_cnt == 5'b0))
+             ----------1---------    ------------------------2-----------------------    -----------3----------    -------4-------
+
+-1- -2- -3- -4- Status
+ 0   1   1   1  Not Covered
+ 1   0   1   1  Covered
+ 1   1   0   1  Not Covered
+ 1   1   1   0  Not Covered
+ 1   1   1   1  Covered
+
+ LINE       553
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       553
+ SUB-EXPRESSION (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}})
+                ------------------------1-----------------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       553
+ SUB-EXPRESSION (i_tlast || w_tlast_r)
+                 ---1---    ----2----
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       553
+ SUB-EXPRESSION (v_cnt == 5'b0)
+                -------1-------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       556
+ EXPRESSION ((v_aad_left == 8'b0) && (w_state == ST_GH_AAD))
+             ----------1---------    -----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       556
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       556
+ SUB-EXPRESSION (w_state == ST_GH_AAD)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       567
+ EXPRESSION (w_s2_valid && w_s2_last)
+             -----1----    ----2----
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       583
+ EXPRESSION (w_tag_done_r && w_tag_exp_v)
+             ------1-----    -----2-----
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       584
+ EXPRESSION (o_tag_calc == w_tag_exp_r)
+            -------------1-------------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       593
+ EXPRESSION (w_beat_use && (w_rep_n != 3'b0))
+             -----1----    --------2--------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       593
+ SUB-EXPRESSION (w_rep_n != 3'b0)
+                --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       633
+ EXPRESSION (w_gap != 2'b0)
+            -------1-------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.ghash_core 
+                Total Covered Percent 
+Totals          73    57      78.08   
+Total Bits      7372  5890    79.90   
+Total Bits 0->1 3686  2948    79.98   
+Total Bits 1->0 3686  2942    79.82   
+
+                                
+Ports          23   18   78.26  
+Port Bits      2698 2372 87.92  
+Port Bits 0->1 1349 1189 88.14  
+Port Bits 1->0 1349 1183 87.69  
+
+                                  
+Signals          50   39   78.00  
+Signal Bits      4674 3518 75.27  
+Signal Bits 0->1 2337 1759 75.27  
+Signal Bits 1->0 2337 1759 75.27  
+
+Port Details
+                    Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_data            Yes    Yes         Yes         INPUT     
+rst_data_n          No     No          Yes         INPUT     
+i_h_we              Yes    Yes         Yes         INPUT     
+i_h_wdata[127:0]    Yes    Yes         Yes         INPUT     
+i_h_sid[1:0]        Yes    Yes         Yes         INPUT     
+i_blk_adv           Yes    Yes         Yes         INPUT     
+i_blk_data[511:0]   Yes    Yes         Yes         INPUT     
+i_blk_valid[3:0]    Yes    Yes         Yes         INPUT     
+i_tlast             Yes    Yes         Yes         INPUT     
+i_tuser[11:0]       Yes    Yes         Yes         INPUT     
+i_tuser[39:12]      No     No          No          INPUT     
+i_tuser[46:40]      Yes    Yes         Yes         INPUT     
+i_tuser[47]         No     No          No          INPUT     
+i_y_init[127:0]     No     No          No          INPUT     
+o_blk_ready         Yes    Yes         Yes         OUTPUT    
+i_j0_enc[127:0]     Yes    Yes         Yes         INPUT     
+i_j0_valid          Yes    Yes         Yes         INPUT     
+i_j0_sid[1:0]       Yes    Yes         Yes         INPUT     
+o_y_acc[127:0]      Yes    Yes         Yes         OUTPUT    
+o_tag_calc[27:0]    Yes    Yes         Yes         OUTPUT    
+o_tag_calc[28]      No     No          No          OUTPUT    
+o_tag_calc[33:29]   Yes    Yes         Yes         OUTPUT    
+o_tag_calc[34]      No     No          Yes         OUTPUT    
+o_tag_calc[51:35]   Yes    Yes         Yes         OUTPUT    
+o_tag_calc[52]      No     No          No          OUTPUT    
+o_tag_calc[80:53]   Yes    Yes         Yes         OUTPUT    
+o_tag_calc[81]      No     No          Yes         OUTPUT    
+o_tag_calc[87:82]   Yes    Yes         Yes         OUTPUT    
+o_tag_calc[88]      No     No          Yes         OUTPUT    
+o_tag_calc[120:89]  Yes    Yes         Yes         OUTPUT    
+o_tag_calc[122:121] No     No          Yes         OUTPUT    
+o_tag_calc[127:123] Yes    Yes         Yes         OUTPUT    
+o_tag_valid         Yes    Yes         Yes         OUTPUT    
+o_phase[1:0]        Yes    Yes         Yes         OUTPUT    
+i_tag_exp[127:0]    Yes    Yes         Yes         INPUT     
+i_tag_exp_valid     Yes    Yes         Yes         INPUT     
+o_tag_match         No     No          No          OUTPUT    
+o_tag_match_valid   Yes    Yes         Yes         OUTPUT    
+
+Signal Details
+                     Toggle Toggle 1->0 Toggle 0->1 
+w_h_ready[3:0]       Yes    Yes         Yes         
+w_mult_a[127:0]      Yes    Yes         Yes         
+w_mult_v[127:0]      Yes    Yes         Yes         
+w_mult_z[127:0]      Yes    Yes         Yes         
+w_mult_cnt[6:0]      Yes    Yes         Yes         
+w_h_state[1:0]       Yes    Yes         Yes         
+w_h_sid_r[1:0]       Yes    Yes         Yes         
+w_mult_z_next[127:0] Yes    Yes         Yes         
+w_aad_left[0]        Yes    Yes         Yes         
+w_aad_left[1]        No     No          No          
+w_aad_left[6:2]      Yes    Yes         Yes         
+w_aad_left[7]        No     No          No          
+w_data_left[0]       Yes    Yes         Yes         
+w_data_left[2:1]     No     No          No          
+w_data_left[7:3]     Yes    Yes         Yes         
+w_data_left[35:8]    No     No          No          
+w_carry_blk[127:0]   No     No          No          
+w_carry_cnt[4:0]     No     No          No          
+w_len_blk[2:0]       No     No          No          
+w_len_blk[3]         Yes    Yes         Yes         
+w_len_blk[5:4]       No     No          No          
+w_len_blk[7:6]       Yes    Yes         Yes         
+w_len_blk[9:8]       No     No          No          
+w_len_blk[10]        Yes    Yes         Yes         
+w_len_blk[66:11]     No     No          No          
+w_len_blk[67]        Yes    Yes         Yes         
+w_len_blk[68]        No     No          No          
+w_len_blk[73:69]     Yes    Yes         Yes         
+w_len_blk[127:74]    No     No          No          
+w_len_emit_r         Yes    Yes         Yes         
+w_tlast_r            Yes    Yes         Yes         
+w_pkt_sid_r[1:0]     Yes    Yes         Yes         
+w_state[2:0]         Yes    Yes         Yes         
+w_rep_n[2:0]         Yes    Yes         Yes         
+w_rep_len_emit       Yes    Yes         Yes         
+w_asm_cnt[2:0]       Yes    Yes         Yes         
+w_win_k[2:0]         Yes    Yes         Yes         
+w_win_issue          Yes    Yes         Yes         
+w_gap[1:0]           Yes    Yes         Yes         
+w_r0_fold[3:0]       Yes    Yes         Yes         
+w_r0_sid[1:0]        Yes    Yes         Yes         
+w_r0_last            Yes    Yes         Yes         
+w_r0_valid           Yes    Yes         Yes         
+w_s1_sid[1:0]        Yes    Yes         Yes         
+w_s1_last            Yes    Yes         Yes         
+w_s1_valid           Yes    Yes         Yes         
+w_s2_sid[1:0]        Yes    Yes         Yes         
+w_s2_last            Yes    Yes         Yes         
+w_s2_valid           Yes    Yes         Yes         
+w_y_acc[127:0]       Yes    Yes         Yes         
+w_tag_exp_r[127:0]   Yes    Yes         Yes         
+w_tag_exp_v          Yes    Yes         Yes         
+w_tag_done_r         Yes    Yes         Yes         
+w_beat_use           Yes    Yes         Yes         
+v_carry[127:0]       No     No          No          
+v_cnt[4:0]           No     No          No          
+v_aad_left[0]        Yes    Yes         Yes         
+v_aad_left[1]        No     No          No          
+v_aad_left[5:2]      Yes    Yes         Yes         
+v_aad_left[7:6]      No     No          No          
+v_data_left[0]       Yes    Yes         Yes         
+v_data_left[2:1]     No     No          No          
+v_data_left[7:3]     Yes    Yes         Yes         
+v_data_left[35:8]    No     No          No          
+v_bdata[7:0]         Yes    Yes         Yes         
+v_head_k[2:0]        Yes    Yes         Yes         
+v_head_done          Yes    Yes         Yes         
+v_pp_lo[190:0]       Yes    Yes         Yes         
+v_pp_lo[254:191]     No     No          No          
+v_pp_hi[63:0]        No     No          No          
+v_pp_hi[64]          Yes    Yes         Yes         
+v_pp_hi[65]          No     No          No          
+v_pp_hi[254:66]      Yes    Yes         Yes         
+v_prod[254:0]        Yes    Yes         Yes         
+v_red[127:0]         Yes    Yes         Yes         
+w_s3_sum[127:0]      Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.ghash_core 
+Summary for FSM :: w_h_state
+            Total Covered Percent                         
+States      4     4       100.00  (Not included in score) 
+Transitions 8     4       50.00                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_h_state
+-------------------------------------------------------------------------------
+states    Line No. Covered 
+ST_H_CU   480      Covered 
+ST_H_IDLE 399      Covered 
+ST_H_QR   487      Covered 
+ST_H_SQ   465      Covered 
+
+transitions        Line No. Covered     
+ST_H_CU->ST_H_IDLE 399      Not Covered 
+ST_H_CU->ST_H_QR   487      Covered     
+ST_H_CU->ST_H_SQ   465      Not Covered 
+ST_H_IDLE->ST_H_SQ 465      Covered     
+ST_H_QR->ST_H_IDLE 399      Covered     
+ST_H_QR->ST_H_SQ   465      Not Covered 
+ST_H_SQ->ST_H_CU   480      Covered     
+ST_H_SQ->ST_H_IDLE 399      Not Covered 
+
+Summary for FSM :: w_state
+            Total Covered Percent                         
+States      6     5       83.33   (Not included in score) 
+Transitions 11    6       54.55                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state
+-------------------------------------------------------------------------------
+states      Line No. Covered     
+ST_GH_AAD   533      Covered     
+ST_GH_DATA  557      Covered     
+ST_GH_FINAL 562      Covered     
+ST_GH_IDLE  414      Covered     
+ST_GH_LEN   555      Covered     
+ST_GH_REJ   520      Not Covered 
+
+transitions             Line No. Covered     
+ST_GH_AAD->ST_GH_DATA   557      Covered     
+ST_GH_AAD->ST_GH_IDLE   414      Not Covered 
+ST_GH_AAD->ST_GH_LEN    555      Covered     
+ST_GH_DATA->ST_GH_IDLE  414      Not Covered 
+ST_GH_DATA->ST_GH_LEN   555      Covered     
+ST_GH_FINAL->ST_GH_IDLE 414      Covered     
+ST_GH_IDLE->ST_GH_AAD   533      Covered     
+ST_GH_IDLE->ST_GH_REJ   520      Not Covered 
+ST_GH_LEN->ST_GH_FINAL  562      Covered     
+ST_GH_LEN->ST_GH_IDLE   414      Not Covered 
+ST_GH_REJ->ST_GH_IDLE   414      Not Covered 
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.ghash_core 
+         Line No. Total Covered Percent 
+Branches          47    43      91.49   
+TERNARY  234      2     2       100.00  
+TERNARY  235      2     2       100.00  
+IF       284      2     2       100.00  
+CASE     385      4     4       100.00  
+IF       398      37    33      89.19   
+
+
+234                v_aad_left  = (w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left;
+                                                         -1-  
+                                                         ==>  
+                                                         ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+235                v_data_left = (w_state == ST_GH_IDLE) ?
+                                                         -1-  
+                                                         ==>  
+                                                         ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+284                if (!w_len_emit_r && (w_state != ST_GH_IDLE) && (w_state != ST_GH_FINAL)
+                   -1-  
+285                    && (v_aad_left == 8'd0) && (v_data_left == {PKT_LEN_W{1'b0}})
+286                    && (i_tlast || w_tlast_r) && (v_cnt == 5'd0)) begin
+287                    w_rep_blk[w_rep_n]  = w_len_blk;
+                       ==>
+288                    w_rep_last[w_rep_n] = 1'b1;
+289                    w_rep_n             = w_rep_n + 3'd1;
+290                    w_rep_len_emit      = 1'b1;
+291                end
+                   MISSING_ELSE
+                   ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+385                case (w_state)
+                   -1-  
+386                    ST_GH_AAD:   o_phase = PHASE_AAD;
+                       ==>
+387                    ST_GH_DATA:  o_phase = PHASE_DATA;
+                       ==>
+388                    ST_GH_LEN:   o_phase = PHASE_LEN;
+                       ==>
+389                    default:     o_phase = PHASE_AAD;
+                       ==>
+
+Branches:
+
+-1-         Status  
+ST_GH_AAD   Covered 
+ST_GH_DATA  Covered 
+ST_GH_LEN   Covered 
+default     Covered 
+
+
+398                if (!rst_data_n) begin
+                   -1-  
+399                    w_h_state    <= ST_H_IDLE;
+                       ==>
+400                    w_h_sid_r    <= '0;
+401                    w_h_ready    <= '0;
+402                    w_mult_a     <= '0;
+403                    w_mult_v     <= '0;
+404                    w_mult_z     <= '0;
+405                    w_mult_cnt   <= '0;
+406                    w_aad_left   <= '0;
+407                    w_data_left  <= '0;
+408                    w_carry_blk  <= '0;
+409                    w_carry_cnt  <= '0;
+410                    w_len_blk    <= '0;
+411                    w_len_emit_r <= 1'b0;
+412                    w_tlast_r    <= 1'b0;
+413                    w_pkt_sid_r  <= '0;
+414                    w_state      <= ST_GH_IDLE;
+415                    w_asm_cnt    <= '0;
+416                    w_gap        <= '0;
+417                    w_r0_fold    <= 4'b0001;
+418                    w_r0_sid     <= '0;
+419                    w_r0_last    <= 1'b0;
+420                    w_r0_valid   <= 1'b0;
+421                    w_s1_sid     <= '0;
+422                    w_s1_last    <= 1'b0;
+423                    w_s1_valid   <= 1'b0;
+424                    w_s2_sid     <= '0;
+425                    w_s2_last    <= 1'b0;
+426                    w_s2_valid   <= 1'b0;
+427                    w_y_acc      <= '0;
+428                    w_tag_exp_r  <= '0;
+429                    w_tag_exp_v  <= 1'b0;
+430                    w_tag_done_r <= 1'b0;
+431                    o_y_acc      <= '0;
+432                    o_tag_calc   <= '0;
+433                    o_tag_valid  <= 1'b0;
+434                    o_tag_match  <= 1'b0;
+435                    o_tag_match_valid <= 1'b0;
+436                    for (p = 0; p < 5; p++) begin
+437                        w_asm_blk[p]  <= '0;
+438                        w_asm_last[p] <= 1'b0;
+439                    end
+440                    for (p = 0; p < 4; p++) begin
+441                        w_r0_blk[p]      <= '0;
+442                        w_s1_pp_lo[p]    <= '0;
+443                        w_s1_pp_hi[p]    <= '0;
+444                        w_s2_red[p]      <= '0;
+445                        w_j0_enc[p]      <= '0;
+446                        for (int q = 0; q < 4; q++)
+447                            w_h_pow[p][q] <= '0;
+448                    end
+449                end
+450                else begin
+451                    o_tag_valid       <= 1'b0;  // 默认：1 拍脉冲
+452                    o_tag_match_valid <= 1'b0;  // 默认：1 拍脉冲
+453        
+454                    // -------------------------------------------------------------
+455                    // H 幂预计算（i_h_we → H² → H³ → H⁴，串行小乘法器 128 拍/次）
+456                    // -------------------------------------------------------------
+457                    if (i_h_we) begin
+                       -2-  
+458                        w_h_pow[i_h_sid][0] <= i_h_wdata;
+                           ==>
+459                        w_h_ready[i_h_sid]  <= 1'b0;
+460                        w_h_sid_r           <= i_h_sid;
+461                        w_mult_a            <= i_h_wdata;
+462                        w_mult_v            <= i_h_wdata;
+463                        w_mult_z            <= '0;
+464                        w_mult_cnt          <= '0;
+465                        w_h_state           <= ST_H_SQ;
+466                    end
+467                    else if (w_h_state != ST_H_IDLE) begin
+                            -3-  
+468                        w_mult_z   <= w_mult_z_next;
+469                        w_mult_v   <= w_mult_v[0] ? ((w_mult_v >> 1) ^ GF_XTIME_R) : (w_mult_v >> 1);
+                                                     -4-  
+                                                     ==>  
+                                                     ==>  
+470                        w_mult_a   <= {w_mult_a[BLK_W-2:0], 1'b0};
+471                        w_mult_cnt <= w_mult_cnt + 7'd1;
+472                        if (w_mult_cnt == 7'd127) begin
+                           -5-  
+473                            w_mult_cnt <= '0;
+474                            case (w_h_state)
+                               -6-  
+475                                ST_H_SQ: begin
+476                                    w_h_pow[w_h_sid_r][1] <= w_mult_z_next;
+                                       ==>
+477                                    w_mult_a   <= w_mult_z_next;
+478                                    w_mult_v   <= w_h_pow[w_h_sid_r][0];
+479                                    w_mult_z   <= '0;
+480                                    w_h_state  <= ST_H_CU;
+481                                end
+482                                ST_H_CU: begin
+483                                    w_h_pow[w_h_sid_r][2] <= w_mult_z_next;
+                                       ==>
+484                                    w_mult_a   <= w_h_pow[w_h_sid_r][1];
+485                                    w_mult_v   <= w_h_pow[w_h_sid_r][1];
+486                                    w_mult_z   <= '0;
+487                                    w_h_state  <= ST_H_QR;
+488                                end
+489                                default: begin // ST_H_QR：H⁴=H²·H²
+490                                    w_h_pow[w_h_sid_r][3] <= w_mult_z_next;
+                                       ==>
+491                                    w_h_ready[w_h_sid_r]  <= 1'b1;
+492                                    w_h_state  <= ST_H_IDLE;
+493                                end
+494                            endcase
+495                        end
+                           MISSING_ELSE
+                           ==>
+496                    end
+                       MISSING_ELSE
+                       ==>
+497        
+498                    // -------------------------------------------------------------
+499                    // E_K(J0) 回收锁存（对齐 M3 o_j0_* 时序契约，R-6 方案①）
+500                    // -------------------------------------------------------------
+501                    if (i_j0_valid) begin
+                       -7-  
+502                        w_j0_enc[i_j0_sid] <= i_j0_enc;
+                           ==>
+503                    end
+                       MISSING_ELSE
+                       ==>
+504        
+505                    // -------------------------------------------------------------
+506                    // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）
+507                    // -------------------------------------------------------------
+508                    if (i_tag_exp_valid) begin
+                       -8-  
+509                        w_tag_exp_r <= i_tag_exp;
+                           ==>
+510                        w_tag_exp_v <= 1'b1;
+511                    end
+                       MISSING_ELSE
+                       ==>
+512        
+513                    // -------------------------------------------------------------
+514                    // 包级 FSM（状态名取微架构 §2 M5 原文）
+515                    // -------------------------------------------------------------
+516                    case (w_state)
+                       -9-  
+517                        ST_GH_IDLE: begin
+518                            if (i_blk_adv && o_blk_ready && i_tuser[0]) begin
+                               -10-  
+519                                if (i_tuser[1]) begin
+                                   -11-  
+520                                    w_state <= ST_GH_REJ; // err 包不进 GHASH〔微架构 异常路径〕
+                                       ==>
+521                                end
+522                                else begin
+523                                    w_pkt_sid_r  <= i_tuser[3:2];
+                                       ==>
+524                                    w_y_acc      <= i_y_init;   // 每包 Y=0〔标准〕：集成侧 i_y_init=0
+525                                w_aad_left   <= i_tuser[47:40];
+526                                w_data_left  <= i_tuser[39:4]
+527                                                - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]};
+528                                w_len_blk    <= { {53'b0, i_tuser[47:40], 3'b0},
+529                                                  {25'b0, (i_tuser[39:4]
+530                                                   - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]}), 3'b0} };
+531                                w_len_emit_r <= 1'b0;
+532                                w_tlast_r    <= i_tlast;
+533                                w_state      <= ST_GH_AAD;
+534                                end
+535                            end
+                               MISSING_ELSE
+                               ==>
+536                        end
+537        
+538                        ST_GH_REJ: begin
+539                            // err 包拒收：吞掉至 TLAST、不进 GHASH（与 M6 ST_CTL_REJ 同语义，
+540                            // 防御纵深；报错/计数归 M6/M10）
+541                            if (i_blk_adv && o_blk_ready && i_tlast)
+                               -12-  
+542                                w_state <= ST_GH_IDLE;
+                                   ==>
+                                   MISSING_ELSE
+                                   ==>
+543                        end
+544        
+545                        ST_GH_AAD, ST_GH_DATA: begin
+546                            if (i_blk_adv && o_blk_ready) begin
+                               -13-  
+547                                w_aad_left   <= v_aad_left;
+548                                w_data_left  <= v_data_left;
+549                                w_carry_blk  <= v_carry;
+550                                w_carry_cnt  <= v_cnt;
+551                                w_tlast_r    <= w_tlast_r || i_tlast;
+552                                w_len_emit_r <= w_len_emit_r || w_rep_len_emit;
+553                                if (v_aad_left == 8'd0 && v_data_left == {PKT_LEN_W{1'b0}}
+                                   -14-  
+554                                    && (i_tlast || w_tlast_r) && v_cnt == 5'd0)
+555                                    w_state <= ST_GH_LEN;
+                                       ==>
+556                                else if ((v_aad_left == 8'd0) && (w_state == ST_GH_AAD))
+                                        -15-  
+557                                    w_state <= ST_GH_DATA;
+                                       ==>
+                                       MISSING_ELSE
+                                       ==>
+558                            end
+                               MISSING_ELSE
+                               ==>
+559                        end
+560        
+561                        ST_GH_LEN: begin
+562                            w_state <= ST_GH_FINAL;
+                               ==>
+563                        end
+564        
+565                        ST_GH_FINAL: begin
+566                            // 末窗 S3 提交：Tag = GHASH_final ^ E_K(J0)（保持至下次计算覆盖〔D-8〕）
+567                            if (w_s2_valid && w_s2_last) begin
+                               -16-  
+568                                o_tag_calc   <= w_s3_sum ^ w_j0_enc[w_s2_sid];
+                                   ==>
+569                                o_tag_valid  <= 1'b1;
+570                                w_tag_done_r <= 1'b1;
+571                                w_state      <= ST_GH_IDLE;
+572                            end
+                               MISSING_ELSE
+                               ==>
+573                        end
+574        
+575                        default: begin
+576                            w_state <= ST_GH_IDLE;
+                               ==>
+577                        end
+578                    endcase
+579        
+580                    // -------------------------------------------------------------
+581                    // Tag 比对（calc/exp 双就绪；与 FSM 并行，ENC 侧无期望 Tag 则不触发）
+582                    // -------------------------------------------------------------
+583                    if (w_tag_done_r && w_tag_exp_v) begin
+                       -17-  
+584                        o_tag_match       <= (o_tag_calc == w_tag_exp_r);
+                           ==>
+585                        o_tag_match_valid <= 1'b1;
+586                        w_tag_exp_v       <= 1'b0;
+587                        w_tag_done_r      <= 1'b0;
+588                    end
+                       MISSING_ELSE
+                       ==>
+589        
+590                    // -------------------------------------------------------------
+591                    // 窗口组装寄存：头部弹出（窗口发射）+ 尾部追加（拍消费）
+592                    // -------------------------------------------------------------
+593                    if (w_beat_use && (w_rep_n != 3'd0)) begin
+                       -18-  
+594                        for (int e = 0; e < 5; e++) begin
+                           ==>
+595                            if (3'(e) < w_rep_n) begin
+596                                w_asm_blk[w_asm_cnt - (w_win_issue ? w_win_k : 3'd0) + 3'(e)]
+597                                    <= w_rep_blk[e];
+598                                w_asm_last[w_asm_cnt - (w_win_issue ? w_win_k : 3'd0) + 3'(e)]
+599                                    <= w_rep_last[e];
+600                            end
+601                        end
+602                    end
+                       MISSING_ELSE
+                       ==>
+603                    if (w_win_issue) begin
+                       -19-  
+604                        for (int q = 0; q < 4; q++) begin
+                           ==>
+605                            if (3'(q) < (w_asm_cnt - w_win_k)) begin
+606                                w_asm_blk[q]  <= w_asm_blk[q + int'(w_win_k)];
+607                                w_asm_last[q] <= w_asm_last[q + int'(w_win_k)];
+608                            end
+609                        end
+610                    end
+                       MISSING_ELSE
+                       ==>
+611                    w_asm_cnt <= w_asm_cnt - (w_win_issue ? w_win_k : 3'd0)
+612                                 + (w_beat_use ? w_rep_n : 3'd0);
+613        
+614                    // -------------------------------------------------------------
+615                    // 窗口发射 → S1 输入边界寄存（右对齐装载；缺席 lane=0〔§4.2〕；
+616                    // Y 折叠在 S1 级输入（w_r0_fold 独热），保 Y 回环恰 3 级 ⇒ II=3）
+617                    // -------------------------------------------------------------
+618                    if (w_win_issue) begin
+                       -20-  
+619                        for (int m = 0; m < 4; m++) begin
+                           ==>
+620                            if (3'(m) >= (3'd4 - w_win_k))
+621                                w_r0_blk[m] <= w_asm_blk[m - (4 - int'(w_win_k))];
+622                            else
+623                                w_r0_blk[m] <= '0;
+624                        end
+625                        w_r0_fold  <= 4'b0001 << (3'd4 - w_win_k);
+626                        w_r0_sid   <= w_pkt_sid_r;
+627                        w_r0_last  <= w_asm_last[w_win_k - 3'd1];
+628                        w_r0_valid <= 1'b1;
+629                        w_gap      <= 2'd2;
+630                    end
+631                    else begin
+632                        w_r0_valid <= 1'b0;
+633                        if (w_gap != 2'd0)
+                           -21-  
+634                            w_gap <= w_gap - 2'd1;
+                               ==>
+                               MISSING_ELSE
+                               ==>
+635                    end
+636        
+637                    // -------------------------------------------------------------
+638                    // S1 → S2 → S3 逐级寄存（3 级流水，P1 链切断不合并〔§4.3〕）
+639                    // -------------------------------------------------------------
+640                    w_s1_valid <= w_r0_valid;
+641                    w_s1_sid   <= w_r0_sid;
+642                    w_s1_last  <= w_r0_last;
+643                    for (int m = 0; m < 4; m++) begin
+644                        w_s1_pp_lo[m] <= w_s1_pp_lo_next[m];
+645                        w_s1_pp_hi[m] <= w_s1_pp_hi_next[m];
+646                    end
+647        
+648                    w_s2_valid <= w_s1_valid;
+649                    w_s2_sid   <= w_s1_sid;
+650                    w_s2_last  <= w_s1_last;
+651                    for (int m = 0; m < 4; m++) begin
+652                        w_s2_red[m] <= w_s2_red_next[m];
+653                    end
+654        
+655                    if (w_s2_valid) begin
+                       -22-  
+656                        w_y_acc <= w_s3_sum;   // S3 累加：y' = ⊕ 4 路窗口结果（Y 已折叠进首有效 lane）
+                           ==>
+657                    end
+                       MISSING_ELSE
+                       ==>
+
+Branches:
+
+-1- -2- -3- -4- -5- -6-      -7- -8- -9-                   -10- -11- -12- -13- -14- -15- -16- -17- -18- -19- -20- -21- -22- Status      
+1   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   1   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   1   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   0   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   -   1   ST_H_SQ  -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   -   1   ST_H_CU  -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   -   1   default  -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   1   -   0   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   0   0   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        1   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        0   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   1   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   0   -                     -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_IDLE            1    1    -    -    -    -    -    -    -    -    -    -    -    Not Covered 
+0   -   -   -   -   -        -   -   ST_GH_IDLE            1    0    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_IDLE            0    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_REJ             -    -    1    -    -    -    -    -    -    -    -    -    -    Not Covered 
+0   -   -   -   -   -        -   -   ST_GH_REJ             -    -    0    -    -    -    -    -    -    -    -    -    -    Not Covered 
+0   -   -   -   -   -        -   -   ST_GH_AAD ST_GH_DATA  -    -    -    1    1    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_AAD ST_GH_DATA  -    -    -    1    0    1    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_AAD ST_GH_DATA  -    -    -    1    0    0    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_AAD ST_GH_DATA  -    -    -    0    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_LEN             -    -    -    -    -    -    -    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_FINAL           -    -    -    -    -    -    1    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   ST_GH_FINAL           -    -    -    -    -    -    0    -    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   default               -    -    -    -    -    -    -    -    -    -    -    -    -    Not Covered 
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    1    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    0    -    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    1    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    0    -    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    1    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    0    -    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    1    -    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    0    1    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    0    0    -    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    1    Covered     
+0   -   -   -   -   -        -   -   -                     -    -    -    -    -    -    -    -    -    -    -    -    0    Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_ghash_core.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 80.35  98.36  79.39  79.90  52.63  91.49 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 80.35  98.36  79.39  79.90  52.63  91.49 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                 
+ 80.35  98.36  79.39  79.90  52.63  91.49 \LIB_RTL.ghash_core  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME               
+ 71.63  90.91  48.28  88.99 --      58.33 tb_unit_ghash_core 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

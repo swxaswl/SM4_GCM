@@ -63,6 +63,9 @@ package sm4_gcm_pkg;
   parameter logic [11:0] ADDR_CTX_BASE       = 12'h100;
   parameter logic [11:0] ADDR_CTX_STRIDE     = 12'h040;
   parameter logic [11:0] CTX_OFF_KEY_W0      = 12'h000; // KEYn_W0..W3：+0x00..+0x0C
+  parameter logic [11:0] CTX_OFF_KEY_W1      = 12'h004;
+  parameter logic [11:0] CTX_OFF_KEY_W2      = 12'h008;
+  parameter logic [11:0] CTX_OFF_KEY_W3      = 12'h00C;
   parameter logic [11:0] CTX_OFF_IV_INIT_W0  = 12'h010; // IV_INITn_W0..W2：+0x10..+0x18〔②-6〕
   parameter logic [11:0] CTX_OFF_IV_INIT_W1  = 12'h014;
   parameter logic [11:0] CTX_OFF_IV_INIT_W2  = 12'h018;

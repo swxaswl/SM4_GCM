@@ -1,0 +1,4077 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Author" content="<username>"> <meta name="GENERATOR" content="urg/version [en] (platform name) [urg]">
+<title>Unified Coverage Report :: Module :: \LIB_RTL.ghash_core </title>
+<link type="text/css" rel="stylesheet" href="css/.urg.css">
+<link type="text/css" rel="stylesheet" href="css/.layout.css">
+<link type="text/css" rel="stylesheet" href="css/.breadcrumb.css">
+<script type="text/javascript" src="js/.jquery.js"></script>
+<script type="text/javascript" src="js/.jquery-ui.js"></script>
+<script type="text/javascript" src="js/.sortable.js"></script>
+<script type="text/javascript" src="js/.layout.js"></script>
+<script type="text/javascript" src="js/.breadcrumb.js"></script>
+<script type="text/javascript">
+var layout, westLayout, centerLayout;
+$(document).ready(function () {
+  if ($("#north-bread-crumb")) {
+    $("#north-bread-crumb").jBreadCrumb({easing:'swing'})
+  }
+  layout = $("body").layout({ 
+    resizable: true,
+    spacing_open: 4,
+    spacing_closed: 4,
+    north: {
+      size: 76
+    },
+    south: {
+      size: 45,
+      initClosed: true
+    },
+    west: {
+      size: 500,
+      resizable: true,
+      initClosed: false
+    }
+  });
+  centerLayout = $('div.ui-layout-center').layout({
+    north__paneSelector: ".ui-layout-center-inner-north",
+    center__paneSelector: ".ui-layout-center-inner-center", 
+    north__size: 50,
+    spacing_open: 4,
+    spacing_closed: 4
+  });
+});
+</script>
+</head>
+<body onLoad="initPage();"><div class="ui-layout-north">
+<div class="logo"></div>
+<center class="pagetitle">Module Definition</center>
+<div align="center"><a href="dashboard.html" ><b>dashboard</b></a> | <a href="hierarchy.html" ><b>hierarchy</b></a> | <a href="modlist.html" ><b>modlist</b></a> | groups | <a href="tests.html" ><b>tests</b></a> | asserts</div>
+
+</div>
+<div class="ui-layout-west">
+<div name='tag_\LIB_RTL.ghash_core '>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module : <a href="#"  onclick="showContent('tag_\\LIB_RTL.ghash_core ')">\LIB_RTL.ghash_core </a></span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 80.54</td>
+<td class="s9 cl rt"><a href="mod0.html#Line" > 98.44</a></td>
+<td class="s7 cl rt"><a href="mod0.html#Cond" > 77.30</a></td>
+<td class="s8 cl rt"><a href="mod0.html#Toggle" > 81.77</a></td>
+<td class="s5 cl rt"><a href="mod0.html#FSM" > 55.00</a></td>
+<td class="s9 cl rt"><a href="mod0.html#Branch" > 90.20</a></td>
+</tr></table><br clear=all>
+<span class=repname>Source File(s) : </span>
+<br clear=all>
+<a href="javascript:void(0);"  onclick="openSrcFile('/home/songwenlong/work/SM4_GCM/sim/../rtl/ghash_core/ghash_core.sv')">/home/songwenlong/work/SM4_GCM/sim/../rtl/ghash_core/ghash_core.sv</a><br clear=all>
+<br clear=all>
+<span class=repname>Module self-instances :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod0.html#inst_tag_0"  onclick="showContent('inst_tag_0')">tb_unit_ghash_core.u_dut</a></td>
+<td class="s8 cl rt"> 80.54</td>
+<td class="s9 cl rt"><a href="mod0.html#Line" > 98.44</a></td>
+<td class="s7 cl rt"><a href="mod0.html#Cond" > 77.30</a></td>
+<td class="s8 cl rt"><a href="mod0.html#Toggle" > 81.77</a></td>
+<td class="s5 cl rt"><a href="mod0.html#FSM" > 55.00</a></td>
+<td class="s9 cl rt"><a href="mod0.html#Branch" > 90.20</a></td>
+</tr></table></div>
+</div>
+<br clear=all>
+<div name='tag_\LIB_RTL.ghash_core '>
+<hr>
+<a name="inst_tag_0"></a>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module Instance : <a href="hierarchy.html#tag_urg_inst_0" >tb_unit_ghash_core.u_dut</a></span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Instance :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 80.54</td>
+<td class="s9 cl rt"><a href="mod0.html#Line" > 98.44</a></td>
+<td class="s7 cl rt"><a href="mod0.html#Cond" > 77.30</a></td>
+<td class="s8 cl rt"><a href="mod0.html#Toggle" > 81.77</a></td>
+<td class="s5 cl rt"><a href="mod0.html#FSM" > 55.00</a></td>
+<td class="s9 cl rt"><a href="mod0.html#Branch" > 90.20</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Instance's subtree :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 80.54</td>
+<td class="s9 cl rt"> 98.44</td>
+<td class="s7 cl rt"> 77.30</td>
+<td class="s8 cl rt"> 81.77</td>
+<td class="s5 cl rt"> 55.00</td>
+<td class="s9 cl rt"> 90.20</td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Parent : </span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td><td class="alfsrt">NAME</td></tr><tr>
+<td class="s6 cl rt"> 68.83</td>
+<td class="s8 cl rt"> 83.64</td>
+<td class="s4 cl rt"> 48.28</td>
+<td class="s9 cl rt"> 90.08</td>
+<td class="wht cl rt"></td>
+<td class="s5 cl rt"> 53.33</td>
+<td><a href="mod4.html#inst_tag_4" >tb_unit_ghash_core</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Subtrees :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td colspan=7>no children</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<hr>
+Since this is the module's only instance, the coverage report is the same as for the module.</div>
+<div class="ui-layout-center">
+<div class="ui-layout-center-inner-center">
+<div name='tag_\LIB_RTL.ghash_core '>
+<a name="Line"></a>
+Line Coverage for Module : <a href="mod0.html" >\LIB_RTL.ghash_core </a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="4" width="82">
+<tr><th></th><th>Line No.</th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s9"><td class="lf">TOTAL</td><td></td><td>257</td><td>253</td><td>98.44</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>206</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>215</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>236</td><td>41</td><td>41</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>322</td><td>9</td><td>9</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>350</td><td>14</td><td>14</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>380</td><td>13</td><td>13</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>402</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>407</td><td>5</td><td>5</td><td>100.00</td></tr>
+<tr class="s9"><td class="lf">ALWAYS</td><td>420</td><td>171</td><td>167</td><td>97.66</td></tr>
+</table>
+<pre class="code"><br clear=all>
+205                         always_comb begin
+206        1/1                  w_mult_z_next = w_mult_z ^ (w_mult_a[BLK_W-1] ? w_mult_v : {BLK_W{1'b0}});
+207                         end
+208                     
+209                         // =========================================================================
+210                         // 组合：节流口（拍接收就绪；依赖本拍块流内容与组装余量）
+211                         // =========================================================================
+212                         logic w_beat_use;   // 本拍块流进入 GHASH（REJ 吞噬拍 / err 起始拍除外）
+213                         always_comb begin
+214                             // 〔BUG-M5-C 修复〕ST_GH_LEN 收口拍同样反压（否则吞掉下一包首拍→跨包串扰）
+215        1/1                  o_blk_ready = (w_state != ST_GH_FINAL) &amp;&amp; (w_state != ST_GH_LEN)
+216                                           &amp;&amp; ((w_state != ST_GH_IDLE) || i_tuser[0])
+217                                           &amp;&amp; ((w_state == ST_GH_REJ)
+218                                               || (({1'b0, w_asm_cnt} + {2'b00, w_rep_n}) &lt;= 5'd9))
+219                                           &amp;&amp; ((w_state == ST_GH_REJ) || !i_tuser[0]
+220                                               || w_h_ready[i_tuser[3:2]]);
+221        1/1                  w_beat_use  = i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; (w_state != ST_GH_REJ)
+222                                           &amp;&amp; !((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[1]);
+223                         end
+224                     
+225                         // =========================================================================
+226                         // 组合：字节流重装（64B/拍 → GHASH 块；AAD 段先、密文段后、长度块收口；
+227                         // 段界块拆「AAD 尾块（零填充）+ 密文首块」〔②-3/U-1〕）
+228                         // =========================================================================
+229                         logic [BLK_W-1:0]     v_carry;
+230                         logic [4:0]           v_cnt;
+231                         logic [7:0]           v_aad_left;
+232                         logic [PKT_LEN_W-1:0] v_data_left;
+233                         logic [7:0]           v_bdata;
+234                         logic [BLK_W-1:0]     v_len_blk;      // 〔BUG-M5-C〕IDLE SOP 拍现算长度块（w_len_blk 为上包残留）
+235                         always_comb begin
+236        1/1                  v_carry     = w_carry_blk;
+237        1/1                  v_cnt       = w_carry_cnt;
+238                             // SOP 拍即时装载 TUSER 换算（i_tuser 仅 SOP 采样〔ICD §3〕）
+239        1/1                  v_aad_left  = (w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left;
+240        1/1                  v_data_left = (w_state == ST_GH_IDLE) ?
+241                                           (i_tuser[39:4] - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]}) :
+242                                           w_data_left;
+243                             // 〔BUG-M5-C〕长度块：IDLE SOP 拍由 TUSER 现算（w_len_blk 为上包残留），其余用 SOP 锁存值
+244        1/1                  v_len_blk   = (w_state == ST_GH_IDLE) ?
+245                                           { {53'b0, i_tuser[47:40], 3'b0},
+246                                             {25'b0, (i_tuser[39:4]
+247                                              - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, i_tuser[47:40]}), 3'b0} } :
+248                                           w_len_blk;
+249        1/1                  for (int e = 0; e &lt; 6; e++) begin
+250        1/1                      w_rep_blk[e]  = '0;
+251        1/1                      w_rep_last[e] = 1'b0;
+252        1/1                      w_rep_pkt_last[e] = 1'b0;
+253                             end
+254        1/1                  w_rep_n        = 3'd0;
+255        1/1                  w_rep_len_emit = 1'b0;
+256                     
+257        1/1                  for (int m = 0; m &lt; 4; m++) begin
+258        1/1                      if (i_blk_valid[m]) begin
+259        1/1                          for (int b = 0; b &lt; 16; b++) begin
+260                                         // 块 m 字节 b（byte0=块内最高字节）：i_blk_data[m*128 + (15-b)*8]
+261                                         // 〔BUG-M5-A 修复〕取数 lane 下标 (3-m)→m，对齐契约「[0*128 +: 128]=块 0」
+262        1/1                              v_bdata = i_blk_data[m*128 + (15-b)*8 +: 8];
+263        1/1                              if (v_aad_left != 8'd0) begin
+264                                             // AAD 段：入暂存；满 16B 成块；段尽即零填充成块
+265        1/1                                  v_carry    = {v_carry[BLK_W-9:0], v_bdata};
+266        1/1                                  v_aad_left = v_aad_left - 8'd1;
+267        1/1                                  if ((v_cnt == 5'd15) || (v_aad_left == 8'd0)) begin
+268                                                 // 〔BUG-M5-D 修复〕append-once：发射追加后的 v_carry（原式重复追加当前字节）；
+269                                                 // 尾块右补零 = 左移 8*(15-v_cnt)（满块移 0）〔期望格式 §3.1〕
+270        1/1                                      w_rep_blk[w_rep_n]  = v_carry &lt;&lt; {(4'd15 - v_cnt[3:0]), 3'b000};
+271        1/1                                      w_rep_last[w_rep_n] = (v_aad_left == 8'd0);
+272        1/1                                      w_rep_n             = w_rep_n + 3'd1;
+273        1/1                                      v_carry = '0;
+274        1/1                                      v_cnt   = '0;
+275                                             end
+276                                             else begin
+277        1/1                                      v_cnt = v_cnt + 5'd1;
+278                                             end
+279                                         end
+280        1/1                              else if (v_data_left != {PKT_LEN_W{1'b0}}) begin
+281                                             // 密文段：同构（尾块零填充）
+282        1/1                                  v_carry     = {v_carry[BLK_W-9:0], v_bdata};
+283        1/1                                  v_data_left = v_data_left - {{(PKT_LEN_W-1){1'b0}}, 1'b1};
+284        1/1                                  if ((v_cnt == 5'd15) || (v_data_left == {PKT_LEN_W{1'b0}})) begin
+285                                                 // 〔BUG-M5-D 修复〕同 AAD 段：append-once + 尾块右补零
+286        1/1                                      w_rep_blk[w_rep_n]  = v_carry &lt;&lt; {(4'd15 - v_cnt[3:0]), 3'b000};
+287        1/1                                      w_rep_last[w_rep_n] = (v_data_left == {PKT_LEN_W{1'b0}});
+288        1/1                                      w_rep_n             = w_rep_n + 3'd1;
+289        1/1                                      v_carry = '0;
+290        1/1                                      v_cnt   = '0;
+291                                             end
+292                                             else begin
+293        1/1                                      v_cnt = v_cnt + 5'd1;
+294                                             end
+295                                         end
+                        MISSING_ELSE
+296                                     end
+297                                 end
+                        MISSING_ELSE
+298                             end
+299                             // 长度块收口：字节计数耗尽且 i_tlast 已见（PKT_LEN/i_tlast 一致性由 M6 E2 检查）
+300                             // 〔BUG-M5-C 修复〕① IDLE SOP 拍同样可发射（单拍包 SOP+TLAST 同拍必须可达 Tag）；
+301                             // ② tlast 项在 IDLE 只认本拍 i_tlast（w_tlast_r 为上包残留）；
+302                             // ③ 发射块带 w_rep_pkt_last=1（包末块，末窗 Tag 触发用）
+303        1/1                  if (((w_state == ST_GH_AAD) || (w_state == ST_GH_DATA)
+304                                  || ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[0] &amp;&amp; !i_tuser[1]))
+305                                 &amp;&amp; !w_len_emit_r
+306                                 &amp;&amp; (v_aad_left == 8'd0) &amp;&amp; (v_data_left == {PKT_LEN_W{1'b0}})
+307                                 &amp;&amp; (i_tlast || (w_tlast_r &amp;&amp; (w_state != ST_GH_IDLE))) &amp;&amp; (v_cnt == 5'd0)) begin
+308        1/1                      w_rep_blk[w_rep_n]      = v_len_blk;
+309        1/1                      w_rep_last[w_rep_n]     = 1'b1;
+310        1/1                      w_rep_pkt_last[w_rep_n] = 1'b1;
+311        1/1                      w_rep_n                 = w_rep_n + 3'd1;
+312        1/1                      w_rep_len_emit          = 1'b1;
+313                             end
+                        MISSING_ELSE
+314                         end
+315                     
+316                         // =========================================================================
+317                         // 组合：窗口发射判定（头组规模 = min(4, 首个段尾位 + 1)；不跨段）
+318                         // =========================================================================
+319                         logic [2:0] v_head_k;
+320                         logic       v_head_done;
+321                         always_comb begin
+322        1/1                  v_head_k    = 3'd0;
+323        1/1                  v_head_done = 1'b0;
+324        1/1                  for (int p = 0; p &lt; 4; p++) begin
+325        1/1                      if (!v_head_done &amp;&amp; (4'(p) &lt; w_asm_cnt)) begin
+326        1/1                          v_head_k = 3'(p) + 3'd1;
+327        1/1                          if (w_asm_last[p] || (p == 3))
+328        1/1                              v_head_done = 1'b1;
+                        MISSING_ELSE
+329                                 end
+                        MISSING_ELSE
+330                             end
+331        1/1                  w_win_k     = v_head_k;
+332        1/1                  w_win_issue = v_head_done &amp;&amp; (w_gap == 2'd0) &amp;&amp; (w_asm_cnt &gt;= {1'b0, v_head_k});
+333                         end
+334                     
+335                         // S1/S2 组合结果暂存（always_comb 输出 → always_ff 寄存，单一驱动）
+336                         logic [254:0]     w_s1_pp_lo_next [0:3];
+337                         logic [254:0]     w_s1_pp_hi_next [0:3];
+338                         logic [BLK_W-1:0] w_s2_red_next   [0:3];
+339                     
+340                         // =========================================================================
+341                         // 组合：S1 部分积（4 路 Mastrovito 位并行〔§4.1〕：列 = XOR(AND)，
+342                         // 操作数两半分别折叠（AND+XOR ≤~2 LUT6 层〔§4.3 S1〕））；
+343                         // lane m 常量端 = w_h_pow[sid][3-m]（lane0→H⁴ … lane3→H¹，右对齐窗口功率）
+344                         // =========================================================================
+345                         logic [BLK_W-1:0] w_lane_a [0:3];
+346                         logic [BLK_W-1:0] w_lane_b [0:3];
+347                         logic [254:0]     v_pp_lo;
+348                         logic [254:0]     v_pp_hi;
+349                         always_comb begin
+350        1/1                  for (int m = 0; m &lt; 4; m++) begin
+351        1/1                      w_lane_a[m] = w_r0_blk[m] ^ (w_r0_fold[m] ? w_y_acc : {BLK_W{1'b0}});
+352        1/1                      w_lane_b[m] = w_h_pow[w_r0_sid][3-m];
+353        1/1                      v_pp_lo = '0;
+354        1/1                      v_pp_hi = '0;
+355        1/1                      for (int k = 0; k &lt; 255; k++) begin
+356        1/1                          for (int i = 0; i &lt; 64; i++) begin
+357        1/1                              if ((k &gt;= i) &amp;&amp; ((k - i) &lt; 128))
+358        1/1                                  v_pp_lo[k] = v_pp_lo[k] ^ (w_lane_a[m][127-i] &amp; w_lane_b[m][127-(k-i)]);
+                        MISSING_ELSE
+359                                     end
+360        1/1                          for (int i = 64; i &lt; 128; i++) begin
+361        1/1                              if ((k &gt;= i) &amp;&amp; ((k - i) &lt; 128))
+362        1/1                                  v_pp_hi[k] = v_pp_hi[k] ^ (w_lane_a[m][127-i] &amp; w_lane_b[m][127-(k-i)]);
+                        MISSING_ELSE
+363                                     end
+364                                 end
+365        1/1                      w_s1_pp_lo_next[m] = v_pp_lo;
+366        1/1                      w_s1_pp_hi_next[m] = v_pp_hi;
+367                             end
+368                         end
+369                     
+370                         // =========================================================================
+371                         // 组合：S2 约减（Mastrovito 矩阵约减，双折叠平坦展开；与
+372                         // scripts/m5_gf_check.py 向下折叠算法同构——2026-12-07 数值核对 PASS）：
+373                         //   reduced[j] = w[j] ^ Σ_{k=128..254} w[k]·[j ∈ fold(x^k mod P)]
+374                         //   fold(x^k) = {k-128,k-127,k-126,k-121}；≥128 项二次折叠
+375                         //   （x^(128+m) = x^m+x^(m+1)+x^(m+2)+x^(m+7)，k≤254 ⇒ 二次即止）
+376                         // =========================================================================
+377                         logic [254:0]     v_prod;
+378                         logic [BLK_W-1:0] v_red;
+379                         always_comb begin
+380        1/1                  for (int m = 0; m &lt; 4; m++) begin
+381        1/1                      for (int k = 0; k &lt; 255; k++)
+382        1/1                          v_prod[k] = w_s1_pp_lo[m][k] ^ w_s1_pp_hi[m][k];
+383        1/1                      for (int j = 0; j &lt; 128; j++) begin
+384        1/1                          v_red[127-j] = v_prod[j];
+385        1/1                          for (int k = 128; k &lt; 255; k++) begin
+386        1/1                              if ((k - 128) == j || (k - 127) == j || (k - 126) == j || (k - 121) == j)
+387        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+388        1/1                              if ((k &gt;= 249) &amp;&amp; ((k - 249) == j || (k - 248) == j
+389                                                            || (k - 247) == j || (k - 242) == j))
+390        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+391        1/1                              if ((k == 254) &amp;&amp; ((j == 0) || (j == 1) || (j == 2) || (j == 7)))
+392        1/1                                  v_red[127-j] = v_red[127-j] ^ v_prod[k];
+                        MISSING_ELSE
+393                                     end
+394                                 end
+395        1/1                      w_s2_red_next[m] = v_red;
+396                             end
+397                         end
+398                     
+399                         // S3 累加和（4 路窗口结果 ⊕）
+400                         logic [BLK_W-1:0] w_s3_sum;
+401                         always_comb begin
+402        1/1                  w_s3_sum = w_s2_red[0] ^ w_s2_red[1] ^ w_s2_red[2] ^ w_s2_red[3];
+403                         end
+404                     
+405                         // 相位观测译码（微架构自审「phase 编码完整」；ILA/M10 观测预留）
+406                         always_comb begin
+407        1/1                  case (w_state)
+408        1/1                      ST_GH_AAD:   o_phase = PHASE_AAD;
+409        1/1                      ST_GH_DATA:  o_phase = PHASE_DATA;
+410        1/1                      ST_GH_LEN:   o_phase = PHASE_LEN;
+411        1/1                      default:     o_phase = PHASE_AAD;
+412                             endcase
+413                         end
+414                     
+415                         // =========================================================================
+416                         // 时序逻辑：H 幂预计算 / 重装寄存 / 窗口组装 / 3 级流水 / Tag / 比对 / FSM
+417                         // =========================================================================
+418                         integer p;
+419                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+420        1/1                  if (!rst_data_n) begin
+421        1/1                      w_h_state    &lt;= ST_H_IDLE;
+422        1/1                      w_h_sid_r    &lt;= '0;
+423        1/1                      w_h_ready    &lt;= '0;
+424        1/1                      w_mult_a     &lt;= '0;
+425        1/1                      w_mult_v     &lt;= '0;
+426        1/1                      w_mult_z     &lt;= '0;
+427        1/1                      w_mult_cnt   &lt;= '0;
+428        1/1                      w_aad_left   &lt;= '0;
+429        1/1                      w_data_left  &lt;= '0;
+430        1/1                      w_carry_blk  &lt;= '0;
+431        1/1                      w_carry_cnt  &lt;= '0;
+432        1/1                      w_len_blk    &lt;= '0;
+433        1/1                      w_len_emit_r &lt;= 1'b0;
+434        1/1                      w_tlast_r    &lt;= 1'b0;
+435        1/1                      w_pkt_sid_r  &lt;= '0;
+436        1/1                      w_state      &lt;= ST_GH_IDLE;
+437        1/1                      w_asm_cnt    &lt;= '0;
+438        1/1                      w_gap        &lt;= '0;
+439        1/1                      w_r0_fold    &lt;= 4'b0001;
+440        1/1                      w_r0_sid     &lt;= '0;
+441        1/1                      w_r0_last    &lt;= 1'b0;
+442        1/1                      w_r0_valid   &lt;= 1'b0;
+443        1/1                      w_s1_sid     &lt;= '0;
+444        1/1                      w_s1_last    &lt;= 1'b0;
+445        1/1                      w_s1_valid   &lt;= 1'b0;
+446        1/1                      w_s2_sid     &lt;= '0;
+447        1/1                      w_s2_last    &lt;= 1'b0;
+448        1/1                      w_s2_valid   &lt;= 1'b0;
+449        1/1                      w_y_acc      &lt;= '0;
+450        1/1                      w_tag_exp_r  &lt;= '0;
+451        1/1                      w_tag_exp_v  &lt;= 1'b0;
+452        1/1                      w_tag_done_r &lt;= 1'b0;
+453        1/1                      o_y_acc      &lt;= '0;
+454        1/1                      o_tag_calc   &lt;= '0;
+455        1/1                      o_tag_valid  &lt;= 1'b0;
+456        1/1                      o_tag_match  &lt;= 1'b0;
+457        1/1                      o_tag_match_valid &lt;= 1'b0;
+458        1/1                      for (p = 0; p &lt; 9; p++) begin
+459        1/1                          w_asm_blk[p]  &lt;= '0;
+460        1/1                          w_asm_last[p] &lt;= 1'b0;
+461        1/1                          w_asm_pkt_last[p] &lt;= 1'b0;
+462                                 end
+463        1/1                      for (p = 0; p &lt; 4; p++) begin
+464        1/1                          w_r0_blk[p]      &lt;= '0;
+465        1/1                          w_s1_pp_lo[p]    &lt;= '0;
+466        1/1                          w_s1_pp_hi[p]    &lt;= '0;
+467        1/1                          w_s2_red[p]      &lt;= '0;
+468        1/1                          w_j0_enc[p]      &lt;= '0;
+469        1/1                          for (int q = 0; q &lt; 4; q++)
+470        1/1                              w_h_pow[p][q] &lt;= '0;
+471                                 end
+472                             end
+473                             else begin
+474        1/1                      o_tag_valid       &lt;= 1'b0;  // 默认：1 拍脉冲
+475        1/1                      o_tag_match_valid &lt;= 1'b0;  // 默认：1 拍脉冲
+476                     
+477                                 // -------------------------------------------------------------
+478                                 // H 幂预计算（i_h_we → H² → H³ → H⁴，串行小乘法器 128 拍/次）
+479                                 // -------------------------------------------------------------
+480        1/1                      if (i_h_we) begin
+481        1/1                          w_h_pow[i_h_sid][0] &lt;= i_h_wdata;
+482        1/1                          w_h_ready[i_h_sid]  &lt;= 1'b0;
+483        1/1                          w_h_sid_r           &lt;= i_h_sid;
+484        1/1                          w_mult_a            &lt;= i_h_wdata;
+485        1/1                          w_mult_v            &lt;= i_h_wdata;
+486        1/1                          w_mult_z            &lt;= '0;
+487        1/1                          w_mult_cnt          &lt;= '0;
+488        1/1                          w_h_state           &lt;= ST_H_SQ;
+489                                 end
+490        1/1                      else if (w_h_state != ST_H_IDLE) begin
+491        1/1                          w_mult_z   &lt;= w_mult_z_next;
+492        1/1                          w_mult_v   &lt;= w_mult_v[0] ? ((w_mult_v &gt;&gt; 1) ^ GF_XTIME_R) : (w_mult_v &gt;&gt; 1);
+493        1/1                          w_mult_a   &lt;= {w_mult_a[BLK_W-2:0], 1'b0};
+494        1/1                          w_mult_cnt &lt;= w_mult_cnt + 7'd1;
+495        1/1                          if (w_mult_cnt == 7'd127) begin
+496        1/1                              w_mult_cnt &lt;= '0;
+497        1/1                              case (w_h_state)
+498                                             ST_H_SQ: begin
+499        1/1                                      w_h_pow[w_h_sid_r][1] &lt;= w_mult_z_next;
+500        1/1                                      w_mult_a   &lt;= w_mult_z_next;
+501        1/1                                      w_mult_v   &lt;= w_h_pow[w_h_sid_r][0];
+502        1/1                                      w_mult_z   &lt;= '0;
+503        1/1                                      w_h_state  &lt;= ST_H_CU;
+504                                             end
+505                                             ST_H_CU: begin
+506        1/1                                      w_h_pow[w_h_sid_r][2] &lt;= w_mult_z_next;
+507        1/1                                      w_mult_a   &lt;= w_h_pow[w_h_sid_r][1];
+508        1/1                                      w_mult_v   &lt;= w_h_pow[w_h_sid_r][1];
+509        1/1                                      w_mult_z   &lt;= '0;
+510        1/1                                      w_h_state  &lt;= ST_H_QR;
+511                                             end
+512                                             default: begin // ST_H_QR：H⁴=H²·H²
+513        1/1                                      w_h_pow[w_h_sid_r][3] &lt;= w_mult_z_next;
+514        1/1                                      w_h_ready[w_h_sid_r]  &lt;= 1'b1;
+515        1/1                                      w_h_state  &lt;= ST_H_IDLE;
+516                                             end
+517                                         endcase
+518                                     end
+                        MISSING_ELSE
+519                                 end
+                        MISSING_ELSE
+520                     
+521                                 // -------------------------------------------------------------
+522                                 // E_K(J0) 回收锁存（对齐 M3 o_j0_* 时序契约，R-6 方案①）
+523                                 // -------------------------------------------------------------
+524        1/1                      if (i_j0_valid) begin
+525        1/1                          w_j0_enc[i_j0_sid] &lt;= i_j0_enc;
+526                                 end
+                        MISSING_ELSE
+527                     
+528                                 // -------------------------------------------------------------
+529                                 // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）
+530                                 // -------------------------------------------------------------
+531        1/1                      if (i_tag_exp_valid) begin
+532        1/1                          w_tag_exp_r &lt;= i_tag_exp;
+533        1/1                          w_tag_exp_v &lt;= 1'b1;
+534                                 end
+                        MISSING_ELSE
+535                     
+536                                 // -------------------------------------------------------------
+537                                 // 包级 FSM（状态名取微架构 §2 M5 原文）
+538                                 // -------------------------------------------------------------
+539        1/1                      case (w_state)
+540                                     ST_GH_IDLE: begin
+541        1/1                              if (i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; i_tuser[0]) begin
+542        1/1                                  if (i_tuser[1]) begin
+543                                                 // 〔BUG-M5-C 修复〕单拍 err 包（SOP+TLAST 同拍）吞毕直接回 IDLE；
+544                                                 // 原式一律进 ST_GH_REJ→等下一拍 TLAST→吞掉下一包（跨包串扰）
+545        1/1                                      if (i_tlast)
+546        1/1                                          w_state &lt;= ST_GH_IDLE;
+547                                                 else
+548        <font color = "red">0/1     ==>                                  w_state &lt;= ST_GH_REJ; // err 包不进 GHASH〔微架构 异常路径〕</font>
+549                                             end
+550                                             else begin
+551        1/1                                      w_pkt_sid_r  &lt;= i_tuser[3:2];
+552        1/1                                      w_y_acc      &lt;= i_y_init;   // 每包 Y=0〔标准〕：集成侧 i_y_init=0
+553                                                 // 〔BUG-M5-B 修复〕按 SOP 拍实际消耗提交（rep 已消费本拍字节，
+554                                                 // 原式按 TUSER 原值重装、不提交递减结果→后续拍字节被二次切分）
+555        1/1                                      w_aad_left   &lt;= v_aad_left;
+556        1/1                                      w_data_left  &lt;= v_data_left;
+557        1/1                                      w_carry_blk  &lt;= v_carry;
+558        1/1                                      w_carry_cnt  &lt;= v_cnt;
+559        1/1                                      w_len_blk    &lt;= v_len_blk;
+560        1/1                                      w_len_emit_r &lt;= w_rep_len_emit;
+561        1/1                                      w_tlast_r    &lt;= i_tlast;
+562                                                 // 〔BUG-M5-C 修复〕单拍包（SOP+TLAST 同拍）本拍已发长度块，
+563                                                 // 直接收口 ST_GH_LEN（原式只迁 ST_GH_AAD→等下一拍→单拍包死等）
+564        1/1                                      if ((v_aad_left == 8'd0) &amp;&amp; (v_data_left == {PKT_LEN_W{1'b0}})
+565                                                     &amp;&amp; i_tlast &amp;&amp; (v_cnt == 5'd0))
+566        1/1                                          w_state      &lt;= ST_GH_LEN;
+567                                                 else
+568        1/1                                          w_state      &lt;= ST_GH_AAD;
+569                                             end
+570                                         end
+                        MISSING_ELSE
+571                                     end
+572                     
+573                                     ST_GH_REJ: begin
+574                                         // err 包拒收：吞掉至 TLAST、不进 GHASH（与 M6 ST_CTL_REJ 同语义，
+575                                         // 防御纵深；报错/计数归 M6/M10）
+576        <font color = "red">0/1     ==>                      if (i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; i_tlast)</font>
+577        <font color = "red">0/1     ==>                          w_state &lt;= ST_GH_IDLE;</font>
+                   <font color = "red">==>  MISSING_ELSE</font>
+578                                     end
+579                     
+580                                     ST_GH_AAD, ST_GH_DATA: begin
+581        1/1                              if (i_blk_adv &amp;&amp; o_blk_ready) begin
+582        1/1                                  w_aad_left   &lt;= v_aad_left;
+583        1/1                                  w_data_left  &lt;= v_data_left;
+584        1/1                                  w_carry_blk  &lt;= v_carry;
+585        1/1                                  w_carry_cnt  &lt;= v_cnt;
+586        1/1                                  w_tlast_r    &lt;= w_tlast_r || i_tlast;
+587        1/1                                  w_len_emit_r &lt;= w_len_emit_r || w_rep_len_emit;
+588        1/1                                  if (v_aad_left == 8'd0 &amp;&amp; v_data_left == {PKT_LEN_W{1'b0}}
+589                                                 &amp;&amp; (i_tlast || w_tlast_r) &amp;&amp; v_cnt == 5'd0)
+590        1/1                                      w_state &lt;= ST_GH_LEN;
+591        1/1                                  else if ((v_aad_left == 8'd0) &amp;&amp; (w_state == ST_GH_AAD))
+592        1/1                                      w_state &lt;= ST_GH_DATA;
+                   <font color = "red">==>  MISSING_ELSE</font>
+593                                         end
+                        MISSING_ELSE
+594                                     end
+595                     
+596                                     ST_GH_LEN: begin
+597        1/1                              w_state &lt;= ST_GH_FINAL;
+598                                     end
+599                     
+600                                     ST_GH_FINAL: begin
+601                                         // 末窗 S3 提交：Tag = GHASH_final ^ E_K(J0)（保持至下次计算覆盖〔D-8〕）
+602        1/1                              if (w_s2_valid &amp;&amp; w_s2_last) begin
+603        1/1                                  o_tag_calc   &lt;= w_s3_sum ^ w_j0_enc[w_s2_sid];
+604        1/1                                  o_tag_valid  &lt;= 1'b1;
+605        1/1                                  w_tag_done_r &lt;= 1'b1;
+606        1/1                                  w_len_emit_r &lt;= 1'b0;  // 〔BUG-M5-C〕清本包长度块已发射标志
+607        1/1                                  w_state      &lt;= ST_GH_IDLE;
+608                                         end
+                        MISSING_ELSE
+609                                     end
+610                     
+611                                     default: begin
+612        <font color = "red">0/1     ==>                      w_state &lt;= ST_GH_IDLE;</font>
+613                                     end
+614                                 endcase
+615                     
+616                                 // -------------------------------------------------------------
+617                                 // Tag 比对（calc/exp 双就绪；与 FSM 并行，ENC 侧无期望 Tag 则不触发）
+618                                 // -------------------------------------------------------------
+619        1/1                      if (w_tag_done_r &amp;&amp; w_tag_exp_v) begin
+620        1/1                          o_tag_match       &lt;= (o_tag_calc == w_tag_exp_r);
+621        1/1                          o_tag_match_valid &lt;= 1'b1;
+622        1/1                          w_tag_exp_v       &lt;= 1'b0;
+623        1/1                          w_tag_done_r      &lt;= 1'b0;
+624                                 end
+                        MISSING_ELSE
+625                     
+626                                 // -------------------------------------------------------------
+627                                 // 窗口组装寄存：头部弹出（窗口发射）+ 尾部追加（拍消费）
+628                                 // -------------------------------------------------------------
+629        1/1                      if (w_beat_use &amp;&amp; (w_rep_n != 3'd0)) begin
+630        1/1                          for (int e = 0; e &lt; 6; e++) begin
+631        1/1                              if (3'(e) &lt; w_rep_n) begin
+632        1/1                                  w_asm_blk[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+633                                                 &lt;= w_rep_blk[e];
+634        1/1                                  w_asm_last[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+635                                                 &lt;= w_rep_last[e];
+636        1/1                                  w_asm_pkt_last[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+637                                                 &lt;= w_rep_pkt_last[e];
+638                                         end
+                        MISSING_ELSE
+639                                     end
+640                                 end
+                        MISSING_ELSE
+641        1/1                      if (w_win_issue) begin
+642        1/1                          for (int q = 0; q &lt; 8; q++) begin
+643        1/1                              if (4'(q) &lt; (w_asm_cnt - {1'b0, w_win_k})) begin
+644        1/1                                  w_asm_blk[q]  &lt;= w_asm_blk[q + int'(w_win_k)];
+645        1/1                                  w_asm_last[q] &lt;= w_asm_last[q + int'(w_win_k)];
+646        1/1                                  w_asm_pkt_last[q] &lt;= w_asm_pkt_last[q + int'(w_win_k)];
+647                                         end
+                        MISSING_ELSE
+648                                     end
+649                                 end
+                        MISSING_ELSE
+650        1/1                      w_asm_cnt &lt;= w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0)
+651                                              + (w_beat_use ? {1'b0, w_rep_n} : 4'd0);
+652                     
+653                                 // -------------------------------------------------------------
+654                                 // 窗口发射 → S1 输入边界寄存（右对齐装载；缺席 lane=0〔§4.2〕；
+655                                 // Y 折叠在 S1 级输入（w_r0_fold 独热），保 Y 回环恰 3 级 ⇒ II=3）
+656                                 // -------------------------------------------------------------
+657        1/1                      if (w_win_issue) begin
+658        1/1                          for (int m = 0; m &lt; 4; m++) begin
+659        1/1                              if (3'(m) &gt;= (3'd4 - w_win_k))
+660        1/1                                  w_r0_blk[m] &lt;= w_asm_blk[m - (4 - int'(w_win_k))];
+661                                         else
+662        1/1                                  w_r0_blk[m] &lt;= '0;
+663                                     end
+664        1/1                          w_r0_fold  &lt;= 4'b0001 &lt;&lt; (3'd4 - w_win_k);
+665        1/1                          w_r0_sid   &lt;= w_pkt_sid_r;
+666                                     // 〔BUG-M5-C 修复〕末窗标记=窗内含包末块（w_asm_pkt_last）；
+667                                     // 原式取段尾标记（w_asm_last）→Tag 在首个段尾窗被错窗提交
+668        1/1                          w_r0_last  &lt;= w_asm_pkt_last[{1'b0, w_win_k} - 4'd1];
+669        1/1                          w_r0_valid &lt;= 1'b1;
+670        1/1                          w_gap      &lt;= 2'd2;
+671                                 end
+672                                 else begin
+673        1/1                          w_r0_valid &lt;= 1'b0;
+674        1/1                          if (w_gap != 2'd0)
+675        1/1                              w_gap &lt;= w_gap - 2'd1;
+                        MISSING_ELSE
+676                                 end
+677                     
+678                                 // -------------------------------------------------------------
+679                                 // S1 → S2 → S3 逐级寄存（3 级流水，P1 链切断不合并〔§4.3〕）
+680                                 // -------------------------------------------------------------
+681        1/1                      w_s1_valid &lt;= w_r0_valid;
+682        1/1                      w_s1_sid   &lt;= w_r0_sid;
+683        1/1                      w_s1_last  &lt;= w_r0_last;
+684        1/1                      for (int m = 0; m &lt; 4; m++) begin
+685        1/1                          w_s1_pp_lo[m] &lt;= w_s1_pp_lo_next[m];
+686        1/1                          w_s1_pp_hi[m] &lt;= w_s1_pp_hi_next[m];
+687                                 end
+688                     
+689        1/1                      w_s2_valid &lt;= w_s1_valid;
+690        1/1                      w_s2_sid   &lt;= w_s1_sid;
+691        1/1                      w_s2_last  &lt;= w_s1_last;
+692        1/1                      for (int m = 0; m &lt; 4; m++) begin
+693        1/1                          w_s2_red[m] &lt;= w_s2_red_next[m];
+694                                 end
+695                     
+696        1/1                      if (w_s2_valid) begin
+697        1/1                          w_y_acc &lt;= w_s3_sum;   // S3 累加：y' = ⊕ 4 路窗口结果（Y 已折叠进首有效 lane）
+698                                 end
+                        MISSING_ELSE
+699        1/1                      o_y_acc &lt;= w_y_acc;
+</pre>
+<hr>
+<a name="Cond"></a>
+Cond Coverage for Module : <a href="mod0.html" >\LIB_RTL.ghash_core </a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="3" width="82">
+<tr><th></th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s7"><td class="lf">Conditions</td><td>163</td><td>126</td><td>77.30</td></tr>
+<tr class="s7"><td class="lf">Logical</td><td>163</td><td>126</td><td>77.30</td></tr>
+<tr class="wht"><td class="lf">Non-Logical</td><td>0</td><td>0</td><td></td></tr>
+<tr class="wht"><td class="lf">Event</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ EXPRESSION 
+ Number  Term
+      1  (w_state != ST_GH_FINAL) &amp;&amp; 
+      2  (w_state != ST_GH_LEN) &amp;&amp; 
+      3  ((w_state != ST_GH_IDLE) || i_tuser[0]) &amp;&amp; 
+      4  ((w_state == ST_GH_REJ) || (({1'b0, w_asm_cnt} + {2'b0, w_rep_n}) &lt;= 5'd9)) &amp;&amp; 
+      5  ((w_state == ST_GH_REJ) || ((!i_tuser[0])) || w_h_ready[i_tuser[3:2]]))
+</pre>
+<table class="noborder">
+<col span="5" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>-4-</th><th>-5-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION (w_state != ST_GH_FINAL)
+                ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION (w_state != ST_GH_LEN)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION ((w_state != ST_GH_IDLE) || i_tuser[0])
+                 -----------1-----------    -----2----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION (w_state != ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION ((w_state == ST_GH_REJ) || (({1'b0, w_asm_cnt} + {2'b0, w_rep_n}) &lt;= 5'd9))
+                 -----------1----------    -----------------------2-----------------------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION (w_state == ST_GH_REJ)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION ((w_state == ST_GH_REJ) || ((!i_tuser[0])) || w_h_ready[i_tuser[3:2]])
+                 -----------1----------    -------2-------    -----------3-----------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       215
+ SUB-EXPRESSION (w_state == ST_GH_REJ)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       221
+ EXPRESSION (i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; (w_state != ST_GH_REJ) &amp;&amp; ( ! ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[1]) ))
+             ----1----    -----2-----    -----------3----------    ----------------------4----------------------
+</pre>
+<table class="noborder">
+<col span="4" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>-4-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       221
+ SUB-EXPRESSION (w_state != ST_GH_REJ)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       221
+ SUB-EXPRESSION ( ! ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[1]) )
+                    -------------------1-------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       221
+ SUB-EXPRESSION ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[1])
+                 -----------1-----------    -----2----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       221
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       239
+ EXPRESSION ((w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left)
+             -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       239
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       240
+ EXPRESSION ((w_state == ST_GH_IDLE) ? ((i_tuser[39:4] - {{(sm4_gcm_pkg::PKT_LEN_W - sm4_gcm_pkg::AAD_LEN_W) {1'b0}}, i_tuser[47:40]})) : w_data_left)
+             -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       240
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       244
+ EXPRESSION 
+ Number  Term
+      1  (w_state == ST_GH_IDLE) ? ({{53'b0, i_tuser[47:40], 3'b0}, {25'b0, (i_tuser[39:4] - {{(sm4_gcm_pkg::PKT_LEN_W - sm4_gcm_pkg::AAD_LEN_W) {1'b0}}, i_tuser[47:40]}), 3'b0}}) : w_len_blk)
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       244
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ EXPRESSION 
+ Number  Term
+      1  ((w_state == ST_GH_AAD) || (w_state == ST_GH_DATA) || ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[0] &amp;&amp; ((!i_tuser[1])))) &amp;&amp; 
+      2  ((!w_len_emit_r)) &amp;&amp; 
+      3  (v_aad_left == 8'b0) &amp;&amp; 
+      4  (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}}) &amp;&amp; 
+      5  (i_tlast || (w_tlast_r &amp;&amp; (w_state != ST_GH_IDLE))) &amp;&amp; 
+      6  (v_cnt == 5'b0))
+</pre>
+<table class="noborder">
+<col span="6" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>-4-</th><th>-5-</th><th>-6-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION ((w_state == ST_GH_AAD) || (w_state == ST_GH_DATA) || ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[0] &amp;&amp; ((!i_tuser[1]))))
+                 -----------1----------    -----------2-----------    -----------------------------3----------------------------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (w_state == ST_GH_AAD)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (w_state == ST_GH_DATA)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION ((w_state == ST_GH_IDLE) &amp;&amp; i_tuser[0] &amp;&amp; ((!i_tuser[1])))
+                 -----------1-----------    -----2----    -------3-------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (w_state == ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}})
+                ------------------------1-----------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (i_tlast || (w_tlast_r &amp;&amp; (w_state != ST_GH_IDLE)))
+                 ---1---    -------------------2------------------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (w_tlast_r &amp;&amp; (w_state != ST_GH_IDLE))
+                 ----1----    -----------2-----------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (w_state != ST_GH_IDLE)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       303
+ SUB-EXPRESSION (v_cnt == 5'b0)
+                -------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       332
+ EXPRESSION (v_head_done &amp;&amp; (w_gap == 2'b0) &amp;&amp; (w_asm_cnt &gt;= {1'b0, v_head_k}))
+             -----1-----    -------2-------    ---------------3---------------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       332
+ SUB-EXPRESSION (w_gap == 2'b0)
+                -------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       490
+ EXPRESSION (w_h_state != ST_H_IDLE)
+            ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       492
+ EXPRESSION (w_mult_v[0] ? (((w_mult_v &gt;&gt; 1) ^ GF_XTIME_R)) : ((w_mult_v &gt;&gt; 1)))
+             -----1-----
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       495
+ EXPRESSION (w_mult_cnt == 7'd127)
+            -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       541
+ EXPRESSION (i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; i_tuser[0])
+             ----1----    -----2-----    -----3----
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       564
+ EXPRESSION ((v_aad_left == 8'b0) &amp;&amp; (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}}) &amp;&amp; i_tlast &amp;&amp; (v_cnt == 5'b0))
+             ----------1---------    ------------------------2-----------------------    ---3---    -------4-------
+</pre>
+<table class="noborder">
+<col span="4" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>-4-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       564
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       564
+ SUB-EXPRESSION (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}})
+                ------------------------1-----------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       564
+ SUB-EXPRESSION (v_cnt == 5'b0)
+                -------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       576
+ EXPRESSION (i_blk_adv &amp;&amp; o_blk_ready &amp;&amp; i_tlast)
+             ----1----    -----2-----    ---3---
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       581
+ EXPRESSION (i_blk_adv &amp;&amp; o_blk_ready)
+             ----1----    -----2-----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       586
+ EXPRESSION (w_tlast_r || i_tlast)
+             ----1----    ---2---
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       587
+ EXPRESSION (w_len_emit_r || w_rep_len_emit)
+             ------1-----    -------2------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       588
+ EXPRESSION ((v_aad_left == 8'b0) &amp;&amp; (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}}) &amp;&amp; (i_tlast || w_tlast_r) &amp;&amp; (v_cnt == 5'b0))
+             ----------1---------    ------------------------2-----------------------    -----------3----------    -------4-------
+</pre>
+<table class="noborder">
+<col span="4" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>-4-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       588
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       588
+ SUB-EXPRESSION (v_data_left == {sm4_gcm_pkg::PKT_LEN_W {1'b0}})
+                ------------------------1-----------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       588
+ SUB-EXPRESSION (i_tlast || w_tlast_r)
+                 ---1---    ----2----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       588
+ SUB-EXPRESSION (v_cnt == 5'b0)
+                -------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       591
+ EXPRESSION ((v_aad_left == 8'b0) &amp;&amp; (w_state == ST_GH_AAD))
+             ----------1---------    -----------2----------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       591
+ SUB-EXPRESSION (v_aad_left == 8'b0)
+                ----------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       591
+ SUB-EXPRESSION (w_state == ST_GH_AAD)
+                -----------1----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       602
+ EXPRESSION (w_s2_valid &amp;&amp; w_s2_last)
+             -----1----    ----2----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       619
+ EXPRESSION (w_tag_done_r &amp;&amp; w_tag_exp_v)
+             ------1-----    -----2-----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       620
+ EXPRESSION (o_tag_calc == w_tag_exp_r)
+            -------------1-------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       629
+ EXPRESSION (w_beat_use &amp;&amp; (w_rep_n != 3'b0))
+             -----1----    --------2--------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       629
+ SUB-EXPRESSION (w_rep_n != 3'b0)
+                --------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       674
+ EXPRESSION (w_gap != 2'b0)
+            -------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<hr>
+<a name="Toggle"></a>
+Toggle Coverage for Module : <a href="mod0.html" >\LIB_RTL.ghash_core </a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s7">
+<td>Totals</td>
+<td class="rt">74</td>
+<td class="rt">59</td>
+<td class="rt">79.73 </td>
+</tr><tr class="s8">
+<td>Total Bits</td>
+<td class="rt">7630</td>
+<td class="rt">6239</td>
+<td class="rt">81.77 </td>
+</tr><tr class="s8">
+<td nowrap>Total Bits 0->1</td>
+<td class="rt">3815</td>
+<td class="rt">3120</td>
+<td class="rt">81.78 </td>
+</tr><tr class="s8">
+<td nowrap>Total Bits 1->0</td>
+<td class="rt">3815</td>
+<td class="rt">3119</td>
+<td class="rt">81.76 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s8">
+<td>Ports</td>
+<td class="rt">23</td>
+<td class="rt">20</td>
+<td class="rt">86.96 </td>
+</tr><tr class="s8">
+<td>Port Bits</td>
+<td class="rt">2698</td>
+<td class="rt">2383</td>
+<td class="rt">88.32 </td>
+</tr><tr class="s8">
+<td nowrap>Port Bits 0->1</td>
+<td class="rt">1349</td>
+<td class="rt">1192</td>
+<td class="rt">88.36 </td>
+</tr><tr class="s8">
+<td nowrap>Port Bits 1->0</td>
+<td class="rt">1349</td>
+<td class="rt">1191</td>
+<td class="rt">88.29 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s7">
+<td>Signals</td>
+<td class="rt">51</td>
+<td class="rt">39</td>
+<td class="rt">76.47 </td>
+</tr><tr class="s7">
+<td>Signal Bits</td>
+<td class="rt">4932</td>
+<td class="rt">3856</td>
+<td class="rt">78.18 </td>
+</tr><tr class="s7">
+<td nowrap>Signal Bits 0->1</td>
+<td class="rt">2466</td>
+<td class="rt">1928</td>
+<td class="rt">78.18 </td>
+</tr><tr class="s7">
+<td nowrap>Signal Bits 1->0</td>
+<td class="rt">2466</td>
+<td class="rt">1928</td>
+<td class="rt">78.18 </td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Port Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td><td class="alfsrt">Direction</td></tr><tr>
+<td>clk_data</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>rst_data_n</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_h_we</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_h_wdata[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_h_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_blk_adv</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_blk_data[511:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_blk_valid[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tlast</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tuser[11:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tuser[39:12]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tuser[46:40]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tuser[47]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_y_init[127:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_blk_ready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>i_j0_enc[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_j0_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_j0_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_y_acc[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_tag_calc[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_tag_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_phase[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>i_tag_exp[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_tag_exp_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_tag_match</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_tag_match_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Signal Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td></tr><tr>
+<td>w_h_ready[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_mult_a[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_mult_v[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_mult_z[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_mult_cnt[6:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_state[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_sid_r[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_mult_z_next[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_aad_left[7:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_data_left[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_data_left[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_data_left[7:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_data_left[35:8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[4:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[31:6]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[36:33]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[38]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[39]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[41:40]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[42]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[43]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[44]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[53:45]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[54]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[57:55]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[58]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[63:59]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[66:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[68:67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[69]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[79:70]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[83:81]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[86:85]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[90:87]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_blk[93:91]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_blk[127:94]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_carry_cnt[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_carry_cnt[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_len_blk[2:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_len_blk[3]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_len_blk[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_len_blk[10:5]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_len_blk[66:11]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_len_blk[73:67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_len_blk[127:74]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>w_len_emit_r</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_tlast_r</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_pkt_sid_r[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_state[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rep_n[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rep_len_emit</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_asm_cnt[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_win_k[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_win_issue</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_gap[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_r0_fold[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_r0_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_r0_last</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_r0_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s1_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s1_last</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s1_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s2_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s2_last</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s2_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_y_acc[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_tag_exp_r[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_tag_exp_v</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_tag_done_r</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_beat_use</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[4:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[31:6]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[36:33]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[38]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[39]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[41:40]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[42]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[43]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[44]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[53:45]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[54]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[57:55]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[58]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[63:59]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[66:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[68:67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[69]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[79:70]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[83:81]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[86:85]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[90:87]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_carry[93:91]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_carry[127:94]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_cnt[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_cnt[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_aad_left[7:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_data_left[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_data_left[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_data_left[7:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_data_left[35:8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_bdata[7:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_len_blk[2:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_len_blk[3]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_len_blk[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_len_blk[10:5]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_len_blk[66:11]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_len_blk[73:67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_len_blk[127:74]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_head_k[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_head_done</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_pp_lo[190:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_pp_lo[254:191]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_pp_hi[63:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>v_pp_hi[254:64]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_prod[254:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>v_red[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_s3_sum[127:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr></table><br clear=all>
+<hr>
+<a name="FSM"></a>
+FSM Coverage for Module : <a href="mod0.html" >\LIB_RTL.ghash_core </a><br clear=all>
+<table align=left class="noborder">
+<caption><b>Summary for FSM :: w_h_state</b></caption>
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th><th nowrap width=200></th></tr><tr class="wht">
+<td>States</td>
+<td class="rt">4</td>
+<td class="rt">4</td>
+<td class="rt">100.00</td>
+<td>(Not included in score)</td>
+</tr><tr class="s5">
+<td>Transitions</td>
+<td class="rt">8</td>
+<td class="rt">4</td>
+<td class="rt">50.00 </td>
+<td></td>
+</tr><tr class="wht">
+<td>Sequences</td>
+<td class="rt">0</td>
+<td class="rt">0</td>
+<td></td>
+<td></td>
+</tr></table><br clear=all>
+<b>State, Transition and Sequence Details for FSM :: w_h_state</b><hr>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">states</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uGreen">
+<td nowrap>ST_H_CU</td>
+<td class="rt">503</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_IDLE</td>
+<td class="rt">421</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_QR</td>
+<td class="rt">510</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_SQ</td>
+<td class="rt">488</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">transitions</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uRed">
+<td nowrap>ST_H_CU->ST_H_IDLE</td>
+<td class="rt">421</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_CU->ST_H_QR</td>
+<td class="rt">510</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_H_CU->ST_H_SQ</td>
+<td class="rt">488</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_IDLE->ST_H_SQ</td>
+<td class="rt">488</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_QR->ST_H_IDLE</td>
+<td class="rt">421</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_H_QR->ST_H_SQ</td>
+<td class="rt">488</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_H_SQ->ST_H_CU</td>
+<td class="rt">503</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_H_SQ->ST_H_IDLE</td>
+<td class="rt">421</td>
+<td>Not&nbsp;Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<table align=left class="noborder">
+<caption><b>Summary for FSM :: w_state</b></caption>
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th><th nowrap width=200></th></tr><tr class="wht">
+<td>States</td>
+<td class="rt">6</td>
+<td class="rt">5</td>
+<td class="rt">83.33 </td>
+<td>(Not included in score)</td>
+</tr><tr class="s5">
+<td>Transitions</td>
+<td class="rt">12</td>
+<td class="rt">7</td>
+<td class="rt">58.33 </td>
+<td></td>
+</tr><tr class="wht">
+<td>Sequences</td>
+<td class="rt">0</td>
+<td class="rt">0</td>
+<td></td>
+<td></td>
+</tr></table><br clear=all>
+<b>State, Transition and Sequence Details for FSM :: w_state</b><hr>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">states</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uGreen">
+<td nowrap>ST_GH_AAD</td>
+<td class="rt">568</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_DATA</td>
+<td class="rt">592</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_FINAL</td>
+<td class="rt">597</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_LEN</td>
+<td class="rt">566</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_REJ</td>
+<td class="rt">548</td>
+<td>Not&nbsp;Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">transitions</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uGreen">
+<td nowrap>ST_GH_AAD->ST_GH_DATA</td>
+<td class="rt">592</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_AAD->ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_AAD->ST_GH_LEN</td>
+<td class="rt">590</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_DATA->ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_DATA->ST_GH_LEN</td>
+<td class="rt">590</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_FINAL->ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_IDLE->ST_GH_AAD</td>
+<td class="rt">568</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_IDLE->ST_GH_LEN</td>
+<td class="rt">566</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_IDLE->ST_GH_REJ</td>
+<td class="rt">548</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_GH_LEN->ST_GH_FINAL</td>
+<td class="rt">597</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_LEN->ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_GH_REJ->ST_GH_IDLE</td>
+<td class="rt">436</td>
+<td>Not&nbsp;Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<hr>
+<a name="Branch"></a>
+Branch Coverage for Module : <a href="mod0.html" >\LIB_RTL.ghash_core </a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Line No.</th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s9">
+<td>Branches</td>
+<td></td>
+<td class="rt">51</td>
+<td class="rt">46</td>
+<td class="rt">90.20 </td>
+</tr><tr class="s10">
+<td>TERNARY</td>
+<td class="rt">239</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>TERNARY</td>
+<td class="rt">240</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>TERNARY</td>
+<td class="rt">244</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">303</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>CASE</td>
+<td class="rt">407</td>
+<td class="rt">4</td>
+<td class="rt">4</td>
+<td class="rt">100.00</td>
+</tr><tr class="s8">
+<td>IF</td>
+<td class="rt">420</td>
+<td class="rt">39</td>
+<td class="rt">34</td>
+<td class="rt">87.18 </td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+239                v_aad_left  = (w_state == ST_GH_IDLE) ? i_tuser[47:40] : w_aad_left;
+                                                         <font color = "green">-1-</font>  
+                                                         <font color = "green">==></font>  
+                                                         <font color = "green">==></font>  
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+240                v_data_left = (w_state == ST_GH_IDLE) ?
+                                                         <font color = "green">-1-</font>  
+                                                         <font color = "green">==></font>  
+                                                         <font color = "green">==></font>  
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+244                v_len_blk   = (w_state == ST_GH_IDLE) ?
+                                                         <font color = "green">-1-</font>  
+                                                         <font color = "green">==></font>  
+                                                         <font color = "green">==></font>  
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+303                if (((w_state == ST_GH_AAD) || (w_state == ST_GH_DATA)
+                   <font color = "green">-1-</font>  
+304                     || ((w_state == ST_GH_IDLE) && i_tuser[0] && !i_tuser[1]))
+305                    && !w_len_emit_r
+306                    && (v_aad_left == 8'd0) && (v_data_left == {PKT_LEN_W{1'b0}})
+307                    && (i_tlast || (w_tlast_r && (w_state != ST_GH_IDLE))) && (v_cnt == 5'd0)) begin
+308                    w_rep_blk[w_rep_n]      = v_len_blk;
+           <font color = "green">            ==></font>
+309                    w_rep_last[w_rep_n]     = 1'b1;
+310                    w_rep_pkt_last[w_rep_n] = 1'b1;
+311                    w_rep_n                 = w_rep_n + 3'd1;
+312                    w_rep_len_emit          = 1'b1;
+313                end
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+407                case (w_state)
+                   <font color = "green">-1-</font>  
+408                    ST_GH_AAD:   o_phase = PHASE_AAD;
+           <font color = "green">            ==></font>
+409                    ST_GH_DATA:  o_phase = PHASE_DATA;
+           <font color = "green">            ==></font>
+410                    ST_GH_LEN:   o_phase = PHASE_LEN;
+           <font color = "green">            ==></font>
+411                    default:     o_phase = PHASE_AAD;
+           <font color = "green">            ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>ST_GH_AAD </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>ST_GH_DATA </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>ST_GH_LEN </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>default</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+420                if (!rst_data_n) begin
+                   <font color = "green">-1-</font>  
+421                    w_h_state    <= ST_H_IDLE;
+           <font color = "green">            ==></font>
+422                    w_h_sid_r    <= '0;
+423                    w_h_ready    <= '0;
+424                    w_mult_a     <= '0;
+425                    w_mult_v     <= '0;
+426                    w_mult_z     <= '0;
+427                    w_mult_cnt   <= '0;
+428                    w_aad_left   <= '0;
+429                    w_data_left  <= '0;
+430                    w_carry_blk  <= '0;
+431                    w_carry_cnt  <= '0;
+432                    w_len_blk    <= '0;
+433                    w_len_emit_r <= 1'b0;
+434                    w_tlast_r    <= 1'b0;
+435                    w_pkt_sid_r  <= '0;
+436                    w_state      <= ST_GH_IDLE;
+437                    w_asm_cnt    <= '0;
+438                    w_gap        <= '0;
+439                    w_r0_fold    <= 4'b0001;
+440                    w_r0_sid     <= '0;
+441                    w_r0_last    <= 1'b0;
+442                    w_r0_valid   <= 1'b0;
+443                    w_s1_sid     <= '0;
+444                    w_s1_last    <= 1'b0;
+445                    w_s1_valid   <= 1'b0;
+446                    w_s2_sid     <= '0;
+447                    w_s2_last    <= 1'b0;
+448                    w_s2_valid   <= 1'b0;
+449                    w_y_acc      <= '0;
+450                    w_tag_exp_r  <= '0;
+451                    w_tag_exp_v  <= 1'b0;
+452                    w_tag_done_r <= 1'b0;
+453                    o_y_acc      <= '0;
+454                    o_tag_calc   <= '0;
+455                    o_tag_valid  <= 1'b0;
+456                    o_tag_match  <= 1'b0;
+457                    o_tag_match_valid <= 1'b0;
+458                    for (p = 0; p < 9; p++) begin
+459                        w_asm_blk[p]  <= '0;
+460                        w_asm_last[p] <= 1'b0;
+461                        w_asm_pkt_last[p] <= 1'b0;
+462                    end
+463                    for (p = 0; p < 4; p++) begin
+464                        w_r0_blk[p]      <= '0;
+465                        w_s1_pp_lo[p]    <= '0;
+466                        w_s1_pp_hi[p]    <= '0;
+467                        w_s2_red[p]      <= '0;
+468                        w_j0_enc[p]      <= '0;
+469                        for (int q = 0; q < 4; q++)
+470                            w_h_pow[p][q] <= '0;
+471                    end
+472                end
+473                else begin
+474                    o_tag_valid       <= 1'b0;  // 默认：1 拍脉冲
+475                    o_tag_match_valid <= 1'b0;  // 默认：1 拍脉冲
+476        
+477                    // -------------------------------------------------------------
+478                    // H 幂预计算（i_h_we → H² → H³ → H⁴，串行小乘法器 128 拍/次）
+479                    // -------------------------------------------------------------
+480                    if (i_h_we) begin
+                       <font color = "green">-2-</font>  
+481                        w_h_pow[i_h_sid][0] <= i_h_wdata;
+           <font color = "green">                ==></font>
+482                        w_h_ready[i_h_sid]  <= 1'b0;
+483                        w_h_sid_r           <= i_h_sid;
+484                        w_mult_a            <= i_h_wdata;
+485                        w_mult_v            <= i_h_wdata;
+486                        w_mult_z            <= '0;
+487                        w_mult_cnt          <= '0;
+488                        w_h_state           <= ST_H_SQ;
+489                    end
+490                    else if (w_h_state != ST_H_IDLE) begin
+                            <font color = "green">-3-</font>  
+491                        w_mult_z   <= w_mult_z_next;
+492                        w_mult_v   <= w_mult_v[0] ? ((w_mult_v >> 1) ^ GF_XTIME_R) : (w_mult_v >> 1);
+                                                     <font color = "green">-4-</font>  
+                                                     <font color = "green">==></font>  
+                                                     <font color = "green">==></font>  
+493                        w_mult_a   <= {w_mult_a[BLK_W-2:0], 1'b0};
+494                        w_mult_cnt <= w_mult_cnt + 7'd1;
+495                        if (w_mult_cnt == 7'd127) begin
+                           <font color = "green">-5-</font>  
+496                            w_mult_cnt <= '0;
+497                            case (w_h_state)
+                               <font color = "green">-6-</font>  
+498                                ST_H_SQ: begin
+499                                    w_h_pow[w_h_sid_r][1] <= w_mult_z_next;
+           <font color = "green">                            ==></font>
+500                                    w_mult_a   <= w_mult_z_next;
+501                                    w_mult_v   <= w_h_pow[w_h_sid_r][0];
+502                                    w_mult_z   <= '0;
+503                                    w_h_state  <= ST_H_CU;
+504                                end
+505                                ST_H_CU: begin
+506                                    w_h_pow[w_h_sid_r][2] <= w_mult_z_next;
+           <font color = "green">                            ==></font>
+507                                    w_mult_a   <= w_h_pow[w_h_sid_r][1];
+508                                    w_mult_v   <= w_h_pow[w_h_sid_r][1];
+509                                    w_mult_z   <= '0;
+510                                    w_h_state  <= ST_H_QR;
+511                                end
+512                                default: begin // ST_H_QR：H⁴=H²·H²
+513                                    w_h_pow[w_h_sid_r][3] <= w_mult_z_next;
+           <font color = "green">                            ==></font>
+514                                    w_h_ready[w_h_sid_r]  <= 1'b1;
+515                                    w_h_state  <= ST_H_IDLE;
+516                                end
+517                            endcase
+518                        end
+                           MISSING_ELSE
+           <font color = "green">                ==></font>
+519                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+520        
+521                    // -------------------------------------------------------------
+522                    // E_K(J0) 回收锁存（对齐 M3 o_j0_* 时序契约，R-6 方案①）
+523                    // -------------------------------------------------------------
+524                    if (i_j0_valid) begin
+                       <font color = "green">-7-</font>  
+525                        w_j0_enc[i_j0_sid] <= i_j0_enc;
+           <font color = "green">                ==></font>
+526                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+527        
+528                    // -------------------------------------------------------------
+529                    // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）
+530                    // -------------------------------------------------------------
+531                    if (i_tag_exp_valid) begin
+                       <font color = "green">-8-</font>  
+532                        w_tag_exp_r <= i_tag_exp;
+           <font color = "green">                ==></font>
+533                        w_tag_exp_v <= 1'b1;
+534                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+535        
+536                    // -------------------------------------------------------------
+537                    // 包级 FSM（状态名取微架构 §2 M5 原文）
+538                    // -------------------------------------------------------------
+539                    case (w_state)
+                       <font color = "red">-9-</font>  
+540                        ST_GH_IDLE: begin
+541                            if (i_blk_adv && o_blk_ready && i_tuser[0]) begin
+                               <font color = "green">-10-</font>  
+542                                if (i_tuser[1]) begin
+                                   <font color = "green">-11-</font>  
+543                                    // 〔BUG-M5-C 修复〕单拍 err 包（SOP+TLAST 同拍）吞毕直接回 IDLE；
+544                                    // 原式一律进 ST_GH_REJ→等下一拍 TLAST→吞掉下一包（跨包串扰）
+545                                    if (i_tlast)
+                                       <font color = "red">-12-</font>  
+546                                        w_state <= ST_GH_IDLE;
+           <font color = "green">                                ==></font>
+547                                    else
+548                                        w_state <= ST_GH_REJ; // err 包不进 GHASH〔微架构 异常路径〕
+           <font color = "red">                                ==></font>
+549                                end
+550                                else begin
+551                                    w_pkt_sid_r  <= i_tuser[3:2];
+552                                    w_y_acc      <= i_y_init;   // 每包 Y=0〔标准〕：集成侧 i_y_init=0
+553                                    // 〔BUG-M5-B 修复〕按 SOP 拍实际消耗提交（rep 已消费本拍字节，
+554                                    // 原式按 TUSER 原值重装、不提交递减结果→后续拍字节被二次切分）
+555                                    w_aad_left   <= v_aad_left;
+556                                    w_data_left  <= v_data_left;
+557                                    w_carry_blk  <= v_carry;
+558                                    w_carry_cnt  <= v_cnt;
+559                                    w_len_blk    <= v_len_blk;
+560                                    w_len_emit_r <= w_rep_len_emit;
+561                                    w_tlast_r    <= i_tlast;
+562                                    // 〔BUG-M5-C 修复〕单拍包（SOP+TLAST 同拍）本拍已发长度块，
+563                                    // 直接收口 ST_GH_LEN（原式只迁 ST_GH_AAD→等下一拍→单拍包死等）
+564                                    if ((v_aad_left == 8'd0) && (v_data_left == {PKT_LEN_W{1'b0}})
+                                       <font color = "green">-13-</font>  
+565                                        && i_tlast && (v_cnt == 5'd0))
+566                                        w_state      <= ST_GH_LEN;
+           <font color = "green">                                ==></font>
+567                                    else
+568                                        w_state      <= ST_GH_AAD;
+           <font color = "green">                                ==></font>
+569                                end
+570                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+571                        end
+572        
+573                        ST_GH_REJ: begin
+574                            // err 包拒收：吞掉至 TLAST、不进 GHASH（与 M6 ST_CTL_REJ 同语义，
+575                            // 防御纵深；报错/计数归 M6/M10）
+576                            if (i_blk_adv && o_blk_ready && i_tlast)
+                               <font color = "red">-14-</font>  
+577                                w_state <= ST_GH_IDLE;
+           <font color = "red">                        ==></font>
+                                   MISSING_ELSE
+           <font color = "red">                        ==></font>
+578                        end
+579        
+580                        ST_GH_AAD, ST_GH_DATA: begin
+581                            if (i_blk_adv && o_blk_ready) begin
+                               <font color = "green">-15-</font>  
+582                                w_aad_left   <= v_aad_left;
+583                                w_data_left  <= v_data_left;
+584                                w_carry_blk  <= v_carry;
+585                                w_carry_cnt  <= v_cnt;
+586                                w_tlast_r    <= w_tlast_r || i_tlast;
+587                                w_len_emit_r <= w_len_emit_r || w_rep_len_emit;
+588                                if (v_aad_left == 8'd0 && v_data_left == {PKT_LEN_W{1'b0}}
+                                   <font color = "green">-16-</font>  
+589                                    && (i_tlast || w_tlast_r) && v_cnt == 5'd0)
+590                                    w_state <= ST_GH_LEN;
+           <font color = "green">                            ==></font>
+591                                else if ((v_aad_left == 8'd0) && (w_state == ST_GH_AAD))
+                                        <font color = "red">-17-</font>  
+592                                    w_state <= ST_GH_DATA;
+           <font color = "green">                            ==></font>
+                                       MISSING_ELSE
+           <font color = "red">                            ==></font>
+593                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+594                        end
+595        
+596                        ST_GH_LEN: begin
+597                            w_state <= ST_GH_FINAL;
+           <font color = "green">                    ==></font>
+598                        end
+599        
+600                        ST_GH_FINAL: begin
+601                            // 末窗 S3 提交：Tag = GHASH_final ^ E_K(J0)（保持至下次计算覆盖〔D-8〕）
+602                            if (w_s2_valid && w_s2_last) begin
+                               <font color = "green">-18-</font>  
+603                                o_tag_calc   <= w_s3_sum ^ w_j0_enc[w_s2_sid];
+           <font color = "green">                        ==></font>
+604                                o_tag_valid  <= 1'b1;
+605                                w_tag_done_r <= 1'b1;
+606                                w_len_emit_r <= 1'b0;  // 〔BUG-M5-C〕清本包长度块已发射标志
+607                                w_state      <= ST_GH_IDLE;
+608                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+609                        end
+610        
+611                        default: begin
+612                            w_state <= ST_GH_IDLE;
+           <font color = "red">                    ==></font>
+613                        end
+614                    endcase
+615        
+616                    // -------------------------------------------------------------
+617                    // Tag 比对（calc/exp 双就绪；与 FSM 并行，ENC 侧无期望 Tag 则不触发）
+618                    // -------------------------------------------------------------
+619                    if (w_tag_done_r && w_tag_exp_v) begin
+                       <font color = "green">-19-</font>  
+620                        o_tag_match       <= (o_tag_calc == w_tag_exp_r);
+           <font color = "green">                ==></font>
+621                        o_tag_match_valid <= 1'b1;
+622                        w_tag_exp_v       <= 1'b0;
+623                        w_tag_done_r      <= 1'b0;
+624                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+625        
+626                    // -------------------------------------------------------------
+627                    // 窗口组装寄存：头部弹出（窗口发射）+ 尾部追加（拍消费）
+628                    // -------------------------------------------------------------
+629                    if (w_beat_use && (w_rep_n != 3'd0)) begin
+                       <font color = "green">-20-</font>  
+630                        for (int e = 0; e < 6; e++) begin
+           <font color = "green">                ==></font>
+631                            if (3'(e) < w_rep_n) begin
+632                                w_asm_blk[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+633                                    <= w_rep_blk[e];
+634                                w_asm_last[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+635                                    <= w_rep_last[e];
+636                                w_asm_pkt_last[w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0) + 4'(e)]
+637                                    <= w_rep_pkt_last[e];
+638                            end
+639                        end
+640                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+641                    if (w_win_issue) begin
+                       <font color = "green">-21-</font>  
+642                        for (int q = 0; q < 8; q++) begin
+           <font color = "green">                ==></font>
+643                            if (4'(q) < (w_asm_cnt - {1'b0, w_win_k})) begin
+644                                w_asm_blk[q]  <= w_asm_blk[q + int'(w_win_k)];
+645                                w_asm_last[q] <= w_asm_last[q + int'(w_win_k)];
+646                                w_asm_pkt_last[q] <= w_asm_pkt_last[q + int'(w_win_k)];
+647                            end
+648                        end
+649                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+650                    w_asm_cnt <= w_asm_cnt - (w_win_issue ? {1'b0, w_win_k} : 4'd0)
+651                                 + (w_beat_use ? {1'b0, w_rep_n} : 4'd0);
+652        
+653                    // -------------------------------------------------------------
+654                    // 窗口发射 → S1 输入边界寄存（右对齐装载；缺席 lane=0〔§4.2〕；
+655                    // Y 折叠在 S1 级输入（w_r0_fold 独热），保 Y 回环恰 3 级 ⇒ II=3）
+656                    // -------------------------------------------------------------
+657                    if (w_win_issue) begin
+                       <font color = "green">-22-</font>  
+658                        for (int m = 0; m < 4; m++) begin
+           <font color = "green">                ==></font>
+659                            if (3'(m) >= (3'd4 - w_win_k))
+660                                w_r0_blk[m] <= w_asm_blk[m - (4 - int'(w_win_k))];
+661                            else
+662                                w_r0_blk[m] <= '0;
+663                        end
+664                        w_r0_fold  <= 4'b0001 << (3'd4 - w_win_k);
+665                        w_r0_sid   <= w_pkt_sid_r;
+666                        // 〔BUG-M5-C 修复〕末窗标记=窗内含包末块（w_asm_pkt_last）；
+667                        // 原式取段尾标记（w_asm_last）→Tag 在首个段尾窗被错窗提交
+668                        w_r0_last  <= w_asm_pkt_last[{1'b0, w_win_k} - 4'd1];
+669                        w_r0_valid <= 1'b1;
+670                        w_gap      <= 2'd2;
+671                    end
+672                    else begin
+673                        w_r0_valid <= 1'b0;
+674                        if (w_gap != 2'd0)
+                           <font color = "green">-23-</font>  
+675                            w_gap <= w_gap - 2'd1;
+           <font color = "green">                    ==></font>
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+676                    end
+677        
+678                    // -------------------------------------------------------------
+679                    // S1 → S2 → S3 逐级寄存（3 级流水，P1 链切断不合并〔§4.3〕）
+680                    // -------------------------------------------------------------
+681                    w_s1_valid <= w_r0_valid;
+682                    w_s1_sid   <= w_r0_sid;
+683                    w_s1_last  <= w_r0_last;
+684                    for (int m = 0; m < 4; m++) begin
+685                        w_s1_pp_lo[m] <= w_s1_pp_lo_next[m];
+686                        w_s1_pp_hi[m] <= w_s1_pp_hi_next[m];
+687                    end
+688        
+689                    w_s2_valid <= w_s1_valid;
+690                    w_s2_sid   <= w_s1_sid;
+691                    w_s2_last  <= w_s1_last;
+692                    for (int m = 0; m < 4; m++) begin
+693                        w_s2_red[m] <= w_s2_red_next[m];
+694                    end
+695        
+696                    if (w_s2_valid) begin
+                       <font color = "green">-24-</font>  
+697                        w_y_acc <= w_s3_sum;   // S3 累加：y' = ⊕ 4 路窗口结果（Y 已折叠进首有效 lane）
+           <font color = "green">                ==></font>
+698                    end
+                       MISSING_ELSE
+           <font color = "green">            ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>-3-</th><th nowrap width=80>-4-</th><th nowrap width=80>-5-</th><th nowrap width=80>-6-</th><th nowrap width=80>-7-</th><th nowrap width=80>-8-</th><th nowrap width=80>-9-</th><th nowrap width=80>-10-</th><th nowrap width=80>-11-</th><th nowrap width=80>-12-</th><th nowrap width=80>-13-</th><th nowrap width=80>-14-</th><th nowrap width=80>-15-</th><th nowrap width=80>-16-</th><th nowrap width=80>-17-</th><th nowrap width=80>-18-</th><th nowrap width=80>-19-</th><th nowrap width=80>-20-</th><th nowrap width=80>-21-</th><th nowrap width=80>-22-</th><th nowrap width=80>-23-</th><th nowrap width=80>-24-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>ST_H_SQ </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>ST_H_CU </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>default</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_IDLE </td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_IDLE </td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_IDLE </td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_IDLE </td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_IDLE </td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_REJ </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_REJ </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_AAD ST_GH_DATA </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_AAD ST_GH_DATA </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_AAD ST_GH_DATA </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_AAD ST_GH_DATA </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_LEN </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_FINAL </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_GH_FINAL </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>default</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<div class="ui-layout-center-inner-north">
+<div id="center-bread-crumb" class="breadCrumb module urg-margin-bottom">
+  <ul name="inst_tag_0">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#FSM">FSM</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+  <ul name="tag_\LIB_RTL.ghash_core ">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#FSM">FSM</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+</div>
+</div>
+</div>
+<div class="ui-layout-south">
+<table align=center><tr><td class="s0 cl">0%</td>
+<td class="s1 cl">10%</td>
+<td class="s2 cl">20%</td>
+<td class="s3 cl">30%</td>
+<td class="s4 cl">40%</td>
+<td class="s5 cl">50%</td>
+<td class="s6 cl">60%</td>
+<td class="s7 cl">70%</td>
+<td class="s8 cl">80%</td>
+<td class="s9 cl">90%</td>
+<td class="s10 cl">100%</td></tr></table></div>
+</body>
+</html>

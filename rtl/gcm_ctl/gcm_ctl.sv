@@ -1,0 +1,703 @@
+//-----------------------------------------------------------------------------
+// 模块：gcm_ctl（M6）— 包级控制状态机（每方向 1 个实例）
+// 文件：rtl/gcm_ctl/gcm_ctl.sv
+// 依据：doc/microarch_v0.3.md §2 M6；doc/decision_log.md D-2026-12-07-12/13/14；
+//       doc/m6_gcm_ctl_concurrency_conflict_2026-12-07.md（M7 端口核对/E 落位/stride-3 论证）；
+//       接口基准 = rtl/gcm_axis_if/gcm_axis_if.sv（M7）、rtl/ghash_core/ghash_core.sv（M5，
+//       小豪 BUG-M5-A~D 修复后形态，块序 i_blk_data[m*128 +: 128]=块 m〔R-M6-4〕）、
+//       rtl/gcm_ctr/gcm_ctr.sv（M4）、rtl/sm4_enc_core/sm4_enc_core.sv（M3）。
+// 职责：① SOP/包长/TLAST 边界管理 + E2（PKT_LEN 一致性）/E3/E5/verify_fail 脉冲（本模块）；
+//       ② AAD→载荷切段（TUSER.AAD_LEN，8b≤255B〔D-7〕）；
+//       ③ Tag 发射（ENC）/比对与 verify_fail 门控（DEC，失败不出明文）；
+//       ④ 旁路直通（包边界采样〔②-8〕）；⑤ 上下文包边界生效（旧钥 bank〔②-6〕）；
+//       ⑥ 多流交错调度：stride-3 窗口组轮转 + M5 流级节流预留口（R-M6-1 待裁决，
+//          降级态=包原子处理+stride-3 节流，见自审 §7）【设计提案】；
+//       ⑦ E_K(J0) 空闲槽调度（R-6①：数据优先、J0 顺延、电平保持至注入）；
+//       ⑧ M7 描述符接口：结果流+TLAST 结论（concl/tag/sid）〔D-2026-12-07-13〕。
+// 命名：doc/naming_dictionary.md v1.4；状态常量 ST_ 前缀；常量全大写。
+//-----------------------------------------------------------------------------
+
+
+module gcm_ctl
+  import sm4_gcm_pkg::*;
+#(
+    parameter int STREAM_NUM    = 4,     // 流数 N=4〔②-22〕
+    parameter int MAX_PKT_BYTES = 65536, // 最大包长 64KB〔D-2026-12-04-8〕
+    parameter int DIR_DEC       = 0,     // 0=ENC 实例，1=DEC 实例（每方向 1 个〔微架构 §1.2〕）
+    parameter int ENC_LAT       = 33,    // M3 流水延迟（捕获 1+轮 32）
+    parameter int BEAT_FIFO_DEPTH = 8,   // 载荷等待 FIFO（吸收 KS 延迟）
+    parameter int KS_FIFO_DEPTH   = 16   // keystream 组 FIFO
+) (
+    input  logic                    clk_data,       // 数据域时钟 200MHz
+    input  logic                    rst_data_n,     // 异步低有效、同步释放
+    input  logic                    i_soft_rst,     // C4 软复位（同步后，高有效）
+
+    // ================= M7 块流输入（o_core_* → 本模块）〔M7 对内接口〕 =================
+    input  logic [DATA_W-1:0]       i_blk_tdata,
+    input  logic [DATA_W/8-1:0]     i_blk_tkeep,
+    input  logic [DATA_W/8-1:0]     i_blk_tstrb,
+    input  logic                    i_blk_tlast,
+    input  logic [TUSER_W-1:0]      i_blk_tuser,    // 48b（ICD §3，仅 SOP 拍有效）
+    input  logic                    i_blk_sop,
+    input  logic [PKT_LEN_W-1:0]    i_blk_pkt_byte_cnt, // M7 字节累计（E2 比对用）
+    input  logic                    i_blk_valid,
+    output logic                    o_blk_tready,   // 反压 M7（不吞数据〔规则 §4.5〕）
+
+    // ============ M7 结果流/描述符接口（i_res_* ← 本模块）〔D-2026-12-07-13〕 ============
+    // 描述符 = {起址,字节数,拍数}（M7 写侧内部生成）+ {SID,concl,Tag}（本模块 @TLAST 供）
+    output logic [DATA_W-1:0]       o_res_tdata,
+    output logic [DATA_W/8-1:0]     o_res_tkeep,
+    output logic                    o_res_tlast,
+    output logic                    o_res_valid,
+    input  logic                    i_res_tready,
+    output logic                    o_res_concl,    // TLAST 拍：1=放行 0=丢弃
+    output logic [TAG_W-1:0]        o_res_tag,      // TLAST 拍（ENC，GHASH 完成）
+    output logic [SID_W-1:0]        o_res_sid,      // TLAST 拍：包 SID（i_res_*_sid）
+
+    // ============ M7 期望 Tag 流（DEC：o_exp_tag_dec_* → 本模块 → M5）〔U-2/U-3〕 ============
+    input  logic                    i_exp_tag_valid,
+    input  logic [TAG_W-1:0]        i_exp_tag_data,
+    input  logic [SID_W-1:0]        i_exp_tag_sid,
+    output logic                    o_exp_tag_ready, // sid 不匹配=迟到/早到时反压
+
+    // ================= M4 gcm_ctr 接口 =================
+    output logic                    o_pkt_start,
+    output logic [SID_W-1:0]        o_pkt_sid,
+    output logic [PKT_LEN_W-1:0]    o_pkt_payload_blocks, // 载荷块数（PKT_LEN-AAD_LEN 换算）
+    output logic                    o_ctr_blk_adv,
+    output logic                    o_ctr_blk_last,
+    input  logic [BLK_W-1:0]        i_ctr_j0,
+    input  logic                    i_ctr_j0_valid,
+    input  logic [4*BLK_W-1:0]      i_ctr_blocks,
+    input  logic [3:0]              i_ctr_valid,
+    input  logic [SID_W-1:0]        i_ctr_sid,
+    input  logic                    i_ctr_err_len,  // M4 E1 兜底脉冲（汇 M10）
+
+    // ================= M3 sm4_enc_core 接口 =================
+    output logic                    o_enc_blk_adv,
+    output logic [4*BLK_W-1:0]      o_enc_blk_data,
+    output logic [3:0]              o_enc_blk_valid,
+    output logic [SID_W-1:0]        o_enc_sid,
+    output logic [BLK_W-1:0]        o_j0_data,      // J0 插槽注入（电平保持至注入）
+    output logic                    o_j0_valid,
+    output logic [SID_W-1:0]        o_j0_sid,
+    input  logic [4*BLK_W-1:0]      i_enc_blocks,   // keystream（ENC_LAT 拍后）
+    input  logic [3:0]              i_enc_valid,
+    input  logic [SID_W-1:0]        i_enc_sid,
+    input  logic [BLK_W-1:0]        i_j0_enc,       // E_K(J0) 回收
+    input  logic                    i_j0_enc_valid,
+    input  logic [SID_W-1:0]        i_j0_enc_sid,
+
+    // ================= M5 ghash_core 接口 =================
+    output logic                    o_gh_blk_adv,
+    output logic [4*BLK_W-1:0]      o_gh_blk_data,
+    output logic [3:0]              o_gh_blk_valid,
+    output logic                    o_gh_tlast,
+    output logic [TUSER_W-1:0]      o_gh_tuser,
+    output logic [BLK_W-1:0]        o_gh_y_init,
+    input  logic                    i_gh_blk_ready,
+    output logic [BLK_W-1:0]        o_gh_j0_enc,
+    output logic                    o_gh_j0_valid,
+    output logic [SID_W-1:0]        o_gh_j0_sid,
+    input  logic [BLK_W-1:0]        i_gh_tag_calc,
+    input  logic                    i_gh_tag_valid,
+    input  logic [1:0]              i_gh_phase,
+    output logic [BLK_W-1:0]        o_tag_exp,
+    output logic                    o_tag_exp_valid,
+    output logic [SID_W-1:0]        o_tag_exp_sid,   // §4：期望 Tag 按流标签（M5 流级改造）
+    input  logic                    i_tag_match,
+    input  logic                    i_tag_match_valid,
+    input  logic [SID_W-1:0]        i_tag_match_sid,
+    input  logic [SID_W-1:0]        i_gh_tag_sid,    // Tag 计算完成的流标签（§4）
+    // R-M6-1 预留：M5 流级节流（裁决 a 后接 o_blk_ready_strm；裁决 b 时顶层接全 1）
+    input  logic [STREAM_NUM-1:0]   i_gh_strm_ready,
+
+    // ================= M2 上下文/bank =================
+    input  logic [STREAM_NUM-1:0]   i_rk_bank_sel,
+    input  logic [STREAM_NUM-1:0]   i_rk_valid,
+    output logic [STREAM_NUM-1:0]   o_ctx_idle,
+
+    // ================= 配置（C3 双 FF 后，包边界采样〔②-8〕） =================
+    input  logic                    i_cfg_mode,     // 0=GCM 1=旁路
+    input  logic                    i_cfg_core_en,
+
+    // ================= Tag 发射（R-M6-2：三线保留，接口评审待裁决） =================
+    output logic                    o_tag_valid,
+    output logic [TAG_W-1:0]        o_tag_data,
+    output logic [SID_W-1:0]        o_tag_sid,
+
+    // ================= 错误输出（E2/E3/E5/verify_fail 脉冲在 M6〔分工〕） =================
+    output logic                    o_err_len_overflow, // E1：M4 兜底转发 + R-M6-3 零载荷拒包
+    output logic                    o_err_len_mismatch, // E2
+    output logic                    o_err_aad_zero,     // E3
+    output logic                    o_verify_fail,      // E4 脉冲
+    output logic                    o_verify_fail_sticky,// E4 粘滞
+    output logic                    o_err_sid_invalid,  // E5（仅 N<4 生效〔U-4〕）
+    input  logic                    i_vf_clr,           // M8 W1C 清粘滞
+
+    // ================= 观测/联动 =================
+    output logic                    o_bypass,
+    output logic                    o_ctx_sw,
+    output logic [12:0]             o_dbg_fsm_state // {i_gh_phase, ST 独热 11b}（ICD 0x48 预留）
+);
+
+    // =====================================================================
+    // 常量：TUSER 位域（ICD §3）+ FSM 独热编码（微架构 §2 M6 状态名）
+    // =====================================================================
+    localparam int TU_SOP_LSB  = 0;
+    localparam int TU_ERR_LSB  = 1;
+    localparam int TU_SID_LSB  = 2;
+    localparam int TU_PLEN_LSB = 4;
+    localparam int TU_ALEN_LSB = 40;
+
+    localparam logic [10:0] ST_CTL_IDLE    = 11'h001;
+    localparam logic [10:0] ST_CTL_SOP     = 11'h002;
+    localparam logic [10:0] ST_CTL_AAD     = 11'h004;
+    localparam logic [10:0] ST_CTL_PAYLOAD = 11'h008;
+    localparam logic [10:0] ST_CTL_FLUSH   = 11'h010;
+    localparam logic [10:0] ST_CTL_TAG     = 11'h020;
+    localparam logic [10:0] ST_CTL_CMP     = 11'h040;
+    localparam logic [10:0] ST_CTL_DONE    = 11'h080;
+    localparam logic [10:0] ST_CTL_REJ     = 11'h100;
+    localparam logic [10:0] ST_CTL_DROP    = 11'h200;
+    localparam logic [10:0] ST_CTL_BYP     = 11'h400;
+
+    // =====================================================================
+    // TUSER 解码（仅 SOP 拍采样〔ICD §3〕）
+    // =====================================================================
+    wire                  w_tu_err  = i_blk_tuser[TU_ERR_LSB];
+    wire [SID_W-1:0]      w_tu_sid  = i_blk_tuser[TU_SID_LSB +: SID_W];
+    wire [PKT_LEN_W-1:0]  w_tu_plen = i_blk_tuser[TU_PLEN_LSB +: PKT_LEN_W];
+    wire [AAD_LEN_W-1:0]  w_tu_alen = i_blk_tuser[TU_ALEN_LSB +: AAD_LEN_W];
+
+    // 拍接受（反压不吞数据：仅握手成功拍推进）
+    wire w_acc = i_blk_valid && o_blk_tready;
+
+    // SOP 入口检查组合量〔微架构 §2 M6 异常路径〕
+    wire w_j_rej   = (w_tu_plen > PKT_LEN_W'(MAX_PKT_BYTES))  // >64KB（M7 首报，防御纵深）
+                  || w_tu_err                                  // TUSER.err=1（M7 首报）
+                  || (w_tu_plen == {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}); // 零载荷〔R-M6-3〕
+    wire w_j_e1z   = (w_tu_plen == {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}); // 零载荷归 E1 类
+    wire w_j_e3    = (w_tu_alen == '0);                        // AAD_LEN=0〔②-3〕
+    wire w_j_e5    = (STREAM_NUM < 4) && (w_tu_sid >= SID_W'(STREAM_NUM)); // E5 条件化〔U-4〕
+    wire w_j_byp   = i_cfg_mode || !i_cfg_core_en;             // 旁路/未使能→直通〔②-8〕
+
+    // =====================================================================
+    // 控制字寄存（每方向 2 组：当前包 + 已锁旧钥在途包〔②-6〕）
+    // 字段：SID / PKT_LEN / AAD_LEN / bypass / 旧钥 bank 号
+    // =====================================================================
+    logic [SID_W-1:0]     w_cur_sid;
+    logic [PKT_LEN_W-1:0] w_cur_plen;
+    logic [AAD_LEN_W-1:0] w_cur_alen;
+    logic                 w_cur_byp;
+    logic                 w_cur_bank, w_old_bank;  // 旧钥 bank 号〔②-6〕
+    logic                 w_cur_drop;   // 本包丢弃标记（E2/E3/E5 任一置位）
+
+    // 切段字节计数（AAD 8b 收窄〔D-7〕；载荷 36b）
+    logic [AAD_LEN_W-1:0]  w_aad_left;
+
+    logic [PKT_LEN_W-1:0]  w_pl_blkcnt;   // 载荷块数（含尾块）
+
+    // 错误脉冲寄存（1 拍脉冲；E4 粘滞）
+    logic w_e1_r, w_e2_r, w_e3_r, w_e4_r, w_e5_r;
+    logic w_vf_sticky_r;
+
+    // 上下文 bank 变更检测（o_ctx_sw：换钥/上下文切换事件〔②-6〕）
+    logic [STREAM_NUM-1:0] w_bank_q, w_vld_q;
+    // 每流在途包计数（o_ctx_idle 用）
+    logic [1:0] w_infl [0:STREAM_NUM-1];
+
+    // FSM
+    logic [10:0] w_state, w_state_n;
+    // SOP 拍分支锁存（ST_CTL_SOP 态译码用〔微架构 §2 M6〕）
+    logic w_br_rej, w_br_e3, w_br_e5, w_br_byp, w_br_last;
+
+    // Tag/比对事件（sid 级，多流在途就绪〔R-M6-1〕）
+    logic [TAG_W-1:0]  w_tag_reg [0:STREAM_NUM-1];
+    logic [STREAM_NUM-1:0] w_tag_vld;
+    logic [STREAM_NUM-1:0] w_match_vld, w_match_res;
+    // stride-3 调度（chunk C 驱动）
+    logic w_gh_grant, w_gh_rdy;
+    logic [STREAM_NUM-1:0] w_idle_vec;
+
+    // =====================================================================
+    // FSM：ST_CTL_IDLE→SOP→AAD→PAYLOAD→FLUSH→TAG/CMP→DONE + REJ/DROP/BYP
+    // 独热 + default；全态异步复位回 IDLE〔规则 §4.3〕
+    // =====================================================================
+    always_comb begin
+        w_state_n = w_state;
+        case (w_state)
+            ST_CTL_IDLE: begin
+                if (w_acc && i_blk_sop) w_state_n = ST_CTL_SOP;
+            end
+            ST_CTL_SOP: begin    // 采样 TUSER、入口检查、上下文锁定、旁路判定〔微架构〕
+                if (w_br_rej)                    w_state_n = ST_CTL_REJ;
+                else if (w_br_e3 || w_br_e5)     w_state_n = ST_CTL_DROP;
+                else if (w_br_byp)               w_state_n = ST_CTL_BYP;
+                else if (w_br_last)              w_state_n = ST_CTL_FLUSH;
+                else if (w_cur_alen != '0)       w_state_n = ST_CTL_AAD;
+                else                             w_state_n = ST_CTL_PAYLOAD;
+            end
+            ST_CTL_AAD: begin
+                if (w_acc) begin
+                    if (i_blk_tlast)                  w_state_n = ST_CTL_FLUSH;
+                    else if (w_aad_left == '0)        w_state_n = ST_CTL_PAYLOAD;
+                end
+            end
+            ST_CTL_PAYLOAD: begin
+                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_FLUSH;
+            end
+            ST_CTL_FLUSH: begin   // 尾窗/长度块冲刷（M5 内部收口〔BUG-M5-C〕，单拍过桥）
+                w_state_n = (DIR_DEC != 0) ? ST_CTL_CMP : ST_CTL_TAG;
+            end
+            ST_CTL_TAG: begin     // ENC：登记 Tag 发射（sid 级事件，见 §4）
+                if (w_tag_vld[w_cur_sid]) w_state_n = ST_CTL_DONE;
+            end
+            ST_CTL_CMP: begin     // DEC：等期望 Tag 比对事件
+                if (w_match_vld[w_cur_sid]) w_state_n = ST_CTL_DONE;
+            end
+            ST_CTL_DONE:   w_state_n = ST_CTL_IDLE;
+            ST_CTL_REJ: begin     // 吞掉至 TLAST（不入库不输出）
+                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_DONE;
+            end
+            ST_CTL_DROP: begin    // 数据继续流转，包尾 concl=0（存转后整包丢弃）
+                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_FLUSH;
+            end
+            ST_CTL_BYP: begin     // 原文直通至 TLAST 包尾交付，不出 Tag
+                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_DONE;
+            end
+            default: w_state_n = ST_CTL_IDLE;
+        endcase
+    end
+
+    // =====================================================================
+    // 时序逻辑 A：控制字寄存 / 切段计数 / 错误脉冲 / 上下文 bank / 在途计数
+    // =====================================================================
+    // E4 粘滞置位组合预告（供 W1C 优先级）
+    logic w_e4_r_next;
+    always_comb begin
+        w_e4_r_next = i_tag_match_valid && (i_tag_match_sid == w_cur_sid)
+                      && !i_tag_match && (w_state == ST_CTL_CMP);
+    end
+
+    integer si;
+    always_ff @(posedge clk_data or negedge rst_data_n) begin
+        if (!rst_data_n) begin
+            w_cur_sid  <= '0;
+            w_cur_plen <= '0;
+            w_cur_alen <= '0;
+            w_cur_byp  <= 1'b0;
+            w_cur_bank <= 1'b0; w_old_bank <= 1'b0;
+            w_cur_drop <= 1'b0;
+            w_br_rej <= 1'b0; w_br_e3 <= 1'b0; w_br_e5 <= 1'b0;
+            w_br_byp <= 1'b0; w_br_last <= 1'b0;
+            w_aad_left <= '0;
+            w_pl_blkcnt <= '0;
+            w_e1_r <= 1'b0; w_e2_r <= 1'b0; w_e3_r <= 1'b0;
+            w_e4_r <= 1'b0; w_e5_r <= 1'b0;
+            w_vf_sticky_r <= 1'b0;
+            for (si = 0; si < STREAM_NUM; si++) begin
+                w_infl[si]    <= 2'd0;
+                w_tag_reg[si] <= '0;
+            end
+            w_tag_vld   <= '0;
+            w_match_vld <= '0;
+            w_match_res <= '0;
+            w_state     <= ST_CTL_IDLE;
+        end
+        else if (i_soft_rst) begin
+            w_state     <= ST_CTL_IDLE;
+            w_cur_drop  <= 1'b0;
+            w_aad_left  <= '0;
+            w_e1_r <= 1'b0; w_e2_r <= 1'b0; w_e3_r <= 1'b0;
+            w_e4_r <= 1'b0; w_e5_r <= 1'b0;
+            w_vf_sticky_r <= 1'b0;
+            w_tag_vld   <= '0;
+            w_match_vld <= '0;
+            for (si = 0; si < STREAM_NUM; si++)
+                w_infl[si] <= 2'd0;
+        end
+        else begin
+            w_state <= w_state_n;
+
+            w_e1_r <= 1'b0;
+            w_e2_r <= 1'b0;
+            w_e3_r <= 1'b0;
+            w_e4_r <= 1'b0;
+            w_e5_r <= 1'b0;
+
+            // E4 粘滞（W1C：i_vf_clr 优先）〔IF-6〕
+            if (i_vf_clr)         w_vf_sticky_r <= 1'b0;
+            else if (w_e4_r_next) w_vf_sticky_r <= 1'b1;
+
+            // SOP 拍：控制字锁存 + 入口检查〔微架构 §2 M6〕
+            if (w_acc && i_blk_sop && (w_state == ST_CTL_IDLE)) begin
+                w_old_bank <= w_cur_bank;   // 在途包按旧钥〔②-6〕
+                w_cur_sid  <= w_tu_sid;
+                w_cur_plen <= w_tu_plen;
+                w_cur_alen <= w_tu_alen;
+                w_cur_byp  <= w_j_byp;
+                w_cur_bank <= i_rk_bank_sel[w_tu_sid];
+                w_aad_left <= w_tu_alen;
+
+                w_pl_blkcnt <= (w_tu_plen - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
+                                + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
+                w_cur_drop <= w_j_e3 || w_j_e5;
+                w_br_rej   <= w_j_rej;
+                w_br_e3    <= w_j_e3;
+                w_br_e5    <= w_j_e5;
+                w_br_byp   <= w_j_byp;
+                w_br_last  <= i_blk_tlast;
+                if (w_j_e1z) w_e1_r <= 1'b1;   // 零载荷 REJ〔R-M6-3〕
+                if (w_j_e3)  w_e3_r <= 1'b1;
+                if (w_j_e5)  w_e5_r <= 1'b1;
+            end
+
+            // E2：TLAST 拍 PKT_LEN 与字节累计一致性〔②-7〕
+            if (w_acc && i_blk_tlast && !i_blk_sop
+                && (w_state != ST_CTL_REJ) && (w_state != ST_CTL_BYP)) begin
+                if (i_blk_pkt_byte_cnt != w_cur_plen) begin
+                    w_e2_r     <= 1'b1;
+                    w_cur_drop <= 1'b1;
+                end
+            end
+
+            // E4：DEC 比对失败事件
+            if (w_e4_r_next) w_cur_drop <= 1'b1;
+
+            // M4 超限兜底脉冲转发（E1 汇 M10）
+            if (i_ctr_err_len) w_e1_r <= 1'b1;
+
+            // Tag/比对事件按流锁存（R-M6-1 流级）
+            if (i_gh_tag_valid) begin
+                w_tag_reg[i_gh_tag_sid] <= i_gh_tag_calc;
+                w_tag_vld[i_gh_tag_sid] <= 1'b1;
+            end
+            if (i_tag_match_valid) begin
+                w_match_vld[i_tag_match_sid] <= 1'b1;
+                w_match_res[i_tag_match_sid] <= i_tag_match;
+            end
+            if (w_state == ST_CTL_DONE) begin
+                w_tag_vld[w_cur_sid]   <= 1'b0;
+                w_match_vld[w_cur_sid] <= 1'b0;
+            end
+
+            // 每流在途包计数
+            if (w_acc && i_blk_sop && (w_state == ST_CTL_IDLE))
+                w_infl[w_tu_sid] <= w_infl[w_tu_sid] + 2'd1;
+            if (w_state == ST_CTL_DONE)
+                w_infl[w_cur_sid] <= w_infl[w_cur_sid] - 2'd1;
+        end
+    end
+
+    // =====================================================================
+    // 时序逻辑 B：M4/M3 数据通路 + E_K(J0) 空闲槽调度（R-6①）+ 结果流
+    // =====================================================================
+    // ---- J0 空闲槽调度（R-6①：同拍数据优先、J0 顺延、电平保持至注入）----
+    logic              w_j0_pend;      // J0 待注入
+    logic [BLK_W-1:0]  w_j0_r;
+    logic [SID_W-1:0]  w_j0_sid_r;
+    // 本拍 M3 数据接收（数据优先判定）
+    wire w_m3_data = o_enc_blk_adv && (o_enc_blk_valid != 4'b0);
+    // J0 注入拍：J0 待发且本拍无数据 → M3 侧注入（其契约：非数据拍 + i_j0_valid=1）
+    wire w_j0_inject = w_j0_pend && !w_m3_data;
+
+    // ---- 结果流：BEAT_FIFO + keystream 字节流（载荷字节按序 XOR）----
+    localparam int BF_AW = 6;                  // BEAT_FIFO 深 64（≥ENC_LAT 在途余量）
+    localparam int KS_AW = 12;                 // keystream 字节缓冲 4KB（33 拍在途）
+    logic [DATA_W-1:0]     w_bf_data [0:(1<<BF_AW)-1];
+    logic [DATA_W/8-1:0]   w_bf_keep [0:(1<<BF_AW)-1];
+    logic [DATA_W/8-1:0]   w_bf_mask [0:(1<<BF_AW)-1];    // 1=载荷字节（需 XOR）
+    logic                  w_bf_last [0:(1<<BF_AW)-1];
+    logic                  w_bf_drop [0:(1<<BF_AW)-1];
+    logic                  w_bf_byp  [0:(1<<BF_AW)-1];
+    logic [SID_W-1:0]      w_bf_sid  [0:(1<<BF_AW)-1];
+    logic [BF_AW:0]        w_bf_cnt;
+    logic [BF_AW-1:0]      w_bf_wp, w_bf_rp;
+
+    logic [7:0]            w_ks_mem [0:(1<<KS_AW)-1];
+    logic [KS_AW-1:0]      w_ks_wp, w_ks_rp;
+    logic [KS_AW:0]        w_ks_cnt;
+
+    logic [PKT_LEN_W-1:0]  w_pkt_pos;          // 包内字节偏移（段切分基准）
+
+    // 载荷字节掩码（流字节序 = 块 m 字节 b = tdata[m*128+(15-b)*8]，同 M5〔R-M6-4〕）
+    function automatic logic [DATA_W/8-1:0] f_pay_mask(
+        input logic [PKT_LEN_W-1:0] base,
+        input logic [AAD_LEN_W-1:0] alen,
+        input logic [PKT_LEN_W-1:0] plen,
+        input logic                 byp
+    );
+        logic [DATA_W/8-1:0] v_m;
+        logic [PKT_LEN_W-1:0] v_pos;
+        v_m = '0;
+        for (int m = 0; m < 4; m++) begin
+            for (int b = 0; b < 16; b++) begin
+                v_pos = base + PKT_LEN_W'(m*16) + PKT_LEN_W'(b);
+                v_m[m*16 + b] = !byp && (v_pos >= {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, alen})
+                                && (v_pos < plen);
+            end
+        end
+        return v_m;
+    endfunction
+
+    function automatic logic [6:0] f_pop64(input logic [DATA_W/8-1:0] v);
+        logic [6:0] c;
+        c = '0;
+        for (int k = 0; k < 64; k++) c = c + 7'(v[k]);
+        return c;
+    endfunction
+
+
+    always_ff @(posedge clk_data or negedge rst_data_n) begin
+        if (!rst_data_n) begin
+            w_j0_pend  <= 1'b0;
+            w_j0_r     <= '0;
+            w_j0_sid_r <= '0;
+        end
+        else if (i_soft_rst) begin
+            w_j0_pend <= 1'b0;
+        end
+        else begin
+            // ---- J0 捕获/注入（数据优先，J0 顺延，电平保持至注入〔R-6①〕）----
+            if (i_ctr_j0_valid && !w_j0_pend) begin
+                w_j0_pend  <= 1'b1;
+                w_j0_r     <= i_ctr_j0;
+                w_j0_sid_r <= w_cur_sid;
+            end
+            else if (w_j0_inject) begin
+                w_j0_pend <= 1'b0;   // 本拍无数据 = 注入拍，撤销保持
+            end
+        end
+    end
+
+    // =====================================================================
+    // 组合：M4/M3/M5 接口驱动
+    // =====================================================================
+    // ---- M4 gcm_ctr：包启动 + 载荷块数 + 块消费 ----
+    assign o_pkt_start         = w_acc && i_blk_sop && (w_state == ST_CTL_IDLE)
+                                 && !w_j_rej && !w_j_e3 && !w_j_e5 && !w_j_byp
+                                 && i_rk_valid[w_tu_sid];
+    assign o_pkt_sid           = w_cur_sid;
+    assign o_pkt_payload_blocks= w_pl_blkcnt;
+    assign o_ctr_blk_adv       = w_acc && (w_state == ST_CTL_PAYLOAD) && !w_cur_byp;
+    assign o_ctr_blk_last      = o_ctr_blk_adv && i_blk_tlast;
+
+    // ---- M3 sm4_enc_core：CTR 块转发（M4→M3）+ J0 插槽 + sid ----
+    assign o_enc_blk_adv   = o_ctr_blk_adv;
+    assign o_enc_blk_data  = i_ctr_blocks;
+    assign o_enc_blk_valid = (w_state == ST_CTL_PAYLOAD) ? i_ctr_valid : 4'b0;
+    assign o_enc_sid       = i_ctr_sid;
+    assign o_j0_data       = w_j0_r;
+    assign o_j0_valid      = w_j0_pend;   // 电平保持直至注入〔R-6①〕
+    assign o_j0_sid        = w_j0_sid_r;
+
+    // ---- M5 ghash_core：块流转发（M5 内部自带 AAD/载荷重装〔BUG-M5-A~D 修复版〕）----
+    // 块序契约 [m*128 +: 128]=块 m〔R-M6-4〕
+    assign o_gh_blk_adv   = w_gh_grant;   // stride-3 调度许可（chunk C）
+    assign o_gh_blk_data  = i_blk_tdata;
+    assign o_gh_blk_valid = (w_acc && !w_cur_byp && !w_j_rej) ?
+                            {|i_blk_tkeep[48 +: 16], |i_blk_tkeep[32 +: 16],
+                             |i_blk_tkeep[16 +: 16], |i_blk_tkeep[ 0 +: 16]} : 4'b0;
+    assign o_gh_tlast     = i_blk_tlast;
+    assign o_gh_tuser     = i_blk_tuser;
+    assign o_gh_y_init    = '0;           // 每包 Y=0〔标准〕
+    assign o_gh_j0_enc    = i_j0_enc;     // E_K(J0) 回收转发（M3→M5）
+    assign o_gh_j0_valid  = i_j0_enc_valid;
+    assign o_gh_j0_sid    = i_j0_enc_sid;
+
+    // ---- DEC 期望 Tag 转发（M7 → M5）----
+    assign o_tag_exp      = i_exp_tag_data;
+    assign o_tag_exp_valid= i_exp_tag_valid;
+    assign o_tag_exp_sid  = i_exp_tag_sid;
+    assign o_exp_tag_ready= 1'b1;         // 直通（M5 侧锁存由其比对契约承担）
+
+    // =====================================================================
+    // 组合：结果流输出级（BEAT_FIFO 队头 ⊕ keystream 字节流，按序取）
+    // =====================================================================
+    logic [DATA_W-1:0]   w_res_xor;
+    logic [6:0]          w_head_need;   // 队头载荷字节数
+    logic                w_head_ok;     // keystream 字节足够
+    logic [KS_AW-1:0]    w_ks_rp_next;
+
+    always_comb begin
+        w_head_need = f_pop64(w_bf_mask[w_bf_rp]);
+        w_head_ok   = (w_bf_cnt != '0)
+                      && ((KS_AW+1)'({1'b0, w_head_need}) <= w_ks_cnt
+                          || (w_head_need == '0));
+        w_res_xor   = w_bf_data[w_bf_rp];
+        w_ks_rp_next = w_ks_rp;
+        // 队头拍逐字节：掩码位=1 的字节按序取 keystream 流字节 XOR
+        for (int m = 0; m < 4; m++) begin
+            for (int b = 0; b < 16; b++) begin
+                if (w_bf_mask[w_bf_rp][m*16 + b]) begin
+                    w_res_xor[m*128 + (15-b)*8 +: 8] =
+                        w_bf_data[w_bf_rp][m*128 + (15-b)*8 +: 8] ^ w_ks_mem[w_ks_rp_next];
+                    w_ks_rp_next = w_ks_rp_next + KS_AW'(1);
+                end
+            end
+        end
+    end
+
+    assign o_res_tdata  = w_res_xor;
+    assign o_res_tkeep  = w_bf_keep[w_bf_rp];
+    assign o_res_tlast  = w_bf_last[w_bf_rp];
+    assign o_res_valid  = w_head_ok;
+    // 结论：丢弃标记 或 DEC 比对失败包尾 = 0〔描述符结论〕
+    assign o_res_concl  = !(w_bf_drop[w_bf_rp]
+                            || ((DIR_DEC != 0) && w_bf_last[w_bf_rp]
+                                && !w_match_res[w_bf_sid[w_bf_rp]]));
+    assign o_res_tag    = w_bf_byp[w_bf_rp] ? '0 : w_tag_reg[w_bf_sid[w_bf_rp]]; // 旁路不出 Tag〔②-8〕
+    assign o_res_sid    = w_bf_sid[w_bf_rp];     // i_res_*_sid〔D-13 会签〕
+
+    // =====================================================================
+    // 组合：观测/联动输出
+    // =====================================================================
+    assign o_blk_tready = (w_state == ST_CTL_REJ) ? 1'b1 :
+                          (i_res_tready && (w_gh_rdy || w_cur_byp));
+    assign o_bypass     = w_cur_byp;
+    assign o_ctx_idle   = w_idle_vec;   // chunk C 组合
+    assign o_verify_fail        = w_e4_r;
+    assign o_verify_fail_sticky = w_vf_sticky_r;
+    assign o_err_len_overflow   = w_e1_r;
+    assign o_err_len_mismatch   = w_e2_r;
+    assign o_err_aad_zero       = w_e3_r;
+    assign o_err_sid_invalid    = w_e5_r;
+    assign o_dbg_fsm_state      = {i_gh_phase, w_state};
+
+    // ---- Tag 发射三线（R-M6-2：暂保留，接口评审待裁决）----
+    assign o_tag_valid = (w_state == ST_CTL_TAG) && w_tag_vld[w_cur_sid];
+    assign o_tag_data  = w_tag_reg[w_cur_sid];
+    assign o_tag_sid   = w_cur_sid;
+
+    // ---- o_ctx_sw：bank 变更/换钥事件脉冲 ----
+    always_ff @(posedge clk_data or negedge rst_data_n) begin
+        if (!rst_data_n) begin
+            w_bank_q <= '0;
+            w_vld_q  <= '0;
+        end
+        else begin
+            w_bank_q <= i_rk_bank_sel;
+            w_vld_q  <= i_rk_valid;
+        end
+    end
+    assign o_ctx_sw = |((w_bank_q ^ i_rk_bank_sel) | (w_vld_q ^ i_rk_valid))
+                      | (w_old_bank ^ w_cur_bank);
+
+    // =====================================================================
+    // 时序逻辑 C：BEAT_FIFO/keystream 写入、M4 发射节奏、stride-3 调度器
+    // 【设计提案，D-12 / R-M6-1 裁决 A / P1-P2 契约】
+    //   调度硬契约（P2）：同流窗口发射间隔恰 3 拍（相位槽固定）；
+    //   缺窗时该槽整段留空、不得他流填入（宁空勿填）；
+    //   第 4 流仅在前三流整段空闲（无在途包）时轮入空槽（stride-3 轮转）。
+    // =====================================================================
+
+    logic [1:0]       w_slot;         // 相位槽 0..2 自由轮转（P2 相位基准）
+    logic             w_sched_ok;     // 该流在其相位槽 + M5 流级许可
+
+    // 相位槽→流映射：流 s 固定槽 s（s<3）；流 3 借用整段空闲流的槽（stride-3 轮转）
+    always_comb begin
+        w_sched_ok  = 1'b0;
+        if (w_state != ST_CTL_IDLE) begin
+            if (w_cur_sid < SID_W'(STREAM_NUM-1)) begin
+                // 流 0..2：固定相位槽 = sid，间隔恰 3〔P2〕
+                w_sched_ok = (w_slot == 2'(w_cur_sid)) && i_gh_strm_ready[w_cur_sid];
+            end
+            else begin
+                // 流 3：仅前三流整段空闲（无在途包）时轮入当前槽〔stride-3〕
+                w_sched_ok = (w_infl[0] == 2'd0) && (w_infl[1] == 2'd0)
+                             && (w_infl[2] == 2'd0)
+                             && i_gh_strm_ready[w_cur_sid];
+            end
+        end
+    end
+
+    // GHASH 发射许可（缺窗宁空勿填：不满足即空槽，不切他流）
+    assign w_gh_rdy   = w_sched_ok && (i_gh_blk_ready || w_cur_byp);
+    assign w_gh_grant = w_acc && !w_cur_byp && !w_j_rej && !w_cur_drop
+                        && w_sched_ok && i_gh_blk_ready;
+
+    // 每流在途空闲向量（M2 换钥排队用）
+    always_comb begin
+        for (int s = 0; s < STREAM_NUM; s++) begin
+            w_idle_vec[s] = (w_infl[s] == 2'd0)
+                            && !(w_acc && i_blk_sop && (w_tu_sid == SID_W'(s)));
+        end
+    end
+
+    // keystream 写入（仅收本包 SID 的回流；字序同 [m*128] 块序〔R-M6-4〕）
+    logic w_ks_push;
+    always_comb begin
+        w_ks_push = (i_enc_valid != 4'b0) && (i_enc_sid == w_cur_sid);
+    end
+
+    always_ff @(posedge clk_data or negedge rst_data_n) begin
+        if (!rst_data_n) begin
+            w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
+            w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
+            w_pkt_pos <= '0;
+            w_slot <= 2'd0;
+        end
+        else if (i_soft_rst) begin
+            w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
+            w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
+            w_pkt_pos <= '0;
+        end
+        else begin
+            w_slot   <= (w_slot == 2'd2) ? 2'd0 : (w_slot + 2'd1); // 相位槽轮转
+
+            // ---- BEAT_FIFO 写入（REJ 吞噬拍不写〔微架构〕）----
+            if (w_acc && (w_state != ST_CTL_REJ)) begin
+                w_bf_data[w_bf_wp] <= i_blk_tdata;
+                w_bf_keep[w_bf_wp] <= i_blk_tkeep & i_blk_tstrb; // 有效字节=TKEEP&TSTRB〔ICD §2.2 同值〕
+                w_bf_mask[w_bf_wp] <= f_pay_mask(w_pkt_pos,
+                        (i_blk_sop ? w_tu_alen : w_cur_alen),
+                        (i_blk_sop ? w_tu_plen : w_cur_plen),
+                        w_cur_byp || w_cur_drop || w_j_rej);
+                w_bf_last[w_bf_wp] <= i_blk_tlast;
+                w_bf_drop[w_bf_wp] <= w_cur_drop || w_j_e3 || w_j_e5;
+                w_bf_byp[w_bf_wp]  <= w_cur_byp;
+                w_bf_sid[w_bf_wp]  <= (i_blk_sop && (w_state == ST_CTL_IDLE))
+                                      ? w_tu_sid : w_cur_sid;
+                w_bf_wp   <= w_bf_wp + 1;
+                if (!(o_res_valid && i_res_tready && (w_bf_cnt != '0)))
+                    w_bf_cnt <= w_bf_cnt + 1;
+            end
+
+            // ---- 包内字节偏移推进（掩码基准）----
+            if (w_acc) begin
+                if (i_blk_sop && (w_state == ST_CTL_IDLE))
+                    w_pkt_pos <= PKT_LEN_W'(64);
+                else
+                    w_pkt_pos <= w_pkt_pos + PKT_LEN_W'(64);
+            end
+
+            // ---- keystream 写入（每有效 lane 16B，块序流字节序）----
+            if (w_ks_push) begin
+                for (int m = 0; m < 4; m++) begin
+                    if (i_enc_valid[m]) begin
+                        for (int b = 0; b < 16; b++) begin
+                            w_ks_mem[w_ks_wp + KS_AW'(m*16 + b)] <=
+                                i_enc_blocks[m*BLK_W + (15-b)*8 +: 8];
+                        end
+                    end
+                end
+                w_ks_wp   <= w_ks_wp + KS_AW'(64);
+                w_ks_cnt  <= w_ks_cnt + (KS_AW+1)'(64);
+            end
+
+            // ---- BF 弹出（结果流被 M7 收走）----
+            if (o_res_valid && i_res_tready) begin
+                w_bf_rp   <= w_bf_rp + 1'b1;
+                w_ks_rp   <= w_ks_rp_next;
+                if (w_bf_cnt != '0) w_bf_cnt <= w_bf_cnt - 1;
+                if (o_res_tlast) begin
+                    // 包尾收口：残留 keystream（尾块填充）清零〔按序流契约〕
+                    w_ks_cnt <= w_ks_push ? (KS_AW+1)'(64) : '0;
+                    w_ks_rp  <= '0;
+                    w_ks_wp  <= w_ks_push ? KS_AW'(64) : '0;
+                end
+            end
+        end
+    end
+endmodule

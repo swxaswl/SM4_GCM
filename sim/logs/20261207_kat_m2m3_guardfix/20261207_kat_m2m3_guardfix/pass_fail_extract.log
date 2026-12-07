@@ -1,0 +1,16 @@
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-1 : PASS (err=0)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-2 : PASS (err=0)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-3 : PASS (err=1, expect-error 'unknown field FOO_BAR' detected)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-4 : PASS (err=1, expect-error 'missing field TAG' detected)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-5 : PASS (err=1, expect-error '.KS' detected)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-6 : PASS (err=2, expect-error 'without [END]' detected)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-PARSE-7 : PASS (err=0)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:[TESTCASE] TC-INFR-1 : PASS (mismatch=0)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_gcm_ctr.log:TB_RESULT: PASS
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_enc_core.log:[TESTCASE] TC-ALG-1A : PASS (mismatch=0 / 16 处 CT)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_enc_core.log:[REKEY] sid1 bank_sel 1->0（换钥全程 579 拍，EXPAND→LOAD 32 字→COMMIT〔T-L7〕）
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_enc_core.log:[TESTCASE] TC-ALG-1B : PASS (mismatch=0 / 20 处 CT)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_enc_core.log:TB_RESULT: PASS
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_key_exp.log:[TESTCASE] TC-ALG-2 : PASS (mismatch=0 / 128 处比对)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_key_exp.log:[TESTCASE] TC-KEY-1 : FAIL (mismatch=64)
+logs/20261207_kat_m2m3_guardfix/simv_tb_unit_sm4_key_exp.log:TB_RESULT: FAIL (err=64)

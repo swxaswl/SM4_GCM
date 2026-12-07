@@ -18,10 +18,13 @@
 // 用例矩阵：
 //   TC-ALG-2 : 写入 KAT 密钥（4 流各一次）→ 装载批 32 字逐字 + 读出视图 RK[0..31] 逐个与
 //              sm4_block_kat_v0.txt 标准 RK 比对；判据=不一致数 0（128 处视图比对 + 128 字）。
-//   TC-KEY-1 : 换钥序列（M2 语义部分，按 T-L1~T-L7 重锚定）：sid1 在途包（i_ctx_idle[1]=0）
-//              时换 GCM-D05 密钥，换钥全程=EXPAND→LOAD 32 拍→COMMIT〔T-L7〕，全程装载/等待
-//              期视图保持旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）；包边界
-//              （i_ctx_idle[1] 释放）后视图原子切换为新钥；其余流切片不受影响。
+//   TC-KEY-1 : 换钥序列（M2 语义部分，按 T-L1~T-L7 + A 时延语义〔D-2026-12-07-14〕
+//              重锚定）：sid1 在途包（i_ctx_idle[1]=0）时换 GCM-D05 密钥，换钥全程=
+//              EXPAND→LOAD 32 拍→COMMIT〔T-L7〕，全程装载/等待期视图保持旧钥（装载只写
+//              非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）。生效判据（裁决定稿）：
+//              写钥后约 579 拍（换钥全程）内包边界不切换（按旧钥完成），之后首个包边界
+//              生效——窗口内包边界观测 A1~A3 必须旧钥，时延过后首边界观测 B1 原子、
+//              B2/B3 新钥；其余流切片不受影响。
 //              随行 T-L1/T-L2/T-L4/T-L6 端口级契约检查（addr 顺序/批 32 字/翻转条件）+
 //              T-L7 反压/分批抽测窗口 A/B/C（ready=0 源端暂停：待发字保持稳定、不丢不重）。
 // PASS 标记（§6）：ALL TESTS PASSED / TB_RESULT: PASS
@@ -210,6 +213,20 @@ module tb_unit_sm4_key_exp;
   end
 
   //--------------------------------------------------------------------
+  // 写钥接受后拍数计数（A 时延语义生效观察锚点〔D-2026-12-07-14〕：
+  // 写钥后约 579 拍〔换钥全程，T-L7〕内包边界不切换，之后首个包边界生效）
+  //--------------------------------------------------------------------
+  int unsigned c_ack;    // 自 o_key_ack 观察拍起的拍数
+  bit          ack_run;  // 计数使能（TC-KEY-1 装载返回后置 1）
+
+  initial begin
+    c_ack   = 0;
+    ack_run = 1'b0;
+  end
+
+  always @(negedge clk_data) if (ack_run) c_ack++;
+
+  //--------------------------------------------------------------------
   // golden 期望值装载（只读 golden 文件字段）
   //--------------------------------------------------------------------
   // KAT 记录扫描：golden_file_pkg.commit_kat 只校验不落库，本任务取出
@@ -365,8 +382,8 @@ module tb_unit_sm4_key_exp;
       @(negedge clk_data);
       if (o_key_ack === 1'b1) break;
       guard++;
-      if (guard > 200) begin
-        sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+      if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程实测 579 拍+裕量；排队换钥时 ack 可等在途全程〕
+        sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 1024 cycles", sid));
         break;
       end
     end
@@ -380,8 +397,8 @@ module tb_unit_sm4_key_exp;
     while (w_rk_valid[sid] !== 1'b1) begin
       @(negedge clk_data);
       guard++;
-      if (guard > 200) begin
-        sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+      if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程=EXPAND→H_CALC→LOAD→COMMIT 含 512 拍固定等待，实测 579 拍+裕量〕
+        sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 1024 cycles", sid));
         return;
       end
     end
@@ -519,11 +536,13 @@ module tb_unit_sm4_key_exp;
     else begin n_tc_fail++; sb.report_first_fail(); end
 
     //------------------------------------------------------------------
-    // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕，按 T-L1~T-L7 重锚定
+    // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕，按 T-L1~T-L7 +
+    // A 时延语义〔D-2026-12-07-14 裁决〕重锚定
     // 场景：sid1 在途包（i_ctx_idle[1]=0）→ 换 GCM-D05 密钥 →
     //   换钥全程=EXPAND(32 拍)→LOAD(32 字)→COMMIT 等待〔T-L7〕，全程视图[sid1] 保持
     //   旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）→
-    //   释放包边界（i_ctx_idle[1]=1）→ 视图原子切换新钥 → 其余流切片不变
+    //   写钥后约 579 拍内包边界不切换（观测 A1~A3=旧钥），时延过后首个包边界生效
+    //   （观测 B1 原子、B2/B3 新钥）→ 其余流切片不变
     //------------------------------------------------------------------
     mism_key1 = 0;
     sid       = 1;
@@ -535,6 +554,8 @@ module tb_unit_sm4_key_exp;
     stall_cycles = 0;                    // 窗口 A 在换钥全程之外，不计入 EXPAND+LOAD 核算
     mark = ld_q.size();
     t_key_load(2'(sid), d05_key);
+    c_ack   = 0;                       // 生效观察锚点=写钥接受拍〔A 时延语义〕
+    ack_run = 1'b1;
     // EXPAND 32 拍 → LOAD：等装载批 32 字全部握手完成〔T-L1/T-L2〕，期间逐拍比对旧钥；
     // 反压窗口 B〔T-L1 分批/T-L7〕：中批 ready=0（待发字持有、暂停发射）
     c_wait  = 0;
@@ -561,7 +582,14 @@ module tb_unit_sm4_key_exp;
              $sformatf("EXPAND+LOAD 仅 %0d 拍（契约 ≥64，T-L7）", c_wait + stall_cycles));
     $display("[KEY1] 装载批 %0d 字完成，EXPAND+LOAD=%0d 拍（含反压抽测 %0d 拍；T-L7 契约：EXPAND 32+LOAD≥32）",
              ld_q.size() - mark, c_wait + stall_cycles, stall_cycles);
-    // COMMIT 等待期（i_ctx_idle[1]=0 不得翻转）：持续比对旧钥 + 其余流抽样
+    // ---- 生效观察（D-2026-12-07-14 裁决=A 时延语义，判据按裁决定稿重锚定）----
+    // 裁决口径：写钥后约 579 拍（换钥全程〔T-L7〕）内包边界不切换（按旧钥完成），
+    // 时延过后的首个包边界生效。观测点重锚定：
+    //   A1~A3（窗口内包边界后 +1/+2/+3）：必须整表旧钥——「内包边界不切换」；
+    //   B1（时延过后首边界 +1）：整表全旧或全新（生效 T+1 窗口，允许）；
+    //   B2/B3（生效后稳定观测）：必须整表新钥——「之后首个包边界生效」；
+    // 全程原子性：任一观测整表必须全旧或全新（32/0 或 0/32），禁止混合。
+    // ① COMMIT 等待期（i_ctx_idle[1]=0 不得翻转）：持续比对旧钥 + 其余流抽样
     for (int c = 0; c < 20; c++) begin
       @(negedge clk_data);
       check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥
@@ -571,10 +599,32 @@ module tb_unit_sm4_key_exp;
         check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
       end
     end
-    $display("[KEY1] 阶段2：包边界释放（i_ctx_idle[1]=1），bank 翻转生效 ...");
+    // ② 阶段2a：窗口内包边界（写钥后 %0d 拍 << 579）——不切换，观测 A1~A3=旧钥
+    $display("[KEY1] 阶段2a：窗口内包边界释放（写钥后 %0d 拍 << 约 579〔T-L7〕），期望不切换 ...", c_ack);
+    @(negedge clk_data);
+    i_ctx_idle = 4'b1111;                 // 窗口内包边界（非「时延过后首个包边界」）
+    for (int c = 0; c < 3; c++) begin     // 观测点 A1/A2/A3（+1/+2/+3）：必须旧钥
+      @(negedge clk_data);
+      check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);
+    end
+    // 时延窗内逐拍监测：<约 579 拍内不得切换（提前切换=A 时延语义违例）
+    while (c_ack < 560) begin
+      @(negedge clk_data);
+      check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);
+      if ((c_ack % 64) == 0) check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);  // 其余流抽样
+    end
+    // ③ 阶段2b：置在途包（写钥后 %0d 拍）——时延到期亦不得中途切换〔②-6〕
+    $display("[KEY1] 阶段2b：置在途包（写钥后 %0d 拍），旧钥延续至时延过后 ...", c_ack);
+    i_ctx_idle = 4'b1101;
+    while (c_ack < 590) begin
+      @(negedge clk_data);
+      check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥
+    end
+    // ④ 阶段3：时延过后首个包边界（写钥后 %0d 拍 > 约 579〔T-L7〕）→ 生效切换
+    $display("[KEY1] 阶段3：时延过后首个包边界（写钥后 %0d 拍），生效切换 ...", c_ack);
     @(negedge clk_data);
     i_ctx_idle = 4'b1111;
-    // 观测点 1（翻转边界）：原子性——整表必须全旧或全新，禁止混合
+    // 观测点 B1（+1）：原子性——整表必须全旧或全新，禁止混合
     @(negedge clk_data);
     n_old = count_match(sid, kat_rk);
     n_new = count_match(sid, d05_rk);
@@ -584,12 +634,26 @@ module tb_unit_sm4_key_exp;
                                      n_old, n_new));
     end
     else if (n_old == RK_NUM) begin
-      $display("[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥");
+      $display("[KEY1] 观测点B1 仍为旧钥（生效 T+1 窗口内，允许）；B2 起须为新钥");
     end
-    // 观测点 2/3：必须整表新钥，且稳定
-    for (int c = 0; c < 2; c++) begin
-      @(negedge clk_data);
-      check_rk_table("TC-KEY-1", sid, d05_rk, mism_key1);
+    // 观测点 B2/B3：等待式生效观测（参照 t_wait_bank_flip）+ 新钥稳定 2 拍
+    begin
+      int guard;
+      guard = 0;
+      while (count_match(sid, d05_rk) != RK_NUM) begin
+        @(negedge clk_data);
+        guard++;
+        if (guard > 1024) begin
+          mism_key1++;
+          sb.fail("TC-KEY-1", $sformatf("时延过后首边界 1024 拍内未切换新钥（写钥后 %0d 拍，A 时延语义违例）", c_ack));
+          break;
+        end
+      end
+      $display("[KEY1] 生效翻转：写钥后 %0d 拍（A 时延语义：>约 579 拍且在包边界生效）", c_ack);
+      for (int c = 0; c < 2; c++) begin     // 观测点 B2/B3：新钥稳定
+        @(negedge clk_data);
+        check_rk_table("TC-KEY-1", sid, d05_rk, mism_key1);
+      end
     end
     // 其余流保持旧钥（换钥只翻转目标流）
     check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);

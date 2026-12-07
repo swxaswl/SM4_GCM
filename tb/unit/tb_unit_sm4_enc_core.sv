@@ -255,8 +255,8 @@ module tb_unit_sm4_enc_core;
       @(negedge clk_data);
       if (o_key_ack === 1'b1) break;
       guard++;
-      if (guard > 200) begin
-        sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+      if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程实测 579 拍+裕量；排队换钥时 ack 可等在途全程〕
+        sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 1024 cycles", sid));
         break;
       end
     end
@@ -269,8 +269,8 @@ module tb_unit_sm4_enc_core;
     while (w_rk_valid[sid] !== 1'b1) begin
       @(negedge clk_data);
       guard++;
-      if (guard > 200) begin
-        sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+      if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程=EXPAND→H_CALC→LOAD→COMMIT 含 512 拍固定等待，实测 579 拍+裕量〕
+        sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 1024 cycles", sid));
         return;
       end
     end
@@ -286,9 +286,9 @@ module tb_unit_sm4_enc_core;
     while (w_rk_bank_sel[sid] === old_sel) begin
       @(negedge clk_data);
       guard++;
-      if (guard > 200) begin
+      if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程=EXPAND→H_CALC→LOAD→COMMIT 含 512 拍固定等待，实测 579 拍+裕量〕
         sb.fail("t_wait_bank_flip",
-                $sformatf("o_rk_bank_sel[%0d] no flip within 200 cycles (T-L7 换钥全程)", sid));
+                $sformatf("o_rk_bank_sel[%0d] no flip within 1024 cycles (T-L7 换钥全程)", sid));
         return;
       end
     end

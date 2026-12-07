@@ -1,0 +1,168 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_ghash_core -ucli -i vcs_work/dump_fsdb_tb_unit_ghash_core.tcl +fsdb+delta +ntb_random_seed=1 -cm line+cond+branch+fsm+tgl -cm_dir vcs_work/cov_tb_unit_ghash_core -cm_name cov_tb_unit_ghash_core -l vcs_work/log/simv_tb_unit_ghash_core.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 19:31 2026
+ucli% # ============================================================
+ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
+ucli% # å ä½ç¬¦ï¼waves/tb_unit_ghash_core.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_ghash_core = TB é¡¶å±å
+ucli% # ç± make gen_tcl ç¨ sed æ³¨å¥çæ vcs_work/dump_fsdb_<TB>.tcl
+ucli% # å»æä¸è®¾ +define+DUMP_FSDBï¼é¿å TB ä¾§å®ä¸ UCLI éå¤è½¬å¨åä¸æä»¶
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_ghash_core.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_ghash_core.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_ghash_core +all
+*Verdi* : Begin traversing the scope (tb_unit_ghash_core), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GHASH_CORE：M5 GHASH/GF(2^128) 单元（TC-GCM-1）
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+  rev_pack  = 0（1=诊断模式反向 lane 打包，不参与判定）
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] 向量总数=76（SM4-GCM）
+[VEC] GCM-D01 : sid=0 AAD_LEN=1 PT_LEN=1 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[3055000][FAIL] GCM-D01 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[3055000][FAIL] GCM-D01 : o_tag_valid 未出现（200 拍超时）
+[3140000][FAIL] GCM-D01.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=x（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D01 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-D02 : sid=1 AAD_LEN=7 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[5110000][FAIL] GCM-D02 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[5110000][FAIL] GCM-D02.TAG : expect='a4de1856a5beb3af7027f98f5f10727e' actual='b3136c044e95482d4f652e694f2741cd' (=GHASH_Y_last⊕j0_stim)
+[5195000][FAIL] GCM-D02.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D02 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-D03 : sid=2 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[8145000][FAIL] GCM-D03 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[8145000][FAIL] GCM-D03.GHASH_Y blk=1 : expect='216ec5030c2379ab9fe6750a72669fac' actual='00000000000000000000000000000000'
+[YCHK][MISM] GCM-D03 blk=1 exp=216ec5030c2379ab9fe6750a72669fac act=00000000000000000000000000000000
+[8145000][FAIL] GCM-D03 : o_tag_valid 未出现（200 拍超时）
+[8230000][FAIL] GCM-D03.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D03 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D04 : sid=3 AAD_LEN=16 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[10200000][FAIL] GCM-D04 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D04 blk=1 exp=b8f58347a3d852e1c9a99b8ceb9d1e3a act=73aa2caa1d28d0d4db4a4743c67d411c
+[10200000][FAIL] GCM-D04.TAG : expect='e5b4e68e7d6441d784d4c420adc364b5' actual='ba0ebfc5ea651acf3dc9317942abc2e9' (=GHASH_Y_last⊕j0_stim)
+[10285000][FAIL] GCM-D04.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D04 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D05 : sid=0 AAD_LEN=21 PT_LEN=1 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[13235000][FAIL] GCM-D05 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D05 blk=2 exp=4cb18991d23b43dacc5b934d7423e782 act=00000000000000000000000000000000
+[13235000][FAIL] GCM-D05 : o_tag_valid 未出现（200 拍超时）
+[13320000][FAIL] GCM-D05.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D05 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D06 : sid=1 AAD_LEN=32 PT_LEN=33 blk_aad=2 blk_ct=3 观测点=3 '{1, 4, 5} 
+[15290000][FAIL] GCM-D06 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D06 blk=2 exp=39df6e7c2e36c42b7c43a4ea40cb6c40 act=e9a7cd560560be5467348f52fa6fd0bd
+[15290000][FAIL] GCM-D06.TAG : expect='8f5a4b281db7e6b5cb2cc7e43a771f8f' actual='7ee113adcc0a3b5498a8fb1f2bd429db' (=GHASH_Y_last⊕j0_stim)
+[15375000][FAIL] GCM-D06.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D06 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D07 : sid=2 AAD_LEN=16 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[18325000][FAIL] GCM-D07 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D07 blk=1 exp=cd13f8fb56099c0339e453151a4084cf act=00000000000000000000000000000000
+[18325000][FAIL] GCM-D07 : o_tag_valid 未出现（200 拍超时）
+[18410000][FAIL] GCM-D07.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D07 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D08 : sid=3 AAD_LEN=17 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[20380000][FAIL] GCM-D08 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[20380000][FAIL] GCM-D08.TAG : expect='a0efb01183bfc6e81b18601913df5fcb' actual='36a2895e95f2105a8044acf48e1a72d4' (=GHASH_Y_last⊕j0_stim)
+[20465000][FAIL] GCM-D08.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D08 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-D09 : sid=0 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK][MISM] GCM-D09 blk=4 exp=5d098eb08c42e321c899998e5829e586 act=00000000000000000000000000000000
+[YCHK][MISM] GCM-D09 blk=8 exp=03ac0b5716388070e2e5623cb3b9a0ce act=ebbbbeee78a8297852c9ba2620a121ba
+[YCHK][MISM] GCM-D09 blk=12 exp=38ff76a3bf841b44df09849561a60803 act=e5612de3f9a9ed3081d762c970583b32
+[YCHK][MISM] GCM-D09 blk=13 exp=273f514c53d897e524951235b9f76e3f act=26ffc651172eec54594eb5862855aae1
+[23440000][FAIL] GCM-D09 : o_tag_valid 未出现（200 拍超时）
+[23525000][FAIL] GCM-D09.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D09 : FAIL (y_mism=4 tag_mism=2)
+[VEC] GCM-D10 : sid=1 AAD_LEN=3 PT_LEN=5 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[26475000][FAIL] GCM-D10 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[26475000][FAIL] GCM-D10 : o_tag_valid 未出现（200 拍超时）
+[26560000][FAIL] GCM-D10.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D10 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-D11 : sid=2 AAD_LEN=13 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[28530000][FAIL] GCM-D11 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D11 blk=1 exp=c461348f90eb7eb9a140d661b817dc72 act=d2aea43d44ae36c576868c0656384358
+[28530000][FAIL] GCM-D11.TAG : expect='2d1a5d2834ce1436a11a25593fe489db' actual='878fbcacf51f9fda12060fad8d64250d' (=GHASH_Y_last⊕j0_stim)
+[28615000][FAIL] GCM-D11.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D11 : FAIL (y_mism=1 tag_mism=2)
+[VEC] GCM-D12 : sid=3 AAD_LEN=48 PT_LEN=24 blk_aad=3 blk_ct=2 观测点=3 '{2, 4, 5} 
+[31570000][FAIL] GCM-D12 : GHASH_Y 观测点数=2 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D12 blk=3 exp=baeb1f23b78d028aa65ff1fb5da5cf96 act=00000000000000000000000000000000
+[YCHK][MISM] GCM-D12 blk=5 exp=08f75b9ee0dd5dca0f8320b790d5b197 act=1b1d85d204ed5605e484ad75b5740860
+[31570000][FAIL] GCM-D12 : o_tag_valid 未出现（200 拍超时）
+[31655000][FAIL] GCM-D12.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D12 : FAIL (y_mism=2 tag_mism=2)
+[VEC] GCM-R001 : sid=0 AAD_LEN=52 PT_LEN=73 blk_aad=4 blk_ct=5 观测点=4 '{3, 7, 8, 9} 
+[46685000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=3400000007d1 tlast=0）
+[61695000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=000000000000 tlast=1）
+[62715000][FAIL] GCM-R001 : GHASH_Y 观测点数=0 != 窗口数=4（y 变化序列）
+[62715000][FAIL] GCM-R001 : o_tag_valid 未出现（200 拍超时）
+[62800000][FAIL] GCM-R001.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-R001 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-R002 : sid=1 AAD_LEN=8 PT_LEN=121 blk_aad=1 blk_ct=8 观测点=4 '{0, 4, 8, 9} 
+[77830000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=080000000815 tlast=0）
+[92840000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=000000000000 tlast=0）
+[93865000][FAIL] GCM-R002 : GHASH_Y 观测点数=0 != 窗口数=4（y 变化序列）
+[93865000][FAIL] GCM-R002 : o_tag_valid 未出现（200 拍超时）
+[93950000][FAIL] GCM-R002.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-R002 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-R003 : sid=2 AAD_LEN=29 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[108980000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=1d00000002d9 tlast=1）
+[110000000][FAIL] GCM-R003 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[110000000][FAIL] GCM-R003 : o_tag_valid 未出现（200 拍超时）
+[110085000][FAIL] GCM-R003.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-R003 : FAIL (y_mism=0 tag_mism=2)
+[VEC] GCM-R004 : sid=3 AAD_LEN=28 PT_LEN=77 blk_aad=2 blk_ct=5 观测点=4 '{1, 5, 6, 7} 
+[125115000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=1c000000069d tlast=0）
+[140125000][FAIL] send_beat : o_blk_ready 3000 拍未放行（tuser=000000000000 tlast=1）
+[141145000][FAIL] GCM-R004 : GHASH_Y 观测点数=0 != 窗口数=4（y 变化序列）
+[141145000][FAIL] GCM-R004 : o_tag_valid 未出现（200 拍超时）
+[141230000][FAIL] GCM-R004.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-R004 : FAIL (y_mism=0 tag_mism=2)
+[GCM1] TC-GCM-1 : GHASH_Y 比对点=17 不一致=12；Tag 不一致=32（判据=0，向量=16）
+[FIRST_MISMATCH] loc=GCM-D01 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[143265000][FAIL] TC-GCM-1-DEC-EARLY : 早到比对：pulse_cnt=0 match=0（期望 1/1）
+[145310000][FAIL] TC-GCM-1-DEC-NEG : 篡改比对：pulse_cnt=0 match=0（期望 1/0）
+[DEC] NONE : 无比对脉冲 PASS
+[TESTCASE] TC-GCM-1-DEC : FAIL (mismatch=2)
+[FIRST_MISMATCH] loc=GCM-D01 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+[148460000][FAIL] TC-GCM-1-REJ : err 包产生了 1 个 o_tag_valid（期望 0）
+[148460000][FAIL] TC-GCM-1-REJ : err 包期间 o_y_acc 变化 1 次（期望 0）
+[148460000][FAIL] TC-GCM-1-REJ : err 包后 o_y_acc 被污染
+[VEC] GCM-D03 : sid=1 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[151410000][FAIL] GCM-D03 : GHASH_Y 观测点数=1 != 窗口数=3（y 变化序列）
+[YCHK][MISM] GCM-D03 blk=1 exp=216ec5030c2379ab9fe6750a72669fac act=00000000000000000000000000000000
+[151410000][FAIL] GCM-D03 : o_tag_valid 未出现（200 拍超时）
+[151495000][FAIL] GCM-D03.DEC+ : 期望 Tag 迟到比对：pulse_cnt=0 match=0（期望 1/1）
+[TESTCASE] TC-GCM-1-GCM-D03 : FAIL (y_mism=1 tag_mism=2)
+[151495000][FAIL] TC-GCM-1-REJ-RECOVERY : 拒收后正常包核对失败（恢复性受损）
+[TESTCASE] TC-GCM-1-REJ : FAIL (mismatch=4)
+[FIRST_MISMATCH] loc=GCM-D01 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+================================================================
+用例汇总：total=3 PASS=0 FAIL=3
+[GCM1] TC-GCM-1 判据：GHASH_Y/Tag 不一致数=47（判据=0；比对点=18）
+[FIRST_MISMATCH] loc=GCM-D01 : GHASH_Y 观测点数=0 != 窗口数=3（y 变化序列）
+TB_RESULT: FAIL (err=64 rev_pack=0)
+  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）
+================================================================
+$finish called from file "../tb/unit/tb_unit_ghash_core.sv", line 603.
+$finish at simulation time            151495000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 151495000 ps
+CPU Time:      0.420 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 19:31:41 2026

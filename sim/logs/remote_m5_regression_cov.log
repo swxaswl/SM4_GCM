@@ -1,0 +1,1518 @@
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && make lint 2>&1 | tee vcs_work/log/lint_m5_regression.log; exit ${PIPESTATUS[0]}
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_gcm_ctr.sv
+[FLISTS] lib_rtl 文件数: 5
+[LINT] verilator --lint-only（优先）
+[EXIT] rc=0 elapsed=0s
+[SUMMARY] lint rc=0
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && export VCS_HOME=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1; export LD_LIBRARY_PATH=$VCS_HOME/linux64/lib:$LD_LIBRARY_PATH;  make coverage TB=tb_unit_gcm_ctr URG=$VCS_HOME/linux64/bin/urg1 2>&1
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_gcm_ctr.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:26:56 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .158 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:26:56 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_gcm_ctr.sv'
+CPU time: .137 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_gcm_ctr ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:26:57 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_gcm_ctr
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+Starting vcs inline pass...
+3 modules and 0 UDP read.
+recompiling package tb_utils_pkg
+recompiling package golden_file_pkg
+recompiling module tb_unit_gcm_ctr
+All of 3 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_gcm_ctr ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_gcm_ctr; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_gcm_ctr   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_gcm_ctr.daidir -Wl,-rpath=./simv_tb_unit_gcm_ctr.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1681870_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_gcm_ctr up to date
+CPU time: .495 seconds to compile + .167 seconds to elab + .321 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_gcm_ctr.tcl generated
+==== [SIMULATION] simv TB=tb_unit_gcm_ctr ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:26 2026
+
+ VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_gcm_ctr.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_gcm_ctr = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_gcm_ctr.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_gcm_ctr.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_gcm_ctr +all
+*Verdi* : Begin traversing the scope (tb_unit_gcm_ctr), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GCM_CTR：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1）
+  golden_file = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file   = ../tools/golden/gmssl.version.lock
+================================================================
+[0][TEST] TC-PARSE-1 : PASS (err=0) GCM-D01 loaded from golden file
+---- GCM-D01 解析结果 ----
+  TYPE      = SM4-GCM
+  ID        = GCM-D01
+  SOURCE    = GB/T 32907-2016 附录 A.1 密钥 + IV/AAD/PT 自定（GmSSL v3.2.0 计算期望值）
+  STREAM    = 1 (单流语义，N=4 流由 TB 映射)
+  KEY       = 0123456789abcdeffedcba9876543210
+  IV        = 000000000000000000000000
+  AAD_LEN   = 1
+  AAD       = 0b
+  PT_LEN    = 1
+  PT        = 0e
+  CT        = bd
+  TAG       = 64a9edfaa7ff021d016e374dc9d47c31
+  H         = 2677f46b09c122cc975533105bd4a22a
+  RK[0]     = f12186f9 ... RK[31] = 9124a012
+  KS_N      = 4
+  KS[1]     = b3136c044e95482d4f652e694f2741cd
+  GHASH_Y_N = 3
+  GHASH_Y[last] = ...2af0b60a98dcbf0d33f5981b513ce4dd
+  字段数    = 18 (期望 18)
+[0][TEST] TC-PARSE-1 : PASS (err=0) field count == 18
+[TESTCASE] TC-PARSE-1 : PASS (err=0)
+[0][TEST] TC-PARSE-2 : PASS (err=0) ID unique: 76 unique IDs / 76 records
+[0][TEST] TC-PARSE-2 : PASS (err=0) re-scan duplicated IDs = 0
+[TESTCASE] TC-PARSE-2 : PASS (err=0)
+[0][FAIL] line 1 : SM4-GCM record: unknown field FOO_BAR (format drift)
+[TESTCASE] TC-PARSE-3 : PASS (err=1, expect-error 'unknown field FOO_BAR' detected)
+[0][FAIL] line 1 : SM4-GCM record: missing field TAG
+[TESTCASE] TC-PARSE-4 : PASS (err=1, expect-error 'missing field TAG' detected)
+[0][FAIL] record@line 1 ID=NEG-KS-LEN.KS : length 32 != 128 hex chars (got 'b3136c044e95482d...')
+[TESTCASE] TC-PARSE-5 : PASS (err=1, expect-error '.KS' detected)
+[0][FAIL] line 1 : [VECTOR] without [END] at EOF
+[0][FAIL] header : missing '# golden_lib: ...' version fingerprint line in file header
+[TESTCASE] TC-PARSE-6 : PASS (err=2, expect-error 'without [END]' detected)
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[0][TEST] TC-PARSE-7 : PASS (err=0) golden_lib fingerprint matches gmssl.version.lock
+[TESTCASE] TC-PARSE-7 : PASS (err=0)
+[SMOKE] TC-INFR-1A: IV=000000000000000000000000 payload_blocks=1 beats=1 KS_N=4 PT_LEN=1
+[SMOKE] TC-INFR-1A: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..0)
+[SMOKE] TC-INFR-1A: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot1 超出载荷（j=1>=1）掩码无效，观测=00000000000000000000000000000003（不比对）
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot2 超出载荷（j=2>=1）掩码无效，观测=00000000000000000000000000000004（不比对）
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot3 超出载荷（j=3>=1）掩码无效，观测=00000000000000000000000000000005（不比对）
+[SMOKE] TC-INFR-1B: IV=000000000000000000000000 payload_blocks=4 beats=1 KS_N=4 PT_LEN=1
+[SMOKE] TC-INFR-1B: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..3)
+[SMOKE] TC-INFR-1B: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1C: IV=9075b199fa82f22c91533142 payload_blocks=5 beats=2 KS_N=5 PT_LEN=73
+[SMOKE] TC-INFR-1C: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..4)
+[SMOKE] TC-INFR-1C: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1C: beat1 计数 6..9 -> golden KS 块 5..8
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot1 超出载荷（j=5>=5）掩码无效，观测=9075b199fa82f22c9153314200000007（不比对）
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot2 超出载荷（j=6>=5）掩码无效，观测=9075b199fa82f22c9153314200000008（不比对）
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot3 超出载荷（j=7>=5）掩码无效，观测=9075b199fa82f22c9153314200000009（不比对）
+[SMOKE] TC-INFR-1D: IV=000102030405060708090a0b payload_blocks=8 beats=2 KS_N=8 PT_LEN=128
+[SMOKE] TC-INFR-1D: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..7)
+[SMOKE] TC-INFR-1D: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1D: beat1 计数 6..9 -> golden KS 块 5..8
+[SMOKE] MISMATCH_COUNT=0
+[TESTCASE] TC-INFR-1 : PASS (mismatch=0)
+================================================================
+用例汇总：total=8 PASS=8 FAIL=0
+ALL TESTS PASSED
+TB_RESULT: PASS
+================================================================
+$finish called from file "../tb/unit/tb_unit_gcm_ctr.sv", line 502.
+$finish at simulation time               235000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 235000 ps
+CPU Time:      0.240 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:26:58 2026
+==== [COVERAGE] urg ====
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_gcm_ctr
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_gcm_ctr
+[EXIT] rc=0 elapsed=3s
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && export VCS_HOME=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1; export LD_LIBRARY_PATH=$VCS_HOME/linux64/lib:$LD_LIBRARY_PATH;  make coverage TB=tb_unit_sm4_key_exp URG=$VCS_HOME/linux64/bin/urg1 2>&1
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_key_exp.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:26:59 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .154 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:26:59 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_sm4_key_exp.sv'
+CPU time: .149 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_sm4_key_exp ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:00 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_sm4_key_exp
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+
+Warning-[TFIPC] Too few instance port connections
+../tb/unit/tb_unit_sm4_key_exp.sv, 75
+tb_unit_sm4_key_exp, "sm4_key_exp u_dut( .clk_data (clk_data),  .rst_data_n (rst_data_n),  .i_key_sid (i_key_sid),  .i_key_data (i_key_data),  .i_key_wr (i_key_wr),  .o_key_ack (o_key_ack),  .i_ctx_idle (i_ctx_idle),  .o_rk_load_valid (o_rk_load_valid),  .o_rk_load_sid (o_rk_load_sid),  .o_rk_load_bank (o_rk_load_bank),  .o_rk_load_addr (o_rk_load_addr),  .o_rk_load_data (o_rk_load_data),  .i_rk_load_ready (i_rk_load_ready),  .o_rk_bank_sel (o_rk_bank_sel),  .o_rk_valid (w_rk_valid),  .o_h_we (o_h_we),  .o_h_wdata (o_h_wdata));"
+  The above instance has fewer port connections than the module definition.
+  Please use '+lint=TFIPC-L' to print out detailed information of unconnected 
+  ports.
+
+VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+Starting vcs inline pass...
+4 modules and 0 UDP read.
+recompiling package tb_utils_pkg
+recompiling package golden_file_pkg
+recompiling module tb_unit_sm4_key_exp
+recompiling module sm4_key_exp
+All of 4 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_sm4_key_exp.daidir -Wl,-rpath=./simv_tb_unit_sm4_key_exp.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1683330_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_key_exp up to date
+CPU time: .592 seconds to compile + .238 seconds to elab + .258 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_sm4_key_exp.tcl generated
+==== [SIMULATION] simv TB=tb_unit_sm4_key_exp ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:27 2026
+
+ VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_sm4_key_exp.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_sm4_key_exp = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_sm4_key_exp.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_sm4_key_exp.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_sm4_key_exp +all
+*Verdi* : Begin traversing the scope (tb_unit_sm4_key_exp), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_SM4_KEY_EXP：M2 密钥扩展 KAT（TC-ALG-2）+ 双缓冲包边界（TC-KEY-1 M2）
+  kat_file  = ../tools/golden/vectors/sm4_block_kat_v0.txt
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] GB32907-A1 : KEY=0123456789abcdeffedcba9876543210 CT=681edf34d206965e86b3e94f536e4246 RK[0]=f12186f9 RK[31]=9124a012
+[GOLDEN] GCM-D05   : KEY=000102030405060708090a0b0c0d0e0f RK[0]=5390401c RK[31]=4df4a6aa（换钥新钥期望）
+[105000][TEST] TC-ALG-2 : PASS (err=0) o_rk_valid=0 after reset (KEY_VALID 语义 [T-L6])
+[KAT] sid=0: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=1: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=2: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[KAT] sid=3: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+[TESTCASE] TC-ALG-2 : PASS (mismatch=0 / 128 处比对)
+[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...
+[12275000][TEST] TC-KEY-1 : PASS (err=0) 装载批 32 字未在 120 拍内完成（T-L2）
+[12275000][TEST] TC-KEY-1 : PASS (err=0) EXPAND+LOAD 仅 105 拍（契约 ≥64，T-L7）
+[KEY1] 装载批 32 字完成，EXPAND+LOAD=105 拍（含反压抽测 6 拍；T-L7 契约：EXPAND 32+LOAD≥32）
+[KEY1] 阶段2：包边界释放（i_ctx_idle[1]=1），bank 翻转生效 ...
+[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[1] exp=383cb306 act=41662b61
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[2] exp=73ed664d act=5a6ab19a
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[3] exp=239af9be act=7ba92077
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[4] exp=a38a6e46 act=367360f4
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[5] exp=346ee7fe act=776a0c61
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[6] exp=348673d9 act=b6bb89b3
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[7] exp=2602aa61 act=24763151
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[8] exp=5ce7ae19 act=a520307c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[9] exp=b1710aaa act=b7584dbd
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[10] exp=de653691 act=c30753ed
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[11] exp=ad8f5e3d act=7ee55b57
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[12] exp=407d9f5e act=6988608c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[13] exp=a3cd0b6c act=30d895b7
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[14] exp=e2659bee act=44ba14af
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[15] exp=eaff5a8a act=104495a1
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[16] exp=109c04a1 act=d120b428
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[17] exp=b0df95e6 act=73b55fa3
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[18] exp=1113d394 act=cc874966
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[19] exp=809ea499 act=92244439
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[20] exp=47fedc58 act=e89e641f
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[21] exp=78c30d04 act=98ca015a
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[22] exp=5212d5cb act=c7159060
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[23] exp=6c05e888 act=99e1fd2e
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[24] exp=783d6817 act=b79bd80c
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[25] exp=f8add9c5 act=1d2115b0
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[26] exp=86efe3eb act=0e228aeb
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[27] exp=6e67aff0 act=f1780c81
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[28] exp=288d728d act=428d3654
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[29] exp=7a3059a3 act=62293496
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[30] exp=76ae1bc7 act=01cf72e5
+[12390000][FAIL] TC-KEY-1 : sid=1 RK[31] exp=4df4a6aa act=9124a012
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[1] exp=383cb306 act=41662b61
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[2] exp=73ed664d act=5a6ab19a
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[3] exp=239af9be act=7ba92077
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[4] exp=a38a6e46 act=367360f4
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[5] exp=346ee7fe act=776a0c61
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[6] exp=348673d9 act=b6bb89b3
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[7] exp=2602aa61 act=24763151
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[8] exp=5ce7ae19 act=a520307c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[9] exp=b1710aaa act=b7584dbd
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[10] exp=de653691 act=c30753ed
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[11] exp=ad8f5e3d act=7ee55b57
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[12] exp=407d9f5e act=6988608c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[13] exp=a3cd0b6c act=30d895b7
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[14] exp=e2659bee act=44ba14af
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[15] exp=eaff5a8a act=104495a1
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[16] exp=109c04a1 act=d120b428
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[17] exp=b0df95e6 act=73b55fa3
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[18] exp=1113d394 act=cc874966
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[19] exp=809ea499 act=92244439
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[20] exp=47fedc58 act=e89e641f
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[21] exp=78c30d04 act=98ca015a
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[22] exp=5212d5cb act=c7159060
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[23] exp=6c05e888 act=99e1fd2e
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[24] exp=783d6817 act=b79bd80c
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[25] exp=f8add9c5 act=1d2115b0
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[26] exp=86efe3eb act=0e228aeb
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[27] exp=6e67aff0 act=f1780c81
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[28] exp=288d728d act=428d3654
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[29] exp=7a3059a3 act=62293496
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[30] exp=76ae1bc7 act=01cf72e5
+[12395000][FAIL] TC-KEY-1 : sid=1 RK[31] exp=4df4a6aa act=9124a012
+[12395000][TEST] TC-KEY-1 : PASS (err=0) o_rk_valid all set after re-key
+[TESTCASE] TC-KEY-1 : FAIL (mismatch=64)
+[FIRST_MISMATCH] loc=TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+================================================================
+用例汇总：total=2 PASS=1 FAIL=1
+[KAT] TC-ALG-2  : RK 不一致数=0（判据=0）
+[KEY1] TC-KEY-1 : 不一致数=64（判据=0）
+[FIRST_MISMATCH] loc=TC-KEY-1 : sid=1 RK[0] exp=5390401c act=f12186f9
+TB_RESULT: FAIL (err=64)
+  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）
+================================================================
+$finish called from file "../tb/unit/tb_unit_sm4_key_exp.sv", line 622.
+$finish at simulation time             12395000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 12395000 ps
+CPU Time:      0.250 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:27:02 2026
+==== [COVERAGE] urg ====
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_sm4_key_exp
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_sm4_key_exp
+[EXIT] rc=0 elapsed=3s
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && export VCS_HOME=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1; export LD_LIBRARY_PATH=$VCS_HOME/linux64/lib:$LD_LIBRARY_PATH;  make coverage TB=tb_unit_sm4_enc_core URG=$VCS_HOME/linux64/bin/urg1 2>&1
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_enc_core.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:02 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .155 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:02 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_sm4_enc_core.sv'
+CPU time: .147 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_sm4_enc_core ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:03 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_sm4_enc_core
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+
+Warning-[TFIPC] Too few instance port connections
+../tb/unit/tb_unit_sm4_enc_core.sv, 77
+tb_unit_sm4_enc_core, "sm4_key_exp u_key_exp( .clk_data (clk_data),  .rst_data_n (rst_data_n),  .i_key_sid (i_key_sid),  .i_key_data (i_key_data),  .i_key_wr (i_key_wr),  .o_key_ack (o_key_ack),  .i_ctx_idle (i_ctx_idle),  .o_rk_load_valid (w_rk_load_valid),  .o_rk_load_sid (w_rk_load_sid),  .o_rk_load_bank (w_rk_load_bank),  .o_rk_load_addr (w_rk_load_addr),  .o_rk_load_data (w_rk_load_data),  .i_rk_load_ready (w_rk_load_ready),  .o_rk_bank_sel (w_rk_bank_sel),  .o_rk_valid (w_rk_valid),  .o_h_we (o_h_we),  .o_h_wdata (o_h_wdata));"
+  The above instance has fewer port connections than the module definition.
+  Please use '+lint=TFIPC-L' to print out detailed information of unconnected 
+  ports.
+
+VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+Starting vcs inline pass...
+5 modules and 0 UDP read.
+recompiling package tb_utils_pkg
+recompiling package golden_file_pkg
+recompiling module tb_unit_sm4_enc_core
+recompiling module sm4_key_exp
+recompiling module sm4_enc_core
+All of 5 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_enc_core ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_enc_core; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_enc_core   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_sm4_enc_core.daidir -Wl,-rpath=./simv_tb_unit_sm4_enc_core.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1684868_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_sm4_enc_core up to date
+CPU time: 1.650 seconds to compile + .249 seconds to elab + .251 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_sm4_enc_core.tcl generated
+==== [SIMULATION] simv TB=tb_unit_sm4_enc_core ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:27 2026
+
+ VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_sm4_enc_core.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_sm4_enc_core = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_sm4_enc_core.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_sm4_enc_core.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_sm4_enc_core +all
+*Verdi* : Begin traversing the scope (tb_unit_sm4_enc_core), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_SM4_ENC_CORE：M2+M3 联合链 SM4 已知答案（TC-ALG-1）
+  kat_file  = ../tools/golden/vectors/sm4_block_kat_v0.txt
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] GB32907-A1 : KEY=0123456789abcdeffedcba9876543210 PT=0123456789abcdeffedcba9876543210 CT=681edf34d206965e86b3e94f536e4246
+[GOLDEN] GCM-D05   : KEY=000102030405060708090a0b0c0d0e0f PT'={IV,2}=000102030405060708090a0b00000002 CT'=KS1=9746defbc96a8500ff9c744dd1bbf966
+[ALG1A] 4 流密钥装载完成（o_rk_valid=4'b1111），送 4 拍（sid0..sid3）...
+[LAT] TC-ALG-1A-sid0 : sid=0 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1A-sid1 : sid=1 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1A-sid2 : sid=2 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1A-sid3 : sid=3 mask=1111 latency=34 cycles (契约 33)
+[TESTCASE] TC-ALG-1A : PASS (mismatch=0 / 16 处 CT)
+[ALG1B] sid1 换钥 GCM-D05（i_ctx_idle 恒空闲→包边界即生效）...
+[REKEY] sid1 bank_sel 1->0（换钥全程 579 拍，EXPAND→LOAD 32 字→COMMIT〔T-L7〕）
+[LAT] TC-ALG-1B-sid0 : sid=0 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1B-sid1a : sid=1 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1B-sid2 : sid=2 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1B-sid3 : sid=3 mask=1111 latency=34 cycles (契约 33)
+[LAT] TC-ALG-1B-sid1b : sid=1 mask=1111 latency=34 cycles (契约 33)
+[TESTCASE] TC-ALG-1B : PASS (mismatch=0 / 20 处 CT)
+================================================================
+用例汇总：total=2 PASS=2 FAIL=0
+[ALG1] TC-ALG-1 : CT 不一致数=0（判据=0）
+ALL TESTS PASSED
+TB_RESULT: PASS
+================================================================
+$finish called from file "../tb/unit/tb_unit_sm4_enc_core.sv", line 547.
+$finish at simulation time             15125000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 15125000 ps
+CPU Time:      0.270 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:27:06 2026
+==== [COVERAGE] urg ====
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_sm4_enc_core
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_sm4_enc_core
+[EXIT] rc=0 elapsed=4s
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && export VCS_HOME=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1; export LD_LIBRARY_PATH=$VCS_HOME/linux64/lib:$LD_LIBRARY_PATH;  make coverage TB=tb_unit_ghash_core URG=$VCS_HOME/linux64/bin/urg1 2>&1
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_ghash_core.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:06 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .141 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:07 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_ghash_core.sv'
+CPU time: .138 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_ghash_core ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:08 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_ghash_core
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+Starting vcs inline pass...
+6 modules and 0 UDP read.
+recompiling package tb_utils_pkg
+recompiling package golden_file_pkg
+recompiling package ghash_stream_pkg
+recompiling module tb_unit_ghash_core
+recompiling package sm4_gcm_pkg
+recompiling module ghash_core
+All of 6 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_core ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_core; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_core   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_ghash_core.daidir -Wl,-rpath=./simv_tb_unit_ghash_core.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1687137_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_core up to date
+CPU time: 3.328 seconds to compile + .250 seconds to elab + .255 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_ghash_core.tcl generated
+==== [SIMULATION] simv TB=tb_unit_ghash_core ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:27 2026
+
+ VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_ghash_core.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_ghash_core = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_ghash_core.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_ghash_core.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_ghash_core +all
+*Verdi* : Begin traversing the scope (tb_unit_ghash_core), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GHASH_CORE：M5 GHASH/GF(2^128) 单元（TC-GCM-1）
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+  rev_pack  = 0（1=诊断模式反向 lane 打包，不参与判定）
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] 向量总数=76（SM4-GCM）
+[VEC] GCM-D01 : sid=0 AAD_LEN=1 PT_LEN=1 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D01 blk=1 exp=act=670a4f7fcaa894e26206ad9b6465b1ee
+[YCHK] GCM-D01 blk=2 exp=act=4d4cd0303d3ad92bd3a8d9f00c2c44f2
+[YCHK] GCM-D01 blk=3 exp=act=2af0b60a98dcbf0d33f5981b513ce4dd
+[TAG] GCM-D01 : o_tag_calc=99e3da0ed649f7207c90b6721e1ba510 PASS
+[DEC+] GCM-D01 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D01 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D02 : sid=1 AAD_LEN=7 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D02 blk=1 exp=act=dea41add54d91aa1b74d6b95c4399784
+[YCHK] GCM-D02 blk=2 exp=act=78e814dcb72e2a2218e78b05d8e18950
+[YCHK] GCM-D02 blk=3 exp=act=f1ff00c7140f1ab014a77a24844c142b
+[TAG] GCM-D02 : o_tag_calc=a4de1856a5beb3af7027f98f5f10727e PASS
+[DEC+] GCM-D02 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D02 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D03 : sid=2 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[YCHK] GCM-D03 blk=1 exp=act=216ec5030c2379ab9fe6750a72669fac
+[YCHK] GCM-D03 blk=3 exp=act=402398fb554a843ae86f9d6f3098da11
+[YCHK] GCM-D03 blk=4 exp=act=8d24395cea6268c6b7833733a1c9daf7
+[TAG] GCM-D03 : o_tag_calc=4480aa331d2fa2dd51004109251f5902 PASS
+[DEC+] GCM-D03 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D03 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D04 : sid=3 AAD_LEN=16 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[YCHK] GCM-D04 blk=1 exp=act=b8f58347a3d852e1c9a99b8ceb9d1e3a
+[YCHK] GCM-D04 blk=5 exp=act=f21c218fe035f09ec1f37b28d934c3d3
+[YCHK] GCM-D04 blk=6 exp=act=a35f46eb9987455d9ebf7967d8490338
+[TAG] GCM-D04 : o_tag_calc=e5b4e68e7d6441d784d4c420adc364b5 PASS
+[DEC+] GCM-D04 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D04 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D05 : sid=0 AAD_LEN=21 PT_LEN=1 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-D05 blk=2 exp=act=4cb18991d23b43dacc5b934d7423e782
+[YCHK] GCM-D05 blk=3 exp=act=9151f0eb36569c81ae4bd0f2173ef7c1
+[YCHK] GCM-D05 blk=4 exp=act=fe24332c2672ec294259fdd888ec21d6
+[TAG] GCM-D05 : o_tag_calc=6962edd7ef186929bdc589955957d8b0 PASS
+[DEC+] GCM-D05 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D05 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D06 : sid=1 AAD_LEN=32 PT_LEN=33 blk_aad=2 blk_ct=3 观测点=3 '{1, 4, 5} 
+[YCHK] GCM-D06 blk=2 exp=act=39df6e7c2e36c42b7c43a4ea40cb6c40
+[YCHK] GCM-D06 blk=5 exp=act=70da0f2a065fa4adaf2003a132088c2b
+[YCHK] GCM-D06 blk=6 exp=act=fc5e4b90de51267f8879a1f69533cc7e
+[TAG] GCM-D06 : o_tag_calc=8f5a4b281db7e6b5cb2cc7e43a771f8f PASS
+[DEC+] GCM-D06 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D06 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D07 : sid=2 AAD_LEN=16 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D07 blk=1 exp=act=cd13f8fb56099c0339e453151a4084cf
+[YCHK] GCM-D07 blk=2 exp=act=6d9db7604c55a4bc8f106568bdf2d74f
+[YCHK] GCM-D07 blk=3 exp=act=13c292bb1462fdb219ad7defde6c8660
+[TAG] GCM-D07 : o_tag_calc=25601be58190ede899e9d11b5076f4b4 PASS
+[DEC+] GCM-D07 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D07 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D08 : sid=3 AAD_LEN=17 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-D08 blk=2 exp=act=d7aa1a371afa2d4878600d208f57293b
+[YCHK] GCM-D08 blk=3 exp=act=100c1edb39b640c4c2eeed5d3482e3f8
+[YCHK] GCM-D08 blk=4 exp=act=bdb8a5fcd8cffdf2f86fee7fa952c63e
+[TAG] GCM-D08 : o_tag_calc=a0efb01183bfc6e81b18601913df5fcb PASS
+[DEC+] GCM-D08 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D08 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D09 : sid=0 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D10 : sid=1 AAD_LEN=3 PT_LEN=5 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D10 blk=1 exp=act=e13a34b7da5870b5b9183d95fc316400
+[YCHK] GCM-D10 blk=2 exp=act=50c4d2483012f2ee23bef8012f4155a8
+[YCHK] GCM-D10 blk=3 exp=act=03d494b471feb7f2c82c56b69541fe39
+[TAG] GCM-D10 : o_tag_calc=65c41f22aeb461a62bbfbfd24f3ca618 PASS
+[DEC+] GCM-D10 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D10 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D11 : sid=2 AAD_LEN=13 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[YCHK] GCM-D11 blk=1 exp=act=c461348f90eb7eb9a140d661b817dc72
+[YCHK] GCM-D11 blk=5 exp=act=ed480534c3ab7ca8022e3df97cc9217c
+[YCHK] GCM-D11 blk=6 exp=act=9e09312c7a5b5c1bee7f0b3070c3c816
+[TAG] GCM-D11 : o_tag_calc=2d1a5d2834ce1436a11a25593fe489db PASS
+[DEC+] GCM-D11 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D11 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D12 : sid=3 AAD_LEN=48 PT_LEN=24 blk_aad=3 blk_ct=2 观测点=3 '{2, 4, 5} 
+[YCHK] GCM-D12 blk=3 exp=act=baeb1f23b78d028aa65ff1fb5da5cf96
+[YCHK] GCM-D12 blk=5 exp=act=08f75b9ee0dd5dca0f8320b790d5b197
+[YCHK] GCM-D12 blk=6 exp=act=eb07e9151ba288f6745eae3e9fa35fa1
+[TAG] GCM-D12 : o_tag_calc=d50cde20ad1b864e63b5750171f4068f PASS
+[DEC+] GCM-D12 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D12 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R001 : sid=0 AAD_LEN=52 PT_LEN=73 blk_aad=4 blk_ct=5 观测点=4 '{3, 7, 8, 9} 
+[YCHK] GCM-R001 blk=4 exp=act=a5b96a55e736a17fa3e21552c41606ed
+[YCHK] GCM-R001 blk=8 exp=act=cfb702afe0422d1743dbe104b25cc654
+[YCHK] GCM-R001 blk=9 exp=act=e26c70e0b794cd96c257e3b678c372da
+[YCHK] GCM-R001 blk=10 exp=act=a90d0961b622399ec5e8a8d8f4efed12
+[TAG] GCM-R001 : o_tag_calc=5d8a5e1617b3a09901e5b87c99f075f5 PASS
+[DEC+] GCM-R001 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R001 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R002 : sid=1 AAD_LEN=8 PT_LEN=121 blk_aad=1 blk_ct=8 观测点=4 '{0, 4, 8, 9} 
+[YCHK] GCM-R002 blk=1 exp=act=f73c4e608bf8ba86cfbb8c10e965c6e9
+[YCHK] GCM-R002 blk=5 exp=act=5e8a8a681b79437f44b65678341d7446
+[YCHK] GCM-R002 blk=9 exp=act=c81e847be1a6158856614222797602a4
+[YCHK] GCM-R002 blk=10 exp=act=c2d2ad34755bf97462ee138b12720e00
+[TAG] GCM-R002 : o_tag_calc=99c8d2c962c5cc553d44236f0d187fda PASS
+[DEC+] GCM-R002 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R002 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R003 : sid=2 AAD_LEN=29 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-R003 blk=2 exp=act=27db071ed02e6f135debaabddb6c230d
+[YCHK] GCM-R003 blk=3 exp=act=14423767a080a16c61493fcc6ab1c4d5
+[YCHK] GCM-R003 blk=4 exp=act=03eb2adb9bd95f7a0634152e1f59be63
+[TAG] GCM-R003 : o_tag_calc=287b588c756f2b896fa4a7d175afdea4 PASS
+[DEC+] GCM-R003 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R003 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R004 : sid=3 AAD_LEN=28 PT_LEN=77 blk_aad=2 blk_ct=5 观测点=4 '{1, 5, 6, 7} 
+[YCHK] GCM-R004 blk=2 exp=act=590bf1521cc255a0d97dd853ebe74d22
+[YCHK] GCM-R004 blk=6 exp=act=9465b75d403da838b9aa0b13470a70c8
+[YCHK] GCM-R004 blk=7 exp=act=1b12dcb3a2b4f32dc8feff3139480ae7
+[YCHK] GCM-R004 blk=8 exp=act=396e0b2b7f9d942cb4f0212fef970c50
+[TAG] GCM-R004 : o_tag_calc=46e74ef6ac4548cdfae112d625741782 PASS
+[DEC+] GCM-R004 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R004 : PASS (y_mism=0 tag_mism=0)
+[GCM1] TC-GCM-1 : GHASH_Y 比对点=68 不一致=0；Tag 不一致=0（判据=0，向量=16）
+[DEC+] EARLY : o_tag_match=1 PASS
+[DEC-] TAMPER : o_tag_match=0 PASS
+[DEC] NONE : 无比对脉冲 PASS
+[TESTCASE] TC-GCM-1-DEC : PASS (mismatch=0)
+[VEC] GCM-D03 : sid=1 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[YCHK] GCM-D03 blk=1 exp=act=216ec5030c2379ab9fe6750a72669fac
+[YCHK] GCM-D03 blk=3 exp=act=402398fb554a843ae86f9d6f3098da11
+[YCHK] GCM-D03 blk=4 exp=act=8d24395cea6268c6b7833733a1c9daf7
+[TAG] GCM-D03 : o_tag_calc=4480aa331d2fa2dd51004109251f5902 PASS
+[DEC+] GCM-D03 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D03 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-REJ : PASS (mismatch=0)
+================================================================
+用例汇总：total=3 PASS=3 FAIL=0
+[GCM1] TC-GCM-1 判据：GHASH_Y/Tag 不一致数=0（判据=0；比对点=72）
+ALL TESTS PASSED
+TB_RESULT: PASS
+================================================================
+$finish called from file "../tb/unit/tb_unit_ghash_core.sv", line 603.
+$finish at simulation time             41920000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 41920000 ps
+CPU Time:      0.500 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:27:12 2026
+==== [COVERAGE] urg ====
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_ghash_core
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_ghash_core
+[EXIT] rc=0 elapsed=6s
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && export VCS_HOME=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1; export LD_LIBRARY_PATH=$VCS_HOME/linux64/lib:$LD_LIBRARY_PATH;  make coverage TB=tb_unit_ghash_tag URG=$VCS_HOME/linux64/bin/urg1 2>&1
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_ghash_tag.sv
+[FLISTS] lib_rtl 文件数: 5
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:13 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+CPU time: .140 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:13 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/unit/tb_unit_ghash_tag.sv'
+CPU time: .150 seconds to compile
+==== [ELABORATION] vcs -top tb_unit_ghash_tag ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Mon Dec  7 20:27:14 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Top Level Modules:
+       tb_unit_ghash_tag
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+TimeScale is 1 ns / 1 ps
+VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+Starting vcs inline pass...
+7 modules and 0 UDP read.
+recompiling package tb_utils_pkg
+recompiling package golden_file_pkg
+recompiling package ghash_stream_pkg
+recompiling module tb_unit_ghash_tag
+recompiling module sm4_enc_core
+recompiling package sm4_gcm_pkg
+recompiling module ghash_core
+All of 7 modules done
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_tag ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_tag; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_tag   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_unit_ghash_tag.daidir -Wl,-rpath=./simv_tb_unit_ghash_tag.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _1690544_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_unit_ghash_tag up to date
+CPU time: 4.348 seconds to compile + .244 seconds to elab + .262 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[TCL] vcs_work/dump_fsdb_tb_unit_ghash_tag.tcl generated
+==== [SIMULATION] simv TB=tb_unit_ghash_tag ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 20:27 2026
+
+ VCS Coverage Metrics Release V-2023.12-SP1_Full64 Copyright (c) 1991-2023 by Synopsys Inc.
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_ghash_tag.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_ghash_tag = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_ghash_tag.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_ghash_tag.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_ghash_tag +all
+*Verdi* : Begin traversing the scope (tb_unit_ghash_tag), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GHASH_TAG：M2+M3+M5 联合链 E_K(J0) 依赖 Tag 路径（TC-GCM-1）
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[CHAIN] GCM-D01 : sid=0 AAD_LEN=1 PT_LEN=1 KEY=01… TAG=64a9edfaa7ff021d016e374dc9d47c31
+[REKEY] sid0 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+[H-SUP] GCM-D01 : o_h_we sid=0 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+[TAG] GCM-D01 : o_tag_calc=64a9edfaa7ff021d016e374dc9d47c31 == golden TAG PASS
+[3395000][FAIL] GCM-D01.DEC- : 反用例：pulse_cnt=0 match=1（期望 1/0）
+[CHAIN] GCM-D03 : sid=1 AAD_LEN=13 PT_LEN=17 KEY=01… TAG=ebc1353404f47af53b62d83e38fcfe34
+[REKEY] sid1 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+[H-SUP] GCM-D03 : o_h_we sid=1 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+[TAG] GCM-D03 : o_tag_calc=ebc1353404f47af53b62d83e38fcfe34 == golden TAG PASS
+[6625000][FAIL] GCM-D03.DEC+ : 正用例：pulse_cnt=0 match=0（期望 1/1）
+[6685000][FAIL] GCM-D03.DEC- : 反用例：pulse_cnt=0 match=0（期望 1/0）
+[CHAIN] GCM-D05 : sid=2 AAD_LEN=21 PT_LEN=1 KEY=00… TAG=a8e07e12d9b3b82d14fa0701b12d5480
+[REKEY] sid2 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+[H-SUP] GCM-D05 : o_h_we sid=2 H=1e9634b770f9aebaa9344f5aff9f82a3（与 golden H    一致）
+[TAG] GCM-D05 : o_tag_calc=a8e07e12d9b3b82d14fa0701b12d5480 == golden TAG PASS
+[9915000][FAIL] GCM-D05.DEC+ : 正用例：pulse_cnt=0 match=0（期望 1/1）
+[9975000][FAIL] GCM-D05.DEC- : 反用例：pulse_cnt=0 match=0（期望 1/0）
+[CHAIN] GCM-D09 : sid=3 AAD_LEN=64 PT_LEN=128 KEY=01… TAG=869078bf2b6c7f1578bff7a300603dc9
+[REKEY] sid3 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+[H-SUP] GCM-D09 : o_h_we sid=3 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+[TAG] GCM-D09 : o_tag_calc=869078bf2b6c7f1578bff7a300603dc9 == golden TAG PASS
+[13220000][FAIL] GCM-D09.DEC+ : 正用例：pulse_cnt=0 match=0（期望 1/1）
+[13280000][FAIL] GCM-D09.DEC- : 反用例：pulse_cnt=0 match=0（期望 1/0）
+[TESTCASE] TC-GCM-1-TAG : FAIL (tag_mism=7 / 4 向量)
+[FIRST_MISMATCH] loc=GCM-D01.DEC- : 反用例：pulse_cnt=0 match=1（期望 1/0）
+================================================================
+用例汇总：total=1 PASS=0 FAIL=1
+[GCM1] TC-GCM-1（联合链 Tag）：Tag 不一致数=7（判据=0）
+[FIRST_MISMATCH] loc=GCM-D01.DEC- : 反用例：pulse_cnt=0 match=1（期望 1/0）
+TB_RESULT: FAIL (err=7)
+================================================================
+$finish called from file "../tb/unit/tb_unit_ghash_tag.sv", line 523.
+$finish at simulation time             13280000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 13280000 ps
+CPU Time:      0.320 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 20:27:19 2026
+==== [COVERAGE] urg ====
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_ghash_tag
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_ghash_tag
+[EXIT] rc=0 elapsed=7s
+[SUMMARY] cov tb_unit_gcm_ctr rc=0; cov tb_unit_sm4_key_exp rc=0; cov tb_unit_sm4_enc_core rc=0; cov tb_unit_ghash_core rc=0; cov tb_unit_ghash_tag rc=0

@@ -1,0 +1,33 @@
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[CHAIN] GCM-D01 : sid=0 AAD_LEN=1 PT_LEN=1 KEY=01… TAG=64a9edfaa7ff021d016e374dc9d47c31
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[REKEY] sid0 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[H-SUP] GCM-D01 : o_h_we sid=0 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[TAG] GCM-D01 : o_tag_calc=64a9edfaa7ff021d016e374dc9d47c31 == golden TAG PASS
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[CHAIN] GCM-D03 : sid=1 AAD_LEN=13 PT_LEN=17 KEY=01… TAG=ebc1353404f47af53b62d83e38fcfe34
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[REKEY] sid1 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[H-SUP] GCM-D03 : o_h_we sid=1 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[TAG] GCM-D03 : o_tag_calc=ebc1353404f47af53b62d83e38fcfe34 == golden TAG PASS
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[CHAIN] GCM-D05 : sid=2 AAD_LEN=21 PT_LEN=1 KEY=00… TAG=a8e07e12d9b3b82d14fa0701b12d5480
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[REKEY] sid2 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[H-SUP] GCM-D05 : o_h_we sid=2 H=1e9634b770f9aebaa9344f5aff9f82a3（与 golden H    一致）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[TAG] GCM-D05 : o_tag_calc=a8e07e12d9b3b82d14fa0701b12d5480 == golden TAG PASS
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[CHAIN] GCM-D09 : sid=3 AAD_LEN=64 PT_LEN=128 KEY=01… TAG=869078bf2b6c7f1578bff7a300603dc9
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[REKEY] sid3 换钥全程 579 拍（含 M5 H 幂预计算固定等待）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[H-SUP] GCM-D09 : o_h_we sid=3 H=2677f46b09c122cc975533105bd4a22a（与 golden H    一致）
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[TAG] GCM-D09 : o_tag_calc=869078bf2b6c7f1578bff7a300603dc9 == golden TAG PASS
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:[TESTCASE] TC-GCM-1-TAG : PASS (tag_mism=0 / 4 向量)
+logs/20261207_tb_fix_round2/simv_tb_unit_ghash_tag.log:TB_RESULT: PASS
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KAT] sid=0: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KAT] sid=1: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KAT] sid=2: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KAT] sid=3: 装载字 match 32/32、RK 视图 match 32/32（期望各 32/32）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[TESTCASE] TC-ALG-2 : PASS (mismatch=0 / 128 处比对)
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 装载批 32 字完成，EXPAND+LOAD=105 拍（含反压抽测 6 拍；T-L7 契约：EXPAND 32+LOAD≥32）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 阶段2a：窗口内包边界释放（写钥后 126 拍 << 约 579〔T-L7〕），期望不切换 ...
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 阶段2b：置在途包（写钥后 560 拍），旧钥延续至时延过后 ...
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 阶段3：时延过后首个包边界（写钥后 590 拍），生效切换 ...
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] 生效翻转：写钥后 592 拍（A 时延语义：>约 579 拍且在包边界生效）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[TESTCASE] TC-KEY-1 : PASS (mismatch=0)
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KAT] TC-ALG-2  : RK 不一致数=0（判据=0）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:[KEY1] TC-KEY-1 : 不一致数=0（判据=0）
+logs/20261207_tb_fix_round2/simv_tb_unit_sm4_key_exp.log:TB_RESULT: PASS

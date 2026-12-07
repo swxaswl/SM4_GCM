@@ -4,3 +4,5 @@
 tb_unit_gcm_ctr
 tb_unit_sm4_key_exp
 tb_unit_sm4_enc_core
+tb_unit_ghash_core
+tb_unit_ghash_tag

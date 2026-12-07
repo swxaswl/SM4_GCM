@@ -1,0 +1,92 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/m5_throttle_selfproof/./simv_thr +MODE=2 +CYC=40 -l run_mode2.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 21:14 2026
+[THR] MODE=2（1=单流基线 2=stride-3 轮转 3=4 流直排）CYC=40
+[THR][t=0] issue=1 sid=0 k=4 gap=[0 0 0 0] strm_ready=1111 y_rd=0123456789abcdeffedcba9876543210 s3=00000000000000000000000000000000
+[THR][t=1] issue=1 sid=1 k=4 gap=[2 0 0 0] strm_ready=1110 y_rd=0123456789abcdeffedcba9876543210 s3=00000000000000000000000000000000
+[ALIGN][t=1] win(t=0 sid=0) fold y_rd=0123456789abcdeffedcba9876543210 y_exp_own=0123456789abcdeffedcba9876543210 src_g=-1 val=    MATCH(本流Y') stride3=         N/A(首窗)
+[THR][t=2] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=0123456789abcdeffedcba9876543210 s3=d6aeb2aacf442ddbcbc8fd98deab65e0
+[ALIGN][t=2] win(t=1 sid=1) fold y_rd=0123456789abcdeffedcba9876543210 y_exp_own=0123456789abcdeffedcba9876543210 src_g=-1 val=    MATCH(本流Y') stride3=         N/A(首窗)
+[THR][t=3] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=0123456789abcdeffedcba9876543210 s3=d6aeb2aacf442ddbcbc8fd98deab65e0
+[ALIGN][t=3] win(t=2 sid=2) fold y_rd=0123456789abcdeffedcba9876543210 y_exp_own=0123456789abcdeffedcba9876543210 src_g=-1 val=    MATCH(本流Y') stride3=         N/A(首窗)
+[THR][t=4] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=d6aeb2aacf442ddbcbc8fd98deab65e0 s3=b6856cac2e859c2093d9339e3f6ad41b
+[ALIGN][t=4] win(t=3 sid=0) fold y_rd=d6aeb2aacf442ddbcbc8fd98deab65e0 y_exp_own=d6aeb2aacf442ddbcbc8fd98deab65e0 src_g=0 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=5] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=b6856cac2e859c2093d9339e3f6ad41b s3=1e1352c4d35f326e4ad41df6c2b07a55
+[ALIGN][t=5] win(t=4 sid=1) fold y_rd=b6856cac2e859c2093d9339e3f6ad41b y_exp_own=b6856cac2e859c2093d9339e3f6ad41b src_g=1 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=6] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=1e1352c4d35f326e4ad41df6c2b07a55 s3=f1a614840e3d7544a963bab10f939297
+[ALIGN][t=6] win(t=5 sid=2) fold y_rd=1e1352c4d35f326e4ad41df6c2b07a55 y_exp_own=1e1352c4d35f326e4ad41df6c2b07a55 src_g=2 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=7] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=f1a614840e3d7544a963bab10f939297 s3=ffe30778f6eccf91a98e0c97ff422842
+[ALIGN][t=7] win(t=6 sid=0) fold y_rd=f1a614840e3d7544a963bab10f939297 y_exp_own=f1a614840e3d7544a963bab10f939297 src_g=3 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=8] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=ffe30778f6eccf91a98e0c97ff422842 s3=a4b5e87cdf87a04444d59c41de29479f
+[ALIGN][t=8] win(t=7 sid=1) fold y_rd=ffe30778f6eccf91a98e0c97ff422842 y_exp_own=ffe30778f6eccf91a98e0c97ff422842 src_g=4 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=9] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=a4b5e87cdf87a04444d59c41de29479f s3=cbd9c6737f11d009e5a09b01ea238344
+[ALIGN][t=9] win(t=8 sid=2) fold y_rd=a4b5e87cdf87a04444d59c41de29479f y_exp_own=a4b5e87cdf87a04444d59c41de29479f src_g=5 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=10] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=cbd9c6737f11d009e5a09b01ea238344 s3=618e90c9706a277c315b06642dc17556
+[ALIGN][t=10] win(t=9 sid=0) fold y_rd=cbd9c6737f11d009e5a09b01ea238344 y_exp_own=cbd9c6737f11d009e5a09b01ea238344 src_g=6 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=11] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=618e90c9706a277c315b06642dc17556 s3=8bb73e41bb2bcb6ce3c380b9f04fe31d
+[ALIGN][t=11] win(t=10 sid=1) fold y_rd=618e90c9706a277c315b06642dc17556 y_exp_own=618e90c9706a277c315b06642dc17556 src_g=7 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=12] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=8bb73e41bb2bcb6ce3c380b9f04fe31d s3=b9fa3b40ebfe831ecf7e737b9d1591c4
+[ALIGN][t=12] win(t=11 sid=2) fold y_rd=8bb73e41bb2bcb6ce3c380b9f04fe31d y_exp_own=8bb73e41bb2bcb6ce3c380b9f04fe31d src_g=8 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=13] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=b9fa3b40ebfe831ecf7e737b9d1591c4 s3=393180c21da5e3433efaf8071161ea47
+[ALIGN][t=13] win(t=12 sid=0) fold y_rd=b9fa3b40ebfe831ecf7e737b9d1591c4 y_exp_own=b9fa3b40ebfe831ecf7e737b9d1591c4 src_g=9 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=14] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=393180c21da5e3433efaf8071161ea47 s3=6478cd1b8ba3729a4402ff0fe6964b57
+[ALIGN][t=14] win(t=13 sid=1) fold y_rd=393180c21da5e3433efaf8071161ea47 y_exp_own=393180c21da5e3433efaf8071161ea47 src_g=10 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=15] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=6478cd1b8ba3729a4402ff0fe6964b57 s3=66e0bedd8763cdb29129a0193d61e853
+[ALIGN][t=15] win(t=14 sid=2) fold y_rd=6478cd1b8ba3729a4402ff0fe6964b57 y_exp_own=6478cd1b8ba3729a4402ff0fe6964b57 src_g=11 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=16] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=66e0bedd8763cdb29129a0193d61e853 s3=be619d8fee39a37f037db27c3dd93684
+[ALIGN][t=16] win(t=15 sid=0) fold y_rd=66e0bedd8763cdb29129a0193d61e853 y_exp_own=66e0bedd8763cdb29129a0193d61e853 src_g=12 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=17] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=be619d8fee39a37f037db27c3dd93684 s3=2e8f9c18372e22b1eb2c6a39361e1983
+[ALIGN][t=17] win(t=16 sid=1) fold y_rd=be619d8fee39a37f037db27c3dd93684 y_exp_own=be619d8fee39a37f037db27c3dd93684 src_g=13 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=18] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=2e8f9c18372e22b1eb2c6a39361e1983 s3=fbf7478ad5b60bb21326c98f428754cd
+[ALIGN][t=18] win(t=17 sid=2) fold y_rd=2e8f9c18372e22b1eb2c6a39361e1983 y_exp_own=2e8f9c18372e22b1eb2c6a39361e1983 src_g=14 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=19] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=fbf7478ad5b60bb21326c98f428754cd s3=4928210bb4f6283093ce14c97727d02e
+[ALIGN][t=19] win(t=18 sid=0) fold y_rd=fbf7478ad5b60bb21326c98f428754cd y_exp_own=fbf7478ad5b60bb21326c98f428754cd src_g=15 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=20] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=4928210bb4f6283093ce14c97727d02e s3=5e3537352fb19f4d1b247e7aa2a1d3c8
+[ALIGN][t=20] win(t=19 sid=1) fold y_rd=4928210bb4f6283093ce14c97727d02e y_exp_own=4928210bb4f6283093ce14c97727d02e src_g=16 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=21] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=5e3537352fb19f4d1b247e7aa2a1d3c8 s3=9e9ae93dd612fcb3a041f869f4cc5577
+[ALIGN][t=21] win(t=20 sid=2) fold y_rd=5e3537352fb19f4d1b247e7aa2a1d3c8 y_exp_own=5e3537352fb19f4d1b247e7aa2a1d3c8 src_g=17 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=22] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=9e9ae93dd612fcb3a041f869f4cc5577 s3=f3507dea5b512578a79bb9825cebc730
+[ALIGN][t=22] win(t=21 sid=0) fold y_rd=9e9ae93dd612fcb3a041f869f4cc5577 y_exp_own=9e9ae93dd612fcb3a041f869f4cc5577 src_g=18 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=23] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=f3507dea5b512578a79bb9825cebc730 s3=4400576a7c4ed0ee096065562d5d1e96
+[ALIGN][t=23] win(t=22 sid=1) fold y_rd=f3507dea5b512578a79bb9825cebc730 y_exp_own=f3507dea5b512578a79bb9825cebc730 src_g=19 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=24] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=4400576a7c4ed0ee096065562d5d1e96 s3=e78526e074f72d98c1d83b52754a849b
+[ALIGN][t=24] win(t=23 sid=2) fold y_rd=4400576a7c4ed0ee096065562d5d1e96 y_exp_own=4400576a7c4ed0ee096065562d5d1e96 src_g=20 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=25] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=e78526e074f72d98c1d83b52754a849b s3=16d7241a617ad557d17695d835d428f2
+[ALIGN][t=25] win(t=24 sid=0) fold y_rd=e78526e074f72d98c1d83b52754a849b y_exp_own=e78526e074f72d98c1d83b52754a849b src_g=21 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=26] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=16d7241a617ad557d17695d835d428f2 s3=7408de2f645983128146973bee7adcf8
+[ALIGN][t=26] win(t=25 sid=1) fold y_rd=16d7241a617ad557d17695d835d428f2 y_exp_own=16d7241a617ad557d17695d835d428f2 src_g=22 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=27] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=7408de2f645983128146973bee7adcf8 s3=406ff5716c7a2f3314bb1efb802baf6d
+[ALIGN][t=27] win(t=26 sid=2) fold y_rd=7408de2f645983128146973bee7adcf8 y_exp_own=7408de2f645983128146973bee7adcf8 src_g=23 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=28] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=406ff5716c7a2f3314bb1efb802baf6d s3=8f55d020360f1623e4ea570577c9d33b
+[ALIGN][t=28] win(t=27 sid=0) fold y_rd=406ff5716c7a2f3314bb1efb802baf6d y_exp_own=406ff5716c7a2f3314bb1efb802baf6d src_g=24 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=29] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=8f55d020360f1623e4ea570577c9d33b s3=f31d30edfb10cd27e05f81e835f90f33
+[ALIGN][t=29] win(t=28 sid=1) fold y_rd=8f55d020360f1623e4ea570577c9d33b y_exp_own=8f55d020360f1623e4ea570577c9d33b src_g=25 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=30] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=f31d30edfb10cd27e05f81e835f90f33 s3=ac93099a7662f3daea8403791fd8910e
+[ALIGN][t=30] win(t=29 sid=2) fold y_rd=f31d30edfb10cd27e05f81e835f90f33 y_exp_own=f31d30edfb10cd27e05f81e835f90f33 src_g=26 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=31] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=ac93099a7662f3daea8403791fd8910e s3=eb5c48160ac46f8a929a530d65b541cd
+[ALIGN][t=31] win(t=30 sid=0) fold y_rd=ac93099a7662f3daea8403791fd8910e y_exp_own=ac93099a7662f3daea8403791fd8910e src_g=27 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=32] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=eb5c48160ac46f8a929a530d65b541cd s3=39f0a80cfeb417e0f0db8c6fda60222c
+[ALIGN][t=32] win(t=31 sid=1) fold y_rd=eb5c48160ac46f8a929a530d65b541cd y_exp_own=eb5c48160ac46f8a929a530d65b541cd src_g=28 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=33] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=39f0a80cfeb417e0f0db8c6fda60222c s3=8dfc5c4e65faf1322994f4ad0af3f7b6
+[ALIGN][t=33] win(t=32 sid=2) fold y_rd=39f0a80cfeb417e0f0db8c6fda60222c y_exp_own=39f0a80cfeb417e0f0db8c6fda60222c src_g=29 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=34] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=8dfc5c4e65faf1322994f4ad0af3f7b6 s3=fd0ab1fe9455e202044e02ce174dfc96
+[ALIGN][t=34] win(t=33 sid=0) fold y_rd=8dfc5c4e65faf1322994f4ad0af3f7b6 y_exp_own=8dfc5c4e65faf1322994f4ad0af3f7b6 src_g=30 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=35] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=fd0ab1fe9455e202044e02ce174dfc96 s3=61989db47c00a13a2c107cfb33ee78a9
+[ALIGN][t=35] win(t=34 sid=1) fold y_rd=fd0ab1fe9455e202044e02ce174dfc96 y_exp_own=fd0ab1fe9455e202044e02ce174dfc96 src_g=31 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=36] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=61989db47c00a13a2c107cfb33ee78a9 s3=992d669ab38f647232d1ca54b303360f
+[ALIGN][t=36] win(t=35 sid=2) fold y_rd=61989db47c00a13a2c107cfb33ee78a9 y_exp_own=61989db47c00a13a2c107cfb33ee78a9 src_g=32 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=37] issue=1 sid=1 k=4 gap=[2 0 1 0] strm_ready=1010 y_rd=992d669ab38f647232d1ca54b303360f s3=78fe25986a032384144e3c7b0ce4b970
+[ALIGN][t=37] win(t=36 sid=0) fold y_rd=992d669ab38f647232d1ca54b303360f y_exp_own=992d669ab38f647232d1ca54b303360f src_g=33 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=38] issue=1 sid=2 k=4 gap=[1 2 0 0] strm_ready=1100 y_rd=78fe25986a032384144e3c7b0ce4b970 s3=2c75002419d1c035dbc45e2e457f62f6
+[ALIGN][t=38] win(t=37 sid=1) fold y_rd=78fe25986a032384144e3c7b0ce4b970 y_exp_own=78fe25986a032384144e3c7b0ce4b970 src_g=34 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[THR][t=39] issue=1 sid=0 k=4 gap=[0 1 2 0] strm_ready=1001 y_rd=2c75002419d1c035dbc45e2e457f62f6 s3=cd419074dc646bb4fbfc809c94349adf
+[ALIGN][t=39] win(t=38 sid=2) fold y_rd=2c75002419d1c035dbc45e2e457f62f6 y_exp_own=2c75002419d1c035dbc45e2e457f62f6 src_g=35 val=    MATCH(本流Y') stride3=         OK(恰3拍)
+[SUMMARY] MODE=2 cycles=40 issues=40 empty_slots=0 rate=4.00 blocks/cyc val_mismatch=0 stride3_violation=0
+[JUDGE] PASS（3 流 stride-3：空隙=0、每拍 4 块、折叠对齐 mismatch=0）
+$finish called from file "../../sim/selfproof/tb_m5_stream_throttle_selfproof.sv", line 185.
+$finish at simulation time              8270200
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 8270200 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.0Mb
+Mon Dec  7 21:14:42 2026

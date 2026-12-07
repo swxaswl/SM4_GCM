@@ -1,0 +1,29 @@
+## 7. 椋庨櫓涓庢湭鍐抽」
+
+| # | 椤?| 璇存槑 | 寤鸿 | 鐘舵€?|
+|---|---|---|---|---|
+| R-M5-1 | **Y 閾鹃€掓帹 vs 鍚炲悙鍙ｅ緞锛堥噸瑕侊級** | 绐楀彛鍏紡 Y'=(X1鈯昚)H鈦粹姇鈥?鐨?Y 閫掓帹缁?S1鈫扴2鈫扴3 鍥炵幆 3 绾у瘎瀛?鈬?鍗?GHASH 閾剧獥鍙ｅ彂灏?II=3锛? 鍧?3 鎷?鈮?34Gbps/閾撅級锛涘井鏋舵瀯 搂4.3銆屽悶鍚愭棤鎹燂紙姣忔媿鍑?1 涓?Y'锛夈€嶆湭璁￠€掓帹鍥炵幆锛? 璺箻娉曞櫒脳3 绾ф祦姘村喕缁撶粨鏋勪笅鍗曢摼涓嶅彲 II=1锛堥€掓帹椤?Y路H鈦?鑻ヤ笉鎶樺彔闇€绗?5 璺箻娉曞櫒锛屼笖鎶樺彔/涓嶆姌鍙犲潎鍙楀洖鐜欢杩熺害鏉燂級銆傚綋鍓嶅疄鐜?姝ｇ‘鎬т紭鍏?+ o_blk_ready 鑺傛祦 | 閫夐」 A锛? 绐楀睍寮€锛堝箓琛ㄦ墿 H鈦祣H鹿虏銆?3 涔樼Н/3 鎷嶏紝闇€ 鈮? 璺箻娉曞櫒绛夋晥锛夋仮澶?4 鍧?鎷嶅崟閾撅紱閫夐」 B锛氬娴佷氦閿欙紙鈮? 娴佸苟鍙戞椂鑱氬悎鍙弧绾块€燂紝闇€澶氬寘涓婁笅鏂?M6 璋冨害锛夛紱閫夐」 C锛氱淮鎸佺幇鐘讹紙M6 闄愰€?M7 寮规€?FIFO锛屽崟娴佸悶鍚愰檷绾э級 | **鎻愯璁捐闂ㄨ鍐?* |
+| R-M5-2 | 瀛楄妭閲嶈缁勫悎娣卞害 | 64B/鎷嶆鎰熺煡閲嶈锛堝惈娈电晫鎷嗗潡/闆跺～鍏咃級浣嶄簬 S1 鍓?P3 鍩燂紝浼扮畻 5~7 绾х粍鍚?| 鐢卞皬娑涘疄鐜伴棬璇勪及 WNS锛涘繀瑕佹椂閲嶈杈撳嚭鍔犱竴绾у瘎瀛橈紙涓嶈Е 3 绾ф祦姘寸孩绾匡級 | 寰呭疄鐜伴棬 |
+| R-M5-3 | 鍛藉悕杩藉姞琛?5锛埪?锛?| y/exp/phase/tlast 绛変负寰灦鏋?I/O 琛屽悕鎴栧唴閮ㄧ缉鍐?| 璧拌瘝鍏镐慨璁?decision_log 瑁佸喅 | 寰呰鍐?|
+| R-M5-4 | i_tag_exp 杩熷埌杈圭晫 | 姣斿濂戠害=calc/exp 鍙屽氨缁悗 1~2 鎷嶅嚭姣斿鑴夊啿锛涜嫢鏈熸湜 Tag 杩熶簬涓嬩竴鍖?Tag 璁＄畻锛屽崟鍖呬笂涓嬫枃涓?o_tag_calc 浼氳瑕嗙洊 | M6/M7 淇濊瘉椤哄簭锛圡7 Tag FIFO 娣?8 + 瀛樿浆绛夊緟銆擴-2/U-3 宸茬‘璁よ涔夈€曪級锛涢泦鎴愯仈璋冮獙璇?| 寰呴泦鎴愰獙璇?|
+| R-M2-3 | **鍏抽棴**锛欻 渚涚粰宸插疄鐜帮紙鏈换鍔¤ˉ鎺掞級 | H=SM4_K(0) 缁?o_h_* 渚?M5锛孒虏~H鈦?褰?M5 鍐呴儴棰勮绠楋紙搂5锛?| 鈥?| 鉁?鍏抽棴锛圖-2026-12-07-8 鍚庣画鐧昏锛?|
+
+## 8. 璇佹嵁绱㈠紩
+
+- **E1 vlogan**锛歚scripts/remote_vlogan_check_m5.py`锛?0.10.30.100锛孷CS V-2023.12-SP1锛夆啋 `sim/vlogan_m5/vlogan_m5.log`锛?  vlogan exit=0锛沢rep error 鍞竴鍛戒腑=妯箙鏂囨湰銆孴he error message report included鈥︺€嶏紙绗?7 琛岋紝`scripts/verify_vlogan_m5_log.py` 澶嶆牳锛夛紱grep warning 鍞竴鍛戒腑=Warning-[LNX_OS_VERUN]锛堝伐鍏风幆澧冨憡璀︼紝闈炶璁￠」锛夆啋 **璁捐 error=0銆佽璁?warning=0**銆?- **E2 lint**锛歷erilator `--lint-only -sv -Wall --top-module ghash_core|sm4_key_exp` 鈫?`sim/vlogan_m5/lint_ghash_core.log`銆乣lint_sm4_key_exp.log`锛歁5 UNDRIVEN=0/UNUSED=0/%Warning=0锛汳2 UNDRIVEN=0/UNUSED=0/%Warning=0銆?- **E3 鏁板€?*锛歚scripts/remote_m5_check.py` 鎵ц杈撳嚭锛?026-12-07锛夛細C1 2006 cases mismatch=0锛汣2 GCM-D01/D03/D04/D05 chain_match=PASS锛汣3 绐楀彛鍏紡 12/12 PASS锛汻ESULT: PASS (fail=0)銆?- 淇鍙诧紙鍚屼换鍔″唴锛夛細绾﹀噺浜屾鎶樺彔缂哄け銆佺獥鍙ｅ姛鐜囪〃涓嬫爣閿欎綅锛埪? 鐣欐。锛夛紱remote 鑴氭湰寮曞彿/鐜鍔犺浇闂 2 娆″唴瑙ｅ喅锛坆ash -lc + source /opt/tools/synopsys/env.sh锛屾部 M4 鑴氭湰绾﹀畾锛夈€?
+---
+
+## 9. 缂洪櫡淇璁板綍锛?026-12-07锛孊UG-M5-A/B/C/D锛屼慨澶嶄汉锛氬皬璞級
+
+> 渚濇嵁锛歞oc/m5_ghash_tb_regression_20261207.md 缂洪櫡鍗曪紙灏忓瓩鎻愬崟锛壜? + 搂6 淇璁板綍锛堥€愭潯 diff锛夈€?> 鑼冨洿锛氫粎 `rtl/ghash_core/ghash_core.sv`锛涘绾?鎺ュ彛/鍛藉悕锛堣瘝鍏?v1.4锛?鏈熸湜鍊?II=3 缁撴瀯闆惰Е纰帮紱TB/M2/M3/M6 闆舵敼鍔ㄣ€?> 璇︾粏 diff 璇存槑銆佷慨澶嶅悗鑷瘉 log 璺緞涓庣Щ浜ら」锛圱B-DEC-EXP锛夎缂洪櫡鍗?搂6.1~搂6.7锛堟澶勪笉閲嶅锛夈€?
+### 9.1 淇鍚庤嚜璇佺粨璁猴紙绗?3 杞粓鎬侊紝2026-12-07 20:14锛宻cripts/remote_ghash_m5_fix_selfproof.py锛?
+| 椤?| 鍒ゆ嵁 | 缁撴灉 | 璇佹嵁 |
+|---|---|---|---|
+| vlogan 缂栬瘧 | error=0 | 鉁?VLOGAN_EXIT=0銆丒rror-[=0锛堜粎 LNX_OS_VERUN 鐜鎻愮ず锛?| 鏈嶅姟鍣?sim/vlogan_m5/vlogan_m5.log |
+| verilator lint | UNDRIVEN=0/UNUSED=0/%Warning=0 | 鉁?鍏?0銆乂ERILATOR_EXIT=0 | 鏈嶅姟鍣?sim/vlogan_m5/lint_ghash_core.log |
+| +VEC_ONLY=D01/D04/D07 | mismatch=0锛? 鏉″悜閲忥級 | 鉁?3/3 PASS (y_mism=0 tag_mism=0) | sim/logs/20261207_m5_fix/simv_fix_GCM-D0{1,4,7}.log |
+| 鍏ㄩ噺 16 鍚戦噺棰勬 | GHASH_Y/Tag 涓嶄竴鑷?0 | 鉁?姣斿鐐?68銆佷笉涓€鑷?0锛汿C-GCM-1-REJ PASS | simv_fix_full.log |
+| TC-GCM-1-DEC | mismatch=0 | 鈿狅笍 浠?DEC-EARLY FAIL锛漈B 鏈熸湜鍊艰〃杈惧紡缂洪櫡锛圱B-DEC-EXP锛岀Щ浜ゅ皬瀛欙紝闈?RTL锛?| simv_fix_full.log |
+
+### 9.2 淇寮曞嚭鐨勭粨鏋勬€т慨姝ｏ紙鑷琛ュ綍锛?1. **瀹归噺涓婄晫閲嶇珛**锛歳ep 鎵规 鈮?锛堝師銆屸墹5銆嶆敞閲婁笉鎴愮珛锛孯001 鏀跺彛鎷?5 瀛楄妭鍧?闀垮害鍧楀疄璇侊級锛?   asm 缁勮 鈮? = 鏃犳灏炬畫鐣?鈮? + 鍗曟媿 rep 鈮?锛圧002 鍙嶅帇姝婚攣瀹炶瘉锛?=3+6 涓轰笂鐣岃瘉鏄庯級锛?   `w_asm_cnt` 3鈫? 浣嶏紝闃堝€?寰幆/绱㈠紩 4 浣嶄竴鑷村寲锛坙int WIDTH 娓呴浂锛夈€?2. **鏈獥璇箟鍒嗙**锛歚w_asm_last`=娈靛熬鏍囪锛堢獥鍙ｄ笉璺ㄦ锛孴B 绐楀彛妯″瀷鍚屾瀯锛変笌
+   `w_asm
