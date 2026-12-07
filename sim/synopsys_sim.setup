@@ -1,0 +1,8 @@
+-- ============================================================
+-- SM4_GCM logical library mapping (PROJECT_RULES section 6)
+-- lib_rtl : RTL + common packages ; lib_tb : TB + TB common subset
+-- mapped to same-named dirs under vcs_work/ (artifact isolation)
+-- NOTE: comment char in setup file is '--' (VCS rejects '#')
+-- ============================================================
+lib_rtl : vcs_work/lib_rtl
+lib_tb  : vcs_work/lib_tb

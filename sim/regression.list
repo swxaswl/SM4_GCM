@@ -1,0 +1,4 @@
+# SM4_GCM 回归列表（PROJECT_RULES §6）
+# 每行一个 TB 顶层名；首条为 make run 的默认 TB
+# 注释行（# 开头）与空行忽略
+tb_unit_gcm_ctr

@@ -1,0 +1,84 @@
+# 命名词典（naming_dictionary）
+
+> 依据：PROJECT_RULES §3 命名总则（2026-12-07 用户增补：**风格一致且直观**）+ D-2026-12-07-4。
+> 效力：M3 及以后全部 RTL/TB 命名对照本词典；词典外缩写**先入表再使用**（入表走本文件修订+decision_log 记录）。
+> M4 gcm_ctr 已过审命名为示例基准。
+
+## 1. 总则
+
+1. **直观**：信号名=「对象_属性/动作」小写下划线结构，望文生义（如 `i_pkt_start`：输入_包_开始）；
+2. **一致**：同一对象全工程只用一种写法（词根表唯一），成组信号前缀对齐（如 `i_iv_sid / i_iv_init / i_iv_wr`）；
+3. **禁**：单字母/双字母无语义名（`d`、`tmp`、`x1`）、风格混杂（同对象时而全拼时而缩写）、拼音、大小写混拼（除参数/状态常量大写）。
+
+## 2. 模块命名表（M1~M10，源自需求卡）
+
+| 需求卡 | 模块名 | 文件路径 | 功能 |
+|---|---|---|---|
+| M1 | sm4_gcm_top | rtl/sm4_gcm_top/sm4_gcm_top.sv | 顶层集成 |
+| M2 | sm4_key_exp | rtl/sm4_key_exp/sm4_key_exp.sv | 密钥扩展/轮密钥存取 |
+| M3 | sm4_enc_core | rtl/sm4_enc_core/sm4_enc_core.sv | SM4 加密轮函数 |
+| M4 | gcm_ctr | rtl/gcm_ctr/gcm_ctr.sv | J0/计数器（✅ 已过审，基线示例） |
+| M5 | ghash_core | rtl/ghash_core/ghash_core.sv | GHASH/GF(2^128) |
+| M6 | gcm_ctl | rtl/gcm_ctl/gcm_ctl.sv | 包级控制 FSM |
+| M7 | gcm_axis_if | rtl/gcm_axis_if/gcm_axis_if.sv | AXI-S 接口/存转缓冲（注：需求卡旧名 axis_if，按总则补对象前缀 gcm_，下轮微架构勘误统一） |
+| M8 | gcm_regs | rtl/gcm_regs/gcm_regs.sv | 寄存器块（AXI-Lite）（需求卡旧名 axi_lite_regs，同上统一） |
+| M9 | gcm_cfg_cdc | rtl/gcm_cfg_cdc/gcm_cfg_cdc.sv | 配置跨域同步（需求卡旧名 cfg_cdc，同上统一） |
+| M10 | gcm_err_obs | rtl/gcm_err_obs/gcm_err_obs.sv | 错误统计与观测（需求卡旧名 err_obs，同上统一） |
+
+> 注：M7~M10 的模块名增补对象前缀 `gcm_` 使十模块命名风格一致（功能词对齐 M4/M5/M6）；为**命名勘误**（D-2026-12-07-4），不改功能划分，微架构下轮修订同步。
+
+## 3. 前缀/后缀约定（PROJECT_RULES §3 继承）
+
+| 模式 | 含义 | 示例 |
+|---|---|---|
+| i_* | 输入信号 | i_pkt_start |
+| o_* | 输出信号 | o_ctr_blocks |
+| w_* | 内部线网/组合中间量 | w_ctr_base |
+| clk_{域} | 时钟 | clk_data、clk_cfg |
+| rst_{域}_n | 低有效复位 | rst_data_n |
+| ST_ 前缀（大写） | 状态机状态常量 | ST_CTR_IDLE、ST_CTR_RUN |
+| 大写 | localparam/常量 | SID_W、IV_W |
+| _n 后缀 | 低有效 | rst_data_n |
+| _q 后缀 | 寄存器输出（可选，需成组使用） | —（暂不使用，避免风格混杂） |
+
+## 4. 词根与缩写表（表外禁用）
+
+| 词根 | 含义 | 词根 | 含义 |
+|---|---|---|---|
+| sm4 | SM4 算法 | gcm | GCM 模式 |
+| ctr | 计数器（counter） | ghash | GHASH 运算 |
+| tag | 认证标签 | iv | 初始向量 |
+| j0 | GCM 的 J0 值 | sid | 流 ID（stream id，N=4） |
+| pkt | 包（packet） | blk | 块（128b 分组） |
+| enc | 加密方向/加密 | dec | 解密方向/解密 |
+| key | 密钥 | rk | 轮密钥（round key） |
+| ctx | 上下文（context） | err | 错误 |
+| ovf | 溢出（overflow） | cnt | 计数（count） |
+| cfg | 配置 | cdc | 跨时钟域 |
+| reg | 寄存器 | adv | 推进（advance，M4 已用） |
+| wr | 写 | rd | 读 |
+| start | 开始 | last | 最后 |
+| len | 长度 | init | 初始值 |
+| valid | 有效（全拼，不用 vld） | ready | 就绪（全拼） |
+| sop | 包起始（start of packet） | byp | 旁路（bypass，M6 已用） |
+| drop | 丢弃（M6 已用） | rej | 拒绝（reject，M6 已用） |
+| ack | 握手应答 | req | 握手请求 |
+
+## 5. 信号命名模式示例（M4 基线）
+
+- 成组对齐：`i_iv_sid / i_iv_init / i_iv_wr`（对象 iv，属性/动作后缀）；
+- 对象_动作：`i_pkt_start`、`i_blk_adv`、`i_blk_last`；
+- 对象_属性：`o_ctr_blocks`、`o_ctr_valid`、`o_j0`、`o_j0_valid`；
+- 参数：`SID_W`、`IV_W`、`BLK_W`（对象_属性 大写）。
+
+## 6. 禁用项清单
+
+1. 单/双字母无语义名（d、q、tmp、x、t1）；
+2. 表外缩写（如 vld、cntdwn、sbox——S 盒用 `sbox` 例外已入表？**否**，S 盒词根补录：`sbox` = S 盒、`lmat` = L 线性变换，见本表追加行）；
+3. 拼音、驼峰混拼（除 SystemVerilog 类型名如 logic 外，标识符全小写下划线）；
+4. 同对象多种写法（如 ctr 与 counter 混用）。
+
+> 追加行（2026-12-07）：`sbox` = SM4 S 盒；`lmat` = SM4 L 线性变换；`fk` / `ck` = 密钥扩展常数（标准命名）；`xreg` = F 函数 32b 轮变量 X（标准教材命名 X0..X35 派生）。
+
+---
+*维护：词根增补走本文件修订 + decision_log 记录；命名争议以「直观+一致」双准则裁决。*

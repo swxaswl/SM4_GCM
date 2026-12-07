@@ -1,0 +1,18 @@
+== [1/5] 编译 GmSSL（若已编译则跳过）==
+lrwxrwxrwx 1 songwenlong songwenlong      13 Dec  4 22:23 /home/songwenlong/work/gmssl-build/GmSSL-3.2.0/build/bin/libgmssl.so -> libgmssl.so.3
+lrwxrwxrwx 1 songwenlong songwenlong      15 Dec  4 22:23 /home/songwenlong/work/gmssl-build/GmSSL-3.2.0/build/bin/libgmssl.so.3 -> libgmssl.so.3.2
+-rwxrwxr-x 1 songwenlong songwenlong 1954320 Dec  4 22:23 /home/songwenlong/work/gmssl-build/GmSSL-3.2.0/build/bin/libgmssl.so.3.2
+== [2/5] 编译生成器（链接 GmSSL 共享库，rpath 固化）==
+-rwxrwxr-x 1 songwenlong songwenlong 34304 Dec  4 22:25 /home/songwenlong/work/SM4_GCM/tools/golden/build/gen_golden_vectors
+== [3/5] 生成期望文件（run1）==
+GEN OK: 76 GCM vectors + 2 SM4 block KAT written to ./vectors
+GEN CROSSCHECK: all vectors verified against GmSSL sm4_gcm_encrypt/decrypt/ghash, mismatch=0
+== [4/5] 自洽校验：生成→重读→比对 ==
+CHECK: vectors=76, mismatch_vectors=0, mismatch_fields=0
+SELFCHECK PASS: 生成→重读→比对 不一致数=0
+== [5/5] 两次生成 diff=0 验证 ==
+GEN OK: 76 GCM vectors + 2 SM4 block KAT written to /tmp/tmp.B6jmnhZlKf
+GEN CROSSCHECK: all vectors verified against GmSSL sm4_gcm_encrypt/decrypt/ghash, mismatch=0
+DIFF gcm_vectors_v0: OK (0 差异)
+DIFF sm4_block_kat_v0: OK (0 差异)
+== ALL PASS ==

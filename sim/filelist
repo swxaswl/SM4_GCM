@@ -1,0 +1,25 @@
+# ============================================================
+# SM4_GCM 仿真 filelist（PROJECT_RULES §6）
+# 四层组织：lib -> ip -> rtl -> tb；缺层跳过并并入相邻层（ip 层当前为空，并入 rtl 层）
+# 路径相对 sim/ 目录，统一 ../ 前缀
+# 层标记（#LAYER: xxx）由 sim/Makefile 解析分流：
+#   lib/ip/rtl 三层 -> vlogan -work lib_rtl（RTL 与公共包）
+#   tb 层          -> vlogan -work lib_tb （TB 公共子集 + 单个 TB 源）
+# ============================================================
+
+#LAYER: lib
+# --- 公共包（sm4_gcm_pkg.sv 待交付，交付后加入本层；当前为空并入 rtl 层）---
+
+#LAYER: ip
+# --- IP 层（当前无 IP，缺层并入 rtl 层）---
+
+#LAYER: rtl
+# --- M4 gcm_ctr RTL（小刘并行编写中，交付后加入本层）---
+# ../rtl/gcm_ctr/sm4_gcm_ctr.sv
+
+#LAYER: tb
+# --- TB 公共子集（所有 TB 共用，进 lib_tb）---
+../tb/common/tb_utils_pkg.sv
+../tb/common/golden_file_pkg.sv
+# --- 单 TB 源（make run TB=xxx 时按名选取进 lib_tb；TB_MODE=whole 时整表分析）---
+../tb/unit/tb_unit_gcm_ctr.sv

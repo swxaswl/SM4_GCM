@@ -1,0 +1,28 @@
+# GmSSL 版本锁定文件（golden 模型基线，唯一权威来源）
+# GmSSL 源码不入 git 仓库；获取方式见 fetch_gmssl.sh（离线 tarball + sha256 校验）。
+# 任何变更须升版本号并通知小刘/小孙（模型即基准，doc/verification_plan_draft_v0.1.md §2.3）。
+
+[gmssl]
+version      = 3.2.0
+tag          = v3.2.0
+commit       = 7c9f02904ef33e59c87b4f16621cc8fd434e7579
+tag_object   = ed20e56a016013ca663a0c202ee5f96edf4bc9ad   # annotated tag 对象（解引用后为上面 commit）
+url          = https://github.com/guanzhi/GmSSL/archive/refs/tags/v3.2.0.tar.gz
+repo         = https://github.com/guanzhi/GmSSL
+sha256       = b0bb50f935c1b35c614ff0a7f235b00520b86a3e9a659a681d77be6dadcb5d6b
+license      = Apache-2.0
+release_date = 2026-06-21
+lock_date    = 2026-12-04
+lock_by      = 小高（算法与建模）
+
+[toolchain-verified]
+# 2026-12-04 在 10.10.30.100 实测通过的编译环境（见 doc/golden_env_setup.md §4）
+host      = 10.10.30.100 (sansec, Ubuntu 22.04.5 LTS)
+gcc       = 11.2.0 (Ubuntu 11.2.0-19ubuntu1)
+cmake     = 3.22.1
+generator = gcc -O2（gen_golden_vectors.c，动态链接 libgmssl.so，rpath 固化）
+
+[provenance]
+# 数值可溯源声明
+# - tarball 通过 GitHub 官方 codeload 渠道下载（URL 见上），sha256 于下载当场计算并记录；
+# - commit/tag 通过 GitHub API (api.github.com/repos/guanzhi/GmSSL) 查询记录。
