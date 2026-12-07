@@ -8,14 +8,15 @@
 # ============================================================
 
 #LAYER: lib
-# --- 公共包（sm4_gcm_pkg.sv 待交付，交付后加入本层；当前为空并入 rtl 层）---
+# --- 公共包（sm4_gcm_pkg.sv 已交付，2026-12-07 起并入 rtl 层编译）---
 
 #LAYER: ip
 # --- IP 层（当前无 IP，缺层并入 rtl 层）---
 
 #LAYER: rtl
-# --- M4 gcm_ctr RTL（小刘并行编写中，交付后加入本层）---
-# ../rtl/gcm_ctr/sm4_gcm_ctr.sv
+# --- M4 gcm_ctr RTL（D-2026-12-07-3 冻结基线，TC-INFR-1 起启用）---
+../rtl/sm4_gcm_pkg.sv
+../rtl/gcm_ctr/gcm_ctr.sv
 
 #LAYER: tb
 # --- TB 公共子集（所有 TB 共用，进 lib_tb）---

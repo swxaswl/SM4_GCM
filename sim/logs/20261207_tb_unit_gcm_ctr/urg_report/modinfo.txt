@@ -1,0 +1,2047 @@
+===============================================================================
+Module : tb_unit_gcm_ctr
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 52.37  93.53  50.00  14.33 --      51.61 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_gcm_ctr.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 52.37  93.53  50.00  14.33 --      51.61 tb_unit_gcm_ctr 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_gcm_ctr
+
+             Line No.   Total   Covered  Percent
+TOTAL                      278      260    93.53
+INITIAL            69        8        8   100.00
+INITIAL            77        1        1   100.00
+INITIAL            78        1        1   100.00
+ALWAYS             79        2        2   100.00
+ALWAYS             80        2        2   100.00
+INITIAL            83        6        6   100.00
+ROUTINE           102        6        3    50.00
+ROUTINE           114        6        3    50.00
+ROUTINE           133        4        4   100.00
+ROUTINE           140        4        3    75.00
+ROUTINE           147        4        4   100.00
+ROUTINE           159        8        8   100.00
+ROUTINE           169        8        8   100.00
+ROUTINE           189       36       35    97.22
+INITIAL           260      178      168    94.38
+ROUTINE           510        4        4   100.00
+
+68                        initial begin
+69         3/3              i_iv_sid = '0; i_iv_init = '0; i_iv_wr = 1'b0;
+70         3/3              i_pkt_start = 1'b0; i_sid = '0; i_payload_blocks = '0;
+71         2/2              i_blk_adv = 1'b0; i_blk_last = 1'b0;
+72                        end
+73                      
+74                        //--------------------------------------------------------------------
+75                        // 时钟/复位占位
+76                        //--------------------------------------------------------------------
+77         1/1            initial clk_data = 1'b0;
+78         1/1            initial clk_cfg  = 1'b0;
+79         2/2            always #2.5 clk_data = ~clk_data;   // 200MHz
+80         2/2            always #5.0 clk_cfg  = ~clk_cfg;    // 100MHz
+81                      
+82                        initial begin
+83         1/1              rst_data_n = 1'b0;
+84         1/1              rst_cfg_n  = 1'b0;
+85         2/2              #100;
+86         1/1              rst_data_n = 1'b1;
+87         1/1              rst_cfg_n  = 1'b1;
+88                        end
+89                      
+90                        //--------------------------------------------------------------------
+91                        // 自检记分板（§7.2：PASS/FAIL + 错误计数 + 首个不匹配位置）
+92                        //--------------------------------------------------------------------
+93                        tb_scoreboard sb;
+94                      
+95                        int unsigned n_tc_pass;
+96                        int unsigned n_tc_fail;
+97                      
+98                        //--------------------------------------------------------------------
+99                        // 用例级判定辅助（§7.2）
+100                       //--------------------------------------------------------------------
+101                       function automatic void tc_verdict(string tc, tb_scoreboard tsb);
+102        1/1              if (tsb.err_cnt == 0) begin
+103        1/1                n_tc_pass++;
+104        1/1                $display("[TESTCASE] %s : PASS (err=0)", tc);
+105                         end else begin
+106        0/1     ==>        n_tc_fail++;
+107        0/1     ==>        $display("[TESTCASE] %s : FAIL (err=%0d)", tc, tsb.err_cnt);
+108        0/1     ==>        tsb.report_first_fail();
+109                         end
+110                       endfunction
+111                     
+112                       // 负测试判定：期望解析器必须报错（防御项生效）
+113                       function automatic void tc_verdict_neg(string tc, tb_scoreboard tsb, string pat);
+114        1/1              if (tsb.saw(pat)) begin
+115        1/1                n_tc_pass++;
+116        1/1                $display("[TESTCASE] %s : PASS (err=%0d, expect-error '%s' detected)", tc, tsb.err_cnt, pat);
+117                         end else begin
+118        0/1     ==>        n_tc_fail++;
+119        0/1     ==>        sb.fail(tc, {"parser missed expected error pattern: ", pat});
+120        0/1     ==>        $display("[TESTCASE] %s : FAIL (expected error '%s' NOT detected)", tc, pat);
+121                         end
+122                       endfunction
+123                     
+124                       //--------------------------------------------------------------------
+125                       // 冒烟比对计数（TC-INFR-1 验收指标：冒烟比对不一致数）
+126                       //--------------------------------------------------------------------
+127                       int unsigned smoke_mismatch;
+128                     
+129                       // golden 期望辅助：IV 字节序（golden hex 大端）→ 96b
+130                       function automatic logic [95:0] bytes2iv(byte_q_t q);
+131                         logic [95:0] r;
+132                         int i;
+133        1/1              r = '0;
+134        2/2              for (i = 0; i < 12; i++) r = {r[87:0], q[i]};
+135        1/1              return r;
+136                       endfunction
+137                     
+138                       // 按 ID 查 golden 记录（期望值只来自 golden 文件）
+139                       function automatic golden_vec find_vec(golden_parser p, string id);
+140        1/1              foreach (p.vecs[i])
+141        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+142        0/1     ==>      return null;
+143                       endfunction
+144                     
+145                       // 冒烟检查：失败计数 + 首个不匹配落 sb（通过项静默，节制刷屏）
+146                       function automatic void smoke_check(bit cond, string tc, string msg);
+147        1/1              if (!cond) begin
+148        1/1                smoke_mismatch++;
+149        1/1                sb.fail(tc, msg);
+150        1/1                $display("[SMOKE][MISMATCH] %s: %s", tc, msg);
+151                         end
+                        MISSING_ELSE
+152                       endfunction
+153                     
+154                       //--------------------------------------------------------------------
+155                       // M4 时序契约驱动（negedge 激励、negedge 采样，单拍脉冲语义）
+156                       //--------------------------------------------------------------------
+157                       // i_iv_wr 单拍写脉冲（含 IV_RELOAD 语义）
+158                       task automatic t_iv_write(input logic [1:0] sid, input logic [95:0] iv);
+159        2/2              @(negedge clk_data);
+160        1/1              i_iv_sid  = sid;
+161        1/1              i_iv_init = iv;
+162        1/1              i_iv_wr   = 1'b1;
+163        2/2              @(negedge clk_data);
+164        1/1              i_iv_wr   = 1'b0;
+165                       endtask
+166                     
+167                       // i_pkt_start 单拍脉冲（仅 ST_CTR_IDLE 采样）
+168                       task automatic t_pkt_start(input logic [1:0] sid, input logic [35:0] nblk);
+169        2/2              @(negedge clk_data);
+170        1/1              i_sid            = sid;
+171        1/1              i_payload_blocks = nblk;
+172        1/1              i_pkt_start      = 1'b1;
+173        2/2              @(negedge clk_data);
+174        1/1              i_pkt_start      = 1'b0;
+175                       endtask
+176                     
+177                       //--------------------------------------------------------------------
+178                       // 冒烟主流程：IV 写 → pkt_start → J0 拍 → adv 逐拍推进 → 尾拍 last
+179                       // 期望值来源（红线）：golden 文件字段（IV/KS_N/PT_LEN）+ 期望文件格式
+180                       //   §3.1 规则「KS 第 i 块 = E_K(inc32^i(J0))」→ 第 j 个载荷块（0 起）块号
+181                       //   计数 = 2+j -> golden KS 块序 j+1。不读 DUT 内部信号。
+182                       //--------------------------------------------------------------------
+183                       task automatic run_packet(input string tc, input golden_vec v,
+184                                                 input logic [1:0] sid, input int unsigned nblk);
+185                         logic [95:0]  iv;
+186                         logic [3:0]   exp_mask;
+187                         logic [127:0] exp_blk;
+188                         int unsigned  beats, b, k, j;
+189        1/1              iv = bytes2iv(v.iv);
+190        1/2     ==>      if (nblk == 0) nblk = 1;
+                        MISSING_ELSE
+191                         // golden 自洽前置：KS 块序必须覆盖要比对的载荷块数
+192        1/1              smoke_check(v.ks_n >= nblk, tc,
+193                                     $sformatf("golden self-check: KS_N=%0d >= payload_blocks=%0d", v.ks_n, nblk));
+194        1/1              beats = (nblk + 3) / 4;
+195        1/1              $display("[SMOKE] %s: IV=%024x payload_blocks=%0d beats=%0d KS_N=%0d PT_LEN=%0d",
+196                                  tc, iv, nblk, beats, v.ks_n, v.pt_len);
+197        1/1              $display("[SMOKE] %s: 期望块号序列（golden KS 块序推导）：block j 计数=%0d = 2+j -> KS 块 %0d = j+1 (j=0..%0d)",
+198                                  tc, 2, 1, nblk - 1);
+199                     
+200        1/1              t_iv_write(sid, iv);
+201        1/1              t_pkt_start(sid, 36'(nblk));
+202                     
+203                         // J0 登记拍（1 拍 J0 登记延迟）：J0 可查、块号未发射
+204        1/1              smoke_check(o_j0_valid === 1'b1, tc, "o_j0_valid=1 at J0 beat");
+205        1/1              smoke_check(o_j0 === {iv, 32'h0000_0001}, tc,
+206                                     $sformatf("o_j0={IV,32'h1} exp=%032x act=%032x", {iv, 32'h0000_0001}, o_j0));
+207        1/1              smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 at J0 beat (1 拍登记延迟)");
+208                     
+209                         // 拍推进：每拍「negedge 采样检查 → 同 negedge 置 adv → 下一 negedge 撤 adv」
+210        2/2              @(negedge clk_data);   // 进入 ST_CTR_RUN 第 0 拍
+211        1/1              for (b = 0; b < beats; b++) begin
+212        1/1                exp_mask = ((nblk - 4 * b) >= 4) ? 4'hF : 4'((1 << (nblk - 4 * b)) - 1);
+213        1/1                smoke_check(o_j0_valid === 1'b1, tc, $sformatf("beat%0d: o_j0_valid=1", b));
+214        1/1                smoke_check(o_sid === sid, tc, $sformatf("beat%0d: o_sid exp=%0d act=%0d", b, sid, o_sid));
+215        1/1                smoke_check(o_ctr_valid === exp_mask, tc,
+216                                       $sformatf("beat%0d: mask exp=%b act=%b", b, exp_mask, o_ctr_valid));
+217        1/1                $display("[SMOKE] %s: beat%0d 计数 %0d..%0d -> golden KS 块 %0d..%0d",
+218                                    tc, b, 2 + 4 * b, 5 + 4 * b, 1 + 4 * b, 4 + 4 * b);
+219        1/1                for (k = 0; k < 4; k++) begin
+220        1/1                  j = 4 * b + k;
+221        1/1                  if (j < nblk) begin
+222        1/1                    exp_blk = {iv, 32'(2 + j)};
+223        1/1                    smoke_check(o_ctr_blocks[k * 128 +: 128] === exp_blk, tc,
+224                                           $sformatf("beat%0d slot%0d: 块号 exp={IV,%0d}=%032x act=%032x",
+225                                                     b, k, 2 + j, exp_blk, o_ctr_blocks[k * 128 +: 128]));
+226                             end
+227                             else begin
+228        1/1                    $display("[SMOKE][NOTE] %s: beat%0d slot%0d 超出载荷（j=%0d>=%0d）掩码无效，观测=%032x（不比对）",
+229                                        tc, b, k, j, nblk, o_ctr_blocks[k * 128 +: 128]);
+230                             end
+231                           end
+232        1/1                smoke_check(o_err_len_overflow === 1'b0, tc, $sformatf("beat%0d: 无 E1", b));
+233                           // i_blk_adv 单拍推进（末拍同拍带 i_blk_last）
+234        1/1                i_blk_adv  = 1'b1;
+235        1/1                i_blk_last = (b == beats - 1);
+236        2/2                @(negedge clk_data);
+237        1/1                i_blk_adv  = 1'b0;
+238        1/1                i_blk_last = 1'b0;
+239                         end
+240                     
+241                         // 末拍 adv+last 后回 IDLE
+242        1/1              smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 back to IDLE");
+243        1/1              smoke_check(o_j0_valid === 1'b0, tc, "o_j0_valid=0 back to IDLE");
+244        1/1              smoke_check(o_err_len_overflow === 1'b0, tc, "无 E1 残留");
+245                       endtask
+246                     
+247                       //--------------------------------------------------------------------
+248                       // 主流程
+249                       //--------------------------------------------------------------------
+250                       initial begin
+251                         golden_vec   v;
+252                         golden_vec   q[$];
+253                         golden_parser p;
+254                         tb_scoreboard sbn;          // 负测试用独立记分板
+255                         golden_parser pn;
+256                         int unsigned n_records;
+257                         bit          found;
+258                         int          err_before;
+259                     
+260        1/1              sb      = new();
+261        1/1              n_tc_pass = 0;
+262        1/1              n_tc_fail = 0;
+263                     
+264        1/1              if (!$value$plusargs("GOLDEN_FILE=%s", golden_file))
+265        1/1                golden_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                   ==>  MISSING_ELSE
+266        1/1              if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+267        1/1                lock_file = "../tools/golden/gmssl.version.lock";
+                   ==>  MISSING_ELSE
+268                     
+269        1/1              $display("================================================================");
+270        1/1              $display("TB_UNIT_GCM_CTR：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1）");
+271        1/1              $display("  golden_file = %s", golden_file);
+272        1/1              $display("  lock_file   = %s", lock_file);
+273        1/1              $display("================================================================");
+274                     
+275                         //------------------------------------------------------------------
+276                         // TC-PARSE-1：GCM-D01 加载 + 18 字段全量解析打印
+277                         //------------------------------------------------------------------
+278                         begin
+279        1/1                p = new(sb);
+280        1/1                p.parse_file(golden_file);
+281        1/1                n_records = p.n_record;
+282        1/1                found = 0;
+283        1/1                foreach (p.vecs[i])
+284        1/1                  if (p.vecs[i].id == "GCM-D01") begin
+285        1/1                    v = p.vecs[i];
+286        1/1                    found = 1;
+287                             end
+                        MISSING_ELSE
+288        1/1                sb.check(found, "TC-PARSE-1", "GCM-D01 loaded from golden file");
+289        1/1                if (found) begin
+290        1/1                  $display("---- GCM-D01 解析结果 ----");
+291        1/1                  $display("  TYPE      = %s", v.typ);
+292        1/1                  $display("  ID        = %s", v.id);
+293        1/1                  $display("  SOURCE    = %s", v.source);
+294        1/1                  $display("  STREAM    = %0d (单流语义，N=4 流由 TB 映射)", v.stream);
+295        1/1                  $display("  KEY       = %s", bytes2hex(v.key));
+296        1/1                  $display("  IV        = %s", bytes2hex(v.iv));
+297        1/1                  $display("  AAD_LEN   = %0d", v.aad_len);
+298        1/1                  $display("  AAD       = %s", bytes2hex(v.aad));
+299        1/1                  $display("  PT_LEN    = %0d", v.pt_len);
+300        1/1                  $display("  PT        = %s", bytes2hex(v.pt));
+301        1/1                  $display("  CT        = %s", bytes2hex(v.ct));
+302        1/1                  $display("  TAG       = %s", bytes2hex(v.tag));
+303        1/1                  $display("  H         = %s", bytes2hex(v.h));
+304        1/1                  $display("  RK[0]     = %08x ... RK[31] = %08x", v.rk[0], v.rk[31]);
+305        1/1                  $display("  KS_N      = %0d", v.ks_n);
+306        1/1                  $display("  KS[1]     = %s", hex_head(v.ks, 32));
+307        1/1                  $display("  GHASH_Y_N = %0d", v.ghash_y_n);
+308        1/1                  $display("  GHASH_Y[last] = ...%s", tail_hex(v.ghash_y, 32));
+309        1/1                  $display("  字段数    = %0d (期望 18)", v.n_fields);
+310        1/1                  sb.check(v.n_fields == 18, "TC-PARSE-1", "field count == 18");
+311                           end else begin
+312        0/1     ==>          sb.fail("TC-PARSE-1", "GCM-D01 not found in golden file");
+313                           end
+314        1/1                tc_verdict("TC-PARSE-1", sb);
+315                         end
+316                     
+317                         //------------------------------------------------------------------
+318                         // TC-PARSE-2：ID 唯一性（全文件 76 条记录无重复 ID）
+319                         //------------------------------------------------------------------
+320                         begin
+321        1/1                err_before = sb.err_cnt;
+322        1/1                sb.check(p.id_seen.num() == n_records, "TC-PARSE-2",
+323                                    $sformatf("ID unique: %0d unique IDs / %0d records", p.id_seen.num(), n_records));
+324                           // 防御复核：逐条 ID 再查一遍重复
+325                           begin
+326                             string seen[string];
+327                             int unsigned dup;
+328        1/1                  dup = 0;
+329        1/1                  foreach (p.vecs[i]) begin
+330        1/2     ==>            if (seen.exists(p.vecs[i].id)) dup++;
+331        1/1                    else seen[p.vecs[i].id] = p.vecs[i].id;
+332                             end
+333        1/1                  sb.check(dup == 0, "TC-PARSE-2", $sformatf("re-scan duplicated IDs = %0d", dup));
+334                           end
+335        1/1                $display("[TESTCASE] TC-PARSE-2 : %s (err=%0d)",
+336                                    (sb.err_cnt == err_before) ? "PASS" : "FAIL", sb.err_cnt - err_before);
+337        2/4     ==>        if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+338                         end
+339                     
+340                         //------------------------------------------------------------------
+341                         // TC-PARSE-3（负测试）：未知字段必须报错（防格式漂移，防御项 D3）
+342                         //------------------------------------------------------------------
+343                         begin
+344        1/1                sbn = new();
+345        1/1                pn  = new(sbn);
+346        1/1                pn.feed_line("[VECTOR]");
+347        1/1                pn.feed_line("TYPE: SM4-GCM");
+348        1/1                pn.feed_line("ID: NEG-UNKNOWN-FIELD");
+349        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+350        1/1                pn.feed_line("STREAM: 1");
+351        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+352        1/1                pn.feed_line("IV: 000000000000000000000000");
+353        1/1                pn.feed_line("AAD_LEN: 1");
+354        1/1                pn.feed_line("AAD: 0b");
+355        1/1                pn.feed_line("PT_LEN: 1");
+356        1/1                pn.feed_line("PT: 0e");
+357        1/1                pn.feed_line("CT: bd");
+358        1/1                pn.feed_line("TAG: 64a9edfaa7ff021d016e374dc9d47c31");
+359        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+360        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+361        1/1                pn.feed_line("KS_N: 4");
+362        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cda12512558b0ee7529bfda71530c140e19a251ba4fcc4244d9cccb00a7807943ab1b41e5f9b79573a4a2f52fe7c2fdc46");
+363        1/1                pn.feed_line("GHASH_Y_N: 3");
+364        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+365        1/1                pn.feed_line("FOO_BAR: 00");                       // 未知字段注入
+366        1/1                pn.feed_line("[END]");
+367        1/1                tc_verdict_neg("TC-PARSE-3", sbn, "unknown field FOO_BAR");
+368                         end
+369                     
+370                         //------------------------------------------------------------------
+371                         // TC-PARSE-4（负测试）：缺失字段必须报错（防御项 D3）
+372                         //------------------------------------------------------------------
+373                         begin
+374        1/1                sbn = new();
+375        1/1                pn  = new(sbn);
+376        1/1                pn.feed_line("[VECTOR]");
+377        1/1                pn.feed_line("TYPE: SM4-GCM");
+378        1/1                pn.feed_line("ID: NEG-MISSING-TAG");
+379        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+380        1/1                pn.feed_line("STREAM: 1");
+381        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+382        1/1                pn.feed_line("IV: 000000000000000000000000");
+383        1/1                pn.feed_line("AAD_LEN: 1");
+384        1/1                pn.feed_line("AAD: 0b");
+385        1/1                pn.feed_line("PT_LEN: 1");
+386        1/1                pn.feed_line("PT: 0e");
+387        1/1                pn.feed_line("CT: bd");
+388                           // TAG 故意缺失
+389        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+390        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+391        1/1                pn.feed_line("KS_N: 4");
+392        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cda12512558b0ee7529bfda71530c140e19a251ba4fcc4244d9cccb00a7807943ab1b41e5f9b79573a4a2f52fe7c2fdc46");
+393        1/1                pn.feed_line("GHASH_Y_N: 3");
+394        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+395        1/1                pn.feed_line("[END]");
+396        1/1                tc_verdict_neg("TC-PARSE-4", sbn, "missing field TAG");
+397                         end
+398                     
+399                         //------------------------------------------------------------------
+400                         // TC-PARSE-5（负测试）：KS 长度与 KS_N 不符必须报错（防御项 D2）
+401                         //------------------------------------------------------------------
+402                         begin
+403        1/1                sbn = new();
+404        1/1                pn  = new(sbn);
+405        1/1                pn.feed_line("[VECTOR]");
+406        1/1                pn.feed_line("TYPE: SM4-GCM");
+407        1/1                pn.feed_line("ID: NEG-KS-LEN");
+408        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+409        1/1                pn.feed_line("STREAM: 1");
+410        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+411        1/1                pn.feed_line("IV: 000000000000000000000000");
+412        1/1                pn.feed_line("AAD_LEN: 1");
+413        1/1                pn.feed_line("AAD: 0b");
+414        1/1                pn.feed_line("PT_LEN: 1");
+415        1/1                pn.feed_line("PT: 0e");
+416        1/1                pn.feed_line("CT: bd");
+417        1/1                pn.feed_line("TAG: 64a9edfaa7ff021d016e374dc9d47c31");
+418        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+419        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+420        1/1                pn.feed_line("KS_N: 4");
+421        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cd");   // 长度 32 != 4*32
+422        1/1                pn.feed_line("GHASH_Y_N: 3");
+423        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+424        1/1                pn.feed_line("[END]");
+425        1/1                tc_verdict_neg("TC-PARSE-5", sbn, ".KS");
+426                         end
+427                     
+428                         //------------------------------------------------------------------
+429                         // TC-PARSE-6（负测试）：[VECTOR]/[END] 未成对必须报错（防御项 D1）
+430                         //------------------------------------------------------------------
+431                         begin
+432        1/1                sbn = new();
+433        1/1                pn  = new(sbn);
+434        1/1                pn.feed_line("[VECTOR]");
+435        1/1                pn.feed_line("TYPE: SM4-GCM");
+436        1/1                pn.feed_line("ID: NEG-UNPAIRED");
+437        1/1                pn.finish();                        // EOF 收尾：未见 [END]
+438        1/1                tc_verdict_neg("TC-PARSE-6", sbn, "without [END]");
+439                         end
+440                     
+441                         //------------------------------------------------------------------
+442                         // TC-PARSE-7：golden_lib 版本指纹核对（防御项 D4，§2.3 判定顺序）
+443                         //------------------------------------------------------------------
+444                         begin
+445        1/1                err_before = sb.err_cnt;
+446        1/1                sb.check(p.check_fingerprint(lock_file), "TC-PARSE-7",
+447                                    "golden_lib fingerprint matches gmssl.version.lock");
+448        1/1                $display("[TESTCASE] TC-PARSE-7 : %s (err=%0d)",
+449                                    (sb.err_cnt == err_before) ? "PASS" : "FAIL", sb.err_cnt - err_before);
+450        2/4     ==>        if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+451                         end
+452                     
+453                         //------------------------------------------------------------------
+454                         // TC-INFR-1（INFRA-1 冒烟）：M4 gcm_ctr DUT 联调——golden 期望文件 → TB → DUT → 比对
+455                         // 激励：IV 写（单拍 IV_RELOAD）→ pkt_start → adv 逐拍推进（末拍 i_blk_last）
+456                         // 比对：o_ctr_blocks 块号序列（J0+1 起、每拍 4 块预递增）-> golden KS 块序
+457                         //   D01A：payload=ceil(PT_LEN/16)=1（尾拍截断），D01B：payload=KS_N=4（满拍 4 槽全比对）
+458                         //   R001：payload=5（2 拍 + 尾拍截断），D09：payload=8（2 拍 +4 步进）
+459                         //------------------------------------------------------------------
+460                         begin
+461                           golden_vec vd1, vr1, vd9;
+462                           int unsigned n1;
+463        1/1                smoke_mismatch = 0;
+464                           // 复位释放后再驱动（M4 契约：rst_data_n 异步低有效；复位期间输出为 0/不可观测）
+465        2/2                wait (rst_data_n === 1'b1);
+466        2/2                @(negedge clk_data);
+467        1/1                vd1 = find_vec(p, "GCM-D01");
+468        1/1                vr1 = find_vec(p, "GCM-R001");
+469        1/1                vd9 = find_vec(p, "GCM-D09");
+470        1/1                smoke_check(vd1 != null, "TC-INFR-1", "GCM-D01 loaded");
+471        1/1                smoke_check(vr1 != null, "TC-INFR-1", "GCM-R001 loaded");
+472        1/1                smoke_check(vd9 != null, "TC-INFR-1", "GCM-D09 loaded");
+473        1/1                if (vd1 != null) begin
+474        1/1                  n1 = (vd1.pt_len + 15) / 16;
+475        1/2     ==>          if (n1 == 0) n1 = 1;
+                        MISSING_ELSE
+476        1/1                  run_packet("TC-INFR-1A", vd1, 2'd0, n1);        // GCM-D01 按真实包形
+477        1/1                  run_packet("TC-INFR-1B", vd1, 2'd1, vd1.ks_n);  // GCM-D01 满 KS 块序
+478                           end
+                   ==>  MISSING_ELSE
+479        2/2                if (vr1 != null) run_packet("TC-INFR-1C", vr1, 2'd2, (vr1.pt_len + 15) / 16); // 多拍+尾拍截断
+                   ==>  MISSING_ELSE
+480        2/2                if (vd9 != null) run_packet("TC-INFR-1D", vd9, 2'd3, (vd9.pt_len + 15) / 16); // 多拍 +4 步进
+                   ==>  MISSING_ELSE
+481        1/1                $display("[SMOKE] MISMATCH_COUNT=%0d", smoke_mismatch);
+482        1/1                $display("[TESTCASE] TC-INFR-1 : %s (mismatch=%0d)",
+483                                    (smoke_mismatch == 0) ? "PASS" : "FAIL", smoke_mismatch);
+484        1/2     ==>        if (smoke_mismatch == 0) n_tc_pass++;
+485        2/2                else begin n_tc_fail++; sb.report_first_fail(); end
+486                         end
+487                     
+488                         //------------------------------------------------------------------
+489                         // 汇总（§7.2 + §6 PASS 标记）
+490                         //------------------------------------------------------------------
+491        1/1              $display("================================================================");
+492        1/1              $display("用例汇总：total=%0d PASS=%0d FAIL=%0d", n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+493        1/1              if (sb.err_cnt == 0) begin
+494        0/1     ==>        $display("ALL TESTS PASSED");
+495        0/1     ==>        $display("TB_RESULT: PASS");
+496                         end else begin
+497        1/1                sb.report_first_fail();
+498        1/1                $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+499        1/1                $display("  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）");
+500                         end
+501        1/1              $display("================================================================");
+502        1/1              $finish;
+503                       end
+504                     
+505                       //--------------------------------------------------------------------
+506                       // 尾部 hex 抽取（多块字段取末块）
+507                       //--------------------------------------------------------------------
+508                       function automatic string tail_hex(byte_q_t q, int nchars);
+509                         string r;
+510        1/1              r = bytes2hex(q);
+511        2/2              if (r.len() > nchars) r = r.substr(r.len() - nchars, r.len() - 1);
+                   ==>  MISSING_ELSE
+512        1/1              return r;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_gcm_ctr
+
+               Total   Covered  Percent
+Conditions          6        3    50.00
+Logical             6        3    50.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       190
+ EXPRESSION (nblk == 0)
+            -----1-----
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       475
+ EXPRESSION (n1 == 0)
+            ----1----
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       484
+ EXPRESSION (smoke_mismatch == 0)
+            ----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_gcm_ctr
+                Total Covered Percent 
+Totals          18    8       44.44   
+Total Bits      1584  227     14.33   
+Total Bits 0->1 792   137     17.30   
+Total Bits 1->0 792   90      11.36   
+
+                                 
+Signals          18   8   44.44  
+Signal Bits      1584 227 14.33  
+Signal Bits 0->1 792  137 17.30  
+Signal Bits 1->0 792  90  11.36  
+
+Signal Details
+                       Toggle Toggle 1->0 Toggle 0->1 
+clk_data               Yes    Yes         Yes         
+clk_cfg                Yes    Yes         Yes         
+rst_data_n             No     No          Yes         
+rst_cfg_n              No     No          Yes         
+i_iv_sid[0]            Yes    Yes         Yes         
+i_iv_sid[1]            No     No          Yes         
+i_iv_init[1:0]         No     No          Yes         
+i_iv_init[2]           No     No          No          
+i_iv_init[3]           No     No          Yes         
+i_iv_init[5:4]         No     No          No          
+i_iv_init[6]           Yes    Yes         Yes         
+i_iv_init[7]           No     No          No          
+i_iv_init[8]           Yes    Yes         Yes         
+i_iv_init[9]           No     No          Yes         
+i_iv_init[10]          No     No          No          
+i_iv_init[11]          No     No          Yes         
+i_iv_init[13:12]       Yes    Yes         Yes         
+i_iv_init[15:14]       No     No          No          
+i_iv_init[16]          No     No          Yes         
+i_iv_init[17]          Yes    Yes         Yes         
+i_iv_init[18]          No     No          No          
+i_iv_init[19]          No     No          Yes         
+i_iv_init[20]          Yes    Yes         Yes         
+i_iv_init[21]          No     No          No          
+i_iv_init[22]          Yes    Yes         Yes         
+i_iv_init[23]          No     No          No          
+i_iv_init[24]          Yes    Yes         Yes         
+i_iv_init[26:25]       No     No          No          
+i_iv_init[27]          No     No          Yes         
+i_iv_init[28]          Yes    Yes         Yes         
+i_iv_init[30:29]       No     No          No          
+i_iv_init[31]          Yes    Yes         Yes         
+i_iv_init[34:32]       No     No          Yes         
+i_iv_init[35]          Yes    Yes         Yes         
+i_iv_init[36]          No     No          No          
+i_iv_init[37]          Yes    Yes         Yes         
+i_iv_init[40:38]       No     No          No          
+i_iv_init[42:41]       No     No          Yes         
+i_iv_init[43]          No     No          No          
+i_iv_init[47:44]       Yes    Yes         Yes         
+i_iv_init[48]          No     No          Yes         
+i_iv_init[49]          Yes    Yes         Yes         
+i_iv_init[50]          No     No          Yes         
+i_iv_init[54:51]       No     No          No          
+i_iv_init[55]          Yes    Yes         Yes         
+i_iv_init[56]          No     No          No          
+i_iv_init[57]          Yes    Yes         Yes         
+i_iv_init[58]          No     No          Yes         
+i_iv_init[63:59]       Yes    Yes         Yes         
+i_iv_init[65:64]       No     No          Yes         
+i_iv_init[66]          No     No          No          
+i_iv_init[68:67]       Yes    Yes         Yes         
+i_iv_init[70:69]       No     No          No          
+i_iv_init[72:71]       Yes    Yes         Yes         
+i_iv_init[73]          No     No          Yes         
+i_iv_init[75:74]       No     No          No          
+i_iv_init[77:76]       Yes    Yes         Yes         
+i_iv_init[78]          No     No          No          
+i_iv_init[79]          Yes    Yes         Yes         
+i_iv_init[80]          No     No          Yes         
+i_iv_init[81]          No     No          No          
+i_iv_init[82]          Yes    Yes         Yes         
+i_iv_init[83]          No     No          No          
+i_iv_init[86:84]       Yes    Yes         Yes         
+i_iv_init[91:87]       No     No          No          
+i_iv_init[92]          Yes    Yes         Yes         
+i_iv_init[94:93]       No     No          No          
+i_iv_init[95]          Yes    Yes         Yes         
+i_iv_wr                Yes    Yes         Yes         
+i_pkt_start            Yes    Yes         Yes         
+i_sid[0]               Yes    Yes         Yes         
+i_sid[1]               No     No          Yes         
+i_payload_blocks[0]    Yes    Yes         Yes         
+i_payload_blocks[1]    No     No          No          
+i_payload_blocks[2]    Yes    Yes         Yes         
+i_payload_blocks[3]    No     No          Yes         
+i_payload_blocks[35:4] No     No          No          
+i_blk_adv              Yes    Yes         Yes         
+i_blk_last             Yes    Yes         Yes         
+o_j0[0]                No     No          Yes         
+o_j0[31:1]             No     No          No          
+o_j0[33:32]            No     No          Yes         
+o_j0[34]               No     No          No          
+o_j0[35]               No     No          Yes         
+o_j0[37:36]            No     No          No          
+o_j0[38]               Yes    Yes         Yes         
+o_j0[39]               No     No          No          
+o_j0[40]               Yes    Yes         Yes         
+o_j0[41]               No     No          Yes         
+o_j0[42]               No     No          No          
+o_j0[43]               No     No          Yes         
+o_j0[45:44]            Yes    Yes         Yes         
+o_j0[47:46]            No     No          No          
+o_j0[48]               No     No          Yes         
+o_j0[49]               Yes    Yes         Yes         
+o_j0[50]               No     No          No          
+o_j0[51]               No     No          Yes         
+o_j0[52]               Yes    Yes         Yes         
+o_j0[53]               No     No          No          
+o_j0[54]               Yes    Yes         Yes         
+o_j0[55]               No     No          No          
+o_j0[56]               Yes    Yes         Yes         
+o_j0[58:57]            No     No          No          
+o_j0[59]               No     No          Yes         
+o_j0[60]               Yes    Yes         Yes         
+o_j0[62:61]            No     No          No          
+o_j0[63]               Yes    Yes         Yes         
+o_j0[66:64]            No     No          Yes         
+o_j0[67]               Yes    Yes         Yes         
+o_j0[68]               No     No          No          
+o_j0[69]               Yes    Yes         Yes         
+o_j0[72:70]            No     No          No          
+o_j0[74:73]            No     No          Yes         
+o_j0[75]               No     No          No          
+o_j0[79:76]            Yes    Yes         Yes         
+o_j0[80]               No     No          Yes         
+o_j0[81]               Yes    Yes         Yes         
+o_j0[82]               No     No          Yes         
+o_j0[86:83]            No     No          No          
+o_j0[87]               Yes    Yes         Yes         
+o_j0[88]               No     No          No          
+o_j0[89]               Yes    Yes         Yes         
+o_j0[90]               No     No          Yes         
+o_j0[95:91]            Yes    Yes         Yes         
+o_j0[97:96]            No     No          Yes         
+o_j0[98]               No     No          No          
+o_j0[100:99]           Yes    Yes         Yes         
+o_j0[102:101]          No     No          No          
+o_j0[104:103]          Yes    Yes         Yes         
+o_j0[105]              No     No          Yes         
+o_j0[107:106]          No     No          No          
+o_j0[109:108]          Yes    Yes         Yes         
+o_j0[110]              No     No          No          
+o_j0[111]              Yes    Yes         Yes         
+o_j0[112]              No     No          Yes         
+o_j0[113]              No     No          No          
+o_j0[114]              Yes    Yes         Yes         
+o_j0[115]              No     No          No          
+o_j0[118:116]          Yes    Yes         Yes         
+o_j0[123:119]          No     No          No          
+o_j0[124]              Yes    Yes         Yes         
+o_j0[126:125]          No     No          No          
+o_j0[127]              Yes    Yes         Yes         
+o_j0_valid             Yes    Yes         Yes         
+o_ctr_blocks[511:0]    No     No          No          
+o_ctr_valid[3:0]       Yes    Yes         Yes         
+o_sid[0]               Yes    Yes         Yes         
+o_sid[1]               No     No          Yes         
+o_err_len_overflow     No     No          No          
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_gcm_ctr
+         Line No. Total Covered Percent 
+Branches          31    16      51.61   
+IF       264      2     1       50.00   
+IF       266      2     1       50.00   
+IF       289      2     1       50.00   
+IF       337      2     1       50.00   
+IF       450      2     1       50.00   
+IF       473      3     1       33.33   
+IF       479      2     1       50.00   
+IF       480      2     1       50.00   
+IF       484      2     1       50.00   
+IF       493      2     1       50.00   
+IF       190      2     1       50.00   
+IF       102      2     1       50.00   
+IF       114      2     1       50.00   
+IF       147      2     2       100.00  
+IF       511      2     1       50.00   
+
+
+264            if (!$value$plusargs("GOLDEN_FILE=%s", golden_file))
+               -1-  
+265              golden_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+266            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               -1-  
+267              lock_file = "../tools/golden/gmssl.version.lock";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+289              if (found) begin
+                 -1-  
+290                $display("---- GCM-D01 解析结果 ----");
+                   ==>
+291                $display("  TYPE      = %s", v.typ);
+292                $display("  ID        = %s", v.id);
+293                $display("  SOURCE    = %s", v.source);
+294                $display("  STREAM    = %0d (单流语义，N=4 流由 TB 映射)", v.stream);
+295                $display("  KEY       = %s", bytes2hex(v.key));
+296                $display("  IV        = %s", bytes2hex(v.iv));
+297                $display("  AAD_LEN   = %0d", v.aad_len);
+298                $display("  AAD       = %s", bytes2hex(v.aad));
+299                $display("  PT_LEN    = %0d", v.pt_len);
+300                $display("  PT        = %s", bytes2hex(v.pt));
+301                $display("  CT        = %s", bytes2hex(v.ct));
+302                $display("  TAG       = %s", bytes2hex(v.tag));
+303                $display("  H         = %s", bytes2hex(v.h));
+304                $display("  RK[0]     = %08x ... RK[31] = %08x", v.rk[0], v.rk[31]);
+305                $display("  KS_N      = %0d", v.ks_n);
+306                $display("  KS[1]     = %s", hex_head(v.ks, 32));
+307                $display("  GHASH_Y_N = %0d", v.ghash_y_n);
+308                $display("  GHASH_Y[last] = ...%s", tail_hex(v.ghash_y, 32));
+309                $display("  字段数    = %0d (期望 18)", v.n_fields);
+310                sb.check(v.n_fields == 18, "TC-PARSE-1", "field count == 18");
+311              end else begin
+312                sb.fail("TC-PARSE-1", "GCM-D01 not found in golden file");
+                   ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+337              if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+                 -1-  
+                 ==>  
+                 ==>  
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+450              if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+                 -1-  
+                 ==>  
+                 ==>  
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+473              if (vd1 != null) begin
+                 -1-  
+474                n1 = (vd1.pt_len + 15) / 16;
+475                if (n1 == 0) n1 = 1;
+                   -2-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+476                run_packet("TC-INFR-1A", vd1, 2'd0, n1);        // GCM-D01 按真实包形
+477                run_packet("TC-INFR-1B", vd1, 2'd1, vd1.ks_n);  // GCM-D01 满 KS 块序
+478              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- Status      
+1   1   Not Covered 
+1   0   Covered     
+0   -   Not Covered 
+
+
+479              if (vr1 != null) run_packet("TC-INFR-1C", vr1, 2'd2, (vr1.pt_len + 15) / 16); // 多拍+尾拍截断
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+480              if (vd9 != null) run_packet("TC-INFR-1D", vd9, 2'd3, (vd9.pt_len + 15) / 16); // 多拍 +4 步进
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+484              if (smoke_mismatch == 0) n_tc_pass++;
+                 -1-  
+                 ==>
+485              else begin n_tc_fail++; sb.report_first_fail(); end
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+493            if (sb.err_cnt == 0) begin
+               -1-  
+494              $display("ALL TESTS PASSED");
+                 ==>
+495              $display("TB_RESULT: PASS");
+496            end else begin
+497              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+190            if (nblk == 0) nblk = 1;
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+102            if (tsb.err_cnt == 0) begin
+               -1-  
+103              n_tc_pass++;
+                 ==>
+104              $display("[TESTCASE] %s : PASS (err=0)", tc);
+105            end else begin
+106              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+114            if (tsb.saw(pat)) begin
+               -1-  
+115              n_tc_pass++;
+                 ==>
+116              $display("[TESTCASE] %s : PASS (err=%0d, expect-error '%s' detected)", tc, tsb.err_cnt, pat);
+117            end else begin
+118              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+147            if (!cond) begin
+               -1-  
+148              smoke_mismatch++;
+                 ==>
+149              sb.fail(tc, msg);
+150              $display("[SMOKE][MISMATCH] %s: %s", tc, msg);
+151            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+511            if (r.len() > nchars) r = r.substr(r.len() - nchars, r.len() - 1);
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_ctr
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 52.37  93.53  50.00  14.33 --      51.61 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 59.19  93.44  77.27  21.92  50.00  53.33 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 52.37  93.53  50.00  14.33 --      51.61 tb_unit_gcm_ctr 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 61.45  92.86  81.58  25.69  50.00  57.14 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.gcm_ctr 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.45  92.86  81.58  25.69  50.00  57.14 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/gcm_ctr/gcm_ctr.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                  
+ 61.45  92.86  81.58  25.69  50.00  57.14 tb_unit_gcm_ctr.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.gcm_ctr 
+
+             Line No.   Total   Covered  Percent
+TOTAL                       42       39    92.86
+ALWAYS            101       39       36    92.31
+ALWAYS            198        3        3   100.00
+
+100                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+101        1/1                  if (!rst_data_n) begin
+102        1/1                      w_state      <= ST_CTR_IDLE;
+103        1/1                      w_pkt_iv     <= '0;
+104        1/1                      w_ctr_base   <= '0;
+105        1/1                      w_blk_rem    <= '0;
+106        1/1                      w_sid        <= '0;
+107        1/1                      w_j0         <= '0;
+108        1/1                      w_ctr_blocks <= '0;
+109        1/1                      o_j0         <= '0;
+110        1/1                      o_sid        <= '0;
+111        1/1                      for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+112        1/1                          w_iv_ctr[idx] <= '0;
+113                                 end
+114                             end
+115                             else begin
+116                                 // IV 初值写入/重载（外部重载为权威值，优先于同拍同流的包启动递增）
+117        1/1                      if (i_iv_wr) begin
+118        1/1                          w_iv_ctr[i_iv_sid] <= i_iv_init;
+119                                 end
+                        MISSING_ELSE
+120                     
+121        1/1                      case (w_state)
+122                                     // ---------------------------------------------------------
+123                                     ST_CTR_IDLE: begin
+124        1/1                              if (i_pkt_start) begin
+125        1/1                                  if (i_payload_blocks > MAX_PAYLOAD_BLOCKS) begin
+126                                                 // 载荷块数 > 2^32-2：E1 报错拒包〔答 1.8〕，不消耗 IV 编号
+127        0/1     ==>                              w_state <= ST_CTR_OVF;
+128                                             end
+129                                             else begin
+130        1/1                                      w_state     <= ST_CTR_J0;
+131        1/1                                      w_sid       <= i_sid;
+132        1/1                                      o_sid       <= i_sid;
+133        1/1                                      w_pkt_iv    <= w_iv_ctr[i_sid];
+134                                                 // J0 = {IV_ctr, 32'h1}〔标准〕
+135        1/1                                      w_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+136        1/1                                      o_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+137                                                 // 首拍 4 个 CTR 块 = J0+1 起 {2,3,4,5}〔答 4.3〕
+138        1/1                                      w_ctr_base  <= CNT_SLOT0;
+139        1/1                                      w_blk_rem   <= i_payload_blocks;
+140        1/1                                      w_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
+141                                                                  w_iv_ctr[i_sid], CNT_SLOT2,
+142                                                                  w_iv_ctr[i_sid], CNT_SLOT1,
+143                                                                  w_iv_ctr[i_sid], CNT_SLOT0};
+144                                                 // 每流 IV 计数器每包自动递增〔②-6〕（同拍同流写入时不递增）
+145        1/1                                      if (!(i_iv_wr && (i_iv_sid == i_sid))) begin
+146        1/1                                          w_iv_ctr[i_sid] <= w_iv_ctr[i_sid] + IV_INC_ONE;
+147                                                 end
+                   ==>  MISSING_ELSE
+148                                             end
+149                                         end
+                        MISSING_ELSE
+150                                     end
+151                     
+152                                     // ---------------------------------------------------------
+153                                     ST_CTR_J0: begin
+154                                         // J0 登记拍（o_j0 已在包启动拍寄存）；载荷 CTR 块已装载
+155        1/1                              w_state <= ST_CTR_RUN;
+156                                     end
+157                     
+158                                     // ---------------------------------------------------------
+159                                     ST_CTR_RUN: begin
+160        1/1                              if (i_blk_adv) begin
+161        1/1                                  if (i_blk_last) begin
+162        1/1                                      w_state   <= ST_CTR_IDLE;
+163        1/1                                      w_blk_rem <= '0;
+164                                             end
+165                                             else begin
+166                                                 // 推进 4 块/拍：下一拍块号 = {IV, base+4..base+7}
+167        1/1                                      w_ctr_base <= w_ctr_base + CNT_STEP;
+168        1/1                                      w_blk_rem  <= (w_blk_rem > BLK_CNT_W'(4)) ?
+169                                                               (w_blk_rem - BLK_CNT_W'(4)) :
+170                                                               {BLK_CNT_W{1'b0}};
+171        1/1                                      w_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
+172                                                                  w_pkt_iv, (w_ctr_base + 32'd6),
+173                                                                  w_pkt_iv, (w_ctr_base + 32'd5),
+174                                                                  w_pkt_iv, (w_ctr_base + 32'd4)};
+175                                             end
+176                                         end
+                   ==>  MISSING_ELSE
+177                                     end
+178                     
+179                                     // ---------------------------------------------------------
+180                                     ST_CTR_OVF: begin
+181                                         // E1 脉冲 1 拍后回空闲（丢包由 M6 总控）
+182        0/1     ==>                      w_state <= ST_CTR_IDLE;
+183                                     end
+184                     
+185                                     // ---------------------------------------------------------
+186                                     default: begin
+187                                         // 非法态自恢复〔规则 §4.3〕
+188        0/1     ==>                      w_state <= ST_CTR_IDLE;
+189                                     end
+190                                 endcase
+191                             end
+192                         end
+193                     
+194                         // =========================================================================
+195                         // 组合输出（always_comb 全赋值，无锁存〔规则 §4.7〕）
+196                         // =========================================================================
+197                         always_comb begin
+198        1/1                  o_j0_valid         = (w_state == ST_CTR_J0) || (w_state == ST_CTR_RUN);
+199        1/1                  o_err_len_overflow = (w_state == ST_CTR_OVF);
+200                             // 块号有效掩码：仅 ST_CTR_RUN 发射；尾拍按剩余块数截断
+201        1/1                  o_ctr_valid = {((w_state == ST_CTR_RUN) && (w_blk_rem >= BLK_CNT_W'(4))),
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.gcm_ctr 
+
+               Total   Covered  Percent
+Conditions         38       31    81.58
+Logical            38       31    81.58
+Non-Logical         0        0
+Event               0        0
+
+ LINE       145
+ EXPRESSION ( ! (i_iv_wr && (i_iv_sid == i_sid)) )
+                ----------------1---------------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       145
+ SUB-EXPRESSION (i_iv_wr && (i_iv_sid == i_sid))
+                 ---1---    ---------2---------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Not Covered
+ 1   1  Not Covered
+
+ LINE       145
+ SUB-EXPRESSION (i_iv_sid == i_sid)
+                ---------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       168
+ EXPRESSION ((w_blk_rem > 36'(4)) ? ((w_blk_rem - 36'(4))) : ({BLK_CNT_W {1'b0}}))
+             ----------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       198
+ EXPRESSION ((w_state == ST_CTR_J0) || (w_state == ST_CTR_RUN))
+             -----------1----------    -----------2-----------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       198
+ SUB-EXPRESSION (w_state == ST_CTR_J0)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       198
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       199
+ EXPRESSION (w_state == ST_CTR_OVF)
+            -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       201
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(4)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       201
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       201
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(3)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       201
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       201
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(2)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       201
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       201
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(1)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       201
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.gcm_ctr 
+                Total Covered Percent 
+Totals          23    8       34.78   
+Total Bits      3196  821     25.69   
+Total Bits 0->1 1598  497     31.10   
+Total Bits 1->0 1598  324     20.28   
+
+                               
+Ports          16   7   43.75  
+Port Bits      1580 224 14.18  
+Port Bits 0->1 790  135 17.09  
+Port Bits 1->0 790  89  11.27  
+
+                                 
+Signals          7    1   14.29  
+Signal Bits      1616 597 36.94  
+Signal Bits 0->1 808  362 44.80  
+Signal Bits 1->0 808  235 29.08  
+
+Port Details
+                       Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_data               Yes    Yes         Yes         INPUT     
+rst_data_n             No     No          Yes         INPUT     
+i_iv_sid[0]            Yes    Yes         Yes         INPUT     
+i_iv_sid[1]            No     No          Yes         INPUT     
+i_iv_init[1:0]         No     No          Yes         INPUT     
+i_iv_init[2]           No     No          No          INPUT     
+i_iv_init[3]           No     No          Yes         INPUT     
+i_iv_init[5:4]         No     No          No          INPUT     
+i_iv_init[6]           Yes    Yes         Yes         INPUT     
+i_iv_init[7]           No     No          No          INPUT     
+i_iv_init[8]           Yes    Yes         Yes         INPUT     
+i_iv_init[9]           No     No          Yes         INPUT     
+i_iv_init[10]          No     No          No          INPUT     
+i_iv_init[11]          No     No          Yes         INPUT     
+i_iv_init[13:12]       Yes    Yes         Yes         INPUT     
+i_iv_init[15:14]       No     No          No          INPUT     
+i_iv_init[16]          No     No          Yes         INPUT     
+i_iv_init[17]          Yes    Yes         Yes         INPUT     
+i_iv_init[18]          No     No          No          INPUT     
+i_iv_init[19]          No     No          Yes         INPUT     
+i_iv_init[20]          Yes    Yes         Yes         INPUT     
+i_iv_init[21]          No     No          No          INPUT     
+i_iv_init[22]          Yes    Yes         Yes         INPUT     
+i_iv_init[23]          No     No          No          INPUT     
+i_iv_init[24]          Yes    Yes         Yes         INPUT     
+i_iv_init[26:25]       No     No          No          INPUT     
+i_iv_init[27]          No     No          Yes         INPUT     
+i_iv_init[28]          Yes    Yes         Yes         INPUT     
+i_iv_init[30:29]       No     No          No          INPUT     
+i_iv_init[31]          Yes    Yes         Yes         INPUT     
+i_iv_init[34:32]       No     No          Yes         INPUT     
+i_iv_init[35]          Yes    Yes         Yes         INPUT     
+i_iv_init[36]          No     No          No          INPUT     
+i_iv_init[37]          Yes    Yes         Yes         INPUT     
+i_iv_init[40:38]       No     No          No          INPUT     
+i_iv_init[42:41]       No     No          Yes         INPUT     
+i_iv_init[43]          No     No          No          INPUT     
+i_iv_init[47:44]       Yes    Yes         Yes         INPUT     
+i_iv_init[48]          No     No          Yes         INPUT     
+i_iv_init[49]          Yes    Yes         Yes         INPUT     
+i_iv_init[50]          No     No          Yes         INPUT     
+i_iv_init[54:51]       No     No          No          INPUT     
+i_iv_init[55]          Yes    Yes         Yes         INPUT     
+i_iv_init[56]          No     No          No          INPUT     
+i_iv_init[57]          Yes    Yes         Yes         INPUT     
+i_iv_init[58]          No     No          Yes         INPUT     
+i_iv_init[63:59]       Yes    Yes         Yes         INPUT     
+i_iv_init[65:64]       No     No          Yes         INPUT     
+i_iv_init[66]          No     No          No          INPUT     
+i_iv_init[68:67]       Yes    Yes         Yes         INPUT     
+i_iv_init[70:69]       No     No          No          INPUT     
+i_iv_init[72:71]       Yes    Yes         Yes         INPUT     
+i_iv_init[73]          No     No          Yes         INPUT     
+i_iv_init[75:74]       No     No          No          INPUT     
+i_iv_init[77:76]       Yes    Yes         Yes         INPUT     
+i_iv_init[78]          No     No          No          INPUT     
+i_iv_init[79]          Yes    Yes         Yes         INPUT     
+i_iv_init[80]          No     No          Yes         INPUT     
+i_iv_init[81]          No     No          No          INPUT     
+i_iv_init[82]          Yes    Yes         Yes         INPUT     
+i_iv_init[83]          No     No          No          INPUT     
+i_iv_init[86:84]       Yes    Yes         Yes         INPUT     
+i_iv_init[91:87]       No     No          No          INPUT     
+i_iv_init[92]          Yes    Yes         Yes         INPUT     
+i_iv_init[94:93]       No     No          No          INPUT     
+i_iv_init[95]          Yes    Yes         Yes         INPUT     
+i_iv_wr                Yes    Yes         Yes         INPUT     
+i_pkt_start            Yes    Yes         Yes         INPUT     
+i_sid[0]               Yes    Yes         Yes         INPUT     
+i_sid[1]               No     No          Yes         INPUT     
+i_payload_blocks[0]    Yes    Yes         Yes         INPUT     
+i_payload_blocks[1]    No     No          No          INPUT     
+i_payload_blocks[2]    Yes    Yes         Yes         INPUT     
+i_payload_blocks[3]    No     No          Yes         INPUT     
+i_payload_blocks[35:4] No     No          No          INPUT     
+i_blk_adv              Yes    Yes         Yes         INPUT     
+i_blk_last             Yes    Yes         Yes         INPUT     
+o_j0[0]                No     No          Yes         OUTPUT    
+o_j0[31:1]             No     No          No          OUTPUT    
+o_j0[33:32]            No     No          Yes         OUTPUT    
+o_j0[34]               No     No          No          OUTPUT    
+o_j0[35]               No     No          Yes         OUTPUT    
+o_j0[37:36]            No     No          No          OUTPUT    
+o_j0[38]               Yes    Yes         Yes         OUTPUT    
+o_j0[39]               No     No          No          OUTPUT    
+o_j0[40]               Yes    Yes         Yes         OUTPUT    
+o_j0[41]               No     No          Yes         OUTPUT    
+o_j0[42]               No     No          No          OUTPUT    
+o_j0[43]               No     No          Yes         OUTPUT    
+o_j0[45:44]            Yes    Yes         Yes         OUTPUT    
+o_j0[47:46]            No     No          No          OUTPUT    
+o_j0[48]               No     No          Yes         OUTPUT    
+o_j0[49]               Yes    Yes         Yes         OUTPUT    
+o_j0[50]               No     No          No          OUTPUT    
+o_j0[51]               No     No          Yes         OUTPUT    
+o_j0[52]               Yes    Yes         Yes         OUTPUT    
+o_j0[53]               No     No          No          OUTPUT    
+o_j0[54]               Yes    Yes         Yes         OUTPUT    
+o_j0[55]               No     No          No          OUTPUT    
+o_j0[56]               Yes    Yes         Yes         OUTPUT    
+o_j0[58:57]            No     No          No          OUTPUT    
+o_j0[59]               No     No          Yes         OUTPUT    
+o_j0[60]               Yes    Yes         Yes         OUTPUT    
+o_j0[62:61]            No     No          No          OUTPUT    
+o_j0[63]               Yes    Yes         Yes         OUTPUT    
+o_j0[66:64]            No     No          Yes         OUTPUT    
+o_j0[67]               Yes    Yes         Yes         OUTPUT    
+o_j0[68]               No     No          No          OUTPUT    
+o_j0[69]               Yes    Yes         Yes         OUTPUT    
+o_j0[72:70]            No     No          No          OUTPUT    
+o_j0[74:73]            No     No          Yes         OUTPUT    
+o_j0[75]               No     No          No          OUTPUT    
+o_j0[79:76]            Yes    Yes         Yes         OUTPUT    
+o_j0[80]               No     No          Yes         OUTPUT    
+o_j0[81]               Yes    Yes         Yes         OUTPUT    
+o_j0[82]               No     No          Yes         OUTPUT    
+o_j0[86:83]            No     No          No          OUTPUT    
+o_j0[87]               Yes    Yes         Yes         OUTPUT    
+o_j0[88]               No     No          No          OUTPUT    
+o_j0[89]               Yes    Yes         Yes         OUTPUT    
+o_j0[90]               No     No          Yes         OUTPUT    
+o_j0[95:91]            Yes    Yes         Yes         OUTPUT    
+o_j0[97:96]            No     No          Yes         OUTPUT    
+o_j0[98]               No     No          No          OUTPUT    
+o_j0[100:99]           Yes    Yes         Yes         OUTPUT    
+o_j0[102:101]          No     No          No          OUTPUT    
+o_j0[104:103]          Yes    Yes         Yes         OUTPUT    
+o_j0[105]              No     No          Yes         OUTPUT    
+o_j0[107:106]          No     No          No          OUTPUT    
+o_j0[109:108]          Yes    Yes         Yes         OUTPUT    
+o_j0[110]              No     No          No          OUTPUT    
+o_j0[111]              Yes    Yes         Yes         OUTPUT    
+o_j0[112]              No     No          Yes         OUTPUT    
+o_j0[113]              No     No          No          OUTPUT    
+o_j0[114]              Yes    Yes         Yes         OUTPUT    
+o_j0[115]              No     No          No          OUTPUT    
+o_j0[118:116]          Yes    Yes         Yes         OUTPUT    
+o_j0[123:119]          No     No          No          OUTPUT    
+o_j0[124]              Yes    Yes         Yes         OUTPUT    
+o_j0[126:125]          No     No          No          OUTPUT    
+o_j0[127]              Yes    Yes         Yes         OUTPUT    
+o_j0_valid             Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[511:0]    No     No          No          OUTPUT    
+o_ctr_valid[3:0]       Yes    Yes         Yes         OUTPUT    
+o_sid[0]               Yes    Yes         Yes         OUTPUT    
+o_sid[1]               No     No          Yes         OUTPUT    
+o_err_len_overflow     No     No          No          OUTPUT    
+
+Signal Details
+                      Toggle Toggle 1->0 Toggle 0->1 
+w_state[1:0]          Yes    Yes         Yes         
+w_pkt_iv[1:0]         No     No          Yes         
+w_pkt_iv[2]           No     No          No          
+w_pkt_iv[3]           No     No          Yes         
+w_pkt_iv[5:4]         No     No          No          
+w_pkt_iv[6]           Yes    Yes         Yes         
+w_pkt_iv[7]           No     No          No          
+w_pkt_iv[8]           Yes    Yes         Yes         
+w_pkt_iv[9]           No     No          Yes         
+w_pkt_iv[10]          No     No          No          
+w_pkt_iv[11]          No     No          Yes         
+w_pkt_iv[13:12]       Yes    Yes         Yes         
+w_pkt_iv[15:14]       No     No          No          
+w_pkt_iv[16]          No     No          Yes         
+w_pkt_iv[17]          Yes    Yes         Yes         
+w_pkt_iv[18]          No     No          No          
+w_pkt_iv[19]          No     No          Yes         
+w_pkt_iv[20]          Yes    Yes         Yes         
+w_pkt_iv[21]          No     No          No          
+w_pkt_iv[22]          Yes    Yes         Yes         
+w_pkt_iv[23]          No     No          No          
+w_pkt_iv[24]          Yes    Yes         Yes         
+w_pkt_iv[26:25]       No     No          No          
+w_pkt_iv[27]          No     No          Yes         
+w_pkt_iv[28]          Yes    Yes         Yes         
+w_pkt_iv[30:29]       No     No          No          
+w_pkt_iv[31]          Yes    Yes         Yes         
+w_pkt_iv[34:32]       No     No          Yes         
+w_pkt_iv[35]          Yes    Yes         Yes         
+w_pkt_iv[36]          No     No          No          
+w_pkt_iv[37]          Yes    Yes         Yes         
+w_pkt_iv[40:38]       No     No          No          
+w_pkt_iv[42:41]       No     No          Yes         
+w_pkt_iv[43]          No     No          No          
+w_pkt_iv[47:44]       Yes    Yes         Yes         
+w_pkt_iv[48]          No     No          Yes         
+w_pkt_iv[49]          Yes    Yes         Yes         
+w_pkt_iv[50]          No     No          Yes         
+w_pkt_iv[54:51]       No     No          No          
+w_pkt_iv[55]          Yes    Yes         Yes         
+w_pkt_iv[56]          No     No          No          
+w_pkt_iv[57]          Yes    Yes         Yes         
+w_pkt_iv[58]          No     No          Yes         
+w_pkt_iv[63:59]       Yes    Yes         Yes         
+w_pkt_iv[65:64]       No     No          Yes         
+w_pkt_iv[66]          No     No          No          
+w_pkt_iv[68:67]       Yes    Yes         Yes         
+w_pkt_iv[70:69]       No     No          No          
+w_pkt_iv[72:71]       Yes    Yes         Yes         
+w_pkt_iv[73]          No     No          Yes         
+w_pkt_iv[75:74]       No     No          No          
+w_pkt_iv[77:76]       Yes    Yes         Yes         
+w_pkt_iv[78]          No     No          No          
+w_pkt_iv[79]          Yes    Yes         Yes         
+w_pkt_iv[80]          No     No          Yes         
+w_pkt_iv[81]          No     No          No          
+w_pkt_iv[82]          Yes    Yes         Yes         
+w_pkt_iv[83]          No     No          No          
+w_pkt_iv[86:84]       Yes    Yes         Yes         
+w_pkt_iv[91:87]       No     No          No          
+w_pkt_iv[92]          Yes    Yes         Yes         
+w_pkt_iv[94:93]       No     No          No          
+w_pkt_iv[95]          Yes    Yes         Yes         
+w_ctr_base[0]         No     No          No          
+w_ctr_base[1]         No     No          Yes         
+w_ctr_base[2]         Yes    Yes         Yes         
+w_ctr_base[31:3]      No     No          No          
+w_blk_rem[0]          Yes    Yes         Yes         
+w_blk_rem[1]          No     No          No          
+w_blk_rem[3:2]        Yes    Yes         Yes         
+w_blk_rem[35:4]       No     No          No          
+w_sid[0]              Yes    Yes         Yes         
+w_sid[1]              No     No          Yes         
+w_j0[0]               No     No          Yes         
+w_j0[31:1]            No     No          No          
+w_j0[33:32]           No     No          Yes         
+w_j0[34]              No     No          No          
+w_j0[35]              No     No          Yes         
+w_j0[37:36]           No     No          No          
+w_j0[38]              Yes    Yes         Yes         
+w_j0[39]              No     No          No          
+w_j0[40]              Yes    Yes         Yes         
+w_j0[41]              No     No          Yes         
+w_j0[42]              No     No          No          
+w_j0[43]              No     No          Yes         
+w_j0[45:44]           Yes    Yes         Yes         
+w_j0[47:46]           No     No          No          
+w_j0[48]              No     No          Yes         
+w_j0[49]              Yes    Yes         Yes         
+w_j0[50]              No     No          No          
+w_j0[51]              No     No          Yes         
+w_j0[52]              Yes    Yes         Yes         
+w_j0[53]              No     No          No          
+w_j0[54]              Yes    Yes         Yes         
+w_j0[55]              No     No          No          
+w_j0[56]              Yes    Yes         Yes         
+w_j0[58:57]           No     No          No          
+w_j0[59]              No     No          Yes         
+w_j0[60]              Yes    Yes         Yes         
+w_j0[62:61]           No     No          No          
+w_j0[63]              Yes    Yes         Yes         
+w_j0[66:64]           No     No          Yes         
+w_j0[67]              Yes    Yes         Yes         
+w_j0[68]              No     No          No          
+w_j0[69]              Yes    Yes         Yes         
+w_j0[72:70]           No     No          No          
+w_j0[74:73]           No     No          Yes         
+w_j0[75]              No     No          No          
+w_j0[79:76]           Yes    Yes         Yes         
+w_j0[80]              No     No          Yes         
+w_j0[81]              Yes    Yes         Yes         
+w_j0[82]              No     No          Yes         
+w_j0[86:83]           No     No          No          
+w_j0[87]              Yes    Yes         Yes         
+w_j0[88]              No     No          No          
+w_j0[89]              Yes    Yes         Yes         
+w_j0[90]              No     No          Yes         
+w_j0[95:91]           Yes    Yes         Yes         
+w_j0[97:96]           No     No          Yes         
+w_j0[98]              No     No          No          
+w_j0[100:99]          Yes    Yes         Yes         
+w_j0[102:101]         No     No          No          
+w_j0[104:103]         Yes    Yes         Yes         
+w_j0[105]             No     No          Yes         
+w_j0[107:106]         No     No          No          
+w_j0[109:108]         Yes    Yes         Yes         
+w_j0[110]             No     No          No          
+w_j0[111]             Yes    Yes         Yes         
+w_j0[112]             No     No          Yes         
+w_j0[113]             No     No          No          
+w_j0[114]             Yes    Yes         Yes         
+w_j0[115]             No     No          No          
+w_j0[118:116]         Yes    Yes         Yes         
+w_j0[123:119]         No     No          No          
+w_j0[124]             Yes    Yes         Yes         
+w_j0[126:125]         No     No          No          
+w_j0[127]             Yes    Yes         Yes         
+w_ctr_blocks[0]       No     No          No          
+w_ctr_blocks[1]       No     No          Yes         
+w_ctr_blocks[2]       Yes    Yes         Yes         
+w_ctr_blocks[31:3]    No     No          No          
+w_ctr_blocks[33:32]   No     No          Yes         
+w_ctr_blocks[34]      No     No          No          
+w_ctr_blocks[35]      No     No          Yes         
+w_ctr_blocks[37:36]   No     No          No          
+w_ctr_blocks[38]      Yes    Yes         Yes         
+w_ctr_blocks[39]      No     No          No          
+w_ctr_blocks[40]      Yes    Yes         Yes         
+w_ctr_blocks[41]      No     No          Yes         
+w_ctr_blocks[42]      No     No          No          
+w_ctr_blocks[43]      No     No          Yes         
+w_ctr_blocks[45:44]   Yes    Yes         Yes         
+w_ctr_blocks[47:46]   No     No          No          
+w_ctr_blocks[48]      No     No          Yes         
+w_ctr_blocks[49]      Yes    Yes         Yes         
+w_ctr_blocks[50]      No     No          No          
+w_ctr_blocks[51]      No     No          Yes         
+w_ctr_blocks[52]      Yes    Yes         Yes         
+w_ctr_blocks[53]      No     No          No          
+w_ctr_blocks[54]      Yes    Yes         Yes         
+w_ctr_blocks[55]      No     No          No          
+w_ctr_blocks[56]      Yes    Yes         Yes         
+w_ctr_blocks[58:57]   No     No          No          
+w_ctr_blocks[59]      No     No          Yes         
+w_ctr_blocks[60]      Yes    Yes         Yes         
+w_ctr_blocks[62:61]   No     No          No          
+w_ctr_blocks[63]      Yes    Yes         Yes         
+w_ctr_blocks[66:64]   No     No          Yes         
+w_ctr_blocks[67]      Yes    Yes         Yes         
+w_ctr_blocks[68]      No     No          No          
+w_ctr_blocks[69]      Yes    Yes         Yes         
+w_ctr_blocks[72:70]   No     No          No          
+w_ctr_blocks[74:73]   No     No          Yes         
+w_ctr_blocks[75]      No     No          No          
+w_ctr_blocks[79:76]   Yes    Yes         Yes         
+w_ctr_blocks[80]      No     No          Yes         
+w_ctr_blocks[81]      Yes    Yes         Yes         
+w_ctr_blocks[82]      No     No          Yes         
+w_ctr_blocks[86:83]   No     No          No          
+w_ctr_blocks[87]      Yes    Yes         Yes         
+w_ctr_blocks[88]      No     No          No          
+w_ctr_blocks[89]      Yes    Yes         Yes         
+w_ctr_blocks[90]      No     No          Yes         
+w_ctr_blocks[95:91]   Yes    Yes         Yes         
+w_ctr_blocks[97:96]   No     No          Yes         
+w_ctr_blocks[98]      No     No          No          
+w_ctr_blocks[100:99]  Yes    Yes         Yes         
+w_ctr_blocks[102:101] No     No          No          
+w_ctr_blocks[104:103] Yes    Yes         Yes         
+w_ctr_blocks[105]     No     No          Yes         
+w_ctr_blocks[107:106] No     No          No          
+w_ctr_blocks[109:108] Yes    Yes         Yes         
+w_ctr_blocks[110]     No     No          No          
+w_ctr_blocks[111]     Yes    Yes         Yes         
+w_ctr_blocks[112]     No     No          Yes         
+w_ctr_blocks[113]     No     No          No          
+w_ctr_blocks[114]     Yes    Yes         Yes         
+w_ctr_blocks[115]     No     No          No          
+w_ctr_blocks[118:116] Yes    Yes         Yes         
+w_ctr_blocks[123:119] No     No          No          
+w_ctr_blocks[124]     Yes    Yes         Yes         
+w_ctr_blocks[126:125] No     No          No          
+w_ctr_blocks[127]     Yes    Yes         Yes         
+w_ctr_blocks[129:128] No     No          Yes         
+w_ctr_blocks[130]     Yes    Yes         Yes         
+w_ctr_blocks[159:131] No     No          No          
+w_ctr_blocks[161:160] No     No          Yes         
+w_ctr_blocks[162]     No     No          No          
+w_ctr_blocks[163]     No     No          Yes         
+w_ctr_blocks[165:164] No     No          No          
+w_ctr_blocks[166]     Yes    Yes         Yes         
+w_ctr_blocks[167]     No     No          No          
+w_ctr_blocks[168]     Yes    Yes         Yes         
+w_ctr_blocks[169]     No     No          Yes         
+w_ctr_blocks[170]     No     No          No          
+w_ctr_blocks[171]     No     No          Yes         
+w_ctr_blocks[173:172] Yes    Yes         Yes         
+w_ctr_blocks[175:174] No     No          No          
+w_ctr_blocks[176]     No     No          Yes         
+w_ctr_blocks[177]     Yes    Yes         Yes         
+w_ctr_blocks[178]     No     No          No          
+w_ctr_blocks[179]     No     No          Yes         
+w_ctr_blocks[180]     Yes    Yes         Yes         
+w_ctr_blocks[181]     No     No          No          
+w_ctr_blocks[182]     Yes    Yes         Yes         
+w_ctr_blocks[183]     No     No          No          
+w_ctr_blocks[184]     Yes    Yes         Yes         
+w_ctr_blocks[186:185] No     No          No          
+w_ctr_blocks[187]     No     No          Yes         
+w_ctr_blocks[188]     Yes    Yes         Yes         
+w_ctr_blocks[190:189] No     No          No          
+w_ctr_blocks[191]     Yes    Yes         Yes         
+w_ctr_blocks[194:192] No     No          Yes         
+w_ctr_blocks[195]     Yes    Yes         Yes         
+w_ctr_blocks[196]     No     No          No          
+w_ctr_blocks[197]     Yes    Yes         Yes         
+w_ctr_blocks[200:198] No     No          No          
+w_ctr_blocks[202:201] No     No          Yes         
+w_ctr_blocks[203]     No     No          No          
+w_ctr_blocks[207:204] Yes    Yes         Yes         
+w_ctr_blocks[208]     No     No          Yes         
+w_ctr_blocks[209]     Yes    Yes         Yes         
+w_ctr_blocks[210]     No     No          Yes         
+w_ctr_blocks[214:211] No     No          No          
+w_ctr_blocks[215]     Yes    Yes         Yes         
+w_ctr_blocks[216]     No     No          No          
+w_ctr_blocks[217]     Yes    Yes         Yes         
+w_ctr_blocks[218]     No     No          Yes         
+w_ctr_blocks[223:219] Yes    Yes         Yes         
+w_ctr_blocks[225:224] No     No          Yes         
+w_ctr_blocks[226]     No     No          No          
+w_ctr_blocks[228:227] Yes    Yes         Yes         
+w_ctr_blocks[230:229] No     No          No          
+w_ctr_blocks[232:231] Yes    Yes         Yes         
+w_ctr_blocks[233]     No     No          Yes         
+w_ctr_blocks[235:234] No     No          No          
+w_ctr_blocks[237:236] Yes    Yes         Yes         
+w_ctr_blocks[238]     No     No          No          
+w_ctr_blocks[239]     Yes    Yes         Yes         
+w_ctr_blocks[240]     No     No          Yes         
+w_ctr_blocks[241]     No     No          No          
+w_ctr_blocks[242]     Yes    Yes         Yes         
+w_ctr_blocks[243]     No     No          No          
+w_ctr_blocks[246:244] Yes    Yes         Yes         
+w_ctr_blocks[251:247] No     No          No          
+w_ctr_blocks[252]     Yes    Yes         Yes         
+w_ctr_blocks[254:253] No     No          No          
+w_ctr_blocks[255]     Yes    Yes         Yes         
+w_ctr_blocks[257:256] No     No          No          
+w_ctr_blocks[259:258] Yes    Yes         Yes         
+w_ctr_blocks[287:260] No     No          No          
+w_ctr_blocks[289:288] No     No          Yes         
+w_ctr_blocks[290]     No     No          No          
+w_ctr_blocks[291]     No     No          Yes         
+w_ctr_blocks[293:292] No     No          No          
+w_ctr_blocks[294]     Yes    Yes         Yes         
+w_ctr_blocks[295]     No     No          No          
+w_ctr_blocks[296]     Yes    Yes         Yes         
+w_ctr_blocks[297]     No     No          Yes         
+w_ctr_blocks[298]     No     No          No          
+w_ctr_blocks[299]     No     No          Yes         
+w_ctr_blocks[301:300] Yes    Yes         Yes         
+w_ctr_blocks[303:302] No     No          No          
+w_ctr_blocks[304]     No     No          Yes         
+w_ctr_blocks[305]     Yes    Yes         Yes         
+w_ctr_blocks[306]     No     No          No          
+w_ctr_blocks[307]     No     No          Yes         
+w_ctr_blocks[308]     Yes    Yes         Yes         
+w_ctr_blocks[309]     No     No          No          
+w_ctr_blocks[310]     Yes    Yes         Yes         
+w_ctr_blocks[311]     No     No          No          
+w_ctr_blocks[312]     Yes    Yes         Yes         
+w_ctr_blocks[314:313] No     No          No          
+w_ctr_blocks[315]     No     No          Yes         
+w_ctr_blocks[316]     Yes    Yes         Yes         
+w_ctr_blocks[318:317] No     No          No          
+w_ctr_blocks[319]     Yes    Yes         Yes         
+w_ctr_blocks[322:320] No     No          Yes         
+w_ctr_blocks[323]     Yes    Yes         Yes         
+w_ctr_blocks[324]     No     No          No          
+w_ctr_blocks[325]     Yes    Yes         Yes         
+w_ctr_blocks[328:326] No     No          No          
+w_ctr_blocks[330:329] No     No          Yes         
+w_ctr_blocks[331]     No     No          No          
+w_ctr_blocks[335:332] Yes    Yes         Yes         
+w_ctr_blocks[336]     No     No          Yes         
+w_ctr_blocks[337]     Yes    Yes         Yes         
+w_ctr_blocks[338]     No     No          Yes         
+w_ctr_blocks[342:339] No     No          No          
+w_ctr_blocks[343]     Yes    Yes         Yes         
+w_ctr_blocks[344]     No     No          No          
+w_ctr_blocks[345]     Yes    Yes         Yes         
+w_ctr_blocks[346]     No     No          Yes         
+w_ctr_blocks[351:347] Yes    Yes         Yes         
+w_ctr_blocks[353:352] No     No          Yes         
+w_ctr_blocks[354]     No     No          No          
+w_ctr_blocks[356:355] Yes    Yes         Yes         
+w_ctr_blocks[358:357] No     No          No          
+w_ctr_blocks[360:359] Yes    Yes         Yes         
+w_ctr_blocks[361]     No     No          Yes         
+w_ctr_blocks[363:362] No     No          No          
+w_ctr_blocks[365:364] Yes    Yes         Yes         
+w_ctr_blocks[366]     No     No          No          
+w_ctr_blocks[367]     Yes    Yes         Yes         
+w_ctr_blocks[368]     No     No          Yes         
+w_ctr_blocks[369]     No     No          No          
+w_ctr_blocks[370]     Yes    Yes         Yes         
+w_ctr_blocks[371]     No     No          No          
+w_ctr_blocks[374:372] Yes    Yes         Yes         
+w_ctr_blocks[379:375] No     No          No          
+w_ctr_blocks[380]     Yes    Yes         Yes         
+w_ctr_blocks[382:381] No     No          No          
+w_ctr_blocks[383]     Yes    Yes         Yes         
+w_ctr_blocks[384]     No     No          Yes         
+w_ctr_blocks[385]     No     No          No          
+w_ctr_blocks[387:386] Yes    Yes         Yes         
+w_ctr_blocks[415:388] No     No          No          
+w_ctr_blocks[417:416] No     No          Yes         
+w_ctr_blocks[418]     No     No          No          
+w_ctr_blocks[419]     No     No          Yes         
+w_ctr_blocks[421:420] No     No          No          
+w_ctr_blocks[422]     Yes    Yes         Yes         
+w_ctr_blocks[423]     No     No          No          
+w_ctr_blocks[424]     Yes    Yes         Yes         
+w_ctr_blocks[425]     No     No          Yes         
+w_ctr_blocks[426]     No     No          No          
+w_ctr_blocks[427]     No     No          Yes         
+w_ctr_blocks[429:428] Yes    Yes         Yes         
+w_ctr_blocks[431:430] No     No          No          
+w_ctr_blocks[432]     No     No          Yes         
+w_ctr_blocks[433]     Yes    Yes         Yes         
+w_ctr_blocks[434]     No     No          No          
+w_ctr_blocks[435]     No     No          Yes         
+w_ctr_blocks[436]     Yes    Yes         Yes         
+w_ctr_blocks[437]     No     No          No          
+w_ctr_blocks[438]     Yes    Yes         Yes         
+w_ctr_blocks[439]     No     No          No          
+w_ctr_blocks[440]     Yes    Yes         Yes         
+w_ctr_blocks[442:441] No     No          No          
+w_ctr_blocks[443]     No     No          Yes         
+w_ctr_blocks[444]     Yes    Yes         Yes         
+w_ctr_blocks[446:445] No     No          No          
+w_ctr_blocks[447]     Yes    Yes         Yes         
+w_ctr_blocks[450:448] No     No          Yes         
+w_ctr_blocks[451]     Yes    Yes         Yes         
+w_ctr_blocks[452]     No     No          No          
+w_ctr_blocks[453]     Yes    Yes         Yes         
+w_ctr_blocks[456:454] No     No          No          
+w_ctr_blocks[458:457] No     No          Yes         
+w_ctr_blocks[459]     No     No          No          
+w_ctr_blocks[463:460] Yes    Yes         Yes         
+w_ctr_blocks[464]     No     No          Yes         
+w_ctr_blocks[465]     Yes    Yes         Yes         
+w_ctr_blocks[466]     No     No          Yes         
+w_ctr_blocks[470:467] No     No          No          
+w_ctr_blocks[471]     Yes    Yes         Yes         
+w_ctr_blocks[472]     No     No          No          
+w_ctr_blocks[473]     Yes    Yes         Yes         
+w_ctr_blocks[474]     No     No          Yes         
+w_ctr_blocks[479:475] Yes    Yes         Yes         
+w_ctr_blocks[481:480] No     No          Yes         
+w_ctr_blocks[482]     No     No          No          
+w_ctr_blocks[484:483] Yes    Yes         Yes         
+w_ctr_blocks[486:485] No     No          No          
+w_ctr_blocks[488:487] Yes    Yes         Yes         
+w_ctr_blocks[489]     No     No          Yes         
+w_ctr_blocks[491:490] No     No          No          
+w_ctr_blocks[493:492] Yes    Yes         Yes         
+w_ctr_blocks[494]     No     No          No          
+w_ctr_blocks[495]     Yes    Yes         Yes         
+w_ctr_blocks[496]     No     No          Yes         
+w_ctr_blocks[497]     No     No          No          
+w_ctr_blocks[498]     Yes    Yes         Yes         
+w_ctr_blocks[499]     No     No          No          
+w_ctr_blocks[502:500] Yes    Yes         Yes         
+w_ctr_blocks[507:503] No     No          No          
+w_ctr_blocks[508]     Yes    Yes         Yes         
+w_ctr_blocks[510:509] No     No          No          
+w_ctr_blocks[511]     Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.gcm_ctr 
+Summary for FSM :: w_state
+            Total Covered Percent                         
+States      4     3       75.00   (Not included in score) 
+Transitions 6     3       50.00                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state
+-------------------------------------------------------------------------------
+states      Line No. Covered     
+ST_CTR_IDLE 102      Covered     
+ST_CTR_J0   130      Covered     
+ST_CTR_OVF  127      Not Covered 
+ST_CTR_RUN  155      Covered     
+
+transitions             Line No. Covered     
+ST_CTR_IDLE->ST_CTR_J0  130      Covered     
+ST_CTR_IDLE->ST_CTR_OVF 127      Not Covered 
+ST_CTR_J0->ST_CTR_IDLE  102      Not Covered 
+ST_CTR_J0->ST_CTR_RUN   155      Covered     
+ST_CTR_OVF->ST_CTR_IDLE 102      Not Covered 
+ST_CTR_RUN->ST_CTR_IDLE 102      Covered     
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.gcm_ctr 
+         Line No. Total Covered Percent 
+Branches          14    8       57.14   
+IF       101      14    8       57.14   
+
+
+101                if (!rst_data_n) begin
+                   -1-  
+102                    w_state      <= ST_CTR_IDLE;
+                       ==>
+103                    w_pkt_iv     <= '0;
+104                    w_ctr_base   <= '0;
+105                    w_blk_rem    <= '0;
+106                    w_sid        <= '0;
+107                    w_j0         <= '0;
+108                    w_ctr_blocks <= '0;
+109                    o_j0         <= '0;
+110                    o_sid        <= '0;
+111                    for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+112                        w_iv_ctr[idx] <= '0;
+113                    end
+114                end
+115                else begin
+116                    // IV 初值写入/重载（外部重载为权威值，优先于同拍同流的包启动递增）
+117                    if (i_iv_wr) begin
+                       -2-  
+118                        w_iv_ctr[i_iv_sid] <= i_iv_init;
+                           ==>
+119                    end
+                       MISSING_ELSE
+                       ==>
+120        
+121                    case (w_state)
+                       -3-  
+122                        // ---------------------------------------------------------
+123                        ST_CTR_IDLE: begin
+124                            if (i_pkt_start) begin
+                               -4-  
+125                                if (i_payload_blocks > MAX_PAYLOAD_BLOCKS) begin
+                                   -5-  
+126                                    // 载荷块数 > 2^32-2：E1 报错拒包〔答 1.8〕，不消耗 IV 编号
+127                                    w_state <= ST_CTR_OVF;
+                                       ==>
+128                                end
+129                                else begin
+130                                    w_state     <= ST_CTR_J0;
+131                                    w_sid       <= i_sid;
+132                                    o_sid       <= i_sid;
+133                                    w_pkt_iv    <= w_iv_ctr[i_sid];
+134                                    // J0 = {IV_ctr, 32'h1}〔标准〕
+135                                    w_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+136                                    o_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+137                                    // 首拍 4 个 CTR 块 = J0+1 起 {2,3,4,5}〔答 4.3〕
+138                                    w_ctr_base  <= CNT_SLOT0;
+139                                    w_blk_rem   <= i_payload_blocks;
+140                                    w_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
+141                                                     w_iv_ctr[i_sid], CNT_SLOT2,
+142                                                     w_iv_ctr[i_sid], CNT_SLOT1,
+143                                                     w_iv_ctr[i_sid], CNT_SLOT0};
+144                                    // 每流 IV 计数器每包自动递增〔②-6〕（同拍同流写入时不递增）
+145                                    if (!(i_iv_wr && (i_iv_sid == i_sid))) begin
+                                       -6-  
+146                                        w_iv_ctr[i_sid] <= w_iv_ctr[i_sid] + IV_INC_ONE;
+                                           ==>
+147                                    end
+                                       MISSING_ELSE
+                                       ==>
+148                                end
+149                            end
+                               MISSING_ELSE
+                               ==>
+150                        end
+151        
+152                        // ---------------------------------------------------------
+153                        ST_CTR_J0: begin
+154                            // J0 登记拍（o_j0 已在包启动拍寄存）；载荷 CTR 块已装载
+155                            w_state <= ST_CTR_RUN;
+                               ==>
+156                        end
+157        
+158                        // ---------------------------------------------------------
+159                        ST_CTR_RUN: begin
+160                            if (i_blk_adv) begin
+                               -7-  
+161                                if (i_blk_last) begin
+                                   -8-  
+162                                    w_state   <= ST_CTR_IDLE;
+                                       ==>
+163                                    w_blk_rem <= '0;
+164                                end
+165                                else begin
+166                                    // 推进 4 块/拍：下一拍块号 = {IV, base+4..base+7}
+167                                    w_ctr_base <= w_ctr_base + CNT_STEP;
+168                                    w_blk_rem  <= (w_blk_rem > BLK_CNT_W'(4)) ?
+                                                                                 -9-  
+                                                                                 ==>  
+                                                                                 ==>  
+169                                                  (w_blk_rem - BLK_CNT_W'(4)) :
+170                                                  {BLK_CNT_W{1'b0}};
+171                                    w_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
+172                                                     w_pkt_iv, (w_ctr_base + 32'd6),
+173                                                     w_pkt_iv, (w_ctr_base + 32'd5),
+174                                                     w_pkt_iv, (w_ctr_base + 32'd4)};
+175                                end
+176                            end
+                               MISSING_ELSE
+                               ==>
+177                        end
+178        
+179                        // ---------------------------------------------------------
+180                        ST_CTR_OVF: begin
+181                            // E1 脉冲 1 拍后回空闲（丢包由 M6 总控）
+182                            w_state <= ST_CTR_IDLE;
+                               ==>
+183                        end
+184        
+185                        // ---------------------------------------------------------
+186                        default: begin
+187                            // 非法态自恢复〔规则 §4.3〕
+188                            w_state <= ST_CTR_IDLE;
+                               ==>
+
+Branches:
+
+-1- -2- -3-          -4- -5- -6- -7- -8- -9- Status      
+1   -   -            -   -   -   -   -   -   Covered     
+0   1   -            -   -   -   -   -   -   Covered     
+0   0   -            -   -   -   -   -   -   Covered     
+0   -   ST_CTR_IDLE  1   1   -   -   -   -   Not Covered 
+0   -   ST_CTR_IDLE  1   0   1   -   -   -   Covered     
+0   -   ST_CTR_IDLE  1   0   0   -   -   -   Not Covered 
+0   -   ST_CTR_IDLE  0   -   -   -   -   -   Covered     
+0   -   ST_CTR_J0    -   -   -   -   -   -   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   1   -   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   0   1   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   0   0   Not Covered 
+0   -   ST_CTR_RUN   -   -   -   0   -   -   Not Covered 
+0   -   ST_CTR_OVF   -   -   -   -   -   -   Not Covered 
+0   -   default      -   -   -   -   -   -   Not Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_ctr.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.45  92.86  81.58  25.69  50.00  57.14 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.45  92.86  81.58  25.69  50.00  57.14 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME              
+ 61.45  92.86  81.58  25.69  50.00  57.14 \LIB_RTL.gcm_ctr  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 52.37  93.53  50.00  14.33 --      51.61 tb_unit_gcm_ctr 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

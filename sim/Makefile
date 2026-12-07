@@ -55,8 +55,10 @@ SIMV_OPTS   := -ucli -i $(VCS_WORK)/dump_fsdb_$(TB).tcl +fsdb+delta +ntb_random_
 COVER_METRIC := -cm line+cond+branch+fsm+tgl
 # COV=1 时启用：设计 vdb=simv_$(TB).vdb（elab 阶段）；测试 vdb=cov_$(TB).vdb（sim 阶段）
 ifeq ($(COV),1)
-VCS_OPTS  += $(COVER_METRIC) -cm_dir $(VCS_WORK) -cm_name simv_$(TB)
-SIMV_OPTS += $(COVER_METRIC) -cm_dir $(VCS_WORK) -cm_name cov_$(TB)
+# VCS V-2023.12 语义实测（2026-12-07）：-cm_dir X 产出 X.vdb，-cm_name 为 vdb 内测试名；
+# 双 vdb（设计 vdb + 测试 vdb）需 -cm_dir 分别给 vdb 基名（见 sim/logs/20261207_tb_unit_gcm_ctr/）
+VCS_OPTS  += $(COVER_METRIC) -cm_dir $(VCS_WORK)/simv_$(TB) -cm_name simv_$(TB)
+SIMV_OPTS += $(COVER_METRIC) -cm_dir $(VCS_WORK)/cov_$(TB) -cm_name cov_$(TB)
 endif
 
 .PHONY: run clean open_verdi flists run_analysis run_elaboration run_simulation \
@@ -224,7 +226,7 @@ lint: flists
 	 fi; \
 	 if command -v verilator >/dev/null 2>&1; then \
 	   echo "[LINT] verilator --lint-only（优先）"; \
-	   rtl_top=$$(sed -e 's/\#.*//' $(VCS_WORK)/flist_$(LIB_RTL).f | head -n1 | xargs -r basename | sed 's/\.sv$$//'); \
+	   rtl_top=$$(sed -e 's/\#.*//' $(VCS_WORK)/flist_$(LIB_RTL).f | grep -v '_pkg\.sv$$' | head -n1 | xargs -r basename | sed 's/\.sv$$//'); \
 	   verilator --lint-only -sv -Wall -f $(VCS_WORK)/flist_$(LIB_RTL).f \
 	     --top-module $$rtl_top -I../rtl || exit 1; \
 	 elif command -v svlint >/dev/null 2>&1; then \
@@ -242,8 +244,9 @@ coverage:
 	@$(MAKE) --no-print-directory run_elaboration COV=1
 	@$(MAKE) --no-print-directory run_simulation COV=1
 	@echo "==== [COVERAGE] urg ===="
+	@# urg 真实二进制选项为 -report（2026-12-07 实测 urg1 V-2023.12-SP1；-reportdir 不识别）
 	@$(URG) -dir $(VCS_WORK)/simv_$(TB).vdb $(VCS_WORK)/cov_$(TB).vdb \
-	  -reportdir $(LOG_DIR)/urg_$(TB) -format both
+	  -report $(LOG_DIR)/urg_$(TB) -format both
 	@echo "[COVERAGE] 报告: $(LOG_DIR)/urg_$(TB)"
 
 coverage_all:

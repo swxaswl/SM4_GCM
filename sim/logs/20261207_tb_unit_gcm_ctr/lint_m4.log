@@ -1,0 +1,22 @@
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_gcm_ctr.sv
+[FLISTS] lib_rtl 文件数: 2
+[LINT] verilator --lint-only（优先）
+%Warning-UNDRIVEN: ../rtl/../rtl/gcm_ctr/gcm_ctr.sv:55:41: Signal is not driven: 'o_ctr_blocks'
+                                                         : ... In instance gcm_ctr
+   55 |     output logic [4*BLK_W-1:0]          o_ctr_blocks,
+      |                                         ^~~~~~~~~~~~
+                   ... Use "/* verilator lint_off UNDRIVEN */" and lint_on around source to disable this message.
+%Warning-UNUSED: ../rtl/../rtl/gcm_ctr/gcm_ctr.sv:91:30: Signal is not used: 'w_sid'
+                                                       : ... In instance gcm_ctr
+   91 |     logic [SID_W-1:0]        w_sid;
+      |                              ^~~~~
+%Warning-UNUSED: ../rtl/../rtl/gcm_ctr/gcm_ctr.sv:92:30: Signal is not used: 'w_j0'
+                                                       : ... In instance gcm_ctr
+   92 |     logic [BLK_W-1:0]        w_j0;
+      |                              ^~~~
+%Warning-UNUSED: ../rtl/../rtl/gcm_ctr/gcm_ctr.sv:93:30: Signal is not used: 'w_ctr_blocks'
+                                                       : ... In instance gcm_ctr
+   93 |     logic [4*BLK_W-1:0]      w_ctr_blocks;
+      |                              ^~~~~~~~~~~~
+%Error: Exiting due to 4 warning(s)
+make: *** [Makefile:224: lint] Error 1

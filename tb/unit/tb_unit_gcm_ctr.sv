@@ -1,7 +1,9 @@
 //======================================================================
 // tb/unit/tb_unit_gcm_ctr.sv — M4 gcm_ctr 单元测试平台骨架
-// 状态：TB 骨架 + golden 期望文件解析自测（无 DUT 模式）；DUT 联调冒烟待小刘 RTL 交付
+// 状态：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1，INFRA-1）
 // 依据：PROJECT_RULES §7（自检/期望值来源/回归）；doc/verification_plan_draft_v0.2.md §2.4
+//       doc/m4_gcm_ctr_rtl_selfcheck.md（M4 时序契约：i_iv_wr 单拍含 IV_RELOAD、
+//       i_pkt_start 仅 IDLE 采样、i_blk_adv 仅 RUN 有效、o_ctr_blocks 1 拍 J0 登记延迟）
 // 红线（§7.3）：期望值只来自 golden 文件与独立参考模型，禁止读 DUT 内部信号生成期望。
 // PASS 标记（§6）：ALL TESTS PASSED / TB_RESULT: PASS
 // 编制：小孙（仿真验证）| 日期：2026-12-07
@@ -20,16 +22,54 @@ module tb_unit_gcm_ctr;
   string lock_file;     // GmSSL 版本锁定文件（指纹对账）
 
   //--------------------------------------------------------------------
-  // DUT 接口信号（占位段——M4 gcm_ctr RTL 由小刘交付后联调冒烟）
-  // 接口按 doc/icd_draft_v0.1.md 约定，本骨架只挂时钟/复位占位
+  // DUT 接口信号（M4 gcm_ctr，ICD 见 rtl/gcm_ctr/gcm_ctr.sv 头注释）
   //--------------------------------------------------------------------
   logic clk_data;   // 数据域 200MHz
   logic clk_cfg;    // 配置域 100MHz
   logic rst_data_n; // 异步低有效、同步释放
   logic rst_cfg_n;
 
-  // DUT 占位实例（RTL 未交付；交付后启用真实例并保留端口连线）
-  // sm4_gcm_top u_dut ( .clk_data(clk_data), ... );
+  logic [1:0]   i_iv_sid;
+  logic [95:0]  i_iv_init;
+  logic         i_iv_wr;            // 单拍写脉冲（含 IV_RELOAD 语义）
+  logic         i_pkt_start;
+  logic [1:0]   i_sid;
+  logic [35:0]  i_payload_blocks;   // 载荷块数（含尾块）
+  logic         i_blk_adv;
+  logic         i_blk_last;
+  logic [127:0] o_j0;
+  logic         o_j0_valid;
+  logic [511:0] o_ctr_blocks;
+  logic [3:0]   o_ctr_valid;
+  logic [1:0]   o_sid;
+  logic         o_err_len_overflow;
+
+  // DUT 实例（M4，冻结基线；红线：不改 RTL、TB 不读 DUT 内部信号）
+  gcm_ctr u_dut (
+    .clk_data          (clk_data),
+    .rst_data_n        (rst_data_n),
+    .i_iv_sid          (i_iv_sid),
+    .i_iv_init         (i_iv_init),
+    .i_iv_wr           (i_iv_wr),
+    .i_pkt_start       (i_pkt_start),
+    .i_sid             (i_sid),
+    .i_payload_blocks  (i_payload_blocks),
+    .i_blk_adv         (i_blk_adv),
+    .i_blk_last        (i_blk_last),
+    .o_j0              (o_j0),
+    .o_j0_valid        (o_j0_valid),
+    .o_ctr_blocks      (o_ctr_blocks),
+    .o_ctr_valid       (o_ctr_valid),
+    .o_sid             (o_sid),
+    .o_err_len_overflow(o_err_len_overflow)
+  );
+
+  // 驱动信号初始化（防 X 传播进激励口）
+  initial begin
+    i_iv_sid = '0; i_iv_init = '0; i_iv_wr = 1'b0;
+    i_pkt_start = 1'b0; i_sid = '0; i_payload_blocks = '0;
+    i_blk_adv = 1'b0; i_blk_last = 1'b0;
+  end
 
   //--------------------------------------------------------------------
   // 时钟/复位占位
@@ -82,6 +122,129 @@ module tb_unit_gcm_ctr;
   endfunction
 
   //--------------------------------------------------------------------
+  // 冒烟比对计数（TC-INFR-1 验收指标：冒烟比对不一致数）
+  //--------------------------------------------------------------------
+  int unsigned smoke_mismatch;
+
+  // golden 期望辅助：IV 字节序（golden hex 大端）→ 96b
+  function automatic logic [95:0] bytes2iv(byte_q_t q);
+    logic [95:0] r;
+    int i;
+    r = '0;
+    for (i = 0; i < 12; i++) r = {r[87:0], q[i]};
+    return r;
+  endfunction
+
+  // 按 ID 查 golden 记录（期望值只来自 golden 文件）
+  function automatic golden_vec find_vec(golden_parser p, string id);
+    foreach (p.vecs[i])
+      if (p.vecs[i].id == id) return p.vecs[i];
+    return null;
+  endfunction
+
+  // 冒烟检查：失败计数 + 首个不匹配落 sb（通过项静默，节制刷屏）
+  function automatic void smoke_check(bit cond, string tc, string msg);
+    if (!cond) begin
+      smoke_mismatch++;
+      sb.fail(tc, msg);
+      $display("[SMOKE][MISMATCH] %s: %s", tc, msg);
+    end
+  endfunction
+
+  //--------------------------------------------------------------------
+  // M4 时序契约驱动（negedge 激励、negedge 采样，单拍脉冲语义）
+  //--------------------------------------------------------------------
+  // i_iv_wr 单拍写脉冲（含 IV_RELOAD 语义）
+  task automatic t_iv_write(input logic [1:0] sid, input logic [95:0] iv);
+    @(negedge clk_data);
+    i_iv_sid  = sid;
+    i_iv_init = iv;
+    i_iv_wr   = 1'b1;
+    @(negedge clk_data);
+    i_iv_wr   = 1'b0;
+  endtask
+
+  // i_pkt_start 单拍脉冲（仅 ST_CTR_IDLE 采样）
+  task automatic t_pkt_start(input logic [1:0] sid, input logic [35:0] nblk);
+    @(negedge clk_data);
+    i_sid            = sid;
+    i_payload_blocks = nblk;
+    i_pkt_start      = 1'b1;
+    @(negedge clk_data);
+    i_pkt_start      = 1'b0;
+  endtask
+
+  //--------------------------------------------------------------------
+  // 冒烟主流程：IV 写 → pkt_start → J0 拍 → adv 逐拍推进 → 尾拍 last
+  // 期望值来源（红线）：golden 文件字段（IV/KS_N/PT_LEN）+ 期望文件格式
+  //   §3.1 规则「KS 第 i 块 = E_K(inc32^i(J0))」→ 第 j 个载荷块（0 起）块号
+  //   计数 = 2+j -> golden KS 块序 j+1。不读 DUT 内部信号。
+  //--------------------------------------------------------------------
+  task automatic run_packet(input string tc, input golden_vec v,
+                            input logic [1:0] sid, input int unsigned nblk);
+    logic [95:0]  iv;
+    logic [3:0]   exp_mask;
+    logic [127:0] exp_blk;
+    int unsigned  beats, b, k, j;
+    iv = bytes2iv(v.iv);
+    if (nblk == 0) nblk = 1;
+    // golden 自洽前置：KS 块序必须覆盖要比对的载荷块数
+    smoke_check(v.ks_n >= nblk, tc,
+                $sformatf("golden self-check: KS_N=%0d >= payload_blocks=%0d", v.ks_n, nblk));
+    beats = (nblk + 3) / 4;
+    $display("[SMOKE] %s: IV=%024x payload_blocks=%0d beats=%0d KS_N=%0d PT_LEN=%0d",
+             tc, iv, nblk, beats, v.ks_n, v.pt_len);
+    $display("[SMOKE] %s: 期望块号序列（golden KS 块序推导）：block j 计数=%0d = 2+j -> KS 块 %0d = j+1 (j=0..%0d)",
+             tc, 2, 1, nblk - 1);
+
+    t_iv_write(sid, iv);
+    t_pkt_start(sid, 36'(nblk));
+
+    // J0 登记拍（1 拍 J0 登记延迟）：J0 可查、块号未发射
+    smoke_check(o_j0_valid === 1'b1, tc, "o_j0_valid=1 at J0 beat");
+    smoke_check(o_j0 === {iv, 32'h0000_0001}, tc,
+                $sformatf("o_j0={IV,32'h1} exp=%032x act=%032x", {iv, 32'h0000_0001}, o_j0));
+    smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 at J0 beat (1 拍登记延迟)");
+
+    // 拍推进：每拍「negedge 采样检查 → 同 negedge 置 adv → 下一 negedge 撤 adv」
+    @(negedge clk_data);   // 进入 ST_CTR_RUN 第 0 拍
+    for (b = 0; b < beats; b++) begin
+      exp_mask = ((nblk - 4 * b) >= 4) ? 4'hF : 4'((1 << (nblk - 4 * b)) - 1);
+      smoke_check(o_j0_valid === 1'b1, tc, $sformatf("beat%0d: o_j0_valid=1", b));
+      smoke_check(o_sid === sid, tc, $sformatf("beat%0d: o_sid exp=%0d act=%0d", b, sid, o_sid));
+      smoke_check(o_ctr_valid === exp_mask, tc,
+                  $sformatf("beat%0d: mask exp=%b act=%b", b, exp_mask, o_ctr_valid));
+      $display("[SMOKE] %s: beat%0d 计数 %0d..%0d -> golden KS 块 %0d..%0d",
+               tc, b, 2 + 4 * b, 5 + 4 * b, 1 + 4 * b, 4 + 4 * b);
+      for (k = 0; k < 4; k++) begin
+        j = 4 * b + k;
+        if (j < nblk) begin
+          exp_blk = {iv, 32'(2 + j)};
+          smoke_check(o_ctr_blocks[k * 128 +: 128] === exp_blk, tc,
+                      $sformatf("beat%0d slot%0d: 块号 exp={IV,%0d}=%032x act=%032x",
+                                b, k, 2 + j, exp_blk, o_ctr_blocks[k * 128 +: 128]));
+        end
+        else begin
+          $display("[SMOKE][NOTE] %s: beat%0d slot%0d 超出载荷（j=%0d>=%0d）掩码无效，观测=%032x（不比对）",
+                   tc, b, k, j, nblk, o_ctr_blocks[k * 128 +: 128]);
+        end
+      end
+      smoke_check(o_err_len_overflow === 1'b0, tc, $sformatf("beat%0d: 无 E1", b));
+      // i_blk_adv 单拍推进（末拍同拍带 i_blk_last）
+      i_blk_adv  = 1'b1;
+      i_blk_last = (b == beats - 1);
+      @(negedge clk_data);
+      i_blk_adv  = 1'b0;
+      i_blk_last = 1'b0;
+    end
+
+    // 末拍 adv+last 后回 IDLE
+    smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 back to IDLE");
+    smoke_check(o_j0_valid === 1'b0, tc, "o_j0_valid=0 back to IDLE");
+    smoke_check(o_err_len_overflow === 1'b0, tc, "无 E1 残留");
+  endtask
+
+  //--------------------------------------------------------------------
   // 主流程
   //--------------------------------------------------------------------
   initial begin
@@ -104,7 +267,7 @@ module tb_unit_gcm_ctr;
       lock_file = "../tools/golden/gmssl.version.lock";
 
     $display("================================================================");
-    $display("TB_UNIT_GCM_CTR 骨架：golden 期望文件解析自测（无 DUT 模式）");
+    $display("TB_UNIT_GCM_CTR：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1）");
     $display("  golden_file = %s", golden_file);
     $display("  lock_file   = %s", lock_file);
     $display("================================================================");
@@ -285,6 +448,41 @@ module tb_unit_gcm_ctr;
       $display("[TESTCASE] TC-PARSE-7 : %s (err=%0d)",
                (sb.err_cnt == err_before) ? "PASS" : "FAIL", sb.err_cnt - err_before);
       if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+    end
+
+    //------------------------------------------------------------------
+    // TC-INFR-1（INFRA-1 冒烟）：M4 gcm_ctr DUT 联调——golden 期望文件 → TB → DUT → 比对
+    // 激励：IV 写（单拍 IV_RELOAD）→ pkt_start → adv 逐拍推进（末拍 i_blk_last）
+    // 比对：o_ctr_blocks 块号序列（J0+1 起、每拍 4 块预递增）-> golden KS 块序
+    //   D01A：payload=ceil(PT_LEN/16)=1（尾拍截断），D01B：payload=KS_N=4（满拍 4 槽全比对）
+    //   R001：payload=5（2 拍 + 尾拍截断），D09：payload=8（2 拍 +4 步进）
+    //------------------------------------------------------------------
+    begin
+      golden_vec vd1, vr1, vd9;
+      int unsigned n1;
+      smoke_mismatch = 0;
+      // 复位释放后再驱动（M4 契约：rst_data_n 异步低有效；复位期间输出为 0/不可观测）
+      wait (rst_data_n === 1'b1);
+      @(negedge clk_data);
+      vd1 = find_vec(p, "GCM-D01");
+      vr1 = find_vec(p, "GCM-R001");
+      vd9 = find_vec(p, "GCM-D09");
+      smoke_check(vd1 != null, "TC-INFR-1", "GCM-D01 loaded");
+      smoke_check(vr1 != null, "TC-INFR-1", "GCM-R001 loaded");
+      smoke_check(vd9 != null, "TC-INFR-1", "GCM-D09 loaded");
+      if (vd1 != null) begin
+        n1 = (vd1.pt_len + 15) / 16;
+        if (n1 == 0) n1 = 1;
+        run_packet("TC-INFR-1A", vd1, 2'd0, n1);        // GCM-D01 按真实包形
+        run_packet("TC-INFR-1B", vd1, 2'd1, vd1.ks_n);  // GCM-D01 满 KS 块序
+      end
+      if (vr1 != null) run_packet("TC-INFR-1C", vr1, 2'd2, (vr1.pt_len + 15) / 16); // 多拍+尾拍截断
+      if (vd9 != null) run_packet("TC-INFR-1D", vd9, 2'd3, (vd9.pt_len + 15) / 16); // 多拍 +4 步进
+      $display("[SMOKE] MISMATCH_COUNT=%0d", smoke_mismatch);
+      $display("[TESTCASE] TC-INFR-1 : %s (mismatch=%0d)",
+               (smoke_mismatch == 0) ? "PASS" : "FAIL", smoke_mismatch);
+      if (smoke_mismatch == 0) n_tc_pass++;
+      else begin n_tc_fail++; sb.report_first_fail(); end
     end
 
     //------------------------------------------------------------------
