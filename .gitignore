@@ -1,0 +1,11 @@
+# 编译/仿真产物不入库（PROJECT_RULES §6 产物隔离）
+sim/vcs_work/
+sim/waves/
+sim/vlogan_*/
+*.vdb
+*.fsdb
+*.vpd
+ucli.key
+novas_dump.log
+
+# 回归日志归档 sim/logs/ 入库（D-2026-12-07-2，回归证据留痕）
