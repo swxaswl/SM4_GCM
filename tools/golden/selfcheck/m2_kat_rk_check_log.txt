@@ -1,0 +1,48 @@
+M2 SM4 key expansion KAT check (GB/T 32907-2016 App A.1)
+MK = 0123456789abcdeffedcba9876543210
+algo: RK[i]=K[i]^L'(tau(K[i+1]^K[i+2]^K[i+3]^CK[i])), L'=B^rol13^rol23,
+      CK[i] bytes=(4i+j)*7 mod 256; S-box = M3 sm4_enc_core 同源(=GmSSL S[256])
+
+idx  CK[i]      RTL_RK     KAT_RK     result
+0    70e15      f12186f9   f12186f9   PASS
+1    1c232a31   41662b61   41662b61   PASS
+2    383f464d   5a6ab19a   5a6ab19a   PASS
+3    545b6269   7ba92077   7ba92077   PASS
+4    70777e85   367360f4   367360f4   PASS
+5    8c939aa1   776a0c61   776a0c61   PASS
+6    a8afb6bd   b6bb89b3   b6bb89b3   PASS
+7    c4cbd2d9   24763151   24763151   PASS
+8    e0e7eef5   a520307c   a520307c   PASS
+9    fc030a11   b7584dbd   b7584dbd   PASS
+10   181f262d   c30753ed   c30753ed   PASS
+11   343b4249   7ee55b57   7ee55b57   PASS
+12   50575e65   6988608c   6988608c   PASS
+13   6c737a81   30d895b7   30d895b7   PASS
+14   888f969d   44ba14af   44ba14af   PASS
+15   a4abb2b9   104495a1   104495a1   PASS
+16   c0c7ced5   d120b428   d120b428   PASS
+17   dce3eaf1   73b55fa3   73b55fa3   PASS
+18   f8ff060d   cc874966   cc874966   PASS
+19   141b2229   92244439   92244439   PASS
+20   30373e45   e89e641f   e89e641f   PASS
+21   4c535a61   98ca015a   98ca015a   PASS
+22   686f767d   c7159060   c7159060   PASS
+23   848b9299   99e1fd2e   99e1fd2e   PASS
+24   a0a7aeb5   b79bd80c   b79bd80c   PASS
+25   bcc3cad1   1d2115b0   1d2115b0   PASS
+26   d8dfe6ed   e228aeb    e228aeb    PASS
+27   f4fb0209   f1780c81   f1780c81   PASS
+28   10171e25   428d3654   428d3654   PASS
+29   2c333a41   62293496   62293496   PASS
+30   484f565d   1cf72e5    1cf72e5    PASS
+31   646b7279   9124a012   9124a012   PASS
+
+RESULT: 32/32 PASS, 0 FAIL
+spot: CK[0]=00070e15(exp 00070e15) CK[31]=646b7279(exp 646b7279) RK[0]=f12186f9(exp f12186f9) RK[31]=9124a012(exp 9124a012)
+
+B) enc cross-check (rk=KAT_RK_STD, L=^rol2^rol10^rol18^rol24):
+   PT=0123456789abcdeffedcba9876543210
+   CT_calc =681edf34d206965e86b3e94f536e4246
+   CT_kat  =681edf34d206965e86b3e94f536e4246
+   => PASS
+   (A.2 迭代留 M2/M3 联合回归，此处仅抽样 1000 次中间值记录: d735e91cc5689cf312bcc1efb740e813)

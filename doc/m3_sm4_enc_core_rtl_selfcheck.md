@@ -124,3 +124,16 @@
 4. S 盒/lmat 函数暂置模块内；M2 密钥扩展同样需要 S 盒，届时可上提 sm4_gcm_pkg（留 M2 阶段裁决，不动已冻结 pkg）；
 5. 资源/时序预估（≈8k LUT/方向 key-mux、17k FF/方向，估算）由小涛实现门复核（含 R-3 资源增量）；
 6. 单元验证（KAT 驱动 tb）由验证侧（小孙）按验证计划实施，本阶段不写 TB；迭代 KAT（A.2）在 M2+M3 联合回归覆盖。
+
+## 补录：verilator lint 实测记录（DEF-2026-12-07-1，M3 补漏，2026-12-07 随 M2 交付）
+
+- 命令：`verilator --lint-only -sv -Wall --top-module sm4_enc_core ../rtl/sm4_enc_core/sm4_enc_core.sv`（10.10.30.100）
+- 产物：sim/lint_m3/lint_m3.log（脚本 scripts/remote_vlogan_check_m2.py）
+- 结果：**UNDRIVEN=0、UNUSED=0（判据 PASS，无最小修复需求）**；1×WIDTH 观察项：
+  sm4_enc_core.sv:414 `i_rk_data[(((stage-1)*STREAM_NUM + w_enc_sid[stage-1])*RK_W) +: RK_W]`
+  中 2b `w_enc_sid` 参与 32b 加法，建议显式位宽转换（非门禁项；红线不改 M3，留记录待下轮/经理裁决，登记 R-M2-4）。
+- M3 自审「可综合性」维引用本记录（LINT-M3-2026-12-07），原「目检+编译」口径按 DEF-2026-12-07-1 升级为 lint 实测口径。
+- 遗留项 4 裁决回填（M2 阶段）：sm4_gcm_pkg 为冻结件（红线零触碰），S 盒/lmat 不上提，M2 以模块内局部函数
+  同模式复用（sm4_key_exp.sm4_sbox 与本模块表同源）；上提留 pkg 变更窗口统一裁决。
+- M2↔M3 接口会签已完成（逐信号对照表见 doc/m2_sm4_key_exp_rtl_selfcheck.md §7）：i_rk_data 4096b 布局逐位一致、
+  包内稳定性由 M2 双缓冲 bank + 包边界翻转保证（②-6），与本模块头注释契约一致。

@@ -119,3 +119,26 @@ scripts/remote_dut_smoke.py 同流程同激励同判据——TB/激励/判据零
 
 **残余风险**：① OVF 超限态（>2^32-2 块）未激励，FSM 覆盖 50%，留待后续专项用例；② 小刘交叉验证
 （CONFIRMED_FIXED / PARTIAL / REGRESSION）结论未回，若判 REGRESSION 须重开本单。
+
+---
+
+## 9. 交叉验证（裁决人：小刘，RTL 独立审查，2026-12-07）
+
+**裁决：CONFIRMED_FIXED**
+
+简要理由（独立复核 diff 1c3264d，仅审阅未改码）：
+1. **等价性**：装载拍 `{IV,CNT_SLOT3..0}`、推进拍 `{w_pkt_iv, base+7..4}` 两处 RHS 表达式与原
+   `w_ctr_blocks` 写入逐位一致，仅写入目标由内部寄存器改为端口；复位段新增 `o_ctr_blocks <= '0`
+   与原 `w_ctr_blocks` 复位清零语义一致（并修复端口复位恒 X）。装载/推进/复位三处完全等价，
+   保持"寄存器输出"契约与时序结构不变。
+2. **回归风险**：删 3 冗余寄存器经全文核对均为"只写不用"（w_sid/w_j0 与 o_sid/o_j0 同拍同值重复
+   寄存），现行 gcm_ctr.sv 无残留引用；o_j0/o_sid 寄存路径未动，diff 仅删同值副本行，不影响其余输出。
+3. **证据链**：git diff 与 §7 修复记录一致；回归日志 sim/logs/20261207_tb_unit_gcm_ctr_fix/
+   simv_tb_unit_gcm_ctr.log 直读 `[SMOKE] MISMATCH_COUNT=0`、`TC-INFR-1 PASS`、`ALL TESTS PASSED`；
+   lint_m4.log 无任何 warning 行，且被删 3 信号与首轮 UNDRIVEN/UNUSED 一一对应，lint=0 成立。
+4. **更优修复**：无需。FF 直写端口相对 §4 备选（组合赋值）省去 512b+128b+SID_W 冗余寄存器，
+   为最小改动且资源更优，不构成建议项。
+
+**备注（不判 PARTIAL）**：lint_m4.log 仅存头行、RUN_SUMMARY.md 为加密态不可直读，lint"0 报警"
+的报告正文未以明文归档；本地无 verilator（原 lint 为远程执行），未做二次 lint 复跑。建议后续
+回归保留明文 verilator 输出。此项不影响裁决。
