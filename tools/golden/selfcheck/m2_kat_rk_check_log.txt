@@ -46,3 +46,5 @@ B) enc cross-check (rk=KAT_RK_STD, L=^rol2^rol10^rol18^rol24):
    CT_kat  =681edf34d206965e86b3e94f536e4246
    => PASS
    (A.2 迭代留 M2/M3 联合回归，此处仅抽样 1000 次中间值记录: d735e91cc5689cf312bcc1efb740e813)
+
+RECHECK 2026-12-07 (D-2026-12-07-7, R-M2-1 option B): storage/transport change only (M2 true-BRAM + M3 read-out cache); key-expansion algo path untouched; model result re-verified 32/32 PASS, enc cross-check PASS (not regressed).

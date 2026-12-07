@@ -1,21 +1,29 @@
 // =============================================================================
 // 文件：rtl/sm4_key_exp/sm4_key_exp.sv（一文件一模块）
 // 模块：sm4_key_exp —— M2：SM4 密钥扩展与轮密钥存储/供给（全核共享 1 套，N=4 流）
-// 依据：doc/microarch_v0.3.md §2 M2（U-C 轮密钥存储方案〔D-2026-12-07-1〕、双缓冲 bank、
-//       状态机、②-6 包边界生效）；GB/T 32907-2016（FK/CK、32 轮迭代密钥扩展、L′）；
-//       rtl/sm4_enc_core/sm4_enc_core.sv 头注释 i_rk_data 契约（M2/M3 接口会签基准）；
+// 依据：doc/microarch_v0.3.md §2 M2（U-C 轮密钥存储 BRAM 方案〔D-2026-12-07-1〕、双缓冲 bank、
+//       状态机、②-6 包边界生效；R-M2-1 裁决=**选项 B 改 M3 适配真 BRAM**〔D-2026-12-07-7〕）；
+//       GB/T 32907-2016（FK/CK、32 轮迭代密钥扩展、L′）；
+//       rtl/sm4_enc_core/sm4_enc_core.sv 装载通道/读出缓存契约（M2/M3 接口会签基准，会签表
+//       与装载时序契约 T-L1~T-L7 见 doc/m2_sm4_key_exp_rtl_selfcheck.md §7）；
 //       寄存器契约（D-2026-12-07-1：每流密钥 128b 寄存器经 M8/M9 装载，本模块只定义
-//       i_key_wr 装载接口，不实现 M8/M9）；doc/naming_dictionary.md（词根表 v1.1）。
+//       i_key_wr 装载接口，不实现 M8/M9）；doc/naming_dictionary.md（词根表 v1.2）。
 // 功能：
 //   1) SM4 密钥扩展（GB/T 32907-2016）：K[i+4] = K[i] ^ T′(K[i+1]^K[i+2]^K[i+3]^CK[i])，
 //      T′ = L′∘τ（4×S 盒 + L′），RK[i] = K[i+4]，i=0..31；K[i] = MK[i]^FK[i] 初化；
 //      迭代折叠 32 拍计算（换钥时重算〔微架构 §2 M2〕）；
-//   2) 轮密钥存储：双缓冲 bank（bank0/bank1）× N=4 流 × RK_NUM=32 × 32b，行为级
-//      always 推断、禁原语〔②-13〕；换钥写非活跃 bank，旧 bank 继续供在途包〔②-6〕；
+//   2) 轮密钥存储：双缓冲 bank（bank0/bank1）× N=4 流 × RK_NUM=32 × 32b = 8kb，**真 BRAM
+//      行为级推断**〔U-C 严格执行〕——简单双口 RAM 描述（口 A 写=密钥扩展、口 B 读=装载
+//      通道），ram_style="block" 属性锁块 RAM 映射（属性非原语）、禁原语〔②-13〕；
+//      换钥写非活跃 bank，旧 bank 继续供在途包〔②-6〕；
 //   3) 密钥更新包边界生效：ST_KEY_COMMIT 仅在 i_ctx_idle[w_sid]=1（该流无在途包、
 //      且本拍无新包启动）拍翻转 bank_sel，在途包按旧钥完成〔②-6 答〕；
-//   4) 向 M3 供 i_rk_data 表式接口：o_rk_data[(k*STREAM_NUM+sid)*RK_W +: RK_W] = RK[k]
-//      （k=0..31），布局与 sm4_enc_core.i_rk_data 逐位一致（M2/M3 接口会签）。
+//   4) 向 M3 供给经**轮密钥装载通道**（M2→M3〔D-2026-12-07-7〕）：新增 ST_KEY_LOAD 态
+//      从 BRAM 非活跃 bank 读出 32 字批量装载进 M3 读出缓存（o_rk_load_{valid,sid,bank,
+//      addr,data} 字自描述 + i_rk_load_ready 握手，支持批量/分批）；M3 读出缓存=原
+//      i_rk_data 表式读口的替身，包内稳定/包边界生效语义不变（时序契约 T-L1~T-L7）；
+//      o_rk_bank_sel[sid]=该流活跃 bank 号（M3 缓存读选通组合直用、不打拍〔T-L3〕）。
+//      原 o_rk_data 全表并行读口**删除**（块 RAM 无 32 读口，R-M2-1 选项 B 改 M3 适配）。
 // 范围外（按任务功能清单，微架构 §2 M2 功能②③ H/H²~H⁴ 未实现，留待补排）：
 //   - o_h_we/o_h_wdata 为微架构 I/O 行 w_h_we/w_h_wdata 的预留写口，本版恒 0；
 //   - 微架构状态机 ST_KEY_H_CALC/ST_KEY_H_POW 本版不建（H=SM4_K(0) 与 GF 幂预计算
@@ -27,11 +35,15 @@
 //   - 装载握手（C1 语义）：M9 保持 i_key_wr/i_key_data/i_key_sid 直至 o_key_ack；
 //     o_key_ack 为 1 拍脉冲，仅在 ST_KEY_IDLE 且 i_key_wr=1 的拍接受并应答；
 //     引擎忙（EXPAND/COMMIT）时无应答 → 请求在 M9 侧保持排队，不丢〔微架构 异常路径〕；
-//   - 包内稳定性（M2/M3 会签）：非活跃 bank 只写不读；bank 翻转仅在 i_ctx_idle[sid]=1
-//     的拍判定、下一拍生效，且 i_ctx_idle=1 拍不含该流新包启动（M6 保证）；
-//     故任意流的包在 M3 流水 33 拍驻留期内 o_rk_data 该流切片不变〔M3 契约〕；
-//   - 新包用钥：i_ctx_idle=1 于 T 拍采样 → T+1 起 o_rk_data 为新钥；此后新包最早 T+1
-//     启动，其 M3 级 1 用钥 ≥T+2，落在新钥可见期 → 新包按新钥〔②-6 包边界生效〕；
+//   - 包内稳定性（M2/M3 会签）：M2/M3 两侧 bank 均「只写非活跃」；bank 翻转仅在
+//     i_ctx_idle[sid]=1 的拍判定、下一拍生效（o_rk_bank_sel 寄存器直出、M3 缓存读选通
+//     不打拍〔T-L3〕），且 i_ctx_idle=1 拍不含该流新包启动（M6 保证）；
+//     故任意流的包在 M3 流水 33 拍驻留期内所读缓存该流切片不变〔T-L4〕；
+//   - 新包用钥：i_ctx_idle=1 于 T 拍采样 → T+1 起 M3 缓存读出新钥（与改前 o_rk_data
+//     逐拍一致）；此后新包最早 T+1 启动，其 M3 级 1 用钥 ≥T+2，落在新钥可见期
+//     → 新包按新钥〔②-6 包边界生效〕；
+//   - 装载时序契约 T-L1~T-L7（换钥全程 = EXPAND 32 拍 + LOAD 32 拍 + COMMIT 等待，
+//     换钥低频、吞吐无关〔微架构 §2 M2〕）：详见自审清单 §7〔D-2026-12-07-7〕；
 //   - o_rk_valid[sid]：该流密钥已装载并 commit（KEY_VALID 语义〔ICD §7.2 CTX_CTRL〕）；
 //     复位后 0 = 写入未完成，轮密钥无效〔微架构 异常路径〕。
 // SM4 数值核对基准（GB/T 32907-2016 附录 A.1，KAT GB32907-A1，详见
@@ -59,9 +71,15 @@ module sm4_key_exp #(
     // ---- 流上下文空闲（M6 包级 FSM，包边界判定〔微架构 §2 M2〕）----
     input  logic [STREAM_NUM-1:0]       i_ctx_idle,        // [sid]=1：该流无在途包且本拍无新包启动
 
-    // ---- 轮密钥表输出（M3 i_rk_data 契约，全表并行供给）----
-    // 布局：[ (k*STREAM_NUM + sid)*RK_W +: RK_W ] = 第 sid 流第 k 个轮密钥 RK[k]（k=0..31）
-    output logic [RK_NUM*STREAM_NUM*RK_W-1:0] o_rk_data,
+    // ---- 轮密钥供给（装载通道 + 活跃 bank 号〔D-2026-12-07-7，R-M2-1 选项 B〕）----
+    // 批 = 每流 32 字（bank=非活跃、addr=0..31）；valid/ready 字握手，valid 可间断（分批）
+    output logic                        o_rk_load_valid,   // 装载字有效
+    output logic [SID_W-1:0]            o_rk_load_sid,     // 目标流
+    output logic                        o_rk_load_bank,    // 目标 bank（=写侧非活跃 bank）
+    output logic [4:0]                  o_rk_load_addr,    // 轮密钥下标 0..31（解密逆序=集成侧地址倒序）
+    output logic [RK_W-1:0]             o_rk_load_data,    // RK[addr]
+    input  logic                        i_rk_load_ready,   // M3 缓存就绪（本版恒 1，预留反压）
+    output logic [STREAM_NUM-1:0]       o_rk_bank_sel,     // 每流活跃 bank（M3 读选通，不打拍〔T-L3〕）
     output logic [STREAM_NUM-1:0]       o_rk_valid,        // 每流 KEY_VALID（已 commit）
 
     // ---- H 幂写口预留（微架构 §2 M2 I/O 行 w_h_we/w_h_wdata；功能②③本版范围外）----
@@ -75,6 +93,7 @@ module sm4_key_exp #(
     localparam logic [1:0] ST_KEY_IDLE   = 2'd0; // 空闲，等待 i_key_wr
     localparam logic [1:0] ST_KEY_EXPAND = 2'd1; // 32 拍迭代密钥扩展，写非活跃 bank
     localparam logic [1:0] ST_KEY_COMMIT = 2'd2; // 等包边界（i_ctx_idle）翻转 bank 生效
+    localparam logic [1:0] ST_KEY_LOAD   = 2'd3; // 从 BRAM 非活跃 bank 读出经装载通道送 M3〔D-2026-12-07-7〕
 
     // FK 系统参数〔GB/T 32907-2016〕
     localparam logic [31:0] FK0 = 32'hA3B1_BAC6;
@@ -381,13 +400,15 @@ module sm4_key_exp #(
     logic [RK_W-1:0]         w_key_w3;       // K[i+3]
     logic [4:0]              w_exp_cnt;      // 迭代轮号 0..31（cnt 词根〔词典〕）
 
-    // 轮密钥存储：双缓冲 bank × 流 × 轮〔微架构 §2 M2 双缓冲 bank；②-6 在途包按旧钥〕。
-    // 行为级 always_ff 推断、禁原语〔②-13〕；阵列内容不复位（复位后 o_rk_valid=0 无效）。
-    // 注：M3 契约 o_rk_data 为全表并行读（每拍 32×4×32b 全可读），块 RAM 单/双口无法
-    // 提供 32 读口，32 深全表读只能映射为寄存器组（见交付报告未决项 R-M2-1）。
-    logic [RK_W-1:0]         w_rk_bank [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+    // 轮密钥存储：双缓冲 bank × 流 × 轮〔微架构 §2 M2；②-6 在途包按旧钥〕。
+    // **真 BRAM 行为级推断**〔U-C，D-2026-12-07-1/7 严格执行〕：简单双口 RAM（口 A 写=
+    // 密钥扩展、口 B 读=装载通道），ram_style="block" 属性锁块 RAM 映射（属性非原语
+    // 〔②-13〕），写口/读口各独立 always_ff、无原语例化；地址 {bank, sid, rk_idx}
+    // （1+SID_W+5=8b，2×4×32=256 行 ×32b=8kb）；阵列内容不复位（复位后 o_rk_valid=0
+    // 无效〔微架构 异常路径〕）。
+    (* ram_style = "block" *) logic [RK_W-1:0] w_rk_ram [0:2*STREAM_NUM*RK_NUM-1];
 
-    logic                    w_bank_sel [STREAM_NUM]; // 每流活跃 bank（0/1）
+    logic [STREAM_NUM-1:0]   w_bank_sel;              // 每流活跃 bank（0/1），直出 o_rk_bank_sel
     logic [STREAM_NUM-1:0]   w_rk_valid_r;            // 每流 KEY_VALID
 
     // 密钥扩展写端口（微架构 §2 M2 I/O 行 w_rk_wdata/w_rk_waddr/w_rk_we 组织落实；
@@ -397,6 +418,19 @@ module sm4_key_exp #(
     logic                    w_rk_we;
     logic [SID_W-1:0]        w_rk_wsid;
     logic                    w_rk_wbank;              // 非活跃 bank（预写侧）
+    logic [1+SID_W+5-1:0]    w_rk_wfull;              // BRAM 口 A 写地址 {bank,sid,addr}
+
+    // 装载通道读端口（BRAM 口 B）+ 发射控制（valid/ready 源端模式〔T-L1/T-L7〕）
+    logic                    w_rk_ren;
+    logic [1+SID_W+5-1:0]    w_rk_raddr;              // {bank,sid,addr}
+    logic [RK_W-1:0]         w_rk_rdata;              // BRAM 读数据寄存（不复位=输出寄存推断）
+    logic [5:0]              w_ld_cnt;                // 读请求发射计数 0..RK_NUM
+    logic                    w_ld_valid_r;            // 读出寄存持有待发送字
+    logic                    w_ld_issue;              // 本拍发新读请求
+    logic                    w_ld_done;               // 批完成（计数到顶且无未发字）
+    logic [SID_W-1:0]        w_ld_sid_r;              // 与 rdata 对齐的自描述字段
+    logic                    w_ld_bank_r;
+    logic [4:0]              w_ld_addr_r;
 
     // 本轮轮密钥 RK[i] = K[i+4]（组合）
     logic [RK_W-1:0]         w_key_x;                 // K[i+1]^K[i+2]^K[i+3]^CK[i]
@@ -419,12 +453,66 @@ module sm4_key_exp #(
         w_rk_we    = (w_state == ST_KEY_EXPAND);
         w_rk_wsid  = w_sid;
         w_rk_wbank = ~w_bank_sel[w_sid];
+        w_rk_wfull = {w_rk_wbank, w_rk_wsid, w_rk_waddr};
+
+        // 装载发射（valid/ready 源端模式〔T-L1〕）：读出寄存空闲或本拍被接收才发新读请求
+        w_ld_issue = (w_state == ST_KEY_LOAD) && (w_ld_cnt != 6'(RK_NUM))
+                     && (!w_ld_valid_r || i_rk_load_ready);
+        w_rk_ren   = w_ld_issue;
+        w_rk_raddr = {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]};
+        // 批完成〔T-L2〕：32 字全部发完且无未接收字 → 方可进 COMMIT 翻转
+        w_ld_done  = (w_state == ST_KEY_LOAD) && (w_ld_cnt == 6'(RK_NUM))
+                     && (!w_ld_valid_r || i_rk_load_ready);
     end
 
     // =========================================================================
-    // 时序逻辑：状态机 + 迭代寄存 + 存储写（异步低有效复位〔答 3.4〕）
+    // BRAM 口 A 写（密钥扩展）：行为级推断、无复位（BRAM 写口，内容由装载流程重建）
     // =========================================================================
-    integer idx;
+    always_ff @(posedge clk_data) begin
+        if (w_rk_we) begin
+            w_rk_ram[w_rk_wfull] <= w_rk_wdata;
+        end
+    end
+
+    // =========================================================================
+    // BRAM 口 B 读（装载通道）：读使能 + 读数据寄存（不复位=BRAM 输出寄存推断）
+    // =========================================================================
+    always_ff @(posedge clk_data) begin
+        if (w_rk_ren) begin
+            w_rk_rdata <= w_rk_ram[w_rk_raddr];
+        end
+    end
+
+    // =========================================================================
+    // 装载通道发射寄存（与 w_rk_rdata 对齐；w_ld_valid_r 复位 0）
+    // =========================================================================
+    always_ff @(posedge clk_data or negedge rst_data_n) begin
+        if (!rst_data_n) begin
+            w_ld_cnt     <= '0;
+            w_ld_valid_r <= 1'b0;
+            w_ld_sid_r   <= '0;
+            w_ld_bank_r  <= 1'b0;
+            w_ld_addr_r  <= '0;
+        end
+        else if (w_state == ST_KEY_IDLE) begin
+            w_ld_cnt     <= '0;      // 每换钥批清零（IDLE 期间保持 0，单一驱动〔规则 §4.7〕）
+            w_ld_valid_r <= 1'b0;
+        end
+        else if (w_ld_issue) begin
+            w_ld_cnt     <= w_ld_cnt + 6'd1;
+            w_ld_valid_r <= 1'b1;
+            w_ld_sid_r   <= w_sid;
+            w_ld_bank_r  <= ~w_bank_sel[w_sid];
+            w_ld_addr_r  <= w_ld_cnt[4:0];
+        end
+        else if (i_rk_load_ready) begin
+            w_ld_valid_r <= 1'b0;
+        end
+    end
+
+    // =========================================================================
+    // 时序逻辑：状态机 + 迭代寄存（异步低有效复位〔答 3.4〕；RAM 写口独立，见上）
+    // =========================================================================
     always_ff @(posedge clk_data or negedge rst_data_n) begin
         if (!rst_data_n) begin
             w_state      <= ST_KEY_IDLE;
@@ -438,9 +526,7 @@ module sm4_key_exp #(
             o_key_ack    <= 1'b0;
             o_h_we       <= 1'b0;
             o_h_wdata    <= '0;
-            for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
-                w_bank_sel[idx] <= 1'b0;
-            end
+            w_bank_sel   <= '0;
         end
         else begin
             o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
@@ -463,19 +549,27 @@ module sm4_key_exp #(
 
                 // ---------------------------------------------------------
                 ST_KEY_EXPAND: begin
-                    // 迭代步：写 RK[i] 到非活跃 bank，K 寄存器推进（换钥时重算〔微架构〕）
-                    if (w_rk_we) begin
-                        w_rk_bank[w_rk_wbank][w_rk_wsid][w_rk_waddr] <= w_rk_wdata;
-                    end
+                    // 迭代步：RK[i] 经 BRAM 口 A 写非活跃 bank（独立 RAM 写块，见上），
+                    // K 寄存器推进（换钥时重算〔微架构〕）
                     w_key_w0 <= w_key_w1;
                     w_key_w1 <= w_key_w2;
                     w_key_w2 <= w_key_w3;
                     w_key_w3 <= w_rk_next;
                     if (w_exp_cnt == 5'(RK_NUM - 1)) begin
-                        w_state <= ST_KEY_COMMIT;
+                        w_state <= ST_KEY_LOAD;
                     end
                     else begin
                         w_exp_cnt <= w_exp_cnt + 5'd1;
+                    end
+                end
+
+                // ---------------------------------------------------------
+                ST_KEY_LOAD: begin
+                    // 轮密钥批量装载〔D-2026-12-07-7〕：BRAM 非活跃 bank → M3 读出缓存
+                    // （字自描述 + valid/ready 握手，支持分批〔T-L1〕）；
+                    // 32 字全部握手完成才进 COMMIT〔T-L2〕→ 翻转前 M3 预装载 bank 必然完整
+                    if (w_ld_done) begin
+                        w_state <= ST_KEY_COMMIT;
                     end
                 end
 
@@ -499,19 +593,15 @@ module sm4_key_exp #(
     end
 
     // =========================================================================
-    // 轮密钥表输出装配（与 sm4_enc_core.i_rk_data 布局逐位一致〔M2/M3 会签〕）
-    // 全表并行读：每 (k,sid) 切片直取该流活跃 bank 第 k 项
+    // 装载通道输出装配（M2/M3 接口会签〔D-2026-12-07-7〕；全表并行读口已删除，
+    // 由 M3 读出缓存替身承担，布局/时序契约见自审清单 §7）
     // =========================================================================
-    genvar out_sid;
-    genvar out_k;
-    generate
-        for (out_sid = 0; out_sid < STREAM_NUM; out_sid++) begin : gen_rk_table_sid
-            for (out_k = 0; out_k < RK_NUM; out_k++) begin : gen_rk_table_k
-                assign o_rk_data[((out_k * STREAM_NUM + out_sid) * RK_W) +: RK_W]
-                     = w_rk_bank[w_bank_sel[out_sid]][out_sid][out_k];
-            end
-        end
-    endgenerate
+    assign o_rk_load_valid = w_ld_valid_r;
+    assign o_rk_load_sid   = w_ld_sid_r;
+    assign o_rk_load_bank  = w_ld_bank_r;
+    assign o_rk_load_addr  = w_ld_addr_r;
+    assign o_rk_load_data  = w_rk_rdata;
+    assign o_rk_bank_sel   = w_bank_sel;
 
     assign o_rk_valid = w_rk_valid_r;
     // H 幂预留口本版恒 0（功能②③范围外，见头注释/R-M2-3）

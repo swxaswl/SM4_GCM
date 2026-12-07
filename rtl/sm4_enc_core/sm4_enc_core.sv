@@ -3,9 +3,12 @@
 // 模块：sm4_enc_core —— M3：SM4 加密轮函数流水（单方向实例，每拍 4 块，N=4 流）
 // 依据：doc/microarch_v0.3.md §2 M3、§3.2（全展开 32 级）、§3.3（key-mux，U-C 轮密钥
 //       BRAM 方案〔D-2026-12-07-1〕）、§3.4（E_K(J0) 空闲槽注入 R-6=方案①）；
+//       R-M2-1 裁决=选项 B 改 M3 适配真 BRAM〔D-2026-12-07-7〕：本模块轮密钥接口由
+//       i_rk_data 表式全并行改为**读出缓存 + 装载通道**（M2/M3 接口会签与装载时序契约
+//       T-L1~T-L7 见 doc/m2_sm4_key_exp_rtl_selfcheck.md §7）；
 //       GB/T 32907-2016（SM4 算法：S 盒、L 线性变换、32 轮 F 函数）；
 //       tools/golden/vectors/sm4_block_kat_v0.txt（附录 A.1/A.2 KAT 比对基准）；
-//       doc/naming_dictionary.md（D-2026-12-07-4，命名对照）。
+//       doc/naming_dictionary.md（词根表 v1.2，D-2026-12-07-4/5/6/7）。
 // 功能：
 //   1) 单块 128b SM4 加密轮函数，全展开 32 级流水、每级 1 轮（S 盒 → L → ⊕轮密钥），
 //      级间 128b×4 lane 寄存，纯流水无状态机〔微架构 §2 M3〕；
@@ -13,27 +16,30 @@
 //      （i_blk_adv 推进、o_enc_blocks 4×128b，块布局与 M4 o_ctr_blocks 一致：
 //       [0*128 +: 128] 为块 0，低块在低位）；
 //   3) 每级轮密钥 4:1 选通（key-mux）：按该级流转 sid 从 4 流轮密钥中选通，
-//      4 lane 共用一份选通结果〔微架构 §3.3〕；轮密钥由 M2 存储供给（U-C BRAM 方案，
-//      本模块只定义 i_rk_data 接口，不实现 M2）；
+//      4 lane 共用一份选通结果〔微架构 §3.3〕；轮密钥由 M2 BRAM 经**装载通道**批量装入
+//      本模块**读出缓存**（双缓冲 bank 寄存器缓存=原 i_rk_data 表式读口的替身，读出口
+//      布局逐位一致；4:1 key-mux 每拍全选通结构不变〔D-2026-12-07-7〕）；
 //   4) J0 空闲槽注入接口预留（R-6 方案①，M6 调度）：未接收数据拍可注入 i_j0_*，
 //      33 拍后经 o_j0_* 回收 E_K(J0)（结果供 M5 Tag 掩码项）；
-//   5) 解密复用：解密方向实例化同一模块，解密 = 轮密钥逆序〔标准〕，
-//      由 M6/M4 的轮密钥地址倒序供给实现，不改本模块数据通路〔微架构 §2 M3〕。
+//   5) 解密复用：解密方向实例化同一模块，解密 = 轮密钥逆序〔标准〕，由装载地址倒序
+//      实现（集成侧对 i_rk_load_addr 按位取反 = 31-addr，即微架构「轮密钥地址倒序」
+//      口径），不改本模块数据通路〔微架构 §2 M3〕。
 // 时钟/复位：clk_data 200MHz 单时钟域；rst_data_n 异步低有效、同步释放（释放点在 M1/M9）。
-// 跨域：无。i_rk_data 为 M2 的 clk_data 域信号，本模块内无跨时钟域。
+// 跨域：无。i_rk_load_*/i_rk_bank_sel 为 M2 的 clk_data 域信号，本模块内无跨时钟域。
 // SM4 数值比对基准（GB/T 32907-2016 附录 A.1，KAT GB32907-A1）：
 //   KEY = 0123456789abcdeffedcba9876543210，PT = 0123456789abcdeffedcba9876543210，
 //   期望 CT = 681edf34d206965e86b3e94f536e4246（32 轮后输出字序反转）。
-//   轮密钥接口对应关系：i_rk_data[(k*STREAM_NUM + sid)*RK_W +: RK_W] = 第 k 个轮密钥
-//   RK[k]（k=0..31），即 KAT 文件 RK 列表第 k+1 项（如 RK[0]=f12186f9 …
-//   RK[31]=9124a012）；第 stage 级（1..32）使用 RK[stage-1]。
+//   轮密钥对应关系：读出缓存第 (sid,k) 项 = 第 k 个轮密钥 RK[k]（k=0..31，装载地址=下标），
+//   即 KAT 文件 RK 列表第 k+1 项（如 RK[0]=f12186f9 … RK[31]=9124a012）；
+//   第 stage 级（1..32）使用 RK[stage-1]。
 // 接口契约：
 //   - 数据接收：i_blk_adv=1 且 i_blk_valid!=0 的拍为数据接收拍（1 拍 = 4 块）；
 //   - J0 注入：非数据接收拍且 i_j0_valid=1 时注入（占用 lane0，其余 lane 置 0）；
 //     同拍冲突数据优先，J0 顺延（M6 保持 i_j0_valid 直至注入）；
 //   - 流水自由推进（每拍整条流水移位，无使能）；接收拍后 33 拍结果出现在输出
 //     （级 0 输入捕获 1 拍 + 轮级 32 拍）；输出为末级寄存字序反转，纯布线；
-//   - i_rk_data 须在包内保持稳定（M2/M6 保证不换流换键中途变更）；
+//   - 轮密钥读出缓存须包内稳定：M2/M6 保证不换流换键中途变更（bank 翻转仅在该流
+//     零在途时发生〔②-6〕，缓存只写非活跃 bank；时序契约 T-L1~T-L7 见会签表）；
 //   - o_blk_valid=拍级数据有效（=o_enc_valid!=0）；J0 拍 o_blk_valid=0、o_j0_valid=1。
 // KAT 比对基准（供 TB/自审）：KAT GB32907-A1，KEY/PT 同上 → CT=681edf34…4246；
 //   迭代基准 A.2（ITER=1000000）→ 595298c7c6fd271f0402f804c33d3f66（M2/M3 联合回归用）。
@@ -49,9 +55,17 @@ module sm4_enc_core #(
     input  logic                        clk_data,          // 数据域时钟 200MHz
     input  logic                        rst_data_n,        // 异步低有效、同步释放
 
-    // ---- 轮密钥表（M2 存储供给〔U-C BRAM 方案，D-2026-12-07-1〕）----
-    // 布局：[ (k*STREAM_NUM + sid)*RK_W +: RK_W ] = 第 k 个轮密钥 RK[k]（k=0..31）
-    input  logic [RK_NUM*STREAM_NUM*RK_W-1:0] i_rk_data,
+    // ---- 轮密钥装载通道（M2→M3，读出缓存写口〔D-2026-12-07-7〕）----
+    // 字自描述 {bank,sid,addr,data} + valid/ready 握手（批=每流 32 字，可分批）
+    input  logic                        i_rk_load_valid,   // 装载字有效
+    input  logic [SID_W-1:0]            i_rk_load_sid,     // 目标流
+    input  logic                        i_rk_load_bank,    // 目标 bank（预装载侧）
+    input  logic [4:0]                  i_rk_load_addr,    // 轮密钥下标 0..31
+    input  logic [RK_W-1:0]             i_rk_load_data,    // RK[addr]
+    output logic                        o_rk_load_ready,   // 缓存就绪（本版恒 1，预留反压）
+
+    // ---- 活跃 bank 号（M2 寄存器直出，缓存读选通组合直用、不打拍〔会签 T-L3〕）----
+    input  logic [STREAM_NUM-1:0]       i_rk_bank_sel,
 
     // ---- 数据块输入（4 块/拍，对接 M4 o_ctr_blocks/o_ctr_valid〔答 4.3〕）----
     input  logic                        i_blk_adv,         // 拍推进（M6 调度，1 拍 = 4 块）
@@ -394,6 +408,39 @@ module sm4_enc_core #(
     logic [4*BLK_W-1:0] w_blk_next  [1:RK_NUM]; // 每级下一状态
 
     // =========================================================================
+    // 轮密钥读出缓存〔D-2026-12-07-7〕：原 i_rk_data 表式读口的替身
+    // 双缓冲 bank（bank0/bank1）× 流 × 轮寄存器缓存，阵列不复位（消费侧以 M2
+    // o_rk_valid/KEY_VALID 门控〔ICD §7.2〕）；只写非活跃 bank（i_rk_load_bank），
+    // 活跃 bank 由 i_rk_bank_sel 选通 → 包内稳定/包边界生效与改前逐拍一致〔T-L3/T-L4〕。
+    // 4:1 key-mux 结构不变：w_rk_table 读出口布局与原 i_rk_data 逐位一致。
+    // =========================================================================
+    logic [RK_W-1:0]              w_rk_cache [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+    logic [RK_NUM*STREAM_NUM*RK_W-1:0] w_rk_table; // 表式读出口（布局=原 i_rk_data）
+    logic                         w_load_ready;    // 缓存写就绪（本版恒 1，预留反压）
+
+    assign w_load_ready    = 1'b1;
+    assign o_rk_load_ready = w_load_ready;
+
+    // 装载写口（valid/ready 握手〔T-L1〕；地址自描述，支持批量/分批、乱序、倒序〔解密〕）
+    always_ff @(posedge clk_data) begin
+        if (i_rk_load_valid && w_load_ready) begin
+            w_rk_cache[i_rk_load_bank][i_rk_load_sid][i_rk_load_addr] <= i_rk_load_data;
+        end
+    end
+
+    // 表装配：[(k*STREAM_NUM+sid)*RK_W +: RK_W] = 活跃 bank 第 (sid,k) 项
+    genvar tbl_sid;
+    genvar tbl_k;
+    generate
+        for (tbl_sid = 0; tbl_sid < STREAM_NUM; tbl_sid++) begin : gen_rk_tbl_sid
+            for (tbl_k = 0; tbl_k < RK_NUM; tbl_k++) begin : gen_rk_tbl_k
+                assign w_rk_table[((tbl_k * STREAM_NUM + tbl_sid) * RK_W) +: RK_W]
+                     = w_rk_cache[i_rk_bank_sel[tbl_sid]][tbl_sid][tbl_k];
+            end
+        end
+    endgenerate
+
+    // =========================================================================
     // 轮级组合逻辑（generate：每级 = 4:1 轮密钥选通 + 4 lane 轮函数）
     // 单级路径 = S 盒（2~3 级 LUT6）→ L（XOR 网 2 层）→ ⊕轮密钥，无跨级组合
     // =========================================================================
@@ -408,10 +455,12 @@ module sm4_enc_core #(
             logic [31:0] w_xreg3;
             logic [31:0] w_xreg_next;  // X4 = X0 ^ L(τ(X1^X2^X3^RK))
 
-            // 轮密钥 4:1 选通（key-mux：按本级流转 sid，4 lane 共用〔§3.3〕）
+            // 轮密钥 4:1 选通（key-mux：按本级流转 sid，4 lane 共用〔§3.3〕；
+            // 读出缓存 w_rk_table=原 i_rk_data 表式读口的替身，本结构不变〔D-2026-12-07-7〕；
+            // 索引位宽显式化（32b 加法），消 R-M2-4 WIDTH 观察项）
             always_comb begin
                 w_rk_select[stage] =
-                    i_rk_data[(((stage - 1) * STREAM_NUM + w_enc_sid[stage-1]) * RK_W) +: RK_W];
+                    w_rk_table[((((stage - 1) * STREAM_NUM) + int'(w_enc_sid[stage-1])) * RK_W) +: RK_W];
             end
 
             // 4 lane 并行轮函数
