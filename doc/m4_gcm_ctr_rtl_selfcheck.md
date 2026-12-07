@@ -26,7 +26,7 @@
 | 检查项 | 结论 |
 |---|---|
 | 复位样式：`always_ff @(posedge clk_data or negedge rst_data_n)` 异步断言；同步释放在 M1/M9 复位派生点完成（本模块不重复实现释放同步器）〔答 3.4/②-12〕 | ✅ |
-| 复位清零覆盖全部状态：FSM→ST_CTR_IDLE、IV 计数器×N、w_pkt_iv/w_ctr_base/w_blk_rem/w_sid/w_j0/w_ctr_blocks/o_j0/o_sid 全清 0 | ✅ |
+| 复位清零覆盖全部状态：FSM→ST_CTR_IDLE、IV 计数器×N、w_pkt_iv/w_ctr_base/w_blk_rem/o_j0/o_sid/o_ctr_blocks 全清 0 | ✅ |
 | 软复位（全核、同步释放〔②-12〕）经 M9 派生的 rst_data_n 等效生效；M4 无跨包残留（状态与块计数随复位归位），支撑「在途数据不出现于输出」〔R3.4〕 | ✅ |
 | 每包起始状态确定（ST_CTR_IDLE 采样 i_pkt_start，w_blk_rem 重新装载），无依赖复位残留的包间状态 | ✅ |
 
@@ -51,12 +51,42 @@
 ## 附：IV 计数器行为核对（②-6 答 / 答 4.3，验收标准第 4 条）
 | 行为 | 实现 | 结论 |
 |---|---|---|
-| J0 = {IV_ctr, 32'h1}〔标准〕 | 包启动拍寄存 `w_j0<={w_iv_ctr[i_sid], CNT_J0}` | ✅ |
+| J0 = {IV_ctr, 32'h1}〔标准〕 | 包启动拍寄存 `o_j0<={w_iv_ctr[i_sid], CNT_J0}` | ✅ |
 | CTR 从 J0+1 起递增〔答 4.3〕 | 首拍块号={IV,32'h2..32'h5}=J0+1 起，每拍 +4 预递增 {c,c+1,c+2,c+3} | ✅ |
 | 核内 IV 计数器自动递增、每包编号〔②-6〕 | 每流独立 w_iv_ctr[N]，包启动拍 +1（该包锁定旧值，下一包用新值） | ✅ |
 | 初值寄存器配置〔②-6〕 | i_iv_wr/i_iv_sid/i_iv_init 写入（M8 IV_INITn→M9 握手→M4），IV_RELOAD 语义经同通道重载 | ✅ |
 | 每流独立、N=4 参数化〔②-22〕 | STREAM_NUM/SID_W 参数化，默认 N=4 | ✅ |
 | 载荷块数 >2^32-2 报错〔答 1.8〕 | ST_CTR_OVF：o_err_len_overflow 1 拍脉冲（E1），拒包不消耗 IV 编号；64KB 包长上限后恒满足，保留标准合规兜底 | ✅ |
+
+## 缺陷修复记录（DEF-2026-12-07-1，2026-12-07，修复人：xiaohao）
+
+| 项 | 内容 |
+|---|---|
+| 缺陷编号 | DEF-2026-12-07-1（o_ctr_blocks 输出端口无驱动，仿真恒 X） |
+| 修复原则 | 最小改动：只补驱动缺口 + 清冗余寄存器；不改接口端口名/宽度（冻结基线）、不改时序结构/状态机、不动命名（词典 v1.1）、不碰 M2/M3、不动 TB/仿真 |
+| 修复方案 | 缺陷单建议②：FF 直写端口（与契约「o_ctr_blocks 为寄存器输出」一致），并删除 3 个只写不用的冗余寄存器 |
+
+**逐行改动说明**（rtl/gcm_ctr/gcm_ctr.sv，diff：13 行增删，仅本文件）：
+
+| # | 位置（修复前） | 改动 | 理由 |
+|---|---|---|---|
+| 1 | 行 91-93 声明段 | 删除 `w_sid`/`w_j0`/`w_ctr_blocks` 3 行声明 | 只写不用的冗余寄存器（lint UNUSED×3），w_j0/w_sid 与 o_j0/o_sid 重复登记 |
+| 2 | 行 106-108 复位段 | 删除 `w_sid/w_j0/w_ctr_blocks <= '0;`，新增 `o_ctr_blocks <= '0;` | 冗余寄存器随删；补输出寄存器复位清零（保持「复位覆盖全部状态/在途数据不出现于输出」） |
+| 3 | 行 131/135（ST_CTR_IDLE） | 删除 `w_sid <= i_sid;`、`w_j0 <= {w_iv_ctr[i_sid], CNT_J0};` | 与同拍 `o_sid`/`o_j0` 寄存完全重复 |
+| 4 | 行 140-143（ST_CTR_IDLE） | `w_ctr_blocks <= {...}` → `o_ctr_blocks <= {...}`（拼接表达式原样不动） | **修复点**：块号 FF 直写输出端口，补上驱动缺口 |
+| 5 | 行 171-174（ST_CTR_RUN） | `w_ctr_blocks <= {...}` → `o_ctr_blocks <= {...}`（拼接表达式原样不动） | 同上 |
+
+**lint 前后对比**（verilator --lint-only -sv -Wall，判据〔lessons_learned 2026-12-07-2〕）：
+
+| 项 | 修复前（sim/logs/20261207_tb_unit_gcm_ctr/lint_m4.log） | 修复后（服务器 sim/vlogan_m4_fix/lint_m4_fix.log） |
+|---|---|---|
+| UNDRIVEN | 1（o_ctr_blocks，行 55） | **0** |
+| UNUSED | 3（w_sid 行 91 / w_j0 行 92 / w_ctr_blocks 行 93） | **0** |
+| %Warning 总数 | 4（Exiting due to 4 warning(s)） | **0**（日志空，VERILATOR_EXIT=0） |
+
+**修复后编译证据**：`vlogan -full64 -sverilog -timescale=1ns/1ps -work lib_rtl`（10.10.30.100，VCS V-2023.12-SP1）VLOGAN_EXIT=0、**RTL error=0、RTL warning=0**（仅环境级 Warning-[LNX_OS_VERUN]，与 RTL 无关）；日志：服务器 `sim/vlogan_m4_fix/vlogan_m4_fix.log`。复跑脚本：`scripts/remote_vlogan_check_m4_fix.py`。
+
+**接口/时序影响核对**：端口清单零增删（o_ctr_blocks 仍为 4×128b 寄存器输出，装载/推进拍序不变：ST_CTR_J0 拍完成装载、ST_CTR_RUN 起可用，1 拍 J0 登记延迟）；块号数值通路表达式未动，仅写入对象由冗余寄存器改为端口本身。待办：小孙回归 TC-INFR-1（关闭判据见缺陷单 §5）；小刘交叉验证。
 
 ## 遗留/移交项（非本模块职责）
 1. E_K(J0) 空闲槽调度器（R-6 方案①的回收标签逻辑）在 M6/M3 调度侧实现，M4 仅提供 o_j0/o_j0_valid；

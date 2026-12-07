@@ -88,9 +88,6 @@ module gcm_ctr #(
     logic [IV_W-1:0]         w_pkt_iv;              // 当前包 IV（SOP 锁定，包内不变）
     logic [CNT_W-1:0]        w_ctr_base;            // 当前拍首块计数字段
     logic [BLK_CNT_W-1:0]    w_blk_rem;             // 本包未发射载荷块数（尾拍掩码用）
-    logic [SID_W-1:0]        w_sid;
-    logic [BLK_W-1:0]        w_j0;
-    logic [4*BLK_W-1:0]      w_ctr_blocks;
 
     integer idx;
 
@@ -103,11 +100,9 @@ module gcm_ctr #(
             w_pkt_iv     <= '0;
             w_ctr_base   <= '0;
             w_blk_rem    <= '0;
-            w_sid        <= '0;
-            w_j0         <= '0;
-            w_ctr_blocks <= '0;
             o_j0         <= '0;
             o_sid        <= '0;
+            o_ctr_blocks <= '0;
             for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
                 w_iv_ctr[idx] <= '0;
             end
@@ -128,16 +123,14 @@ module gcm_ctr #(
                         end
                         else begin
                             w_state     <= ST_CTR_J0;
-                            w_sid       <= i_sid;
                             o_sid       <= i_sid;
                             w_pkt_iv    <= w_iv_ctr[i_sid];
                             // J0 = {IV_ctr, 32'h1}〔标准〕
-                            w_j0        <= {w_iv_ctr[i_sid], CNT_J0};
                             o_j0        <= {w_iv_ctr[i_sid], CNT_J0};
                             // 首拍 4 个 CTR 块 = J0+1 起 {2,3,4,5}〔答 4.3〕
                             w_ctr_base  <= CNT_SLOT0;
                             w_blk_rem   <= i_payload_blocks;
-                            w_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
+                            o_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
                                              w_iv_ctr[i_sid], CNT_SLOT2,
                                              w_iv_ctr[i_sid], CNT_SLOT1,
                                              w_iv_ctr[i_sid], CNT_SLOT0};
@@ -168,7 +161,7 @@ module gcm_ctr #(
                             w_blk_rem  <= (w_blk_rem > BLK_CNT_W'(4)) ?
                                           (w_blk_rem - BLK_CNT_W'(4)) :
                                           {BLK_CNT_W{1'b0}};
-                            w_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
+                            o_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
                                              w_pkt_iv, (w_ctr_base + 32'd6),
                                              w_pkt_iv, (w_ctr_base + 32'd5),
                                              w_pkt_iv, (w_ctr_base + 32'd4)};
