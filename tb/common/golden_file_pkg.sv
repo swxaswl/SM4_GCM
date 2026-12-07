@@ -357,17 +357,20 @@ package golden_file_pkg;
     endfunction
 
     //------------------------------------------------------------------
-    // SM4-BLOCK-KAT：8 字段（§4；供 M2/M3 层 TB 复用）
+    // SM4-BLOCK-KAT：9 字段（§4 + STREAM；2026-12-07 勘误：生成器按 §3 通用字段
+    // 惯例同时输出 STREAM: 1，而 §4 字段表漏列 → 解析器以 golden 文件实际格式为准
+    // 接受并校验 STREAM==1；§4 文档补列 STREAM 提请小高/晓意裁决，见 KAT 仿真报告）
     //------------------------------------------------------------------
     function automatic void commit_kat();
-      string req[8];
+      string req[9];
       string id;
       bit ok;
       int  iter;
+      int  stream;
       string words[$];
       int unsigned val32;
 
-      req = '{"TYPE", "ID", "SOURCE", "KEY", "PT", "CT", "ITER", "RK"};
+      req = '{"TYPE", "ID", "SOURCE", "STREAM", "KEY", "PT", "CT", "ITER", "RK"};
       ok  = check_fields(req, "SM4-BLOCK-KAT");
       id  = fval.exists("ID") ? fval["ID"] : "";
       if (!ok) return;
@@ -376,6 +379,9 @@ package golden_file_pkg;
       chk_hex(id, "PT",  fval["PT"],  16);
       chk_hex(id, "CT",  fval["CT"],  16);
       chk_dec(id, "ITER", fval["ITER"], iter);
+      if (chk_dec(id, "STREAM", fval["STREAM"], stream))
+        if (stream != 1)
+          sb.fail({id, ".STREAM"}, $sformatf("unsupported stream semantics %0d (this golden version = 1)", stream));
       split_ws(fval["RK"], words);
       if (words.size() != 32)
         sb.fail({id, ".RK"}, $sformatf("expect 32 words, got %0d", words.size()));

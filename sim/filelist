@@ -17,6 +17,9 @@
 # --- M4 gcm_ctr RTL（D-2026-12-07-3 冻结基线，TC-INFR-1 起启用）---
 ../rtl/sm4_gcm_pkg.sv
 ../rtl/gcm_ctr/gcm_ctr.sv
+# --- M2 sm4_key_exp / M3 sm4_enc_core RTL（小刘交付 R-M2-6 移交；TC-ALG-1/2、TC-KEY-1 启用，2026-12-07）---
+../rtl/sm4_key_exp/sm4_key_exp.sv
+../rtl/sm4_enc_core/sm4_enc_core.sv
 
 #LAYER: tb
 # --- TB 公共子集（所有 TB 共用，进 lib_tb）---
@@ -24,3 +27,5 @@
 ../tb/common/golden_file_pkg.sv
 # --- 单 TB 源（make run TB=xxx 时按名选取进 lib_tb；TB_MODE=whole 时整表分析）---
 ../tb/unit/tb_unit_gcm_ctr.sv
+../tb/unit/tb_unit_sm4_key_exp.sv
+../tb/unit/tb_unit_sm4_enc_core.sv

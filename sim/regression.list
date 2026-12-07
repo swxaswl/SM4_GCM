@@ -2,3 +2,5 @@
 # 每行一个 TB 顶层名；首条为 make run 的默认 TB
 # 注释行（# 开头）与空行忽略
 tb_unit_gcm_ctr
+tb_unit_sm4_key_exp
+tb_unit_sm4_enc_core

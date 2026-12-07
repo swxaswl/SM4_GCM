@@ -1,0 +1,74 @@
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/rtl/sm4_key_exp
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] rtl/sm4_key_exp/sm4_key_exp.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/rtl/sm4_enc_core
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] rtl/sm4_enc_core/sm4_enc_core.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/rtl
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] rtl/sm4_gcm_pkg.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/rtl/gcm_ctr
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] rtl/gcm_ctr/gcm_ctr.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tb/common
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tb/common/tb_utils_pkg.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tb/common
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tb/common/golden_file_pkg.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tb/unit
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tb/unit/tb_unit_gcm_ctr.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tb/unit
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tb/unit/tb_unit_sm4_key_exp.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tb/unit
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tb/unit/tb_unit_sm4_enc_core.sv ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/sim
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] sim/Makefile ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/sim
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] sim/filelist ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/sim
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] sim/regression.list ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/sim
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] sim/synopsys_sim.setup ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/sim
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] sim/dump_fsdb_vcs.tcl ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tools/golden/vectors
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tools/golden/vectors/sm4_block_kat_v0.txt ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tools/golden/vectors
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tools/golden/vectors/gcm_vectors_v0.txt ok
+[CMD] mkdir -p /home/songwenlong/work/SM4_GCM/tools/golden
+[EXIT] rc=0 elapsed=0s
+[UPLOAD] tools/golden/gmssl.version.lock ok
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && make run TB=tb_unit_sm4_key_exp 2>&1
+==== [RUN] TB=tb_unit_sm4_key_exp (SEED=1) ====
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_key_exp.sv
+[FLISTS] lib_rtl 文件数: 4
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_key_exp.sv
+[FLISTS] lib_rtl 文件数: 4
+==== [ANALYSIS] vlogan lib_rtl ====
+/bin/bash: line 2: vlogan: command not found
+make[1]: *** [Makefile:141: run_analysis] Error 1
+make: *** [Makefile:73: run] Error 2
+[EXIT] rc=2 elapsed=0s
+[CMD] cd /home/songwenlong/work/SM4_GCM/sim && make run TB=tb_unit_sm4_enc_core 2>&1
+==== [RUN] TB=tb_unit_sm4_enc_core (SEED=1) ====
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_enc_core.sv
+[FLISTS] lib_rtl 文件数: 4
+[FLISTS] lib_tb = TB 公共子集 + ../tb/unit/tb_unit_sm4_enc_core.sv
+[FLISTS] lib_rtl 文件数: 4
+==== [ANALYSIS] vlogan lib_rtl ====
+/bin/bash: line 2: vlogan: command not found
+make[1]: *** [Makefile:141: run_analysis] Error 1
+make: *** [Makefile:73: run] Error 2
+[EXIT] rc=2 elapsed=0s
+[SUMMARY] run tb_unit_sm4_key_exp rc=2; tb_unit_sm4_enc_core rc=2

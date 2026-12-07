@@ -1,0 +1,3882 @@
+===============================================================================
+Module : tb_unit_sm4_key_exp
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 48.57  83.19  47.83   7.50 --      55.77 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_sm4_key_exp.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 48.57  83.19  47.83   7.50 --      55.77 tb_unit_sm4_key_exp 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_sm4_key_exp
+
+             Line No.   Total   Covered  Percent
+TOTAL                      226      188    83.19
+INITIAL            75        4        4   100.00
+INITIAL            84        1        1   100.00
+ALWAYS             85        2        2   100.00
+INITIAL            88        4        4   100.00
+ROUTINE           117       66       55    83.33
+ROUTINE           175        4        4   100.00
+ROUTINE           182        4        3    75.00
+ROUTINE           191        1        1   100.00
+ROUTINE           199        5        3    60.00
+ROUTINE           211        5        5   100.00
+ROUTINE           222       16       12    75.00
+ROUTINE           242        8        6    75.00
+INITIAL           268      106       88    83.02
+
+74                        initial begin
+75         1/1              i_key_sid  = '0;
+76         1/1              i_key_data = '0;
+77         1/1              i_key_wr   = 1'b0;
+78         1/1              i_ctx_idle = {STREAM_NUM{1'b1}};   // 复位后默认全空闲
+79                        end
+80                      
+81                        //--------------------------------------------------------------------
+82                        // 时钟/复位（clk_data 200MHz；rst_data_n 异步低有效）
+83                        //--------------------------------------------------------------------
+84         1/1            initial clk_data = 1'b0;
+85         2/2            always #2.5 clk_data = ~clk_data;
+86                      
+87                        initial begin
+88         1/1              rst_data_n = 1'b0;
+89         2/2              #100;
+90         1/1              rst_data_n = 1'b1;
+91                        end
+92                      
+93                        //--------------------------------------------------------------------
+94                        // 自检记分板（§7.2：PASS/FAIL + 错误计数 + 首个不匹配位置）
+95                        //--------------------------------------------------------------------
+96                        tb_scoreboard sb;
+97                        int unsigned  n_tc_pass;
+98                        int unsigned  n_tc_fail;
+99                      
+100                       //--------------------------------------------------------------------
+101                       // golden 期望值装载（只读 golden 文件字段）
+102                       //--------------------------------------------------------------------
+103                       // KAT 记录扫描：golden_file_pkg.commit_kat 只校验不落库，本任务取出
+104                       // want_id 记录的 KEY/PT/CT/RK 字段（期望值来源=sm4_block_kat_v0.txt）
+105                       task automatic kat_scan(input string path, input string want_id,
+106                                               output logic [KEY_W-1:0] o_key,
+107                                               output logic [KEY_W-1:0] o_pt,
+108                                               output logic [KEY_W-1:0] o_ct,
+109                                               output logic [31:0]      o_rk[0:31]);
+110                         int           fd, ci;
+111                         string        line, nm, vl;
+112                         string        words[$];
+113                         string        cur_id;
+114                         logic [KEY_W-1:0] t_key, t_pt, t_ct;
+115                         logic [31:0]      t_rk[0:31];
+116                         bit           in_rec, got;
+117        3/3              o_key = '0; o_pt = '0; o_ct = '0;
+118        2/2              foreach (o_rk[i]) o_rk[i] = '0;
+119        3/3              t_key = '0; t_pt = '0; t_ct = '0;
+120        2/2              foreach (t_rk[i]) t_rk[i] = '0;
+121        3/3              in_rec = 0; got = 0; cur_id = "";
+122        1/1              fd = $fopen(path, "r");
+123        1/1              if (fd == 0) begin
+124        0/1     ==>        sb.fail("kat_scan", {"cannot open golden KAT file ", path});
+125        0/1     ==>        return;
+126                         end
+                        MISSING_ELSE
+127        1/1              while (fget_line(fd, line)) begin
+128        1/2     ==>        if (line.len() == 0) continue;
+                        MISSING_ELSE
+129        1/1                if (line == "[VECTOR]") begin
+130        2/2                  in_rec = 1; cur_id = "";
+131        3/3                  t_key = '0; t_pt = '0; t_ct = '0;
+132        2/2                  foreach (t_rk[i]) t_rk[i] = '0;
+133        1/1                  continue;
+134                           end
+                        MISSING_ELSE
+135        1/1                if (line == "[END]") begin
+136        1/1                  if (in_rec && cur_id == want_id && !got) begin
+137        3/3                    o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+138        2/2                    foreach (t_rk[i]) o_rk[i] = t_rk[i];
+139        1/1                    got = 1;
+140                             end
+                        MISSING_ELSE
+141        1/1                  in_rec = 0;
+142        1/1                  continue;
+143                           end
+                        MISSING_ELSE
+144        2/2                if (!in_rec) continue;
+                        MISSING_ELSE
+145        1/2     ==>        if (line.substr(0, 0) == "#") continue;
+                        MISSING_ELSE
+146        1/1                ci = str_find_byte(line, ":");
+147        1/2     ==>        if (ci <= 0) continue;
+                        MISSING_ELSE
+148        1/1                nm = strip(line.substr(0, ci - 1));
+149        1/1                vl = strip(line.substr(ci + 1, line.len() - 1));
+150        1/1                case (nm)
+151        1/1                  "ID":  cur_id = vl;
+152        1/2     ==>          "KEY": if ($sscanf(vl, "%h", t_key) != 1) sb.fail("kat_scan", {"bad KEY hex: ", vl});
+                        MISSING_ELSE
+153        1/2     ==>          "PT":  if ($sscanf(vl, "%h", t_pt)  != 1) sb.fail("kat_scan", {"bad PT hex: ", vl});
+                        MISSING_ELSE
+154        1/2     ==>          "CT":  if ($sscanf(vl, "%h", t_ct)  != 1) sb.fail("kat_scan", {"bad CT hex: ", vl});
+                        MISSING_ELSE
+155                             "RK": begin
+156        1/1                    split_ws(vl, words);
+157        1/1                    if (words.size() != 32)
+158        0/1     ==>              sb.fail("kat_scan", $sformatf("%s.RK: expect 32 words, got %0d", cur_id, words.size()));
+159                               else
+160        1/1                      foreach (words[i])
+161        1/1                        if ($sscanf(words[i], "%h", t_rk[i]) != 1)
+162        0/1     ==>                  sb.fail("kat_scan", {"bad RK word: ", words[i]});
+                        MISSING_ELSE
+163                             end
+164        1/1                  default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+165                           endcase
+166                         end
+                   ==>  WHILE_FALSE
+167        1/1              $fclose(fd);
+168        1/2     ==>      if (!got) sb.fail("kat_scan", {"KAT record not found: ", want_id});
+                        MISSING_ELSE
+169                       endtask
+170                     
+171                       // 16B 字节队列 → 128b（golden hex 大端：首字节在最高位）
+172                       function automatic logic [KEY_W-1:0] bytes2blk(byte_q_t q);
+173                         logic [KEY_W-1:0] r;
+174                         int i;
+175        1/1              r = '0;
+176        2/2              for (i = 0; i < 16; i++) r = {r[119:0], q[i]};
+177        1/1              return r;
+178                       endfunction
+179                     
+180                       // 按 ID 查 GCM golden 记录
+181                       function automatic golden_vec find_vec(golden_parser p, string id);
+182        1/1              foreach (p.vecs[i])
+183        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+184        0/1     ==>      return null;
+185                       endfunction
+186                     
+187                       //--------------------------------------------------------------------
+188                       // o_rk_data 切片访问（会签布局：[(k*STREAM_NUM+sid)*RK_W +: RK_W] = RK[k]）
+189                       //--------------------------------------------------------------------
+190                       function automatic logic [RK_W-1:0] rk_slice(input int sid, input int k);
+191        1/1              return w_rk_data[((k * STREAM_NUM + sid) * RK_W) +: RK_W];
+192                       endfunction
+193                     
+194                       // 整表逐项比对（TC-ALG-2 判据：不一致数=0；失败打 ID+RK 序号+期望/实际）
+195                       task automatic check_rk_table(input string tc, input int sid,
+196                                                     input logic [31:0] exp_rk[0:31],
+197                                                     ref int unsigned mism);
+198                         logic [RK_W-1:0] act;
+199        1/1              for (int k = 0; k < RK_NUM; k++) begin
+200        1/1                act = rk_slice(sid, k);
+201        1/1                if (act !== exp_rk[k]) begin
+202        0/1     ==>          mism++;
+203        0/1     ==>          sb.fail(tc, $sformatf("sid=%0d RK[%0d] exp=%08x act=%08x", sid, k, exp_rk[k], act));
+204                           end
+                        MISSING_ELSE
+205                         end
+206                       endtask
+207                     
+208                       // 匹配计数（包边界原子性判读用）
+209                       function automatic int count_match(input int sid, input logic [31:0] exp_rk[0:31]);
+210                         int n;
+211        1/1              n = 0;
+212        1/1              for (int k = 0; k < RK_NUM; k++)
+213        2/2                if (rk_slice(sid, k) === exp_rk[k]) n++;
+                        MISSING_ELSE
+214        1/1              return n;
+215                       endfunction
+216                     
+217                       //--------------------------------------------------------------------
+218                       // M2 装载握手驱动（C1：req 保持至 ack；ack=1 拍脉冲；negedge 驱动/采样）
+219                       //--------------------------------------------------------------------
+220                       task automatic t_key_load(input logic [1:0] sid, input logic [KEY_W-1:0] key);
+221                         int guard;
+222        2/2              @(negedge clk_data);
+223        1/1              i_key_sid  = sid;
+224        1/1              i_key_data = key;
+225        1/1              i_key_wr   = 1'b1;
+226        1/1              guard = 0;
+227        1/1              forever begin
+228        2/2                @(negedge clk_data);
+229        2/2                if (o_key_ack === 1'b1) break;
+                   ==>  MISSING_ELSE
+230        0/1     ==>        guard++;
+231        0/1     ==>        if (guard > 200) begin
+232        0/1     ==>          sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+233        0/1     ==>          break;
+234                           end
+                   ==>  MISSING_ELSE
+235                         end
+236        1/1              i_key_wr = 1'b0;   // ack 后立即撤 req，防回 IDLE 后重复接受
+237                       endtask
+238                     
+239                       // 首次装载后等 KEY_VALID（复位后 0→1）
+240                       task automatic t_wait_rk_valid(input int sid);
+241                         int guard;
+242        1/1              guard = 0;
+243        1/1              while (w_rk_valid[sid] !== 1'b1) begin
+244        2/2                @(negedge clk_data);
+245        1/1                guard++;
+246        1/1                if (guard > 200) begin
+247        0/1     ==>          sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+248        0/1     ==>          return;
+249                           end
+                        MISSING_ELSE
+250                         end
+251                       endtask
+252                     
+253                       //--------------------------------------------------------------------
+254                       // 主流程
+255                       //--------------------------------------------------------------------
+256                       initial begin
+257                         golden_parser  p, pg;
+258                         golden_vec     vd5;
+259                         logic [KEY_W-1:0] kat_key, kat_pt, kat_ct;
+260                         logic [31:0]      kat_rk[0:31];
+261                         logic [KEY_W-1:0] d05_key;
+262                         logic [31:0]      d05_rk[0:31];
+263                         int unsigned mism_alg2, mism_key1;
+264                         int unsigned m_sid;
+265                         int          n_old, n_new;
+266                         int          sid;
+267                     
+268        1/1              sb        = new();
+269        1/1              n_tc_pass = 0;
+270        1/1              n_tc_fail = 0;
+271                     
+272        1/1              if (!$value$plusargs("KAT_FILE=%s", kat_file))
+273        1/1                kat_file = "../tools/golden/vectors/sm4_block_kat_v0.txt";
+                   ==>  MISSING_ELSE
+274        1/1              if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+275        1/1                gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                   ==>  MISSING_ELSE
+276        1/1              if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+277        1/1                lock_file = "../tools/golden/gmssl.version.lock";
+                   ==>  MISSING_ELSE
+278                     
+279        1/1              $display("================================================================");
+280        1/1              $display("TB_UNIT_SM4_KEY_EXP：M2 密钥扩展 KAT（TC-ALG-2）+ 双缓冲包边界（TC-KEY-1 M2）");
+281        1/1              $display("  kat_file  = %s", kat_file);
+282        1/1              $display("  gcm_file  = %s", gcm_file);
+283        1/1              $display("  lock_file = %s", lock_file);
+284        1/1              $display("================================================================");
+285                     
+286                         //------------------------------------------------------------------
+287                         // 0) golden 文件格式自检 + 版本指纹对账（D4；对账不过禁止判 RTL 缺陷）
+288                         //------------------------------------------------------------------
+289        1/1              p = new(sb);
+290        1/1              p.parse_file(kat_file);
+291        1/1              p.check_fingerprint(lock_file);
+292        1/1              pg = new(sb);
+293        1/1              pg.parse_file(gcm_file);
+294        1/1              if (sb.err_cnt != 0) begin
+295        0/1     ==>        $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+296        0/1     ==>        sb.report_first_fail();
+297        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+298        0/1     ==>        $finish;
+299                         end
+                        MISSING_ELSE
+300                     
+301                         // KAT GB32907-A1（KEY/PT/CT/RK 标准值，GB/T 32907-2016 附录 A.1）
+302        1/1              kat_scan(kat_file, "GB32907-A1", kat_key, kat_pt, kat_ct, kat_rk);
+303                         // GCM-D05（第二把钥：换钥语义用；KEY/RK 均为 golden 字段）
+304        1/1              vd5 = find_vec(pg, "GCM-D05");
+305        1/1              if (vd5 == null) begin
+306        0/1     ==>        sb.fail("TC-KEY-1", "GCM-D05 not found in gcm golden file");
+307        0/1     ==>        d05_key = '0;
+308        0/2     ==>        foreach (d05_rk[i]) d05_rk[i] = '0;
+309                         end else begin
+310        1/1                d05_key = bytes2blk(vd5.key);
+311        2/2                foreach (d05_rk[i]) d05_rk[i] = vd5.rk[i];
+312                         end
+313        1/1              $display("[GOLDEN] GB32907-A1 : KEY=%032x CT=%032x RK[0]=%08x RK[31]=%08x",
+314                                  kat_key, kat_ct, kat_rk[0], kat_rk[31]);
+315        1/1              $display("[GOLDEN] GCM-D05   : KEY=%032x RK[0]=%08x RK[31]=%08x（换钥新钥期望）",
+316                                  d05_key, d05_rk[0], d05_rk[31]);
+317                     
+318                         //------------------------------------------------------------------
+319                         // 复位释放后开始
+320                         //------------------------------------------------------------------
+321        2/2              wait (rst_data_n === 1'b1);
+322        2/2              @(negedge clk_data);
+323                     
+324                         //------------------------------------------------------------------
+325                         // TC-ALG-2：KAT 密钥扩展 32 轮子密钥逐个比对（判据：不一致数=0）
+326                         // 4 流各装载一次 GB32907-A1 KEY，采样 o_rk_data 该流切片 vs 标准 RK
+327                         //------------------------------------------------------------------
+328        1/1              mism_alg2 = 0;
+329        1/1              sb.check(w_rk_valid === 4'b0, "TC-ALG-2", "o_rk_valid=0 after reset (KEY_VALID 语义)");
+330        1/1              for (sid = 0; sid < STREAM_NUM; sid++) begin
+331        1/1                m_sid = 0;
+332        1/1                t_key_load(2'(sid), kat_key);
+333        1/1                t_wait_rk_valid(sid);
+334        1/1                check_rk_table("TC-ALG-2", sid, kat_rk, m_sid);
+335        1/1                $display("[KAT] sid=%0d: RK match %0d/32（期望 32/32）", sid, 32 - m_sid);
+336        1/1                mism_alg2 += m_sid;
+337                         end
+338        1/1              $display("[TESTCASE] TC-ALG-2 : %s (mismatch=%0d / 128 处比对)",
+339                                  (mism_alg2 == 0) ? "PASS" : "FAIL", mism_alg2);
+340        2/2              if (mism_alg2 == 0) n_tc_pass++;
+341        0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end
+342                     
+343                         //------------------------------------------------------------------
+344                         // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕
+345                         // 场景：sid1 在途包（i_ctx_idle[1]=0）→ 换 GCM-D05 密钥 →
+346                         //   EXPAND(32 拍)+COMMIT 等待期 o_rk_data[sid1] 保持旧钥（在途包按旧钥）→
+347                         //   释放包边界（i_ctx_idle[1]=1）→ 整表原子切换新钥 → 其余流切片不变
+348                         //------------------------------------------------------------------
+349        1/1              mism_key1 = 0;
+350        1/1              sid       = 1;
+351        1/1              $display("[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...");
+352        1/1              i_ctx_idle = 4'b1101;                 // bit1=0：sid1 无包边界
+353        1/1              t_key_load(2'(sid), d05_key);
+354                         // EXPAND 32 拍 + COMMIT 等待（idle=0 不得翻转）：持续比对旧钥
+355        1/1              for (int c = 0; c < 40; c++) begin
+356        2/2                @(negedge clk_data);
+357        1/1                check_rk_table("TC-KEY-1", sid, kat_rk, mism_key1);   // 在途包按旧钥
+358        1/1                if (c == 20) begin                                     // 其余流不受影响（抽样）
+359        1/1                  check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
+360        1/1                  check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
+361        1/1                  check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
+362                           end
+                        MISSING_ELSE
+363                         end
+364        1/1              $display("[KEY1] 阶段2：包边界释放（i_ctx_idle[1]=1），bank 翻转生效 ...");
+365        2/2              @(negedge clk_data);
+366        1/1              i_ctx_idle = 4'b1111;
+367                         // 观测点 1（翻转边界）：原子性——整表必须全旧或全新，禁止混合
+368        2/2              @(negedge clk_data);
+369        1/1              n_old = count_match(sid, kat_rk);
+370        1/1              n_new = count_match(sid, d05_rk);
+371        1/1              if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+372        0/1     ==>        mism_key1++;
+373        0/1     ==>        sb.fail("TC-KEY-1", $sformatf("bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)",
+374                                                          n_old, n_new));
+375                         end
+376        1/1              else if (n_old == RK_NUM) begin
+377        0/1     ==>        $display("[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥");
+378                         end
+                        MISSING_ELSE
+379                         // 观测点 2/3：必须整表新钥，且稳定
+380        1/1              for (int c = 0; c < 2; c++) begin
+381        2/2                @(negedge clk_data);
+382        1/1                check_rk_table("TC-KEY-1", sid, d05_rk, mism_key1);
+383                         end
+384                         // 其余流保持旧钥（换钥只翻转目标流）
+385        1/1              check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);
+386        1/1              check_rk_table("TC-KEY-1", 2, kat_rk, mism_key1);
+387        1/1              check_rk_table("TC-KEY-1", 3, kat_rk, mism_key1);
+388        1/1              sb.check(w_rk_valid === 4'b1111, "TC-KEY-1", "o_rk_valid all set after re-key");
+389        1/1              $display("[TESTCASE] TC-KEY-1 : %s (mismatch=%0d)",
+390                                  (mism_key1 == 0) ? "PASS" : "FAIL", mism_key1);
+391        2/2              if (mism_key1 == 0) n_tc_pass++;
+392        0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end
+393                     
+394                         //------------------------------------------------------------------
+395                         // 汇总（§7.2 + §6 PASS 标记）
+396                         //------------------------------------------------------------------
+397        1/1              $display("================================================================");
+398        1/1              $display("用例汇总：total=%0d PASS=%0d FAIL=%0d", n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+399        1/1              $display("[KAT] TC-ALG-2  : RK 不一致数=%0d（判据=0）", mism_alg2);
+400        1/1              $display("[KEY1] TC-KEY-1 : 不一致数=%0d（判据=0）", mism_key1);
+401        1/1              if (sb.err_cnt == 0) begin
+402        1/1                $display("ALL TESTS PASSED");
+403        1/1                $display("TB_RESULT: PASS");
+404                         end else begin
+405        0/1     ==>        sb.report_first_fail();
+406        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+407        0/1     ==>        $display("  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）");
+408                         end
+409        1/1              $display("================================================================");
+410        1/1              $finish;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_sm4_key_exp
+
+               Total   Covered  Percent
+Conditions         23       11    47.83
+Logical            23       11    47.83
+Non-Logical         0        0
+Event               0        0
+
+ LINE       123
+ EXPRESSION (fd == 0)
+            ----1----
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       136
+ EXPRESSION (in_rec && (cur_id == want_id) && ((!got)))
+             ---1--    ---------2---------    ----3---
+
+-1- -2- -3- Status
+ 0   1   1  Not Covered
+ 1   0   1  Not Covered
+ 1   1   0  Not Covered
+ 1   1   1  Covered
+
+ LINE       136
+ SUB-EXPRESSION (cur_id == want_id)
+                ---------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       340
+ EXPRESSION (mism_alg2 == 0)
+            --------1-------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       371
+ EXPRESSION ( ! ((n_old == RK_NUM) || (n_new == RK_NUM)) )
+                --------------------1-------------------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       371
+ SUB-EXPRESSION ((n_old == RK_NUM) || (n_new == RK_NUM))
+                 --------1--------    --------2--------
+
+-1- -2- Status
+ 0   0  Not Covered
+ 0   1  Covered
+ 1   0  Not Covered
+
+ LINE       371
+ SUB-EXPRESSION (n_old == RK_NUM)
+                --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       371
+ SUB-EXPRESSION (n_new == RK_NUM)
+                --------1--------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       376
+ EXPRESSION (n_old == RK_NUM)
+            --------1--------
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       391
+ EXPRESSION (mism_key1 == 0)
+            --------1-------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_sm4_key_exp
+                Total Covered Percent 
+Totals          11    4       36.36   
+Total Bits      8734  655     7.50    
+Total Bits 0->1 4367  371     8.50    
+Total Bits 1->0 4367  284     6.50    
+
+                                 
+Signals          11   4   36.36  
+Signal Bits      8734 655 7.50   
+Signal Bits 0->1 4367 371 8.50   
+Signal Bits 1->0 4367 284 6.50   
+
+Signal Details
+                     Toggle Toggle 1->0 Toggle 0->1 
+clk_data             Yes    Yes         Yes         
+rst_data_n           No     No          Yes         
+i_key_sid[1:0]       Yes    Yes         Yes         
+i_key_data[3:0]      No     No          Yes         
+i_key_data[4]        Yes    Yes         Yes         
+i_key_data[8:5]      No     No          No          
+i_key_data[11:9]     No     No          Yes         
+i_key_data[13:12]    Yes    Yes         Yes         
+i_key_data[15:14]    No     No          No          
+i_key_data[16]       No     No          Yes         
+i_key_data[17]       No     No          No          
+i_key_data[19:18]    No     No          Yes         
+i_key_data[20]       Yes    Yes         Yes         
+i_key_data[21]       No     No          No          
+i_key_data[22]       Yes    Yes         Yes         
+i_key_data[24:23]    No     No          No          
+i_key_data[25]       Yes    Yes         Yes         
+i_key_data[27:26]    No     No          Yes         
+i_key_data[30:28]    Yes    Yes         Yes         
+i_key_data[31]       No     No          No          
+i_key_data[33:32]    No     No          Yes         
+i_key_data[34]       No     No          No          
+i_key_data[35]       No     No          Yes         
+i_key_data[36]       Yes    Yes         Yes         
+i_key_data[38:37]    No     No          No          
+i_key_data[39]       Yes    Yes         Yes         
+i_key_data[40]       No     No          No          
+i_key_data[41]       No     No          Yes         
+i_key_data[42]       No     No          No          
+i_key_data[43]       No     No          Yes         
+i_key_data[45:44]    Yes    Yes         Yes         
+i_key_data[46]       No     No          No          
+i_key_data[47]       Yes    Yes         Yes         
+i_key_data[48]       No     No          Yes         
+i_key_data[49]       No     No          No          
+i_key_data[50]       Yes    Yes         Yes         
+i_key_data[51]       No     No          Yes         
+i_key_data[52]       Yes    Yes         Yes         
+i_key_data[53]       No     No          No          
+i_key_data[55:54]    Yes    Yes         Yes         
+i_key_data[56]       No     No          No          
+i_key_data[58:57]    Yes    Yes         Yes         
+i_key_data[59]       No     No          Yes         
+i_key_data[63:60]    Yes    Yes         Yes         
+i_key_data[66:64]    No     No          Yes         
+i_key_data[67]       Yes    Yes         Yes         
+i_key_data[68]       No     No          No          
+i_key_data[72:69]    Yes    Yes         Yes         
+i_key_data[74:73]    No     No          Yes         
+i_key_data[75]       Yes    Yes         Yes         
+i_key_data[77:76]    No     No          No          
+i_key_data[79:78]    Yes    Yes         Yes         
+i_key_data[80]       No     No          Yes         
+i_key_data[81]       Yes    Yes         Yes         
+i_key_data[82]       No     No          Yes         
+i_key_data[83]       Yes    Yes         Yes         
+i_key_data[84]       No     No          No          
+i_key_data[85]       Yes    Yes         Yes         
+i_key_data[86]       No     No          No          
+i_key_data[88:87]    Yes    Yes         Yes         
+i_key_data[89]       No     No          No          
+i_key_data[90]       No     No          Yes         
+i_key_data[91]       Yes    Yes         Yes         
+i_key_data[94:92]    No     No          No          
+i_key_data[95]       Yes    Yes         Yes         
+i_key_data[97:96]    No     No          Yes         
+i_key_data[98]       Yes    Yes         Yes         
+i_key_data[100:99]   No     No          No          
+i_key_data[102:101]  Yes    Yes         Yes         
+i_key_data[103]      No     No          No          
+i_key_data[104]      Yes    Yes         Yes         
+i_key_data[105]      No     No          Yes         
+i_key_data[106]      Yes    Yes         Yes         
+i_key_data[109:107]  No     No          No          
+i_key_data[110]      Yes    Yes         Yes         
+i_key_data[111]      No     No          No          
+i_key_data[112]      No     No          Yes         
+i_key_data[113]      Yes    Yes         Yes         
+i_key_data[116:114]  No     No          No          
+i_key_data[117]      Yes    Yes         Yes         
+i_key_data[119:118]  No     No          No          
+i_key_data[120]      Yes    Yes         Yes         
+i_key_data[127:121]  No     No          No          
+i_key_wr             Yes    Yes         Yes         
+o_key_ack            Yes    Yes         Yes         
+i_ctx_idle[0]        No     No          No          
+i_ctx_idle[1]        Yes    Yes         Yes         
+i_ctx_idle[3:2]      No     No          No          
+w_rk_data[31:0]      No     No          No          
+w_rk_data[32]        No     Yes         No          
+w_rk_data[33]        No     No          No          
+w_rk_data[34]        No     No          Yes         
+w_rk_data[36:35]     No     No          No          
+w_rk_data[39:37]     No     Yes         No          
+w_rk_data[40]        No     No          No          
+w_rk_data[42:41]     No     Yes         No          
+w_rk_data[45:43]     No     No          No          
+w_rk_data[46]        No     No          Yes         
+w_rk_data[48:47]     No     Yes         No          
+w_rk_data[51:49]     No     No          No          
+w_rk_data[52]        No     No          Yes         
+w_rk_data[53]        No     Yes         No          
+w_rk_data[54]        No     No          No          
+w_rk_data[55]        No     No          Yes         
+w_rk_data[56]        No     No          No          
+w_rk_data[57]        No     No          Yes         
+w_rk_data[60:58]     No     No          No          
+w_rk_data[61]        No     Yes         No          
+w_rk_data[62]        No     No          No          
+w_rk_data[63]        No     Yes         No          
+w_rk_data[159:64]    No     No          No          
+w_rk_data[160]       No     Yes         No          
+w_rk_data[162:161]   No     No          Yes         
+w_rk_data[164:163]   No     No          No          
+w_rk_data[166:165]   No     Yes         No          
+w_rk_data[170:167]   No     No          No          
+w_rk_data[171]       No     Yes         No          
+w_rk_data[172]       No     No          Yes         
+w_rk_data[174:173]   No     No          No          
+w_rk_data[175]       No     No          Yes         
+w_rk_data[176]       No     No          No          
+w_rk_data[177]       No     Yes         No          
+w_rk_data[178]       No     No          No          
+w_rk_data[180:179]   No     No          Yes         
+w_rk_data[181]       No     No          No          
+w_rk_data[182]       No     Yes         No          
+w_rk_data[183]       No     No          No          
+w_rk_data[184]       No     Yes         No          
+w_rk_data[186:185]   No     No          No          
+w_rk_data[189:187]   No     No          Yes         
+w_rk_data[190]       No     Yes         No          
+w_rk_data[287:191]   No     No          No          
+w_rk_data[288]       No     No          Yes         
+w_rk_data[289]       No     Yes         No          
+w_rk_data[290]       No     No          Yes         
+w_rk_data[291]       No     No          No          
+w_rk_data[292]       No     Yes         No          
+w_rk_data[293]       No     No          No          
+w_rk_data[294]       No     No          Yes         
+w_rk_data[296:295]   No     Yes         No          
+w_rk_data[298:297]   No     No          Yes         
+w_rk_data[299]       No     No          No          
+w_rk_data[300]       No     Yes         No          
+w_rk_data[301]       No     No          No          
+w_rk_data[302]       No     No          Yes         
+w_rk_data[303]       No     Yes         No          
+w_rk_data[304]       No     No          Yes         
+w_rk_data[305]       No     Yes         No          
+w_rk_data[306]       No     No          Yes         
+w_rk_data[310:307]   No     No          No          
+w_rk_data[312:311]   No     No          Yes         
+w_rk_data[314:313]   No     No          No          
+w_rk_data[315]       No     Yes         No          
+w_rk_data[316]       No     No          No          
+w_rk_data[317]       No     No          Yes         
+w_rk_data[415:318]   No     No          No          
+w_rk_data[416]       No     Yes         No          
+w_rk_data[418:417]   No     No          No          
+w_rk_data[419]       No     No          Yes         
+w_rk_data[421:420]   No     No          No          
+w_rk_data[422]       No     Yes         No          
+w_rk_data[424:423]   No     No          Yes         
+w_rk_data[426:425]   No     No          No          
+w_rk_data[428:427]   No     No          Yes         
+w_rk_data[429]       No     No          No          
+w_rk_data[431:430]   No     No          Yes         
+w_rk_data[432]       No     Yes         No          
+w_rk_data[433]       No     No          Yes         
+w_rk_data[435:434]   No     No          No          
+w_rk_data[436]       No     No          Yes         
+w_rk_data[437]       No     Yes         No          
+w_rk_data[442:438]   No     No          No          
+w_rk_data[444:443]   No     Yes         No          
+w_rk_data[445]       No     No          No          
+w_rk_data[446]       No     Yes         No          
+w_rk_data[544:447]   No     No          No          
+w_rk_data[545]       No     No          Yes         
+w_rk_data[547:546]   No     No          No          
+w_rk_data[549:548]   No     Yes         No          
+w_rk_data[550]       No     No          No          
+w_rk_data[551]       No     Yes         No          
+w_rk_data[552]       No     No          No          
+w_rk_data[555:553]   No     No          Yes         
+w_rk_data[559:556]   No     No          No          
+w_rk_data[560]       No     Yes         No          
+w_rk_data[562:561]   No     No          No          
+w_rk_data[563]       No     No          Yes         
+w_rk_data[566:564]   No     Yes         No          
+w_rk_data[568:567]   No     No          Yes         
+w_rk_data[569]       No     No          No          
+w_rk_data[570]       No     Yes         No          
+w_rk_data[571]       No     No          No          
+w_rk_data[572]       No     Yes         No          
+w_rk_data[574:573]   No     No          No          
+w_rk_data[575]       No     No          Yes         
+w_rk_data[671:576]   No     No          No          
+w_rk_data[672]       No     Yes         No          
+w_rk_data[676:673]   No     No          Yes         
+w_rk_data[678:677]   No     No          No          
+w_rk_data[681:679]   No     No          Yes         
+w_rk_data[682]       No     No          No          
+w_rk_data[683]       No     Yes         No          
+w_rk_data[684]       No     No          No          
+w_rk_data[687:685]   No     No          Yes         
+w_rk_data[689:688]   No     No          No          
+w_rk_data[690]       No     No          Yes         
+w_rk_data[695:691]   No     No          No          
+w_rk_data[697:696]   No     Yes         No          
+w_rk_data[701:698]   No     No          No          
+w_rk_data[702]       No     Yes         No          
+w_rk_data[800:703]   No     No          No          
+w_rk_data[801]       No     Yes         No          
+w_rk_data[802]       No     No          No          
+w_rk_data[803]       No     No          Yes         
+w_rk_data[804]       No     No          No          
+w_rk_data[805]       No     Yes         No          
+w_rk_data[806]       No     No          Yes         
+w_rk_data[808:807]   No     No          No          
+w_rk_data[809]       No     No          Yes         
+w_rk_data[810]       No     No          No          
+w_rk_data[811]       No     Yes         No          
+w_rk_data[814:812]   No     No          Yes         
+w_rk_data[816:815]   No     Yes         No          
+w_rk_data[817]       No     No          No          
+w_rk_data[818]       No     No          Yes         
+w_rk_data[821:819]   No     Yes         No          
+w_rk_data[824:822]   No     No          No          
+w_rk_data[825]       No     Yes         No          
+w_rk_data[830:826]   No     No          No          
+w_rk_data[831]       No     Yes         No          
+w_rk_data[931:832]   No     No          No          
+w_rk_data[932]       No     Yes         No          
+w_rk_data[933]       No     No          Yes         
+w_rk_data[935:934]   No     No          No          
+w_rk_data[936]       No     Yes         No          
+w_rk_data[937]       No     No          Yes         
+w_rk_data[938]       No     No          No          
+w_rk_data[939]       No     No          Yes         
+w_rk_data[940]       No     Yes         No          
+w_rk_data[942:941]   No     No          No          
+w_rk_data[943]       No     No          Yes         
+w_rk_data[945:944]   No     No          No          
+w_rk_data[946]       No     Yes         No          
+w_rk_data[947]       No     No          No          
+w_rk_data[950:948]   No     Yes         No          
+w_rk_data[952:951]   No     No          No          
+w_rk_data[953]       No     No          Yes         
+w_rk_data[1055:954]  No     No          No          
+w_rk_data[1056]      No     No          Yes         
+w_rk_data[1057]      No     No          No          
+w_rk_data[1058]      No     Yes         No          
+w_rk_data[1060:1059] No     No          No          
+w_rk_data[1062:1061] No     Yes         No          
+w_rk_data[1064:1063] No     No          No          
+w_rk_data[1067:1065] No     No          Yes         
+w_rk_data[1068]      No     Yes         No          
+w_rk_data[1070:1069] No     No          No          
+w_rk_data[1074:1071] No     No          Yes         
+w_rk_data[1077:1075] No     No          No          
+w_rk_data[1079:1078] No     No          Yes         
+w_rk_data[1080]      No     Yes         No          
+w_rk_data[1082:1081] No     No          No          
+w_rk_data[1084:1083] No     No          Yes         
+w_rk_data[1085]      No     Yes         No          
+w_rk_data[1086]      No     No          Yes         
+w_rk_data[1087]      No     Yes         No          
+w_rk_data[1183:1088] No     No          No          
+w_rk_data[1184]      No     Yes         No          
+w_rk_data[1185]      No     No          Yes         
+w_rk_data[1186]      No     Yes         No          
+w_rk_data[1187]      No     No          No          
+w_rk_data[1188]      No     Yes         No          
+w_rk_data[1191:1189] No     No          No          
+w_rk_data[1192]      No     Yes         No          
+w_rk_data[1193]      No     No          Yes         
+w_rk_data[1194]      No     Yes         No          
+w_rk_data[1197:1195] No     No          No          
+w_rk_data[1198]      No     Yes         No          
+w_rk_data[1199]      No     No          No          
+w_rk_data[1200]      No     No          Yes         
+w_rk_data[1202:1201] No     No          No          
+w_rk_data[1203]      No     Yes         No          
+w_rk_data[1204]      No     No          No          
+w_rk_data[1205]      No     No          Yes         
+w_rk_data[1208:1206] No     No          No          
+w_rk_data[1210:1209] No     Yes         No          
+w_rk_data[1313:1211] No     No          No          
+w_rk_data[1315:1314] No     Yes         No          
+w_rk_data[1316]      No     No          Yes         
+w_rk_data[1318:1317] No     Yes         No          
+w_rk_data[1319]      No     No          No          
+w_rk_data[1320]      No     Yes         No          
+w_rk_data[1321]      No     No          No          
+w_rk_data[1322]      No     No          Yes         
+w_rk_data[1324:1323] No     No          No          
+w_rk_data[1325]      No     No          Yes         
+w_rk_data[1326]      No     Yes         No          
+w_rk_data[1328:1327] No     No          No          
+w_rk_data[1329]      No     Yes         No          
+w_rk_data[1332:1330] No     No          No          
+w_rk_data[1334:1333] No     No          Yes         
+w_rk_data[1335]      No     No          No          
+w_rk_data[1336]      No     Yes         No          
+w_rk_data[1337]      No     No          No          
+w_rk_data[1340:1338] No     No          Yes         
+w_rk_data[1440:1341] No     No          No          
+w_rk_data[1441]      No     Yes         No          
+w_rk_data[1442]      No     No          No          
+w_rk_data[1443]      No     No          Yes         
+w_rk_data[1444]      No     No          No          
+w_rk_data[1445]      No     No          Yes         
+w_rk_data[1446]      No     Yes         No          
+w_rk_data[1447]      No     No          No          
+w_rk_data[1448]      No     Yes         No          
+w_rk_data[1449]      No     No          No          
+w_rk_data[1450]      No     No          Yes         
+w_rk_data[1456:1451] No     No          No          
+w_rk_data[1457]      No     No          Yes         
+w_rk_data[1458]      No     No          No          
+w_rk_data[1459]      No     No          Yes         
+w_rk_data[1460]      No     No          No          
+w_rk_data[1462:1461] No     Yes         No          
+w_rk_data[1463]      No     No          No          
+w_rk_data[1464]      No     No          Yes         
+w_rk_data[1465]      No     Yes         No          
+w_rk_data[1467:1466] No     No          No          
+w_rk_data[1468]      No     Yes         No          
+w_rk_data[1469]      No     No          No          
+w_rk_data[1470]      No     Yes         No          
+w_rk_data[1471]      No     No          Yes         
+w_rk_data[1568:1472] No     No          No          
+w_rk_data[1569]      No     No          Yes         
+w_rk_data[1571:1570] No     No          No          
+w_rk_data[1572]      No     No          Yes         
+w_rk_data[1573]      No     No          No          
+w_rk_data[1574]      No     No          Yes         
+w_rk_data[1575]      No     Yes         No          
+w_rk_data[1580:1576] No     No          Yes         
+w_rk_data[1582:1581] No     Yes         No          
+w_rk_data[1584:1583] No     No          Yes         
+w_rk_data[1585]      No     No          No          
+w_rk_data[1586]      No     No          Yes         
+w_rk_data[1587]      No     No          No          
+w_rk_data[1590:1588] No     No          Yes         
+w_rk_data[1592:1591] No     Yes         No          
+w_rk_data[1594:1593] No     No          No          
+w_rk_data[1595]      No     Yes         No          
+w_rk_data[1596]      No     No          No          
+w_rk_data[1597]      No     Yes         No          
+w_rk_data[1695:1598] No     No          No          
+w_rk_data[1697:1696] No     Yes         No          
+w_rk_data[1698]      No     No          No          
+w_rk_data[1699]      No     No          Yes         
+w_rk_data[1700]      No     Yes         No          
+w_rk_data[1701]      No     No          No          
+w_rk_data[1702]      No     No          Yes         
+w_rk_data[1703]      No     Yes         No          
+w_rk_data[1704]      No     No          No          
+w_rk_data[1705]      No     No          Yes         
+w_rk_data[1706]      No     Yes         No          
+w_rk_data[1707]      No     No          Yes         
+w_rk_data[1708]      No     Yes         No          
+w_rk_data[1710:1709] No     No          No          
+w_rk_data[1711]      No     Yes         No          
+w_rk_data[1712]      No     No          Yes         
+w_rk_data[1713]      No     No          No          
+w_rk_data[1714]      No     No          Yes         
+w_rk_data[1715]      No     No          No          
+w_rk_data[1716]      No     Yes         No          
+w_rk_data[1719:1717] No     No          No          
+w_rk_data[1721:1720] No     No          Yes         
+w_rk_data[1723:1722] No     No          No          
+w_rk_data[1724]      No     Yes         No          
+w_rk_data[1726:1725] No     No          No          
+w_rk_data[1727]      No     No          Yes         
+w_rk_data[1823:1728] No     No          No          
+w_rk_data[1824]      No     Yes         No          
+w_rk_data[1829:1825] No     No          No          
+w_rk_data[1830]      No     No          Yes         
+w_rk_data[1831]      No     No          No          
+w_rk_data[1833:1832] No     No          Yes         
+w_rk_data[1834]      No     Yes         No          
+w_rk_data[1835]      No     No          Yes         
+w_rk_data[1838:1836] No     No          No          
+w_rk_data[1840:1839] No     No          Yes         
+w_rk_data[1841]      No     Yes         No          
+w_rk_data[1842]      No     No          Yes         
+w_rk_data[1844:1843] No     Yes         No          
+w_rk_data[1845]      No     No          No          
+w_rk_data[1846]      No     No          Yes         
+w_rk_data[1847]      No     Yes         No          
+w_rk_data[1848]      No     No          No          
+w_rk_data[1849]      No     No          Yes         
+w_rk_data[1850]      No     Yes         No          
+w_rk_data[1852:1851] No     No          No          
+w_rk_data[1853]      No     No          Yes         
+w_rk_data[1854]      No     No          No          
+w_rk_data[1855]      No     No          Yes         
+w_rk_data[1951:1856] No     No          No          
+w_rk_data[1952]      No     Yes         No          
+w_rk_data[1953]      No     No          Yes         
+w_rk_data[1954]      No     No          No          
+w_rk_data[1955]      No     No          Yes         
+w_rk_data[1956]      No     No          No          
+w_rk_data[1957]      No     Yes         No          
+w_rk_data[1959:1958] No     No          No          
+w_rk_data[1960]      No     Yes         No          
+w_rk_data[1961]      No     No          Yes         
+w_rk_data[1962]      No     Yes         No          
+w_rk_data[1963]      No     No          Yes         
+w_rk_data[1965:1964] No     No          No          
+w_rk_data[1966]      No     No          Yes         
+w_rk_data[1967]      No     Yes         No          
+w_rk_data[1969:1968] No     No          Yes         
+w_rk_data[1970]      No     No          No          
+w_rk_data[1973:1971] No     No          Yes         
+w_rk_data[1974]      No     No          No          
+w_rk_data[1975]      No     No          Yes         
+w_rk_data[1976]      No     No          No          
+w_rk_data[1977]      No     No          Yes         
+w_rk_data[1978]      No     No          No          
+w_rk_data[1979]      No     No          Yes         
+w_rk_data[1980]      No     Yes         No          
+w_rk_data[1983:1981] No     No          Yes         
+w_rk_data[2079:1984] No     No          No          
+w_rk_data[2080]      No     No          Yes         
+w_rk_data[2082:2081] No     No          No          
+w_rk_data[2083]      No     Yes         No          
+w_rk_data[2086:2084] No     No          No          
+w_rk_data[2087]      No     No          Yes         
+w_rk_data[2091:2088] No     No          No          
+w_rk_data[2093:2092] No     Yes         No          
+w_rk_data[2094]      No     No          No          
+w_rk_data[2095]      No     Yes         No          
+w_rk_data[2097:2096] No     No          No          
+w_rk_data[2100:2098] No     No          Yes         
+w_rk_data[2101]      No     Yes         No          
+w_rk_data[2102]      No     No          No          
+w_rk_data[2103]      No     No          Yes         
+w_rk_data[2104]      No     Yes         No          
+w_rk_data[2109:2105] No     No          No          
+w_rk_data[2111:2110] No     Yes         No          
+w_rk_data[2207:2112] No     No          No          
+w_rk_data[2208]      No     Yes         No          
+w_rk_data[2209]      No     No          No          
+w_rk_data[2210]      No     No          Yes         
+w_rk_data[2213:2211] No     No          No          
+w_rk_data[2214]      No     No          Yes         
+w_rk_data[2216:2215] No     No          No          
+w_rk_data[2217]      No     Yes         No          
+w_rk_data[2218]      No     No          No          
+w_rk_data[2219]      No     Yes         No          
+w_rk_data[2221:2220] No     No          No          
+w_rk_data[2222]      No     Yes         No          
+w_rk_data[2223]      No     No          Yes         
+w_rk_data[2224]      No     No          No          
+w_rk_data[2225]      No     No          Yes         
+w_rk_data[2226]      No     No          No          
+w_rk_data[2227]      No     No          Yes         
+w_rk_data[2228]      No     No          No          
+w_rk_data[2229]      No     Yes         No          
+w_rk_data[2230]      No     No          Yes         
+w_rk_data[2231]      No     No          No          
+w_rk_data[2233:2232] No     Yes         No          
+w_rk_data[2237:2234] No     No          No          
+w_rk_data[2238]      No     Yes         No          
+w_rk_data[2239]      No     No          Yes         
+w_rk_data[2336:2240] No     No          No          
+w_rk_data[2337]      No     Yes         No          
+w_rk_data[2339:2338] No     No          No          
+w_rk_data[2340]      No     No          Yes         
+w_rk_data[2342:2341] No     Yes         No          
+w_rk_data[2343]      No     No          Yes         
+w_rk_data[2344]      No     No          No          
+w_rk_data[2345]      No     No          Yes         
+w_rk_data[2346]      No     No          No          
+w_rk_data[2347]      No     Yes         No          
+w_rk_data[2348]      No     No          Yes         
+w_rk_data[2350:2349] No     No          No          
+w_rk_data[2351]      No     No          Yes         
+w_rk_data[2353:2352] No     No          No          
+w_rk_data[2354]      No     Yes         No          
+w_rk_data[2355]      No     No          No          
+w_rk_data[2356]      No     No          Yes         
+w_rk_data[2358:2357] No     No          No          
+w_rk_data[2359]      No     Yes         No          
+w_rk_data[2360]      No     No          Yes         
+w_rk_data[2361]      No     No          No          
+w_rk_data[2363:2362] No     Yes         No          
+w_rk_data[2364]      No     No          Yes         
+w_rk_data[2365]      No     No          No          
+w_rk_data[2367:2366] No     Yes         No          
+w_rk_data[2468:2368] No     No          No          
+w_rk_data[2469]      No     Yes         No          
+w_rk_data[2470]      No     No          No          
+w_rk_data[2471]      No     No          Yes         
+w_rk_data[2476:2472] No     No          No          
+w_rk_data[2477]      No     No          Yes         
+w_rk_data[2478]      No     Yes         No          
+w_rk_data[2479]      No     No          Yes         
+w_rk_data[2480]      No     No          No          
+w_rk_data[2481]      No     No          Yes         
+w_rk_data[2482]      No     No          No          
+w_rk_data[2484:2483] No     No          Yes         
+w_rk_data[2485]      No     Yes         No          
+w_rk_data[2486]      No     No          No          
+w_rk_data[2487]      No     No          Yes         
+w_rk_data[2488]      No     No          No          
+w_rk_data[2489]      No     Yes         No          
+w_rk_data[2491:2490] No     No          No          
+w_rk_data[2492]      No     Yes         No          
+w_rk_data[2591:2493] No     No          No          
+w_rk_data[2594:2592] No     Yes         No          
+w_rk_data[2597:2595] No     No          No          
+w_rk_data[2598]      No     No          Yes         
+w_rk_data[2602:2599] No     No          No          
+w_rk_data[2604:2603] No     No          Yes         
+w_rk_data[2605]      No     Yes         No          
+w_rk_data[2606]      No     No          No          
+w_rk_data[2607]      No     No          Yes         
+w_rk_data[2612:2608] No     No          No          
+w_rk_data[2614:2613] No     No          Yes         
+w_rk_data[2615]      No     No          No          
+w_rk_data[2618:2616] No     No          Yes         
+w_rk_data[2619]      No     Yes         No          
+w_rk_data[2620]      No     No          No          
+w_rk_data[2621]      No     Yes         No          
+w_rk_data[2622]      No     No          No          
+w_rk_data[2623]      No     Yes         No          
+w_rk_data[2720:2624] No     No          No          
+w_rk_data[2721]      No     Yes         No          
+w_rk_data[2722]      No     No          Yes         
+w_rk_data[2724:2723] No     Yes         No          
+w_rk_data[2725]      No     No          No          
+w_rk_data[2726]      No     Yes         No          
+w_rk_data[2729:2727] No     No          No          
+w_rk_data[2731:2730] No     No          Yes         
+w_rk_data[2735:2732] No     No          No          
+w_rk_data[2736]      No     No          Yes         
+w_rk_data[2738:2737] No     No          No          
+w_rk_data[2739]      No     Yes         No          
+w_rk_data[2748:2740] No     No          No          
+w_rk_data[2750:2749] No     No          Yes         
+w_rk_data[2751]      No     Yes         No          
+w_rk_data[2847:2752] No     No          No          
+w_rk_data[2849:2848] No     No          Yes         
+w_rk_data[2850]      No     No          No          
+w_rk_data[2851]      No     No          Yes         
+w_rk_data[2852]      No     No          No          
+w_rk_data[2853]      No     Yes         No          
+w_rk_data[2854]      No     No          No          
+w_rk_data[2856:2855] No     No          Yes         
+w_rk_data[2857]      No     No          No          
+w_rk_data[2858]      No     No          Yes         
+w_rk_data[2861:2859] No     No          No          
+w_rk_data[2862]      No     No          Yes         
+w_rk_data[2863]      No     No          No          
+w_rk_data[2864]      No     Yes         No          
+w_rk_data[2865]      No     No          Yes         
+w_rk_data[2866]      No     Yes         No          
+w_rk_data[2871:2867] No     No          No          
+w_rk_data[2872]      No     Yes         No          
+w_rk_data[2873]      No     No          No          
+w_rk_data[2874]      No     Yes         No          
+w_rk_data[2875]      No     No          No          
+w_rk_data[2876]      No     No          Yes         
+w_rk_data[2878:2877] No     No          No          
+w_rk_data[2879]      No     Yes         No          
+w_rk_data[2976:2880] No     No          No          
+w_rk_data[2978:2977] No     Yes         No          
+w_rk_data[2980:2979] No     No          No          
+w_rk_data[2981]      No     Yes         No          
+w_rk_data[2982]      No     No          No          
+w_rk_data[2983]      No     No          Yes         
+w_rk_data[2984]      No     Yes         No          
+w_rk_data[2985]      No     No          No          
+w_rk_data[2986]      No     Yes         No          
+w_rk_data[2987]      No     No          No          
+w_rk_data[2988]      No     Yes         No          
+w_rk_data[2993:2989] No     No          No          
+w_rk_data[2994]      No     No          Yes         
+w_rk_data[2996:2995] No     No          No          
+w_rk_data[3000:2997] No     Yes         No          
+w_rk_data[3001]      No     No          No          
+w_rk_data[3002]      No     No          Yes         
+w_rk_data[3003]      No     No          No          
+w_rk_data[3004]      No     Yes         No          
+w_rk_data[3006:3005] No     No          Yes         
+w_rk_data[3007]      No     Yes         No          
+w_rk_data[3103:3008] No     No          No          
+w_rk_data[3105:3104] No     No          Yes         
+w_rk_data[3106]      No     No          No          
+w_rk_data[3107]      No     Yes         No          
+w_rk_data[3108]      No     No          Yes         
+w_rk_data[3115:3109] No     No          No          
+w_rk_data[3116]      No     Yes         No          
+w_rk_data[3117]      No     No          Yes         
+w_rk_data[3118]      No     No          No          
+w_rk_data[3119]      No     Yes         No          
+w_rk_data[3120]      No     No          No          
+w_rk_data[3121]      No     Yes         No          
+w_rk_data[3122]      No     No          Yes         
+w_rk_data[3124:3123] No     No          No          
+w_rk_data[3125]      No     No          Yes         
+w_rk_data[3126]      No     No          No          
+w_rk_data[3130:3127] No     Yes         No          
+w_rk_data[3131]      No     No          Yes         
+w_rk_data[3133:3132] No     No          No          
+w_rk_data[3134]      No     No          Yes         
+w_rk_data[3135]      No     Yes         No          
+w_rk_data[3231:3136] No     No          No          
+w_rk_data[3232]      No     No          Yes         
+w_rk_data[3233]      No     No          No          
+w_rk_data[3234]      No     No          Yes         
+w_rk_data[3235]      No     No          No          
+w_rk_data[3237:3236] No     Yes         No          
+w_rk_data[3238]      No     No          Yes         
+w_rk_data[3241:3239] No     No          No          
+w_rk_data[3242]      No     Yes         No          
+w_rk_data[3243]      No     No          Yes         
+w_rk_data[3245:3244] No     No          No          
+w_rk_data[3247:3246] No     No          Yes         
+w_rk_data[3249:3248] No     No          No          
+w_rk_data[3251:3250] No     No          Yes         
+w_rk_data[3254:3252] No     No          No          
+w_rk_data[3255]      No     No          Yes         
+w_rk_data[3256]      No     Yes         No          
+w_rk_data[3257]      No     No          No          
+w_rk_data[3258]      No     Yes         No          
+w_rk_data[3260:3259] No     No          No          
+w_rk_data[3263:3261] No     No          Yes         
+w_rk_data[3367:3264] No     No          No          
+w_rk_data[3368]      No     No          Yes         
+w_rk_data[3370:3369] No     No          No          
+w_rk_data[3371]      No     Yes         No          
+w_rk_data[3372]      No     No          No          
+w_rk_data[3374:3373] No     No          Yes         
+w_rk_data[3375]      No     No          No          
+w_rk_data[3376]      No     No          Yes         
+w_rk_data[3377]      No     No          No          
+w_rk_data[3379:3378] No     No          Yes         
+w_rk_data[3381:3380] No     No          No          
+w_rk_data[3383:3382] No     No          Yes         
+w_rk_data[3386:3384] No     No          No          
+w_rk_data[3387]      No     Yes         No          
+w_rk_data[3390:3388] No     No          No          
+w_rk_data[3391]      No     No          Yes         
+w_rk_data[3487:3392] No     No          No          
+w_rk_data[3488]      No     Yes         No          
+w_rk_data[3491:3489] No     No          No          
+w_rk_data[3494:3492] No     No          Yes         
+w_rk_data[3495]      No     No          No          
+w_rk_data[3497:3496] No     No          Yes         
+w_rk_data[3500:3498] No     No          No          
+w_rk_data[3501]      No     No          Yes         
+w_rk_data[3502]      No     No          No          
+w_rk_data[3506:3503] No     No          Yes         
+w_rk_data[3508:3507] No     Yes         No          
+w_rk_data[3511:3509] No     No          No          
+w_rk_data[3512]      No     Yes         No          
+w_rk_data[3515:3513] No     No          Yes         
+w_rk_data[3516]      No     Yes         No          
+w_rk_data[3518:3517] No     No          No          
+w_rk_data[3519]      No     Yes         No          
+w_rk_data[3615:3520] No     No          No          
+w_rk_data[3616]      No     No          Yes         
+w_rk_data[3618:3617] No     No          No          
+w_rk_data[3619]      No     No          Yes         
+w_rk_data[3620]      No     Yes         No          
+w_rk_data[3621]      No     No          No          
+w_rk_data[3622]      No     Yes         No          
+w_rk_data[3623]      No     No          Yes         
+w_rk_data[3625:3624] No     No          No          
+w_rk_data[3626]      No     Yes         No          
+w_rk_data[3629:3627] No     No          No          
+w_rk_data[3630]      No     No          Yes         
+w_rk_data[3640:3631] No     No          No          
+w_rk_data[3641]      No     Yes         No          
+w_rk_data[3642]      No     No          No          
+w_rk_data[3643]      No     No          Yes         
+w_rk_data[3644]      No     No          No          
+w_rk_data[3645]      No     No          Yes         
+w_rk_data[3646]      No     Yes         No          
+w_rk_data[3743:3647] No     No          No          
+w_rk_data[3744]      No     No          Yes         
+w_rk_data[3745]      No     No          No          
+w_rk_data[3746]      No     Yes         No          
+w_rk_data[3747]      No     No          No          
+w_rk_data[3748]      No     Yes         No          
+w_rk_data[3749]      No     No          Yes         
+w_rk_data[3751:3750] No     No          No          
+w_rk_data[3752]      No     No          Yes         
+w_rk_data[3753]      No     No          No          
+w_rk_data[3754]      No     Yes         No          
+w_rk_data[3755]      No     No          Yes         
+w_rk_data[3756]      No     No          No          
+w_rk_data[3757]      No     Yes         No          
+w_rk_data[3758]      No     No          Yes         
+w_rk_data[3759]      No     No          No          
+w_rk_data[3760]      No     Yes         No          
+w_rk_data[3762:3761] No     No          No          
+w_rk_data[3763]      No     Yes         No          
+w_rk_data[3764]      No     No          Yes         
+w_rk_data[3770:3765] No     No          No          
+w_rk_data[3772:3771] No     No          Yes         
+w_rk_data[3872:3773] No     No          No          
+w_rk_data[3873]      No     No          Yes         
+w_rk_data[3876:3874] No     No          No          
+w_rk_data[3877]      No     Yes         No          
+w_rk_data[3879:3878] No     No          No          
+w_rk_data[3880]      No     No          Yes         
+w_rk_data[3882:3881] No     No          No          
+w_rk_data[3883]      No     No          Yes         
+w_rk_data[3884]      No     No          No          
+w_rk_data[3886:3885] No     Yes         No          
+w_rk_data[3887]      No     No          No          
+w_rk_data[3888]      No     Yes         No          
+w_rk_data[3892:3889] No     No          No          
+w_rk_data[3893]      No     No          Yes         
+w_rk_data[3894]      No     Yes         No          
+w_rk_data[3895]      No     No          No          
+w_rk_data[3896]      No     Yes         No          
+w_rk_data[3898:3897] No     No          Yes         
+w_rk_data[3899]      No     No          No          
+w_rk_data[3902:3900] No     No          Yes         
+w_rk_data[4002:3903] No     No          No          
+w_rk_data[4003]      No     No          Yes         
+w_rk_data[4004]      No     Yes         No          
+w_rk_data[4005]      No     No          Yes         
+w_rk_data[4006]      No     No          No          
+w_rk_data[4007]      No     No          Yes         
+w_rk_data[4008]      No     No          No          
+w_rk_data[4010:4009] No     No          Yes         
+w_rk_data[4019:4011] No     No          No          
+w_rk_data[4020]      No     No          Yes         
+w_rk_data[4021]      No     No          No          
+w_rk_data[4023:4022] No     No          Yes         
+w_rk_data[4025:4024] No     No          No          
+w_rk_data[4027:4026] No     No          Yes         
+w_rk_data[4028]      No     Yes         No          
+w_rk_data[4029]      No     No          No          
+w_rk_data[4030]      No     No          Yes         
+w_rk_data[4031]      No     Yes         No          
+w_rk_data[4095:4032] No     No          No          
+w_rk_valid[3:0]      No     No          Yes         
+o_h_we               No     No          No          
+o_h_wdata[127:0]     No     No          No          
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_sm4_key_exp
+         Line No. Total Covered Percent 
+Branches          52    29      55.77   
+IF       272      2     1       50.00   
+IF       274      2     1       50.00   
+IF       276      2     1       50.00   
+IF       294      2     1       50.00   
+IF       305      2     1       50.00   
+IF       340      2     1       50.00   
+IF       371      3     1       33.33   
+IF       391      2     1       50.00   
+IF       401      2     1       50.00   
+IF       123      2     1       50.00   
+IF       128      2     1       50.00   
+IF       129      2     2       100.00  
+IF       135      3     3       100.00  
+IF       144      2     2       100.00  
+IF       145      2     1       50.00   
+IF       147      2     1       50.00   
+CASE     150      10    6       60.00   
+IF       168      2     1       50.00   
+IF       229      2     1       50.00   
+IF       231      2     0       0.00    
+IF       246      2     1       50.00   
+
+
+272            if (!$value$plusargs("KAT_FILE=%s", kat_file))
+               -1-  
+273              kat_file = "../tools/golden/vectors/sm4_block_kat_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+274            if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+               -1-  
+275              gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+276            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               -1-  
+277              lock_file = "../tools/golden/gmssl.version.lock";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+294            if (sb.err_cnt != 0) begin
+               -1-  
+295              $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+                 ==>
+296              sb.report_first_fail();
+297              $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+298              $finish;
+299            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+305            if (vd5 == null) begin
+               -1-  
+306              sb.fail("TC-KEY-1", "GCM-D05 not found in gcm golden file");
+                 ==>
+307              d05_key = '0;
+308              foreach (d05_rk[i]) d05_rk[i] = '0;
+309            end else begin
+310              d05_key = bytes2blk(vd5.key);
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+340            if (mism_alg2 == 0) n_tc_pass++;
+               -1-  
+               ==>
+341            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+371            if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+               -1-  
+372              mism_key1++;
+                 ==>
+373              sb.fail("TC-KEY-1", $sformatf("bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)",
+374                                             n_old, n_new));
+375            end
+376            else if (n_old == RK_NUM) begin
+                    -2-  
+377              $display("[KEY1] 观测点1 仍为旧钥（契约 T+1 生效窗口内，允许）；观测点2 起须为新钥");
+                 ==>
+378            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- -2- Status      
+1   -   Not Covered 
+0   1   Not Covered 
+0   0   Covered     
+
+
+391            if (mism_key1 == 0) n_tc_pass++;
+               -1-  
+               ==>
+392            else begin n_tc_fail++; sb.report_first_fail(); end
+               ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+401            if (sb.err_cnt == 0) begin
+               -1-  
+402              $display("ALL TESTS PASSED");
+                 ==>
+403              $display("TB_RESULT: PASS");
+404            end else begin
+405              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+123            if (fd == 0) begin
+               -1-  
+124              sb.fail("kat_scan", {"cannot open golden KAT file ", path});
+                 ==>
+125              return;
+126            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+128              if (line.len() == 0) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+129              if (line == "[VECTOR]") begin
+                 -1-  
+130                in_rec = 1; cur_id = "";
+                   ==>
+131                t_key = '0; t_pt = '0; t_ct = '0;
+132                foreach (t_rk[i]) t_rk[i] = '0;
+133                continue;
+134              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+135              if (line == "[END]") begin
+                 -1-  
+136                if (in_rec && cur_id == want_id && !got) begin
+                   -2-  
+137                  o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+                     ==>
+138                  foreach (t_rk[i]) o_rk[i] = t_rk[i];
+139                  got = 1;
+140                end
+                   MISSING_ELSE
+                   ==>
+141                in_rec = 0;
+142                continue;
+143              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- Status  
+1   1   Covered 
+1   0   Covered 
+0   -   Covered 
+
+
+144              if (!in_rec) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+145              if (line.substr(0, 0) == "#") continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+147              if (ci <= 0) continue;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+150              case (nm)
+                 -1-  
+151                "ID":  cur_id = vl;
+                   ==>
+152                "KEY": if ($sscanf(vl, "%h", t_key) != 1) sb.fail("kat_scan", {"bad KEY hex: ", vl});
+                          -2-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+153                "PT":  if ($sscanf(vl, "%h", t_pt)  != 1) sb.fail("kat_scan", {"bad PT hex: ", vl});
+                          -3-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+154                "CT":  if ($sscanf(vl, "%h", t_ct)  != 1) sb.fail("kat_scan", {"bad CT hex: ", vl});
+                          -4-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+155                "RK": begin
+156                  split_ws(vl, words);
+157                  if (words.size() != 32)
+                     -5-  
+158                    sb.fail("kat_scan", $sformatf("%s.RK: expect 32 words, got %0d", cur_id, words.size()));
+                       ==>
+159                  else
+160                    foreach (words[i])
+                       ==>
+161                      if ($sscanf(words[i], "%h", t_rk[i]) != 1)
+162                        sb.fail("kat_scan", {"bad RK word: ", words[i]});
+163                end
+164                default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+                   ==>
+
+Branches:
+
+-1-     -2- -3- -4- -5- Status      
+"ID"    -   -   -   -   Covered     
+"KEY"   1   -   -   -   Not Covered 
+"KEY"   0   -   -   -   Covered     
+"PT"    -   1   -   -   Not Covered 
+"PT"    -   0   -   -   Covered     
+"CT"    -   -   1   -   Not Covered 
+"CT"    -   -   0   -   Covered     
+"RK"    -   -   -   1   Not Covered 
+"RK"    -   -   -   0   Covered     
+default -   -   -   -   Covered     
+
+
+168            if (!got) sb.fail("kat_scan", {"KAT record not found: ", want_id});
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+229              if (o_key_ack === 1'b1) break;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+231              if (guard > 200) begin
+                 -1-  
+232                sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 200 cycles", sid));
+                   ==>
+233                break;
+234              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Not Covered 
+
+
+246              if (guard > 200) begin
+                 -1-  
+247                sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 200 cycles", sid));
+                   ==>
+248                return;
+249              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_sm4_key_exp
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 48.57  83.19  47.83   7.50 --      55.77 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 55.53  74.72  55.56  10.33  75.00  62.07 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 48.57  83.19  47.83   7.50 --      55.77 tb_unit_sm4_key_exp 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 63.96  68.51 100.00  12.99  75.00  63.30 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.sm4_key_exp 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 63.96  68.51 100.00  12.99  75.00  63.30 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/sm4_key_exp/sm4_key_exp.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                      
+ 63.96  68.51 100.00  12.99  75.00  63.30 tb_unit_sm4_key_exp.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.sm4_key_exp 
+
+             Line No.   Total   Covered  Percent
+TOTAL                      308      211    68.51
+ROUTINE            93      258      162    62.79
+ROUTINE           357        1        1   100.00
+ROUTINE           366        2        2   100.00
+ALWAYS            410        8        8   100.00
+ALWAYS            429       39       38    97.44
+
+92                          function automatic logic [7:0] sm4_sbox(input logic [7:0] i_sbox_data);
+93         1/1                  case (i_sbox_data)
+94         1/1                  8'h00: sm4_sbox = 8'hD6;
+95         1/1                  8'h01: sm4_sbox = 8'h90;
+96         1/1                  8'h02: sm4_sbox = 8'hE9;
+97         1/1                  8'h03: sm4_sbox = 8'hFE;
+98         1/1                  8'h04: sm4_sbox = 8'hCC;
+99         1/1                  8'h05: sm4_sbox = 8'hE1;
+100        0/1     ==>          8'h06: sm4_sbox = 8'h3D;
+101        1/1                  8'h07: sm4_sbox = 8'hB7;
+102        0/1     ==>          8'h08: sm4_sbox = 8'h16;
+103        1/1                  8'h09: sm4_sbox = 8'hB6;
+104        0/1     ==>          8'h0A: sm4_sbox = 8'h14;
+105        1/1                  8'h0B: sm4_sbox = 8'hC2;
+106        0/1     ==>          8'h0C: sm4_sbox = 8'h28;
+107        1/1                  8'h0D: sm4_sbox = 8'hFB;
+108        1/1                  8'h0E: sm4_sbox = 8'h2C;
+109        0/1     ==>          8'h0F: sm4_sbox = 8'h05;
+110        1/1                  8'h10: sm4_sbox = 8'h2B;
+111        1/1                  8'h11: sm4_sbox = 8'h67;
+112        1/1                  8'h12: sm4_sbox = 8'h9A;
+113        0/1     ==>          8'h13: sm4_sbox = 8'h76;
+114        1/1                  8'h14: sm4_sbox = 8'h2A;
+115        1/1                  8'h15: sm4_sbox = 8'hBE;
+116        0/1     ==>          8'h16: sm4_sbox = 8'h04;
+117        0/1     ==>          8'h17: sm4_sbox = 8'hC3;
+118        1/1                  8'h18: sm4_sbox = 8'hAA;
+119        1/1                  8'h19: sm4_sbox = 8'h44;
+120        1/1                  8'h1A: sm4_sbox = 8'h13;
+121        1/1                  8'h1B: sm4_sbox = 8'h26;
+122        1/1                  8'h1C: sm4_sbox = 8'h49;
+123        1/1                  8'h1D: sm4_sbox = 8'h86;
+124        1/1                  8'h1E: sm4_sbox = 8'h06;
+125        1/1                  8'h1F: sm4_sbox = 8'h99;
+126        1/1                  8'h20: sm4_sbox = 8'h9C;
+127        1/1                  8'h21: sm4_sbox = 8'h42;
+128        0/1     ==>          8'h22: sm4_sbox = 8'h50;
+129        1/1                  8'h23: sm4_sbox = 8'hF4;
+130        0/1     ==>          8'h24: sm4_sbox = 8'h91;
+131        1/1                  8'h25: sm4_sbox = 8'hEF;
+132        0/1     ==>          8'h26: sm4_sbox = 8'h98;
+133        1/1                  8'h27: sm4_sbox = 8'h7A;
+134        1/1                  8'h28: sm4_sbox = 8'h33;
+135        0/1     ==>          8'h29: sm4_sbox = 8'h54;
+136        0/1     ==>          8'h2A: sm4_sbox = 8'h0B;
+137        0/1     ==>          8'h2B: sm4_sbox = 8'h43;
+138        0/1     ==>          8'h2C: sm4_sbox = 8'hED;
+139        1/1                  8'h2D: sm4_sbox = 8'hCF;
+140        1/1                  8'h2E: sm4_sbox = 8'hAC;
+141        1/1                  8'h2F: sm4_sbox = 8'h62;
+142        1/1                  8'h30: sm4_sbox = 8'hE4;
+143        0/1     ==>          8'h31: sm4_sbox = 8'hB3;
+144        1/1                  8'h32: sm4_sbox = 8'h1C;
+145        1/1                  8'h33: sm4_sbox = 8'hA9;
+146        1/1                  8'h34: sm4_sbox = 8'hC9;
+147        0/1     ==>          8'h35: sm4_sbox = 8'h08;
+148        1/1                  8'h36: sm4_sbox = 8'hE8;
+149        1/1                  8'h37: sm4_sbox = 8'h95;
+150        1/1                  8'h38: sm4_sbox = 8'h80;
+151        0/1     ==>          8'h39: sm4_sbox = 8'hDF;
+152        1/1                  8'h3A: sm4_sbox = 8'h94;
+153        0/1     ==>          8'h3B: sm4_sbox = 8'hFA;
+154        1/1                  8'h3C: sm4_sbox = 8'h75;
+155        1/1                  8'h3D: sm4_sbox = 8'h8F;
+156        1/1                  8'h3E: sm4_sbox = 8'h3F;
+157        0/1     ==>          8'h3F: sm4_sbox = 8'hA6;
+158        1/1                  8'h40: sm4_sbox = 8'h47;
+159        1/1                  8'h41: sm4_sbox = 8'h07;
+160        1/1                  8'h42: sm4_sbox = 8'hA7;
+161        1/1                  8'h43: sm4_sbox = 8'hFC;
+162        1/1                  8'h44: sm4_sbox = 8'hF3;
+163        1/1                  8'h45: sm4_sbox = 8'h73;
+164        0/1     ==>          8'h46: sm4_sbox = 8'h17;
+165        0/1     ==>          8'h47: sm4_sbox = 8'hBA;
+166        0/1     ==>          8'h48: sm4_sbox = 8'h83;
+167        0/1     ==>          8'h49: sm4_sbox = 8'h59;
+168        1/1                  8'h4A: sm4_sbox = 8'h3C;
+169        1/1                  8'h4B: sm4_sbox = 8'h19;
+170        1/1                  8'h4C: sm4_sbox = 8'hE6;
+171        0/1     ==>          8'h4D: sm4_sbox = 8'h85;
+172        0/1     ==>          8'h4E: sm4_sbox = 8'h4F;
+173        0/1     ==>          8'h4F: sm4_sbox = 8'hA8;
+174        1/1                  8'h50: sm4_sbox = 8'h68;
+175        0/1     ==>          8'h51: sm4_sbox = 8'h6B;
+176        1/1                  8'h52: sm4_sbox = 8'h81;
+177        1/1                  8'h53: sm4_sbox = 8'hB2;
+178        0/1     ==>          8'h54: sm4_sbox = 8'h71;
+179        1/1                  8'h55: sm4_sbox = 8'h64;
+180        0/1     ==>          8'h56: sm4_sbox = 8'hDA;
+181        1/1                  8'h57: sm4_sbox = 8'h8B;
+182        1/1                  8'h58: sm4_sbox = 8'hF8;
+183        1/1                  8'h59: sm4_sbox = 8'hEB;
+184        1/1                  8'h5A: sm4_sbox = 8'h0F;
+185        0/1     ==>          8'h5B: sm4_sbox = 8'h4B;
+186        1/1                  8'h5C: sm4_sbox = 8'h70;
+187        0/1     ==>          8'h5D: sm4_sbox = 8'h56;
+188        1/1                  8'h5E: sm4_sbox = 8'h9D;
+189        1/1                  8'h5F: sm4_sbox = 8'h35;
+190        1/1                  8'h60: sm4_sbox = 8'h1E;
+191        0/1     ==>          8'h61: sm4_sbox = 8'h24;
+192        1/1                  8'h62: sm4_sbox = 8'h0E;
+193        1/1                  8'h63: sm4_sbox = 8'h5E;
+194        0/1     ==>          8'h64: sm4_sbox = 8'h63;
+195        1/1                  8'h65: sm4_sbox = 8'h58;
+196        1/1                  8'h66: sm4_sbox = 8'hD1;
+197        1/1                  8'h67: sm4_sbox = 8'hA2;
+198        0/1     ==>          8'h68: sm4_sbox = 8'h25;
+199        1/1                  8'h69: sm4_sbox = 8'h22;
+200        1/1                  8'h6A: sm4_sbox = 8'h7C;
+201        1/1                  8'h6B: sm4_sbox = 8'h3B;
+202        1/1                  8'h6C: sm4_sbox = 8'h01;
+203        0/1     ==>          8'h6D: sm4_sbox = 8'h21;
+204        1/1                  8'h6E: sm4_sbox = 8'h78;
+205        0/1     ==>          8'h6F: sm4_sbox = 8'h87;
+206        1/1                  8'h70: sm4_sbox = 8'hD4;
+207        0/1     ==>          8'h71: sm4_sbox = 8'h00;
+208        0/1     ==>          8'h72: sm4_sbox = 8'h46;
+209        1/1                  8'h73: sm4_sbox = 8'h57;
+210        1/1                  8'h74: sm4_sbox = 8'h9F;
+211        0/1     ==>          8'h75: sm4_sbox = 8'hD3;
+212        1/1                  8'h76: sm4_sbox = 8'h27;
+213        0/1     ==>          8'h77: sm4_sbox = 8'h52;
+214        1/1                  8'h78: sm4_sbox = 8'h4C;
+215        0/1     ==>          8'h79: sm4_sbox = 8'h36;
+216        1/1                  8'h7A: sm4_sbox = 8'h02;
+217        0/1     ==>          8'h7B: sm4_sbox = 8'hE7;
+218        0/1     ==>          8'h7C: sm4_sbox = 8'hA0;
+219        1/1                  8'h7D: sm4_sbox = 8'hC4;
+220        1/1                  8'h7E: sm4_sbox = 8'hC8;
+221        1/1                  8'h7F: sm4_sbox = 8'h9E;
+222        1/1                  8'h80: sm4_sbox = 8'hEA;
+223        0/1     ==>          8'h81: sm4_sbox = 8'hBF;
+224        1/1                  8'h82: sm4_sbox = 8'h8A;
+225        1/1                  8'h83: sm4_sbox = 8'hD2;
+226        1/1                  8'h84: sm4_sbox = 8'h40;
+227        1/1                  8'h85: sm4_sbox = 8'hC7;
+228        0/1     ==>          8'h86: sm4_sbox = 8'h38;
+229        1/1                  8'h87: sm4_sbox = 8'hB5;
+230        0/1     ==>          8'h88: sm4_sbox = 8'hA3;
+231        0/1     ==>          8'h89: sm4_sbox = 8'hF7;
+232        1/1                  8'h8A: sm4_sbox = 8'hF2;
+233        1/1                  8'h8B: sm4_sbox = 8'hCE;
+234        1/1                  8'h8C: sm4_sbox = 8'hF9;
+235        1/1                  8'h8D: sm4_sbox = 8'h61;
+236        0/1     ==>          8'h8E: sm4_sbox = 8'h15;
+237        1/1                  8'h8F: sm4_sbox = 8'hA1;
+238        1/1                  8'h90: sm4_sbox = 8'hE0;
+239        1/1                  8'h91: sm4_sbox = 8'hAE;
+240        1/1                  8'h92: sm4_sbox = 8'h5D;
+241        1/1                  8'h93: sm4_sbox = 8'hA4;
+242        1/1                  8'h94: sm4_sbox = 8'h9B;
+243        1/1                  8'h95: sm4_sbox = 8'h34;
+244        1/1                  8'h96: sm4_sbox = 8'h1A;
+245        1/1                  8'h97: sm4_sbox = 8'h55;
+246        0/1     ==>          8'h98: sm4_sbox = 8'hAD;
+247        1/1                  8'h99: sm4_sbox = 8'h93;
+248        1/1                  8'h9A: sm4_sbox = 8'h32;
+249        1/1                  8'h9B: sm4_sbox = 8'h30;
+250        0/1     ==>          8'h9C: sm4_sbox = 8'hF5;
+251        0/1     ==>          8'h9D: sm4_sbox = 8'h8C;
+252        1/1                  8'h9E: sm4_sbox = 8'hB1;
+253        1/1                  8'h9F: sm4_sbox = 8'hE3;
+254        0/1     ==>          8'hA0: sm4_sbox = 8'h1D;
+255        1/1                  8'hA1: sm4_sbox = 8'hF6;
+256        0/1     ==>          8'hA2: sm4_sbox = 8'hE2;
+257        0/1     ==>          8'hA3: sm4_sbox = 8'h2E;
+258        1/1                  8'hA4: sm4_sbox = 8'h82;
+259        1/1                  8'hA5: sm4_sbox = 8'h66;
+260        0/1     ==>          8'hA6: sm4_sbox = 8'hCA;
+261        0/1     ==>          8'hA7: sm4_sbox = 8'h60;
+262        0/1     ==>          8'hA8: sm4_sbox = 8'hC0;
+263        1/1                  8'hA9: sm4_sbox = 8'h29;
+264        0/1     ==>          8'hAA: sm4_sbox = 8'h23;
+265        0/1     ==>          8'hAB: sm4_sbox = 8'hAB;
+266        1/1                  8'hAC: sm4_sbox = 8'h0D;
+267        0/1     ==>          8'hAD: sm4_sbox = 8'h53;
+268        1/1                  8'hAE: sm4_sbox = 8'h4E;
+269        1/1                  8'hAF: sm4_sbox = 8'h6F;
+270        1/1                  8'hB0: sm4_sbox = 8'hD5;
+271        0/1     ==>          8'hB1: sm4_sbox = 8'hDB;
+272        1/1                  8'hB2: sm4_sbox = 8'h37;
+273        1/1                  8'hB3: sm4_sbox = 8'h45;
+274        0/1     ==>          8'hB4: sm4_sbox = 8'hDE;
+275        0/1     ==>          8'hB5: sm4_sbox = 8'hFD;
+276        0/1     ==>          8'hB6: sm4_sbox = 8'h8E;
+277        1/1                  8'hB7: sm4_sbox = 8'h2F;
+278        1/1                  8'hB8: sm4_sbox = 8'h03;
+279        1/1                  8'hB9: sm4_sbox = 8'hFF;
+280        1/1                  8'hBA: sm4_sbox = 8'h6A;
+281        1/1                  8'hBB: sm4_sbox = 8'h72;
+282        1/1                  8'hBC: sm4_sbox = 8'h6D;
+283        1/1                  8'hBD: sm4_sbox = 8'h6C;
+284        1/1                  8'hBE: sm4_sbox = 8'h5B;
+285        1/1                  8'hBF: sm4_sbox = 8'h51;
+286        1/1                  8'hC0: sm4_sbox = 8'h8D;
+287        0/1     ==>          8'hC1: sm4_sbox = 8'h1B;
+288        1/1                  8'hC2: sm4_sbox = 8'hAF;
+289        0/1     ==>          8'hC3: sm4_sbox = 8'h92;
+290        1/1                  8'hC4: sm4_sbox = 8'hBB;
+291        0/1     ==>          8'hC5: sm4_sbox = 8'hDD;
+292        1/1                  8'hC6: sm4_sbox = 8'hBC;
+293        0/1     ==>          8'hC7: sm4_sbox = 8'h7F;
+294        1/1                  8'hC8: sm4_sbox = 8'h11;
+295        0/1     ==>          8'hC9: sm4_sbox = 8'hD9;
+296        1/1                  8'hCA: sm4_sbox = 8'h5C;
+297        1/1                  8'hCB: sm4_sbox = 8'h41;
+298        1/1                  8'hCC: sm4_sbox = 8'h1F;
+299        1/1                  8'hCD: sm4_sbox = 8'h10;
+300        0/1     ==>          8'hCE: sm4_sbox = 8'h5A;
+301        0/1     ==>          8'hCF: sm4_sbox = 8'hD8;
+302        1/1                  8'hD0: sm4_sbox = 8'h0A;
+303        1/1                  8'hD1: sm4_sbox = 8'hC1;
+304        1/1                  8'hD2: sm4_sbox = 8'h31;
+305        1/1                  8'hD3: sm4_sbox = 8'h88;
+306        0/1     ==>          8'hD4: sm4_sbox = 8'hA5;
+307        0/1     ==>          8'hD5: sm4_sbox = 8'hCD;
+308        1/1                  8'hD6: sm4_sbox = 8'h7B;
+309        1/1                  8'hD7: sm4_sbox = 8'hBD;
+310        0/1     ==>          8'hD8: sm4_sbox = 8'h2D;
+311        0/1     ==>          8'hD9: sm4_sbox = 8'h74;
+312        1/1                  8'hDA: sm4_sbox = 8'hD0;
+313        0/1     ==>          8'hDB: sm4_sbox = 8'h12;
+314        1/1                  8'hDC: sm4_sbox = 8'hB8;
+315        1/1                  8'hDD: sm4_sbox = 8'hE5;
+316        0/1     ==>          8'hDE: sm4_sbox = 8'hB4;
+317        1/1                  8'hDF: sm4_sbox = 8'hB0;
+318        0/1     ==>          8'hE0: sm4_sbox = 8'h89;
+319        1/1                  8'hE1: sm4_sbox = 8'h69;
+320        0/1     ==>          8'hE2: sm4_sbox = 8'h97;
+321        0/1     ==>          8'hE3: sm4_sbox = 8'h4A;
+322        1/1                  8'hE4: sm4_sbox = 8'h0C;
+323        1/1                  8'hE5: sm4_sbox = 8'h96;
+324        1/1                  8'hE6: sm4_sbox = 8'h77;
+325        0/1     ==>          8'hE7: sm4_sbox = 8'h7E;
+326        0/1     ==>          8'hE8: sm4_sbox = 8'h65;
+327        1/1                  8'hE9: sm4_sbox = 8'hB9;
+328        0/1     ==>          8'hEA: sm4_sbox = 8'hF1;
+329        1/1                  8'hEB: sm4_sbox = 8'h09;
+330        1/1                  8'hEC: sm4_sbox = 8'hC5;
+331        1/1                  8'hED: sm4_sbox = 8'h6E;
+332        1/1                  8'hEE: sm4_sbox = 8'hC6;
+333        0/1     ==>          8'hEF: sm4_sbox = 8'h84;
+334        0/1     ==>          8'hF0: sm4_sbox = 8'h18;
+335        1/1                  8'hF1: sm4_sbox = 8'hF0;
+336        1/1                  8'hF2: sm4_sbox = 8'h7D;
+337        0/1     ==>          8'hF3: sm4_sbox = 8'hEC;
+338        0/1     ==>          8'hF4: sm4_sbox = 8'h3A;
+339        0/1     ==>          8'hF5: sm4_sbox = 8'hDC;
+340        0/1     ==>          8'hF6: sm4_sbox = 8'h4D;
+341        1/1                  8'hF7: sm4_sbox = 8'h20;
+342        0/1     ==>          8'hF8: sm4_sbox = 8'h79;
+343        0/1     ==>          8'hF9: sm4_sbox = 8'hEE;
+344        1/1                  8'hFA: sm4_sbox = 8'h5F;
+345        1/1                  8'hFB: sm4_sbox = 8'h3E;
+346        0/1     ==>          8'hFC: sm4_sbox = 8'hD7;
+347        0/1     ==>          8'hFD: sm4_sbox = 8'hCB;
+348        0/1     ==>          8'hFE: sm4_sbox = 8'h39;
+349        1/1                  8'hFF: sm4_sbox = 8'h48;
+350        0/1     ==>          default: sm4_sbox = 8'h00;
+351                             endcase
+352                         endfunction : sm4_sbox
+353                     
+354                         // L′ 线性变换（密钥扩展用，GB/T 32907-2016）：B ^ (B<<<13) ^ (B<<<23)
+355                         // （与轮函数 L 的 4 项旋转 (2,10,18,24) 区分；基准=GmSSL 3.2.0 src/sm4.c L32_ 宏）
+356                         function automatic logic [31:0] sm4_lmat_key(input logic [31:0] i_lmat_key_data);
+357        1/1                  sm4_lmat_key = i_lmat_key_data
+358                                          ^ (i_lmat_key_data << 13 | i_lmat_key_data >> 19)
+359                                          ^ (i_lmat_key_data << 23 | i_lmat_key_data >>  9);
+360                         endfunction : sm4_lmat_key
+361                     
+362                         // CK 常数（GB/T 32907-2016）：CK[i] 字节 c_{i,j} = (4*i+j)*7 mod 256，j=0..3 为
+363                         // 高位字节→低位字节；如 CK[0]=00070e15、CK[31]=646b7279（自审附录 A 核对）
+364                         function automatic logic [31:0] sm4_ck(input logic [5:0] i_ck_idx);
+365                             int w_ck_idx;
+366        1/1                  w_ck_idx = int'(i_ck_idx);
+367        1/1                  sm4_ck = { 8'(7 * ((4 * w_ck_idx) + 0)),
+368                                        8'(7 * ((4 * w_ck_idx) + 1)),
+369                                        8'(7 * ((4 * w_ck_idx) + 2)),
+370                                        8'(7 * ((4 * w_ck_idx) + 3)) };
+371                         endfunction : sm4_ck
+372                     
+373                         // =========================================================================
+374                         // 内部寄存器/线网（w_ 前缀〔规则 §3〕）
+375                         // =========================================================================
+376                         logic [1:0]              w_state;
+377                         logic [SID_W-1:0]        w_sid;          // 本次换钥目标流
+378                         logic [RK_W-1:0]         w_key_w0;       // K[i]   迭代寄存器
+379                         logic [RK_W-1:0]         w_key_w1;       // K[i+1]
+380                         logic [RK_W-1:0]         w_key_w2;       // K[i+2]
+381                         logic [RK_W-1:0]         w_key_w3;       // K[i+3]
+382                         logic [4:0]              w_exp_cnt;      // 迭代轮号 0..31（cnt 词根〔词典〕）
+383                     
+384                         // 轮密钥存储：双缓冲 bank × 流 × 轮〔微架构 §2 M2 双缓冲 bank；②-6 在途包按旧钥〕。
+385                         // 行为级 always_ff 推断、禁原语〔②-13〕；阵列内容不复位（复位后 o_rk_valid=0 无效）。
+386                         // 注：M3 契约 o_rk_data 为全表并行读（每拍 32×4×32b 全可读），块 RAM 单/双口无法
+387                         // 提供 32 读口，32 深全表读只能映射为寄存器组（见交付报告未决项 R-M2-1）。
+388                         logic [RK_W-1:0]         w_rk_bank [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+389                     
+390                         logic                    w_bank_sel [STREAM_NUM]; // 每流活跃 bank（0/1）
+391                         logic [STREAM_NUM-1:0]   w_rk_valid_r;            // 每流 KEY_VALID
+392                     
+393                         // 密钥扩展写端口（微架构 §2 M2 I/O 行 w_rk_wdata/w_rk_waddr/w_rk_we 组织落实；
+394                         // 行宽取 RK_W=32b/行——M3 契约每流每轮 32b〔会签〕，见 R-M2-2 勘误口径）
+395                         logic [RK_W-1:0]         w_rk_wdata;
+396                         logic [4:0]              w_rk_waddr;
+397                         logic                    w_rk_we;
+398                         logic [SID_W-1:0]        w_rk_wsid;
+399                         logic                    w_rk_wbank;              // 非活跃 bank（预写侧）
+400                     
+401                         // 本轮轮密钥 RK[i] = K[i+4]（组合）
+402                         logic [RK_W-1:0]         w_key_x;                 // K[i+1]^K[i+2]^K[i+3]^CK[i]
+403                         logic [RK_W-1:0]         w_tau_out;               // τ(·)：4×S 盒
+404                         logic [RK_W-1:0]         w_rk_next;               // K[i] ^ L′(τ(·))
+405                     
+406                         // =========================================================================
+407                         // 组合逻辑：T′ 迭代步（4×S 盒 + L′〔微架构 §2 M2〕）
+408                         // =========================================================================
+409                         always_comb begin
+410        1/1                  w_key_x   = w_key_w1 ^ w_key_w2 ^ w_key_w3 ^ sm4_ck({1'b0, w_exp_cnt});
+411        1/1                  w_tau_out = { sm4_sbox(w_key_x[31:24]),
+412                                           sm4_sbox(w_key_x[23:16]),
+413                                           sm4_sbox(w_key_x[15: 8]),
+414                                           sm4_sbox(w_key_x[ 7: 0]) };
+415        1/1                  w_rk_next = w_key_w0 ^ sm4_lmat_key(w_tau_out);
+416                     
+417        1/1                  w_rk_wdata = w_rk_next;
+418        1/1                  w_rk_waddr = w_exp_cnt;
+419        1/1                  w_rk_we    = (w_state == ST_KEY_EXPAND);
+420        1/1                  w_rk_wsid  = w_sid;
+421        1/1                  w_rk_wbank = ~w_bank_sel[w_sid];
+422                         end
+423                     
+424                         // =========================================================================
+425                         // 时序逻辑：状态机 + 迭代寄存 + 存储写（异步低有效复位〔答 3.4〕）
+426                         // =========================================================================
+427                         integer idx;
+428                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+429        1/1                  if (!rst_data_n) begin
+430        1/1                      w_state      <= ST_KEY_IDLE;
+431        1/1                      w_sid        <= '0;
+432        1/1                      w_key_w0     <= '0;
+433        1/1                      w_key_w1     <= '0;
+434        1/1                      w_key_w2     <= '0;
+435        1/1                      w_key_w3     <= '0;
+436        1/1                      w_exp_cnt    <= '0;
+437        1/1                      w_rk_valid_r <= '0;
+438        1/1                      o_key_ack    <= 1'b0;
+439        1/1                      o_h_we       <= 1'b0;
+440        1/1                      o_h_wdata    <= '0;
+441        1/1                      for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+442        1/1                          w_bank_sel[idx] <= 1'b0;
+443                                 end
+444                             end
+445                             else begin
+446        1/1                      o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+447                     
+448        1/1                      case (w_state)
+449                                     // ---------------------------------------------------------
+450                                     ST_KEY_IDLE: begin
+451                                         // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+452        1/1                              if (i_key_wr) begin
+453        1/1                                  w_key_w0  <= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+454        1/1                                  w_key_w1  <= i_key_data[ 95:64] ^ FK1;
+455        1/1                                  w_key_w2  <= i_key_data[ 63:32] ^ FK2;
+456        1/1                                  w_key_w3  <= i_key_data[ 31: 0] ^ FK3;
+457        1/1                                  w_sid     <= i_key_sid;
+458        1/1                                  w_exp_cnt <= '0;
+459        1/1                                  o_key_ack <= 1'b1;
+460        1/1                                  w_state   <= ST_KEY_EXPAND;
+461                                         end
+                        MISSING_ELSE
+462                                     end
+463                     
+464                                     // ---------------------------------------------------------
+465                                     ST_KEY_EXPAND: begin
+466                                         // 迭代步：写 RK[i] 到非活跃 bank，K 寄存器推进（换钥时重算〔微架构〕）
+467        1/1                              if (w_rk_we) begin
+468        1/1                                  w_rk_bank[w_rk_wbank][w_rk_wsid][w_rk_waddr] <= w_rk_wdata;
+469                                         end
+                   ==>  MISSING_ELSE
+470        1/1                              w_key_w0 <= w_key_w1;
+471        1/1                              w_key_w1 <= w_key_w2;
+472        1/1                              w_key_w2 <= w_key_w3;
+473        1/1                              w_key_w3 <= w_rk_next;
+474        1/1                              if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+475        1/1                                  w_state <= ST_KEY_COMMIT;
+476                                         end
+477                                         else begin
+478        1/1                                  w_exp_cnt <= w_exp_cnt + 5'd1;
+479                                         end
+480                                     end
+481                     
+482                                     // ---------------------------------------------------------
+483                                     ST_KEY_COMMIT: begin
+484                                         // 包边界生效〔②-6 答〕：仅在该流无在途包的拍翻转 bank_sel；
+485                                         // 在途包继续读旧 bank（旧钥）完成，新包自下一拍起读新 bank
+486        1/1                              if (i_ctx_idle[w_sid]) begin
+487        1/1                                  w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
+488        1/1                                  w_rk_valid_r[w_sid] <= 1'b1;
+489        1/1                                  w_state            <= ST_KEY_IDLE;
+490                                         end
+                        MISSING_ELSE
+491                                     end
+492                     
+493                                     // ---------------------------------------------------------
+494                                     default: begin
+495        0/1     ==>                      w_state <= ST_KEY_IDLE;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.sm4_key_exp 
+
+               Total   Covered  Percent
+Conditions          4        4   100.00
+Logical             4        4   100.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       419
+ EXPRESSION (w_state == ST_KEY_EXPAND)
+            -------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       474
+ EXPRESSION (w_exp_cnt == 5'((RK_NUM - 1)))
+            ---------------1---------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.sm4_key_exp 
+                Total Covered Percent 
+Totals          27    19      70.37   
+Total Bits      9290  1207    12.99   
+Total Bits 0->1 4645  649     13.97   
+Total Bits 1->0 4645  558     12.01   
+
+                               
+Ports          11   4   36.36  
+Port Bits      8734 655 7.50   
+Port Bits 0->1 4367 371 8.50   
+Port Bits 1->0 4367 284 6.50   
+
+                                
+Signals          16  15  93.75  
+Signal Bits      556 552 99.28  
+Signal Bits 0->1 278 278 100.00 
+Signal Bits 1->0 278 274 98.56  
+
+Port Details
+                     Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_data             Yes    Yes         Yes         INPUT     
+rst_data_n           No     No          Yes         INPUT     
+i_key_sid[1:0]       Yes    Yes         Yes         INPUT     
+i_key_data[3:0]      No     No          Yes         INPUT     
+i_key_data[4]        Yes    Yes         Yes         INPUT     
+i_key_data[8:5]      No     No          No          INPUT     
+i_key_data[11:9]     No     No          Yes         INPUT     
+i_key_data[13:12]    Yes    Yes         Yes         INPUT     
+i_key_data[15:14]    No     No          No          INPUT     
+i_key_data[16]       No     No          Yes         INPUT     
+i_key_data[17]       No     No          No          INPUT     
+i_key_data[19:18]    No     No          Yes         INPUT     
+i_key_data[20]       Yes    Yes         Yes         INPUT     
+i_key_data[21]       No     No          No          INPUT     
+i_key_data[22]       Yes    Yes         Yes         INPUT     
+i_key_data[24:23]    No     No          No          INPUT     
+i_key_data[25]       Yes    Yes         Yes         INPUT     
+i_key_data[27:26]    No     No          Yes         INPUT     
+i_key_data[30:28]    Yes    Yes         Yes         INPUT     
+i_key_data[31]       No     No          No          INPUT     
+i_key_data[33:32]    No     No          Yes         INPUT     
+i_key_data[34]       No     No          No          INPUT     
+i_key_data[35]       No     No          Yes         INPUT     
+i_key_data[36]       Yes    Yes         Yes         INPUT     
+i_key_data[38:37]    No     No          No          INPUT     
+i_key_data[39]       Yes    Yes         Yes         INPUT     
+i_key_data[40]       No     No          No          INPUT     
+i_key_data[41]       No     No          Yes         INPUT     
+i_key_data[42]       No     No          No          INPUT     
+i_key_data[43]       No     No          Yes         INPUT     
+i_key_data[45:44]    Yes    Yes         Yes         INPUT     
+i_key_data[46]       No     No          No          INPUT     
+i_key_data[47]       Yes    Yes         Yes         INPUT     
+i_key_data[48]       No     No          Yes         INPUT     
+i_key_data[49]       No     No          No          INPUT     
+i_key_data[50]       Yes    Yes         Yes         INPUT     
+i_key_data[51]       No     No          Yes         INPUT     
+i_key_data[52]       Yes    Yes         Yes         INPUT     
+i_key_data[53]       No     No          No          INPUT     
+i_key_data[55:54]    Yes    Yes         Yes         INPUT     
+i_key_data[56]       No     No          No          INPUT     
+i_key_data[58:57]    Yes    Yes         Yes         INPUT     
+i_key_data[59]       No     No          Yes         INPUT     
+i_key_data[63:60]    Yes    Yes         Yes         INPUT     
+i_key_data[66:64]    No     No          Yes         INPUT     
+i_key_data[67]       Yes    Yes         Yes         INPUT     
+i_key_data[68]       No     No          No          INPUT     
+i_key_data[72:69]    Yes    Yes         Yes         INPUT     
+i_key_data[74:73]    No     No          Yes         INPUT     
+i_key_data[75]       Yes    Yes         Yes         INPUT     
+i_key_data[77:76]    No     No          No          INPUT     
+i_key_data[79:78]    Yes    Yes         Yes         INPUT     
+i_key_data[80]       No     No          Yes         INPUT     
+i_key_data[81]       Yes    Yes         Yes         INPUT     
+i_key_data[82]       No     No          Yes         INPUT     
+i_key_data[83]       Yes    Yes         Yes         INPUT     
+i_key_data[84]       No     No          No          INPUT     
+i_key_data[85]       Yes    Yes         Yes         INPUT     
+i_key_data[86]       No     No          No          INPUT     
+i_key_data[88:87]    Yes    Yes         Yes         INPUT     
+i_key_data[89]       No     No          No          INPUT     
+i_key_data[90]       No     No          Yes         INPUT     
+i_key_data[91]       Yes    Yes         Yes         INPUT     
+i_key_data[94:92]    No     No          No          INPUT     
+i_key_data[95]       Yes    Yes         Yes         INPUT     
+i_key_data[97:96]    No     No          Yes         INPUT     
+i_key_data[98]       Yes    Yes         Yes         INPUT     
+i_key_data[100:99]   No     No          No          INPUT     
+i_key_data[102:101]  Yes    Yes         Yes         INPUT     
+i_key_data[103]      No     No          No          INPUT     
+i_key_data[104]      Yes    Yes         Yes         INPUT     
+i_key_data[105]      No     No          Yes         INPUT     
+i_key_data[106]      Yes    Yes         Yes         INPUT     
+i_key_data[109:107]  No     No          No          INPUT     
+i_key_data[110]      Yes    Yes         Yes         INPUT     
+i_key_data[111]      No     No          No          INPUT     
+i_key_data[112]      No     No          Yes         INPUT     
+i_key_data[113]      Yes    Yes         Yes         INPUT     
+i_key_data[116:114]  No     No          No          INPUT     
+i_key_data[117]      Yes    Yes         Yes         INPUT     
+i_key_data[119:118]  No     No          No          INPUT     
+i_key_data[120]      Yes    Yes         Yes         INPUT     
+i_key_data[127:121]  No     No          No          INPUT     
+i_key_wr             Yes    Yes         Yes         INPUT     
+o_key_ack            Yes    Yes         Yes         OUTPUT    
+i_ctx_idle[0]        No     No          No          INPUT     
+i_ctx_idle[1]        Yes    Yes         Yes         INPUT     
+i_ctx_idle[3:2]      No     No          No          INPUT     
+o_rk_data[31:0]      No     No          No          OUTPUT    
+o_rk_data[32]        No     Yes         No          OUTPUT    
+o_rk_data[33]        No     No          No          OUTPUT    
+o_rk_data[34]        No     No          Yes         OUTPUT    
+o_rk_data[36:35]     No     No          No          OUTPUT    
+o_rk_data[39:37]     No     Yes         No          OUTPUT    
+o_rk_data[40]        No     No          No          OUTPUT    
+o_rk_data[42:41]     No     Yes         No          OUTPUT    
+o_rk_data[45:43]     No     No          No          OUTPUT    
+o_rk_data[46]        No     No          Yes         OUTPUT    
+o_rk_data[48:47]     No     Yes         No          OUTPUT    
+o_rk_data[51:49]     No     No          No          OUTPUT    
+o_rk_data[52]        No     No          Yes         OUTPUT    
+o_rk_data[53]        No     Yes         No          OUTPUT    
+o_rk_data[54]        No     No          No          OUTPUT    
+o_rk_data[55]        No     No          Yes         OUTPUT    
+o_rk_data[56]        No     No          No          OUTPUT    
+o_rk_data[57]        No     No          Yes         OUTPUT    
+o_rk_data[60:58]     No     No          No          OUTPUT    
+o_rk_data[61]        No     Yes         No          OUTPUT    
+o_rk_data[62]        No     No          No          OUTPUT    
+o_rk_data[63]        No     Yes         No          OUTPUT    
+o_rk_data[159:64]    No     No          No          OUTPUT    
+o_rk_data[160]       No     Yes         No          OUTPUT    
+o_rk_data[162:161]   No     No          Yes         OUTPUT    
+o_rk_data[164:163]   No     No          No          OUTPUT    
+o_rk_data[166:165]   No     Yes         No          OUTPUT    
+o_rk_data[170:167]   No     No          No          OUTPUT    
+o_rk_data[171]       No     Yes         No          OUTPUT    
+o_rk_data[172]       No     No          Yes         OUTPUT    
+o_rk_data[174:173]   No     No          No          OUTPUT    
+o_rk_data[175]       No     No          Yes         OUTPUT    
+o_rk_data[176]       No     No          No          OUTPUT    
+o_rk_data[177]       No     Yes         No          OUTPUT    
+o_rk_data[178]       No     No          No          OUTPUT    
+o_rk_data[180:179]   No     No          Yes         OUTPUT    
+o_rk_data[181]       No     No          No          OUTPUT    
+o_rk_data[182]       No     Yes         No          OUTPUT    
+o_rk_data[183]       No     No          No          OUTPUT    
+o_rk_data[184]       No     Yes         No          OUTPUT    
+o_rk_data[186:185]   No     No          No          OUTPUT    
+o_rk_data[189:187]   No     No          Yes         OUTPUT    
+o_rk_data[190]       No     Yes         No          OUTPUT    
+o_rk_data[287:191]   No     No          No          OUTPUT    
+o_rk_data[288]       No     No          Yes         OUTPUT    
+o_rk_data[289]       No     Yes         No          OUTPUT    
+o_rk_data[290]       No     No          Yes         OUTPUT    
+o_rk_data[291]       No     No          No          OUTPUT    
+o_rk_data[292]       No     Yes         No          OUTPUT    
+o_rk_data[293]       No     No          No          OUTPUT    
+o_rk_data[294]       No     No          Yes         OUTPUT    
+o_rk_data[296:295]   No     Yes         No          OUTPUT    
+o_rk_data[298:297]   No     No          Yes         OUTPUT    
+o_rk_data[299]       No     No          No          OUTPUT    
+o_rk_data[300]       No     Yes         No          OUTPUT    
+o_rk_data[301]       No     No          No          OUTPUT    
+o_rk_data[302]       No     No          Yes         OUTPUT    
+o_rk_data[303]       No     Yes         No          OUTPUT    
+o_rk_data[304]       No     No          Yes         OUTPUT    
+o_rk_data[305]       No     Yes         No          OUTPUT    
+o_rk_data[306]       No     No          Yes         OUTPUT    
+o_rk_data[310:307]   No     No          No          OUTPUT    
+o_rk_data[312:311]   No     No          Yes         OUTPUT    
+o_rk_data[314:313]   No     No          No          OUTPUT    
+o_rk_data[315]       No     Yes         No          OUTPUT    
+o_rk_data[316]       No     No          No          OUTPUT    
+o_rk_data[317]       No     No          Yes         OUTPUT    
+o_rk_data[415:318]   No     No          No          OUTPUT    
+o_rk_data[416]       No     Yes         No          OUTPUT    
+o_rk_data[418:417]   No     No          No          OUTPUT    
+o_rk_data[419]       No     No          Yes         OUTPUT    
+o_rk_data[421:420]   No     No          No          OUTPUT    
+o_rk_data[422]       No     Yes         No          OUTPUT    
+o_rk_data[424:423]   No     No          Yes         OUTPUT    
+o_rk_data[426:425]   No     No          No          OUTPUT    
+o_rk_data[428:427]   No     No          Yes         OUTPUT    
+o_rk_data[429]       No     No          No          OUTPUT    
+o_rk_data[431:430]   No     No          Yes         OUTPUT    
+o_rk_data[432]       No     Yes         No          OUTPUT    
+o_rk_data[433]       No     No          Yes         OUTPUT    
+o_rk_data[435:434]   No     No          No          OUTPUT    
+o_rk_data[436]       No     No          Yes         OUTPUT    
+o_rk_data[437]       No     Yes         No          OUTPUT    
+o_rk_data[442:438]   No     No          No          OUTPUT    
+o_rk_data[444:443]   No     Yes         No          OUTPUT    
+o_rk_data[445]       No     No          No          OUTPUT    
+o_rk_data[446]       No     Yes         No          OUTPUT    
+o_rk_data[544:447]   No     No          No          OUTPUT    
+o_rk_data[545]       No     No          Yes         OUTPUT    
+o_rk_data[547:546]   No     No          No          OUTPUT    
+o_rk_data[549:548]   No     Yes         No          OUTPUT    
+o_rk_data[550]       No     No          No          OUTPUT    
+o_rk_data[551]       No     Yes         No          OUTPUT    
+o_rk_data[552]       No     No          No          OUTPUT    
+o_rk_data[555:553]   No     No          Yes         OUTPUT    
+o_rk_data[559:556]   No     No          No          OUTPUT    
+o_rk_data[560]       No     Yes         No          OUTPUT    
+o_rk_data[562:561]   No     No          No          OUTPUT    
+o_rk_data[563]       No     No          Yes         OUTPUT    
+o_rk_data[566:564]   No     Yes         No          OUTPUT    
+o_rk_data[568:567]   No     No          Yes         OUTPUT    
+o_rk_data[569]       No     No          No          OUTPUT    
+o_rk_data[570]       No     Yes         No          OUTPUT    
+o_rk_data[571]       No     No          No          OUTPUT    
+o_rk_data[572]       No     Yes         No          OUTPUT    
+o_rk_data[574:573]   No     No          No          OUTPUT    
+o_rk_data[575]       No     No          Yes         OUTPUT    
+o_rk_data[671:576]   No     No          No          OUTPUT    
+o_rk_data[672]       No     Yes         No          OUTPUT    
+o_rk_data[676:673]   No     No          Yes         OUTPUT    
+o_rk_data[678:677]   No     No          No          OUTPUT    
+o_rk_data[681:679]   No     No          Yes         OUTPUT    
+o_rk_data[682]       No     No          No          OUTPUT    
+o_rk_data[683]       No     Yes         No          OUTPUT    
+o_rk_data[684]       No     No          No          OUTPUT    
+o_rk_data[687:685]   No     No          Yes         OUTPUT    
+o_rk_data[689:688]   No     No          No          OUTPUT    
+o_rk_data[690]       No     No          Yes         OUTPUT    
+o_rk_data[695:691]   No     No          No          OUTPUT    
+o_rk_data[697:696]   No     Yes         No          OUTPUT    
+o_rk_data[701:698]   No     No          No          OUTPUT    
+o_rk_data[702]       No     Yes         No          OUTPUT    
+o_rk_data[800:703]   No     No          No          OUTPUT    
+o_rk_data[801]       No     Yes         No          OUTPUT    
+o_rk_data[802]       No     No          No          OUTPUT    
+o_rk_data[803]       No     No          Yes         OUTPUT    
+o_rk_data[804]       No     No          No          OUTPUT    
+o_rk_data[805]       No     Yes         No          OUTPUT    
+o_rk_data[806]       No     No          Yes         OUTPUT    
+o_rk_data[808:807]   No     No          No          OUTPUT    
+o_rk_data[809]       No     No          Yes         OUTPUT    
+o_rk_data[810]       No     No          No          OUTPUT    
+o_rk_data[811]       No     Yes         No          OUTPUT    
+o_rk_data[814:812]   No     No          Yes         OUTPUT    
+o_rk_data[816:815]   No     Yes         No          OUTPUT    
+o_rk_data[817]       No     No          No          OUTPUT    
+o_rk_data[818]       No     No          Yes         OUTPUT    
+o_rk_data[821:819]   No     Yes         No          OUTPUT    
+o_rk_data[824:822]   No     No          No          OUTPUT    
+o_rk_data[825]       No     Yes         No          OUTPUT    
+o_rk_data[830:826]   No     No          No          OUTPUT    
+o_rk_data[831]       No     Yes         No          OUTPUT    
+o_rk_data[931:832]   No     No          No          OUTPUT    
+o_rk_data[932]       No     Yes         No          OUTPUT    
+o_rk_data[933]       No     No          Yes         OUTPUT    
+o_rk_data[935:934]   No     No          No          OUTPUT    
+o_rk_data[936]       No     Yes         No          OUTPUT    
+o_rk_data[937]       No     No          Yes         OUTPUT    
+o_rk_data[938]       No     No          No          OUTPUT    
+o_rk_data[939]       No     No          Yes         OUTPUT    
+o_rk_data[940]       No     Yes         No          OUTPUT    
+o_rk_data[942:941]   No     No          No          OUTPUT    
+o_rk_data[943]       No     No          Yes         OUTPUT    
+o_rk_data[945:944]   No     No          No          OUTPUT    
+o_rk_data[946]       No     Yes         No          OUTPUT    
+o_rk_data[947]       No     No          No          OUTPUT    
+o_rk_data[950:948]   No     Yes         No          OUTPUT    
+o_rk_data[952:951]   No     No          No          OUTPUT    
+o_rk_data[953]       No     No          Yes         OUTPUT    
+o_rk_data[1055:954]  No     No          No          OUTPUT    
+o_rk_data[1056]      No     No          Yes         OUTPUT    
+o_rk_data[1057]      No     No          No          OUTPUT    
+o_rk_data[1058]      No     Yes         No          OUTPUT    
+o_rk_data[1060:1059] No     No          No          OUTPUT    
+o_rk_data[1062:1061] No     Yes         No          OUTPUT    
+o_rk_data[1064:1063] No     No          No          OUTPUT    
+o_rk_data[1067:1065] No     No          Yes         OUTPUT    
+o_rk_data[1068]      No     Yes         No          OUTPUT    
+o_rk_data[1070:1069] No     No          No          OUTPUT    
+o_rk_data[1074:1071] No     No          Yes         OUTPUT    
+o_rk_data[1077:1075] No     No          No          OUTPUT    
+o_rk_data[1079:1078] No     No          Yes         OUTPUT    
+o_rk_data[1080]      No     Yes         No          OUTPUT    
+o_rk_data[1082:1081] No     No          No          OUTPUT    
+o_rk_data[1084:1083] No     No          Yes         OUTPUT    
+o_rk_data[1085]      No     Yes         No          OUTPUT    
+o_rk_data[1086]      No     No          Yes         OUTPUT    
+o_rk_data[1087]      No     Yes         No          OUTPUT    
+o_rk_data[1183:1088] No     No          No          OUTPUT    
+o_rk_data[1184]      No     Yes         No          OUTPUT    
+o_rk_data[1185]      No     No          Yes         OUTPUT    
+o_rk_data[1186]      No     Yes         No          OUTPUT    
+o_rk_data[1187]      No     No          No          OUTPUT    
+o_rk_data[1188]      No     Yes         No          OUTPUT    
+o_rk_data[1191:1189] No     No          No          OUTPUT    
+o_rk_data[1192]      No     Yes         No          OUTPUT    
+o_rk_data[1193]      No     No          Yes         OUTPUT    
+o_rk_data[1194]      No     Yes         No          OUTPUT    
+o_rk_data[1197:1195] No     No          No          OUTPUT    
+o_rk_data[1198]      No     Yes         No          OUTPUT    
+o_rk_data[1199]      No     No          No          OUTPUT    
+o_rk_data[1200]      No     No          Yes         OUTPUT    
+o_rk_data[1202:1201] No     No          No          OUTPUT    
+o_rk_data[1203]      No     Yes         No          OUTPUT    
+o_rk_data[1204]      No     No          No          OUTPUT    
+o_rk_data[1205]      No     No          Yes         OUTPUT    
+o_rk_data[1208:1206] No     No          No          OUTPUT    
+o_rk_data[1210:1209] No     Yes         No          OUTPUT    
+o_rk_data[1313:1211] No     No          No          OUTPUT    
+o_rk_data[1315:1314] No     Yes         No          OUTPUT    
+o_rk_data[1316]      No     No          Yes         OUTPUT    
+o_rk_data[1318:1317] No     Yes         No          OUTPUT    
+o_rk_data[1319]      No     No          No          OUTPUT    
+o_rk_data[1320]      No     Yes         No          OUTPUT    
+o_rk_data[1321]      No     No          No          OUTPUT    
+o_rk_data[1322]      No     No          Yes         OUTPUT    
+o_rk_data[1324:1323] No     No          No          OUTPUT    
+o_rk_data[1325]      No     No          Yes         OUTPUT    
+o_rk_data[1326]      No     Yes         No          OUTPUT    
+o_rk_data[1328:1327] No     No          No          OUTPUT    
+o_rk_data[1329]      No     Yes         No          OUTPUT    
+o_rk_data[1332:1330] No     No          No          OUTPUT    
+o_rk_data[1334:1333] No     No          Yes         OUTPUT    
+o_rk_data[1335]      No     No          No          OUTPUT    
+o_rk_data[1336]      No     Yes         No          OUTPUT    
+o_rk_data[1337]      No     No          No          OUTPUT    
+o_rk_data[1340:1338] No     No          Yes         OUTPUT    
+o_rk_data[1440:1341] No     No          No          OUTPUT    
+o_rk_data[1441]      No     Yes         No          OUTPUT    
+o_rk_data[1442]      No     No          No          OUTPUT    
+o_rk_data[1443]      No     No          Yes         OUTPUT    
+o_rk_data[1444]      No     No          No          OUTPUT    
+o_rk_data[1445]      No     No          Yes         OUTPUT    
+o_rk_data[1446]      No     Yes         No          OUTPUT    
+o_rk_data[1447]      No     No          No          OUTPUT    
+o_rk_data[1448]      No     Yes         No          OUTPUT    
+o_rk_data[1449]      No     No          No          OUTPUT    
+o_rk_data[1450]      No     No          Yes         OUTPUT    
+o_rk_data[1456:1451] No     No          No          OUTPUT    
+o_rk_data[1457]      No     No          Yes         OUTPUT    
+o_rk_data[1458]      No     No          No          OUTPUT    
+o_rk_data[1459]      No     No          Yes         OUTPUT    
+o_rk_data[1460]      No     No          No          OUTPUT    
+o_rk_data[1462:1461] No     Yes         No          OUTPUT    
+o_rk_data[1463]      No     No          No          OUTPUT    
+o_rk_data[1464]      No     No          Yes         OUTPUT    
+o_rk_data[1465]      No     Yes         No          OUTPUT    
+o_rk_data[1467:1466] No     No          No          OUTPUT    
+o_rk_data[1468]      No     Yes         No          OUTPUT    
+o_rk_data[1469]      No     No          No          OUTPUT    
+o_rk_data[1470]      No     Yes         No          OUTPUT    
+o_rk_data[1471]      No     No          Yes         OUTPUT    
+o_rk_data[1568:1472] No     No          No          OUTPUT    
+o_rk_data[1569]      No     No          Yes         OUTPUT    
+o_rk_data[1571:1570] No     No          No          OUTPUT    
+o_rk_data[1572]      No     No          Yes         OUTPUT    
+o_rk_data[1573]      No     No          No          OUTPUT    
+o_rk_data[1574]      No     No          Yes         OUTPUT    
+o_rk_data[1575]      No     Yes         No          OUTPUT    
+o_rk_data[1580:1576] No     No          Yes         OUTPUT    
+o_rk_data[1582:1581] No     Yes         No          OUTPUT    
+o_rk_data[1584:1583] No     No          Yes         OUTPUT    
+o_rk_data[1585]      No     No          No          OUTPUT    
+o_rk_data[1586]      No     No          Yes         OUTPUT    
+o_rk_data[1587]      No     No          No          OUTPUT    
+o_rk_data[1590:1588] No     No          Yes         OUTPUT    
+o_rk_data[1592:1591] No     Yes         No          OUTPUT    
+o_rk_data[1594:1593] No     No          No          OUTPUT    
+o_rk_data[1595]      No     Yes         No          OUTPUT    
+o_rk_data[1596]      No     No          No          OUTPUT    
+o_rk_data[1597]      No     Yes         No          OUTPUT    
+o_rk_data[1695:1598] No     No          No          OUTPUT    
+o_rk_data[1697:1696] No     Yes         No          OUTPUT    
+o_rk_data[1698]      No     No          No          OUTPUT    
+o_rk_data[1699]      No     No          Yes         OUTPUT    
+o_rk_data[1700]      No     Yes         No          OUTPUT    
+o_rk_data[1701]      No     No          No          OUTPUT    
+o_rk_data[1702]      No     No          Yes         OUTPUT    
+o_rk_data[1703]      No     Yes         No          OUTPUT    
+o_rk_data[1704]      No     No          No          OUTPUT    
+o_rk_data[1705]      No     No          Yes         OUTPUT    
+o_rk_data[1706]      No     Yes         No          OUTPUT    
+o_rk_data[1707]      No     No          Yes         OUTPUT    
+o_rk_data[1708]      No     Yes         No          OUTPUT    
+o_rk_data[1710:1709] No     No          No          OUTPUT    
+o_rk_data[1711]      No     Yes         No          OUTPUT    
+o_rk_data[1712]      No     No          Yes         OUTPUT    
+o_rk_data[1713]      No     No          No          OUTPUT    
+o_rk_data[1714]      No     No          Yes         OUTPUT    
+o_rk_data[1715]      No     No          No          OUTPUT    
+o_rk_data[1716]      No     Yes         No          OUTPUT    
+o_rk_data[1719:1717] No     No          No          OUTPUT    
+o_rk_data[1721:1720] No     No          Yes         OUTPUT    
+o_rk_data[1723:1722] No     No          No          OUTPUT    
+o_rk_data[1724]      No     Yes         No          OUTPUT    
+o_rk_data[1726:1725] No     No          No          OUTPUT    
+o_rk_data[1727]      No     No          Yes         OUTPUT    
+o_rk_data[1823:1728] No     No          No          OUTPUT    
+o_rk_data[1824]      No     Yes         No          OUTPUT    
+o_rk_data[1829:1825] No     No          No          OUTPUT    
+o_rk_data[1830]      No     No          Yes         OUTPUT    
+o_rk_data[1831]      No     No          No          OUTPUT    
+o_rk_data[1833:1832] No     No          Yes         OUTPUT    
+o_rk_data[1834]      No     Yes         No          OUTPUT    
+o_rk_data[1835]      No     No          Yes         OUTPUT    
+o_rk_data[1838:1836] No     No          No          OUTPUT    
+o_rk_data[1840:1839] No     No          Yes         OUTPUT    
+o_rk_data[1841]      No     Yes         No          OUTPUT    
+o_rk_data[1842]      No     No          Yes         OUTPUT    
+o_rk_data[1844:1843] No     Yes         No          OUTPUT    
+o_rk_data[1845]      No     No          No          OUTPUT    
+o_rk_data[1846]      No     No          Yes         OUTPUT    
+o_rk_data[1847]      No     Yes         No          OUTPUT    
+o_rk_data[1848]      No     No          No          OUTPUT    
+o_rk_data[1849]      No     No          Yes         OUTPUT    
+o_rk_data[1850]      No     Yes         No          OUTPUT    
+o_rk_data[1852:1851] No     No          No          OUTPUT    
+o_rk_data[1853]      No     No          Yes         OUTPUT    
+o_rk_data[1854]      No     No          No          OUTPUT    
+o_rk_data[1855]      No     No          Yes         OUTPUT    
+o_rk_data[1951:1856] No     No          No          OUTPUT    
+o_rk_data[1952]      No     Yes         No          OUTPUT    
+o_rk_data[1953]      No     No          Yes         OUTPUT    
+o_rk_data[1954]      No     No          No          OUTPUT    
+o_rk_data[1955]      No     No          Yes         OUTPUT    
+o_rk_data[1956]      No     No          No          OUTPUT    
+o_rk_data[1957]      No     Yes         No          OUTPUT    
+o_rk_data[1959:1958] No     No          No          OUTPUT    
+o_rk_data[1960]      No     Yes         No          OUTPUT    
+o_rk_data[1961]      No     No          Yes         OUTPUT    
+o_rk_data[1962]      No     Yes         No          OUTPUT    
+o_rk_data[1963]      No     No          Yes         OUTPUT    
+o_rk_data[1965:1964] No     No          No          OUTPUT    
+o_rk_data[1966]      No     No          Yes         OUTPUT    
+o_rk_data[1967]      No     Yes         No          OUTPUT    
+o_rk_data[1969:1968] No     No          Yes         OUTPUT    
+o_rk_data[1970]      No     No          No          OUTPUT    
+o_rk_data[1973:1971] No     No          Yes         OUTPUT    
+o_rk_data[1974]      No     No          No          OUTPUT    
+o_rk_data[1975]      No     No          Yes         OUTPUT    
+o_rk_data[1976]      No     No          No          OUTPUT    
+o_rk_data[1977]      No     No          Yes         OUTPUT    
+o_rk_data[1978]      No     No          No          OUTPUT    
+o_rk_data[1979]      No     No          Yes         OUTPUT    
+o_rk_data[1980]      No     Yes         No          OUTPUT    
+o_rk_data[1983:1981] No     No          Yes         OUTPUT    
+o_rk_data[2079:1984] No     No          No          OUTPUT    
+o_rk_data[2080]      No     No          Yes         OUTPUT    
+o_rk_data[2082:2081] No     No          No          OUTPUT    
+o_rk_data[2083]      No     Yes         No          OUTPUT    
+o_rk_data[2086:2084] No     No          No          OUTPUT    
+o_rk_data[2087]      No     No          Yes         OUTPUT    
+o_rk_data[2091:2088] No     No          No          OUTPUT    
+o_rk_data[2093:2092] No     Yes         No          OUTPUT    
+o_rk_data[2094]      No     No          No          OUTPUT    
+o_rk_data[2095]      No     Yes         No          OUTPUT    
+o_rk_data[2097:2096] No     No          No          OUTPUT    
+o_rk_data[2100:2098] No     No          Yes         OUTPUT    
+o_rk_data[2101]      No     Yes         No          OUTPUT    
+o_rk_data[2102]      No     No          No          OUTPUT    
+o_rk_data[2103]      No     No          Yes         OUTPUT    
+o_rk_data[2104]      No     Yes         No          OUTPUT    
+o_rk_data[2109:2105] No     No          No          OUTPUT    
+o_rk_data[2111:2110] No     Yes         No          OUTPUT    
+o_rk_data[2207:2112] No     No          No          OUTPUT    
+o_rk_data[2208]      No     Yes         No          OUTPUT    
+o_rk_data[2209]      No     No          No          OUTPUT    
+o_rk_data[2210]      No     No          Yes         OUTPUT    
+o_rk_data[2213:2211] No     No          No          OUTPUT    
+o_rk_data[2214]      No     No          Yes         OUTPUT    
+o_rk_data[2216:2215] No     No          No          OUTPUT    
+o_rk_data[2217]      No     Yes         No          OUTPUT    
+o_rk_data[2218]      No     No          No          OUTPUT    
+o_rk_data[2219]      No     Yes         No          OUTPUT    
+o_rk_data[2221:2220] No     No          No          OUTPUT    
+o_rk_data[2222]      No     Yes         No          OUTPUT    
+o_rk_data[2223]      No     No          Yes         OUTPUT    
+o_rk_data[2224]      No     No          No          OUTPUT    
+o_rk_data[2225]      No     No          Yes         OUTPUT    
+o_rk_data[2226]      No     No          No          OUTPUT    
+o_rk_data[2227]      No     No          Yes         OUTPUT    
+o_rk_data[2228]      No     No          No          OUTPUT    
+o_rk_data[2229]      No     Yes         No          OUTPUT    
+o_rk_data[2230]      No     No          Yes         OUTPUT    
+o_rk_data[2231]      No     No          No          OUTPUT    
+o_rk_data[2233:2232] No     Yes         No          OUTPUT    
+o_rk_data[2237:2234] No     No          No          OUTPUT    
+o_rk_data[2238]      No     Yes         No          OUTPUT    
+o_rk_data[2239]      No     No          Yes         OUTPUT    
+o_rk_data[2336:2240] No     No          No          OUTPUT    
+o_rk_data[2337]      No     Yes         No          OUTPUT    
+o_rk_data[2339:2338] No     No          No          OUTPUT    
+o_rk_data[2340]      No     No          Yes         OUTPUT    
+o_rk_data[2342:2341] No     Yes         No          OUTPUT    
+o_rk_data[2343]      No     No          Yes         OUTPUT    
+o_rk_data[2344]      No     No          No          OUTPUT    
+o_rk_data[2345]      No     No          Yes         OUTPUT    
+o_rk_data[2346]      No     No          No          OUTPUT    
+o_rk_data[2347]      No     Yes         No          OUTPUT    
+o_rk_data[2348]      No     No          Yes         OUTPUT    
+o_rk_data[2350:2349] No     No          No          OUTPUT    
+o_rk_data[2351]      No     No          Yes         OUTPUT    
+o_rk_data[2353:2352] No     No          No          OUTPUT    
+o_rk_data[2354]      No     Yes         No          OUTPUT    
+o_rk_data[2355]      No     No          No          OUTPUT    
+o_rk_data[2356]      No     No          Yes         OUTPUT    
+o_rk_data[2358:2357] No     No          No          OUTPUT    
+o_rk_data[2359]      No     Yes         No          OUTPUT    
+o_rk_data[2360]      No     No          Yes         OUTPUT    
+o_rk_data[2361]      No     No          No          OUTPUT    
+o_rk_data[2363:2362] No     Yes         No          OUTPUT    
+o_rk_data[2364]      No     No          Yes         OUTPUT    
+o_rk_data[2365]      No     No          No          OUTPUT    
+o_rk_data[2367:2366] No     Yes         No          OUTPUT    
+o_rk_data[2468:2368] No     No          No          OUTPUT    
+o_rk_data[2469]      No     Yes         No          OUTPUT    
+o_rk_data[2470]      No     No          No          OUTPUT    
+o_rk_data[2471]      No     No          Yes         OUTPUT    
+o_rk_data[2476:2472] No     No          No          OUTPUT    
+o_rk_data[2477]      No     No          Yes         OUTPUT    
+o_rk_data[2478]      No     Yes         No          OUTPUT    
+o_rk_data[2479]      No     No          Yes         OUTPUT    
+o_rk_data[2480]      No     No          No          OUTPUT    
+o_rk_data[2481]      No     No          Yes         OUTPUT    
+o_rk_data[2482]      No     No          No          OUTPUT    
+o_rk_data[2484:2483] No     No          Yes         OUTPUT    
+o_rk_data[2485]      No     Yes         No          OUTPUT    
+o_rk_data[2486]      No     No          No          OUTPUT    
+o_rk_data[2487]      No     No          Yes         OUTPUT    
+o_rk_data[2488]      No     No          No          OUTPUT    
+o_rk_data[2489]      No     Yes         No          OUTPUT    
+o_rk_data[2491:2490] No     No          No          OUTPUT    
+o_rk_data[2492]      No     Yes         No          OUTPUT    
+o_rk_data[2591:2493] No     No          No          OUTPUT    
+o_rk_data[2594:2592] No     Yes         No          OUTPUT    
+o_rk_data[2597:2595] No     No          No          OUTPUT    
+o_rk_data[2598]      No     No          Yes         OUTPUT    
+o_rk_data[2602:2599] No     No          No          OUTPUT    
+o_rk_data[2604:2603] No     No          Yes         OUTPUT    
+o_rk_data[2605]      No     Yes         No          OUTPUT    
+o_rk_data[2606]      No     No          No          OUTPUT    
+o_rk_data[2607]      No     No          Yes         OUTPUT    
+o_rk_data[2612:2608] No     No          No          OUTPUT    
+o_rk_data[2614:2613] No     No          Yes         OUTPUT    
+o_rk_data[2615]      No     No          No          OUTPUT    
+o_rk_data[2618:2616] No     No          Yes         OUTPUT    
+o_rk_data[2619]      No     Yes         No          OUTPUT    
+o_rk_data[2620]      No     No          No          OUTPUT    
+o_rk_data[2621]      No     Yes         No          OUTPUT    
+o_rk_data[2622]      No     No          No          OUTPUT    
+o_rk_data[2623]      No     Yes         No          OUTPUT    
+o_rk_data[2720:2624] No     No          No          OUTPUT    
+o_rk_data[2721]      No     Yes         No          OUTPUT    
+o_rk_data[2722]      No     No          Yes         OUTPUT    
+o_rk_data[2724:2723] No     Yes         No          OUTPUT    
+o_rk_data[2725]      No     No          No          OUTPUT    
+o_rk_data[2726]      No     Yes         No          OUTPUT    
+o_rk_data[2729:2727] No     No          No          OUTPUT    
+o_rk_data[2731:2730] No     No          Yes         OUTPUT    
+o_rk_data[2735:2732] No     No          No          OUTPUT    
+o_rk_data[2736]      No     No          Yes         OUTPUT    
+o_rk_data[2738:2737] No     No          No          OUTPUT    
+o_rk_data[2739]      No     Yes         No          OUTPUT    
+o_rk_data[2748:2740] No     No          No          OUTPUT    
+o_rk_data[2750:2749] No     No          Yes         OUTPUT    
+o_rk_data[2751]      No     Yes         No          OUTPUT    
+o_rk_data[2847:2752] No     No          No          OUTPUT    
+o_rk_data[2849:2848] No     No          Yes         OUTPUT    
+o_rk_data[2850]      No     No          No          OUTPUT    
+o_rk_data[2851]      No     No          Yes         OUTPUT    
+o_rk_data[2852]      No     No          No          OUTPUT    
+o_rk_data[2853]      No     Yes         No          OUTPUT    
+o_rk_data[2854]      No     No          No          OUTPUT    
+o_rk_data[2856:2855] No     No          Yes         OUTPUT    
+o_rk_data[2857]      No     No          No          OUTPUT    
+o_rk_data[2858]      No     No          Yes         OUTPUT    
+o_rk_data[2861:2859] No     No          No          OUTPUT    
+o_rk_data[2862]      No     No          Yes         OUTPUT    
+o_rk_data[2863]      No     No          No          OUTPUT    
+o_rk_data[2864]      No     Yes         No          OUTPUT    
+o_rk_data[2865]      No     No          Yes         OUTPUT    
+o_rk_data[2866]      No     Yes         No          OUTPUT    
+o_rk_data[2871:2867] No     No          No          OUTPUT    
+o_rk_data[2872]      No     Yes         No          OUTPUT    
+o_rk_data[2873]      No     No          No          OUTPUT    
+o_rk_data[2874]      No     Yes         No          OUTPUT    
+o_rk_data[2875]      No     No          No          OUTPUT    
+o_rk_data[2876]      No     No          Yes         OUTPUT    
+o_rk_data[2878:2877] No     No          No          OUTPUT    
+o_rk_data[2879]      No     Yes         No          OUTPUT    
+o_rk_data[2976:2880] No     No          No          OUTPUT    
+o_rk_data[2978:2977] No     Yes         No          OUTPUT    
+o_rk_data[2980:2979] No     No          No          OUTPUT    
+o_rk_data[2981]      No     Yes         No          OUTPUT    
+o_rk_data[2982]      No     No          No          OUTPUT    
+o_rk_data[2983]      No     No          Yes         OUTPUT    
+o_rk_data[2984]      No     Yes         No          OUTPUT    
+o_rk_data[2985]      No     No          No          OUTPUT    
+o_rk_data[2986]      No     Yes         No          OUTPUT    
+o_rk_data[2987]      No     No          No          OUTPUT    
+o_rk_data[2988]      No     Yes         No          OUTPUT    
+o_rk_data[2993:2989] No     No          No          OUTPUT    
+o_rk_data[2994]      No     No          Yes         OUTPUT    
+o_rk_data[2996:2995] No     No          No          OUTPUT    
+o_rk_data[3000:2997] No     Yes         No          OUTPUT    
+o_rk_data[3001]      No     No          No          OUTPUT    
+o_rk_data[3002]      No     No          Yes         OUTPUT    
+o_rk_data[3003]      No     No          No          OUTPUT    
+o_rk_data[3004]      No     Yes         No          OUTPUT    
+o_rk_data[3006:3005] No     No          Yes         OUTPUT    
+o_rk_data[3007]      No     Yes         No          OUTPUT    
+o_rk_data[3103:3008] No     No          No          OUTPUT    
+o_rk_data[3105:3104] No     No          Yes         OUTPUT    
+o_rk_data[3106]      No     No          No          OUTPUT    
+o_rk_data[3107]      No     Yes         No          OUTPUT    
+o_rk_data[3108]      No     No          Yes         OUTPUT    
+o_rk_data[3115:3109] No     No          No          OUTPUT    
+o_rk_data[3116]      No     Yes         No          OUTPUT    
+o_rk_data[3117]      No     No          Yes         OUTPUT    
+o_rk_data[3118]      No     No          No          OUTPUT    
+o_rk_data[3119]      No     Yes         No          OUTPUT    
+o_rk_data[3120]      No     No          No          OUTPUT    
+o_rk_data[3121]      No     Yes         No          OUTPUT    
+o_rk_data[3122]      No     No          Yes         OUTPUT    
+o_rk_data[3124:3123] No     No          No          OUTPUT    
+o_rk_data[3125]      No     No          Yes         OUTPUT    
+o_rk_data[3126]      No     No          No          OUTPUT    
+o_rk_data[3130:3127] No     Yes         No          OUTPUT    
+o_rk_data[3131]      No     No          Yes         OUTPUT    
+o_rk_data[3133:3132] No     No          No          OUTPUT    
+o_rk_data[3134]      No     No          Yes         OUTPUT    
+o_rk_data[3135]      No     Yes         No          OUTPUT    
+o_rk_data[3231:3136] No     No          No          OUTPUT    
+o_rk_data[3232]      No     No          Yes         OUTPUT    
+o_rk_data[3233]      No     No          No          OUTPUT    
+o_rk_data[3234]      No     No          Yes         OUTPUT    
+o_rk_data[3235]      No     No          No          OUTPUT    
+o_rk_data[3237:3236] No     Yes         No          OUTPUT    
+o_rk_data[3238]      No     No          Yes         OUTPUT    
+o_rk_data[3241:3239] No     No          No          OUTPUT    
+o_rk_data[3242]      No     Yes         No          OUTPUT    
+o_rk_data[3243]      No     No          Yes         OUTPUT    
+o_rk_data[3245:3244] No     No          No          OUTPUT    
+o_rk_data[3247:3246] No     No          Yes         OUTPUT    
+o_rk_data[3249:3248] No     No          No          OUTPUT    
+o_rk_data[3251:3250] No     No          Yes         OUTPUT    
+o_rk_data[3254:3252] No     No          No          OUTPUT    
+o_rk_data[3255]      No     No          Yes         OUTPUT    
+o_rk_data[3256]      No     Yes         No          OUTPUT    
+o_rk_data[3257]      No     No          No          OUTPUT    
+o_rk_data[3258]      No     Yes         No          OUTPUT    
+o_rk_data[3260:3259] No     No          No          OUTPUT    
+o_rk_data[3263:3261] No     No          Yes         OUTPUT    
+o_rk_data[3367:3264] No     No          No          OUTPUT    
+o_rk_data[3368]      No     No          Yes         OUTPUT    
+o_rk_data[3370:3369] No     No          No          OUTPUT    
+o_rk_data[3371]      No     Yes         No          OUTPUT    
+o_rk_data[3372]      No     No          No          OUTPUT    
+o_rk_data[3374:3373] No     No          Yes         OUTPUT    
+o_rk_data[3375]      No     No          No          OUTPUT    
+o_rk_data[3376]      No     No          Yes         OUTPUT    
+o_rk_data[3377]      No     No          No          OUTPUT    
+o_rk_data[3379:3378] No     No          Yes         OUTPUT    
+o_rk_data[3381:3380] No     No          No          OUTPUT    
+o_rk_data[3383:3382] No     No          Yes         OUTPUT    
+o_rk_data[3386:3384] No     No          No          OUTPUT    
+o_rk_data[3387]      No     Yes         No          OUTPUT    
+o_rk_data[3390:3388] No     No          No          OUTPUT    
+o_rk_data[3391]      No     No          Yes         OUTPUT    
+o_rk_data[3487:3392] No     No          No          OUTPUT    
+o_rk_data[3488]      No     Yes         No          OUTPUT    
+o_rk_data[3491:3489] No     No          No          OUTPUT    
+o_rk_data[3494:3492] No     No          Yes         OUTPUT    
+o_rk_data[3495]      No     No          No          OUTPUT    
+o_rk_data[3497:3496] No     No          Yes         OUTPUT    
+o_rk_data[3500:3498] No     No          No          OUTPUT    
+o_rk_data[3501]      No     No          Yes         OUTPUT    
+o_rk_data[3502]      No     No          No          OUTPUT    
+o_rk_data[3506:3503] No     No          Yes         OUTPUT    
+o_rk_data[3508:3507] No     Yes         No          OUTPUT    
+o_rk_data[3511:3509] No     No          No          OUTPUT    
+o_rk_data[3512]      No     Yes         No          OUTPUT    
+o_rk_data[3515:3513] No     No          Yes         OUTPUT    
+o_rk_data[3516]      No     Yes         No          OUTPUT    
+o_rk_data[3518:3517] No     No          No          OUTPUT    
+o_rk_data[3519]      No     Yes         No          OUTPUT    
+o_rk_data[3615:3520] No     No          No          OUTPUT    
+o_rk_data[3616]      No     No          Yes         OUTPUT    
+o_rk_data[3618:3617] No     No          No          OUTPUT    
+o_rk_data[3619]      No     No          Yes         OUTPUT    
+o_rk_data[3620]      No     Yes         No          OUTPUT    
+o_rk_data[3621]      No     No          No          OUTPUT    
+o_rk_data[3622]      No     Yes         No          OUTPUT    
+o_rk_data[3623]      No     No          Yes         OUTPUT    
+o_rk_data[3625:3624] No     No          No          OUTPUT    
+o_rk_data[3626]      No     Yes         No          OUTPUT    
+o_rk_data[3629:3627] No     No          No          OUTPUT    
+o_rk_data[3630]      No     No          Yes         OUTPUT    
+o_rk_data[3640:3631] No     No          No          OUTPUT    
+o_rk_data[3641]      No     Yes         No          OUTPUT    
+o_rk_data[3642]      No     No          No          OUTPUT    
+o_rk_data[3643]      No     No          Yes         OUTPUT    
+o_rk_data[3644]      No     No          No          OUTPUT    
+o_rk_data[3645]      No     No          Yes         OUTPUT    
+o_rk_data[3646]      No     Yes         No          OUTPUT    
+o_rk_data[3743:3647] No     No          No          OUTPUT    
+o_rk_data[3744]      No     No          Yes         OUTPUT    
+o_rk_data[3745]      No     No          No          OUTPUT    
+o_rk_data[3746]      No     Yes         No          OUTPUT    
+o_rk_data[3747]      No     No          No          OUTPUT    
+o_rk_data[3748]      No     Yes         No          OUTPUT    
+o_rk_data[3749]      No     No          Yes         OUTPUT    
+o_rk_data[3751:3750] No     No          No          OUTPUT    
+o_rk_data[3752]      No     No          Yes         OUTPUT    
+o_rk_data[3753]      No     No          No          OUTPUT    
+o_rk_data[3754]      No     Yes         No          OUTPUT    
+o_rk_data[3755]      No     No          Yes         OUTPUT    
+o_rk_data[3756]      No     No          No          OUTPUT    
+o_rk_data[3757]      No     Yes         No          OUTPUT    
+o_rk_data[3758]      No     No          Yes         OUTPUT    
+o_rk_data[3759]      No     No          No          OUTPUT    
+o_rk_data[3760]      No     Yes         No          OUTPUT    
+o_rk_data[3762:3761] No     No          No          OUTPUT    
+o_rk_data[3763]      No     Yes         No          OUTPUT    
+o_rk_data[3764]      No     No          Yes         OUTPUT    
+o_rk_data[3770:3765] No     No          No          OUTPUT    
+o_rk_data[3772:3771] No     No          Yes         OUTPUT    
+o_rk_data[3872:3773] No     No          No          OUTPUT    
+o_rk_data[3873]      No     No          Yes         OUTPUT    
+o_rk_data[3876:3874] No     No          No          OUTPUT    
+o_rk_data[3877]      No     Yes         No          OUTPUT    
+o_rk_data[3879:3878] No     No          No          OUTPUT    
+o_rk_data[3880]      No     No          Yes         OUTPUT    
+o_rk_data[3882:3881] No     No          No          OUTPUT    
+o_rk_data[3883]      No     No          Yes         OUTPUT    
+o_rk_data[3884]      No     No          No          OUTPUT    
+o_rk_data[3886:3885] No     Yes         No          OUTPUT    
+o_rk_data[3887]      No     No          No          OUTPUT    
+o_rk_data[3888]      No     Yes         No          OUTPUT    
+o_rk_data[3892:3889] No     No          No          OUTPUT    
+o_rk_data[3893]      No     No          Yes         OUTPUT    
+o_rk_data[3894]      No     Yes         No          OUTPUT    
+o_rk_data[3895]      No     No          No          OUTPUT    
+o_rk_data[3896]      No     Yes         No          OUTPUT    
+o_rk_data[3898:3897] No     No          Yes         OUTPUT    
+o_rk_data[3899]      No     No          No          OUTPUT    
+o_rk_data[3902:3900] No     No          Yes         OUTPUT    
+o_rk_data[4002:3903] No     No          No          OUTPUT    
+o_rk_data[4003]      No     No          Yes         OUTPUT    
+o_rk_data[4004]      No     Yes         No          OUTPUT    
+o_rk_data[4005]      No     No          Yes         OUTPUT    
+o_rk_data[4006]      No     No          No          OUTPUT    
+o_rk_data[4007]      No     No          Yes         OUTPUT    
+o_rk_data[4008]      No     No          No          OUTPUT    
+o_rk_data[4010:4009] No     No          Yes         OUTPUT    
+o_rk_data[4019:4011] No     No          No          OUTPUT    
+o_rk_data[4020]      No     No          Yes         OUTPUT    
+o_rk_data[4021]      No     No          No          OUTPUT    
+o_rk_data[4023:4022] No     No          Yes         OUTPUT    
+o_rk_data[4025:4024] No     No          No          OUTPUT    
+o_rk_data[4027:4026] No     No          Yes         OUTPUT    
+o_rk_data[4028]      No     Yes         No          OUTPUT    
+o_rk_data[4029]      No     No          No          OUTPUT    
+o_rk_data[4030]      No     No          Yes         OUTPUT    
+o_rk_data[4031]      No     Yes         No          OUTPUT    
+o_rk_data[4095:4032] No     No          No          OUTPUT    
+o_rk_valid[3:0]      No     No          Yes         OUTPUT    
+o_h_we               No     No          No          OUTPUT    
+o_h_wdata[127:0]     No     No          No          OUTPUT    
+
+Signal Details
+                  Toggle Toggle 1->0 Toggle 0->1 
+w_state[1:0]      Yes    Yes         Yes         
+w_sid[1:0]        Yes    Yes         Yes         
+w_key_w0[31:0]    Yes    Yes         Yes         
+w_key_w1[31:0]    Yes    Yes         Yes         
+w_key_w2[31:0]    Yes    Yes         Yes         
+w_key_w3[31:0]    Yes    Yes         Yes         
+w_exp_cnt[4:0]    Yes    Yes         Yes         
+w_rk_valid_r[3:0] No     No          Yes         
+w_rk_wdata[31:0]  Yes    Yes         Yes         
+w_rk_waddr[4:0]   Yes    Yes         Yes         
+w_rk_we           Yes    Yes         Yes         
+w_rk_wsid[1:0]    Yes    Yes         Yes         
+w_rk_wbank        Yes    Yes         Yes         
+w_key_x[31:0]     Yes    Yes         Yes         
+w_tau_out[31:0]   Yes    Yes         Yes         
+w_rk_next[31:0]   Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.sm4_key_exp 
+Summary for FSM :: w_state
+            Total Covered Percent                         
+States      3     3       100.00  (Not included in score) 
+Transitions 4     3       75.00                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state
+-------------------------------------------------------------------------------
+states        Line No. Covered 
+ST_KEY_COMMIT 475      Covered 
+ST_KEY_EXPAND 460      Covered 
+ST_KEY_IDLE   430      Covered 
+
+transitions                  Line No. Covered     
+ST_KEY_COMMIT->ST_KEY_IDLE   430      Covered     
+ST_KEY_EXPAND->ST_KEY_COMMIT 475      Covered     
+ST_KEY_EXPAND->ST_KEY_IDLE   430      Not Covered 
+ST_KEY_IDLE->ST_KEY_EXPAND   460      Covered     
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.sm4_key_exp 
+         Line No. Total Covered Percent 
+Branches          267   169     63.30   
+IF       429      10    8       80.00   
+CASE     93       257   161     62.65   
+
+
+429                if (!rst_data_n) begin
+                   -1-  
+430                    w_state      <= ST_KEY_IDLE;
+                       ==>
+431                    w_sid        <= '0;
+432                    w_key_w0     <= '0;
+433                    w_key_w1     <= '0;
+434                    w_key_w2     <= '0;
+435                    w_key_w3     <= '0;
+436                    w_exp_cnt    <= '0;
+437                    w_rk_valid_r <= '0;
+438                    o_key_ack    <= 1'b0;
+439                    o_h_we       <= 1'b0;
+440                    o_h_wdata    <= '0;
+441                    for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+442                        w_bank_sel[idx] <= 1'b0;
+443                    end
+444                end
+445                else begin
+446                    o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+447        
+448                    case (w_state)
+                       -2-  
+449                        // ---------------------------------------------------------
+450                        ST_KEY_IDLE: begin
+451                            // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+452                            if (i_key_wr) begin
+                               -3-  
+453                                w_key_w0  <= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+                                   ==>
+454                                w_key_w1  <= i_key_data[ 95:64] ^ FK1;
+455                                w_key_w2  <= i_key_data[ 63:32] ^ FK2;
+456                                w_key_w3  <= i_key_data[ 31: 0] ^ FK3;
+457                                w_sid     <= i_key_sid;
+458                                w_exp_cnt <= '0;
+459                                o_key_ack <= 1'b1;
+460                                w_state   <= ST_KEY_EXPAND;
+461                            end
+                               MISSING_ELSE
+                               ==>
+462                        end
+463        
+464                        // ---------------------------------------------------------
+465                        ST_KEY_EXPAND: begin
+466                            // 迭代步：写 RK[i] 到非活跃 bank，K 寄存器推进（换钥时重算〔微架构〕）
+467                            if (w_rk_we) begin
+                               -4-  
+468                                w_rk_bank[w_rk_wbank][w_rk_wsid][w_rk_waddr] <= w_rk_wdata;
+                                   ==>
+469                            end
+                               MISSING_ELSE
+                               ==>
+470                            w_key_w0 <= w_key_w1;
+471                            w_key_w1 <= w_key_w2;
+472                            w_key_w2 <= w_key_w3;
+473                            w_key_w3 <= w_rk_next;
+474                            if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+                               -5-  
+475                                w_state <= ST_KEY_COMMIT;
+                                   ==>
+476                            end
+477                            else begin
+478                                w_exp_cnt <= w_exp_cnt + 5'd1;
+                                   ==>
+479                            end
+480                        end
+481        
+482                        // ---------------------------------------------------------
+483                        ST_KEY_COMMIT: begin
+484                            // 包边界生效〔②-6 答〕：仅在该流无在途包的拍翻转 bank_sel；
+485                            // 在途包继续读旧 bank（旧钥）完成，新包自下一拍起读新 bank
+486                            if (i_ctx_idle[w_sid]) begin
+                               -6-  
+487                                w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
+                                   ==>
+488                                w_rk_valid_r[w_sid] <= 1'b1;
+489                                w_state            <= ST_KEY_IDLE;
+490                            end
+                               MISSING_ELSE
+                               ==>
+491                        end
+492        
+493                        // ---------------------------------------------------------
+494                        default: begin
+495                            w_state <= ST_KEY_IDLE;
+                               ==>
+
+Branches:
+
+-1- -2-            -3- -4- -5- -6- Status      
+1   -              -   -   -   -   Covered     
+0   ST_KEY_IDLE    1   -   -   -   Covered     
+0   ST_KEY_IDLE    0   -   -   -   Covered     
+0   ST_KEY_EXPAND  -   1   -   -   Covered     
+0   ST_KEY_EXPAND  -   0   -   -   Not Covered 
+0   ST_KEY_EXPAND  -   -   1   -   Covered     
+0   ST_KEY_EXPAND  -   -   0   -   Covered     
+0   ST_KEY_COMMIT  -   -   -   1   Covered     
+0   ST_KEY_COMMIT  -   -   -   0   Covered     
+0   default        -   -   -   -   Not Covered 
+
+
+93                 case (i_sbox_data)
+                   -1-  
+94                 8'h00: sm4_sbox = 8'hD6;
+                   ==>
+95                 8'h01: sm4_sbox = 8'h90;
+                   ==>
+96                 8'h02: sm4_sbox = 8'hE9;
+                   ==>
+97                 8'h03: sm4_sbox = 8'hFE;
+                   ==>
+98                 8'h04: sm4_sbox = 8'hCC;
+                   ==>
+99                 8'h05: sm4_sbox = 8'hE1;
+                   ==>
+100                8'h06: sm4_sbox = 8'h3D;
+                   ==>
+101                8'h07: sm4_sbox = 8'hB7;
+                   ==>
+102                8'h08: sm4_sbox = 8'h16;
+                   ==>
+103                8'h09: sm4_sbox = 8'hB6;
+                   ==>
+104                8'h0A: sm4_sbox = 8'h14;
+                   ==>
+105                8'h0B: sm4_sbox = 8'hC2;
+                   ==>
+106                8'h0C: sm4_sbox = 8'h28;
+                   ==>
+107                8'h0D: sm4_sbox = 8'hFB;
+                   ==>
+108                8'h0E: sm4_sbox = 8'h2C;
+                   ==>
+109                8'h0F: sm4_sbox = 8'h05;
+                   ==>
+110                8'h10: sm4_sbox = 8'h2B;
+                   ==>
+111                8'h11: sm4_sbox = 8'h67;
+                   ==>
+112                8'h12: sm4_sbox = 8'h9A;
+                   ==>
+113                8'h13: sm4_sbox = 8'h76;
+                   ==>
+114                8'h14: sm4_sbox = 8'h2A;
+                   ==>
+115                8'h15: sm4_sbox = 8'hBE;
+                   ==>
+116                8'h16: sm4_sbox = 8'h04;
+                   ==>
+117                8'h17: sm4_sbox = 8'hC3;
+                   ==>
+118                8'h18: sm4_sbox = 8'hAA;
+                   ==>
+119                8'h19: sm4_sbox = 8'h44;
+                   ==>
+120                8'h1A: sm4_sbox = 8'h13;
+                   ==>
+121                8'h1B: sm4_sbox = 8'h26;
+                   ==>
+122                8'h1C: sm4_sbox = 8'h49;
+                   ==>
+123                8'h1D: sm4_sbox = 8'h86;
+                   ==>
+124                8'h1E: sm4_sbox = 8'h06;
+                   ==>
+125                8'h1F: sm4_sbox = 8'h99;
+                   ==>
+126                8'h20: sm4_sbox = 8'h9C;
+                   ==>
+127                8'h21: sm4_sbox = 8'h42;
+                   ==>
+128                8'h22: sm4_sbox = 8'h50;
+                   ==>
+129                8'h23: sm4_sbox = 8'hF4;
+                   ==>
+130                8'h24: sm4_sbox = 8'h91;
+                   ==>
+131                8'h25: sm4_sbox = 8'hEF;
+                   ==>
+132                8'h26: sm4_sbox = 8'h98;
+                   ==>
+133                8'h27: sm4_sbox = 8'h7A;
+                   ==>
+134                8'h28: sm4_sbox = 8'h33;
+                   ==>
+135                8'h29: sm4_sbox = 8'h54;
+                   ==>
+136                8'h2A: sm4_sbox = 8'h0B;
+                   ==>
+137                8'h2B: sm4_sbox = 8'h43;
+                   ==>
+138                8'h2C: sm4_sbox = 8'hED;
+                   ==>
+139                8'h2D: sm4_sbox = 8'hCF;
+                   ==>
+140                8'h2E: sm4_sbox = 8'hAC;
+                   ==>
+141                8'h2F: sm4_sbox = 8'h62;
+                   ==>
+142                8'h30: sm4_sbox = 8'hE4;
+                   ==>
+143                8'h31: sm4_sbox = 8'hB3;
+                   ==>
+144                8'h32: sm4_sbox = 8'h1C;
+                   ==>
+145                8'h33: sm4_sbox = 8'hA9;
+                   ==>
+146                8'h34: sm4_sbox = 8'hC9;
+                   ==>
+147                8'h35: sm4_sbox = 8'h08;
+                   ==>
+148                8'h36: sm4_sbox = 8'hE8;
+                   ==>
+149                8'h37: sm4_sbox = 8'h95;
+                   ==>
+150                8'h38: sm4_sbox = 8'h80;
+                   ==>
+151                8'h39: sm4_sbox = 8'hDF;
+                   ==>
+152                8'h3A: sm4_sbox = 8'h94;
+                   ==>
+153                8'h3B: sm4_sbox = 8'hFA;
+                   ==>
+154                8'h3C: sm4_sbox = 8'h75;
+                   ==>
+155                8'h3D: sm4_sbox = 8'h8F;
+                   ==>
+156                8'h3E: sm4_sbox = 8'h3F;
+                   ==>
+157                8'h3F: sm4_sbox = 8'hA6;
+                   ==>
+158                8'h40: sm4_sbox = 8'h47;
+                   ==>
+159                8'h41: sm4_sbox = 8'h07;
+                   ==>
+160                8'h42: sm4_sbox = 8'hA7;
+                   ==>
+161                8'h43: sm4_sbox = 8'hFC;
+                   ==>
+162                8'h44: sm4_sbox = 8'hF3;
+                   ==>
+163                8'h45: sm4_sbox = 8'h73;
+                   ==>
+164                8'h46: sm4_sbox = 8'h17;
+                   ==>
+165                8'h47: sm4_sbox = 8'hBA;
+                   ==>
+166                8'h48: sm4_sbox = 8'h83;
+                   ==>
+167                8'h49: sm4_sbox = 8'h59;
+                   ==>
+168                8'h4A: sm4_sbox = 8'h3C;
+                   ==>
+169                8'h4B: sm4_sbox = 8'h19;
+                   ==>
+170                8'h4C: sm4_sbox = 8'hE6;
+                   ==>
+171                8'h4D: sm4_sbox = 8'h85;
+                   ==>
+172                8'h4E: sm4_sbox = 8'h4F;
+                   ==>
+173                8'h4F: sm4_sbox = 8'hA8;
+                   ==>
+174                8'h50: sm4_sbox = 8'h68;
+                   ==>
+175                8'h51: sm4_sbox = 8'h6B;
+                   ==>
+176                8'h52: sm4_sbox = 8'h81;
+                   ==>
+177                8'h53: sm4_sbox = 8'hB2;
+                   ==>
+178                8'h54: sm4_sbox = 8'h71;
+                   ==>
+179                8'h55: sm4_sbox = 8'h64;
+                   ==>
+180                8'h56: sm4_sbox = 8'hDA;
+                   ==>
+181                8'h57: sm4_sbox = 8'h8B;
+                   ==>
+182                8'h58: sm4_sbox = 8'hF8;
+                   ==>
+183                8'h59: sm4_sbox = 8'hEB;
+                   ==>
+184                8'h5A: sm4_sbox = 8'h0F;
+                   ==>
+185                8'h5B: sm4_sbox = 8'h4B;
+                   ==>
+186                8'h5C: sm4_sbox = 8'h70;
+                   ==>
+187                8'h5D: sm4_sbox = 8'h56;
+                   ==>
+188                8'h5E: sm4_sbox = 8'h9D;
+                   ==>
+189                8'h5F: sm4_sbox = 8'h35;
+                   ==>
+190                8'h60: sm4_sbox = 8'h1E;
+                   ==>
+191                8'h61: sm4_sbox = 8'h24;
+                   ==>
+192                8'h62: sm4_sbox = 8'h0E;
+                   ==>
+193                8'h63: sm4_sbox = 8'h5E;
+                   ==>
+194                8'h64: sm4_sbox = 8'h63;
+                   ==>
+195                8'h65: sm4_sbox = 8'h58;
+                   ==>
+196                8'h66: sm4_sbox = 8'hD1;
+                   ==>
+197                8'h67: sm4_sbox = 8'hA2;
+                   ==>
+198                8'h68: sm4_sbox = 8'h25;
+                   ==>
+199                8'h69: sm4_sbox = 8'h22;
+                   ==>
+200                8'h6A: sm4_sbox = 8'h7C;
+                   ==>
+201                8'h6B: sm4_sbox = 8'h3B;
+                   ==>
+202                8'h6C: sm4_sbox = 8'h01;
+                   ==>
+203                8'h6D: sm4_sbox = 8'h21;
+                   ==>
+204                8'h6E: sm4_sbox = 8'h78;
+                   ==>
+205                8'h6F: sm4_sbox = 8'h87;
+                   ==>
+206                8'h70: sm4_sbox = 8'hD4;
+                   ==>
+207                8'h71: sm4_sbox = 8'h00;
+                   ==>
+208                8'h72: sm4_sbox = 8'h46;
+                   ==>
+209                8'h73: sm4_sbox = 8'h57;
+                   ==>
+210                8'h74: sm4_sbox = 8'h9F;
+                   ==>
+211                8'h75: sm4_sbox = 8'hD3;
+                   ==>
+212                8'h76: sm4_sbox = 8'h27;
+                   ==>
+213                8'h77: sm4_sbox = 8'h52;
+                   ==>
+214                8'h78: sm4_sbox = 8'h4C;
+                   ==>
+215                8'h79: sm4_sbox = 8'h36;
+                   ==>
+216                8'h7A: sm4_sbox = 8'h02;
+                   ==>
+217                8'h7B: sm4_sbox = 8'hE7;
+                   ==>
+218                8'h7C: sm4_sbox = 8'hA0;
+                   ==>
+219                8'h7D: sm4_sbox = 8'hC4;
+                   ==>
+220                8'h7E: sm4_sbox = 8'hC8;
+                   ==>
+221                8'h7F: sm4_sbox = 8'h9E;
+                   ==>
+222                8'h80: sm4_sbox = 8'hEA;
+                   ==>
+223                8'h81: sm4_sbox = 8'hBF;
+                   ==>
+224                8'h82: sm4_sbox = 8'h8A;
+                   ==>
+225                8'h83: sm4_sbox = 8'hD2;
+                   ==>
+226                8'h84: sm4_sbox = 8'h40;
+                   ==>
+227                8'h85: sm4_sbox = 8'hC7;
+                   ==>
+228                8'h86: sm4_sbox = 8'h38;
+                   ==>
+229                8'h87: sm4_sbox = 8'hB5;
+                   ==>
+230                8'h88: sm4_sbox = 8'hA3;
+                   ==>
+231                8'h89: sm4_sbox = 8'hF7;
+                   ==>
+232                8'h8A: sm4_sbox = 8'hF2;
+                   ==>
+233                8'h8B: sm4_sbox = 8'hCE;
+                   ==>
+234                8'h8C: sm4_sbox = 8'hF9;
+                   ==>
+235                8'h8D: sm4_sbox = 8'h61;
+                   ==>
+236                8'h8E: sm4_sbox = 8'h15;
+                   ==>
+237                8'h8F: sm4_sbox = 8'hA1;
+                   ==>
+238                8'h90: sm4_sbox = 8'hE0;
+                   ==>
+239                8'h91: sm4_sbox = 8'hAE;
+                   ==>
+240                8'h92: sm4_sbox = 8'h5D;
+                   ==>
+241                8'h93: sm4_sbox = 8'hA4;
+                   ==>
+242                8'h94: sm4_sbox = 8'h9B;
+                   ==>
+243                8'h95: sm4_sbox = 8'h34;
+                   ==>
+244                8'h96: sm4_sbox = 8'h1A;
+                   ==>
+245                8'h97: sm4_sbox = 8'h55;
+                   ==>
+246                8'h98: sm4_sbox = 8'hAD;
+                   ==>
+247                8'h99: sm4_sbox = 8'h93;
+                   ==>
+248                8'h9A: sm4_sbox = 8'h32;
+                   ==>
+249                8'h9B: sm4_sbox = 8'h30;
+                   ==>
+250                8'h9C: sm4_sbox = 8'hF5;
+                   ==>
+251                8'h9D: sm4_sbox = 8'h8C;
+                   ==>
+252                8'h9E: sm4_sbox = 8'hB1;
+                   ==>
+253                8'h9F: sm4_sbox = 8'hE3;
+                   ==>
+254                8'hA0: sm4_sbox = 8'h1D;
+                   ==>
+255                8'hA1: sm4_sbox = 8'hF6;
+                   ==>
+256                8'hA2: sm4_sbox = 8'hE2;
+                   ==>
+257                8'hA3: sm4_sbox = 8'h2E;
+                   ==>
+258                8'hA4: sm4_sbox = 8'h82;
+                   ==>
+259                8'hA5: sm4_sbox = 8'h66;
+                   ==>
+260                8'hA6: sm4_sbox = 8'hCA;
+                   ==>
+261                8'hA7: sm4_sbox = 8'h60;
+                   ==>
+262                8'hA8: sm4_sbox = 8'hC0;
+                   ==>
+263                8'hA9: sm4_sbox = 8'h29;
+                   ==>
+264                8'hAA: sm4_sbox = 8'h23;
+                   ==>
+265                8'hAB: sm4_sbox = 8'hAB;
+                   ==>
+266                8'hAC: sm4_sbox = 8'h0D;
+                   ==>
+267                8'hAD: sm4_sbox = 8'h53;
+                   ==>
+268                8'hAE: sm4_sbox = 8'h4E;
+                   ==>
+269                8'hAF: sm4_sbox = 8'h6F;
+                   ==>
+270                8'hB0: sm4_sbox = 8'hD5;
+                   ==>
+271                8'hB1: sm4_sbox = 8'hDB;
+                   ==>
+272                8'hB2: sm4_sbox = 8'h37;
+                   ==>
+273                8'hB3: sm4_sbox = 8'h45;
+                   ==>
+274                8'hB4: sm4_sbox = 8'hDE;
+                   ==>
+275                8'hB5: sm4_sbox = 8'hFD;
+                   ==>
+276                8'hB6: sm4_sbox = 8'h8E;
+                   ==>
+277                8'hB7: sm4_sbox = 8'h2F;
+                   ==>
+278                8'hB8: sm4_sbox = 8'h03;
+                   ==>
+279                8'hB9: sm4_sbox = 8'hFF;
+                   ==>
+280                8'hBA: sm4_sbox = 8'h6A;
+                   ==>
+281                8'hBB: sm4_sbox = 8'h72;
+                   ==>
+282                8'hBC: sm4_sbox = 8'h6D;
+                   ==>
+283                8'hBD: sm4_sbox = 8'h6C;
+                   ==>
+284                8'hBE: sm4_sbox = 8'h5B;
+                   ==>
+285                8'hBF: sm4_sbox = 8'h51;
+                   ==>
+286                8'hC0: sm4_sbox = 8'h8D;
+                   ==>
+287                8'hC1: sm4_sbox = 8'h1B;
+                   ==>
+288                8'hC2: sm4_sbox = 8'hAF;
+                   ==>
+289                8'hC3: sm4_sbox = 8'h92;
+                   ==>
+290                8'hC4: sm4_sbox = 8'hBB;
+                   ==>
+291                8'hC5: sm4_sbox = 8'hDD;
+                   ==>
+292                8'hC6: sm4_sbox = 8'hBC;
+                   ==>
+293                8'hC7: sm4_sbox = 8'h7F;
+                   ==>
+294                8'hC8: sm4_sbox = 8'h11;
+                   ==>
+295                8'hC9: sm4_sbox = 8'hD9;
+                   ==>
+296                8'hCA: sm4_sbox = 8'h5C;
+                   ==>
+297                8'hCB: sm4_sbox = 8'h41;
+                   ==>
+298                8'hCC: sm4_sbox = 8'h1F;
+                   ==>
+299                8'hCD: sm4_sbox = 8'h10;
+                   ==>
+300                8'hCE: sm4_sbox = 8'h5A;
+                   ==>
+301                8'hCF: sm4_sbox = 8'hD8;
+                   ==>
+302                8'hD0: sm4_sbox = 8'h0A;
+                   ==>
+303                8'hD1: sm4_sbox = 8'hC1;
+                   ==>
+304                8'hD2: sm4_sbox = 8'h31;
+                   ==>
+305                8'hD3: sm4_sbox = 8'h88;
+                   ==>
+306                8'hD4: sm4_sbox = 8'hA5;
+                   ==>
+307                8'hD5: sm4_sbox = 8'hCD;
+                   ==>
+308                8'hD6: sm4_sbox = 8'h7B;
+                   ==>
+309                8'hD7: sm4_sbox = 8'hBD;
+                   ==>
+310                8'hD8: sm4_sbox = 8'h2D;
+                   ==>
+311                8'hD9: sm4_sbox = 8'h74;
+                   ==>
+312                8'hDA: sm4_sbox = 8'hD0;
+                   ==>
+313                8'hDB: sm4_sbox = 8'h12;
+                   ==>
+314                8'hDC: sm4_sbox = 8'hB8;
+                   ==>
+315                8'hDD: sm4_sbox = 8'hE5;
+                   ==>
+316                8'hDE: sm4_sbox = 8'hB4;
+                   ==>
+317                8'hDF: sm4_sbox = 8'hB0;
+                   ==>
+318                8'hE0: sm4_sbox = 8'h89;
+                   ==>
+319                8'hE1: sm4_sbox = 8'h69;
+                   ==>
+320                8'hE2: sm4_sbox = 8'h97;
+                   ==>
+321                8'hE3: sm4_sbox = 8'h4A;
+                   ==>
+322                8'hE4: sm4_sbox = 8'h0C;
+                   ==>
+323                8'hE5: sm4_sbox = 8'h96;
+                   ==>
+324                8'hE6: sm4_sbox = 8'h77;
+                   ==>
+325                8'hE7: sm4_sbox = 8'h7E;
+                   ==>
+326                8'hE8: sm4_sbox = 8'h65;
+                   ==>
+327                8'hE9: sm4_sbox = 8'hB9;
+                   ==>
+328                8'hEA: sm4_sbox = 8'hF1;
+                   ==>
+329                8'hEB: sm4_sbox = 8'h09;
+                   ==>
+330                8'hEC: sm4_sbox = 8'hC5;
+                   ==>
+331                8'hED: sm4_sbox = 8'h6E;
+                   ==>
+332                8'hEE: sm4_sbox = 8'hC6;
+                   ==>
+333                8'hEF: sm4_sbox = 8'h84;
+                   ==>
+334                8'hF0: sm4_sbox = 8'h18;
+                   ==>
+335                8'hF1: sm4_sbox = 8'hF0;
+                   ==>
+336                8'hF2: sm4_sbox = 8'h7D;
+                   ==>
+337                8'hF3: sm4_sbox = 8'hEC;
+                   ==>
+338                8'hF4: sm4_sbox = 8'h3A;
+                   ==>
+339                8'hF5: sm4_sbox = 8'hDC;
+                   ==>
+340                8'hF6: sm4_sbox = 8'h4D;
+                   ==>
+341                8'hF7: sm4_sbox = 8'h20;
+                   ==>
+342                8'hF8: sm4_sbox = 8'h79;
+                   ==>
+343                8'hF9: sm4_sbox = 8'hEE;
+                   ==>
+344                8'hFA: sm4_sbox = 8'h5F;
+                   ==>
+345                8'hFB: sm4_sbox = 8'h3E;
+                   ==>
+346                8'hFC: sm4_sbox = 8'hD7;
+                   ==>
+347                8'hFD: sm4_sbox = 8'hCB;
+                   ==>
+348                8'hFE: sm4_sbox = 8'h39;
+                   ==>
+349                8'hFF: sm4_sbox = 8'h48;
+                   ==>
+350                default: sm4_sbox = 8'h00;
+                   ==>
+
+Branches:
+
+-1-     Status      
+8'h00   Covered     
+8'h01   Covered     
+8'h02   Covered     
+8'h03   Covered     
+8'h04   Covered     
+8'h05   Covered     
+8'h06   Not Covered 
+8'h07   Covered     
+8'h08   Not Covered 
+8'h09   Covered     
+8'h0a   Not Covered 
+8'h0b   Covered     
+8'h0c   Not Covered 
+8'h0d   Covered     
+8'h0e   Covered     
+8'h0f   Not Covered 
+8'h10   Covered     
+8'h11   Covered     
+8'h12   Covered     
+8'h13   Not Covered 
+8'h14   Covered     
+8'h15   Covered     
+8'h16   Not Covered 
+8'h17   Not Covered 
+8'h18   Covered     
+8'h19   Covered     
+8'h1a   Covered     
+8'h1b   Covered     
+8'h1c   Covered     
+8'h1d   Covered     
+8'h1e   Covered     
+8'h1f   Covered     
+8'h20   Covered     
+8'h21   Covered     
+8'h22   Not Covered 
+8'h23   Covered     
+8'h24   Not Covered 
+8'h25   Covered     
+8'h26   Not Covered 
+8'h27   Covered     
+8'h28   Covered     
+8'h29   Not Covered 
+8'h2a   Not Covered 
+8'h2b   Not Covered 
+8'h2c   Not Covered 
+8'h2d   Covered     
+8'h2e   Covered     
+8'h2f   Covered     
+8'h30   Covered     
+8'h31   Not Covered 
+8'h32   Covered     
+8'h33   Covered     
+8'h34   Covered     
+8'h35   Not Covered 
+8'h36   Covered     
+8'h37   Covered     
+8'h38   Covered     
+8'h39   Not Covered 
+8'h3a   Covered     
+8'h3b   Not Covered 
+8'h3c   Covered     
+8'h3d   Covered     
+8'h3e   Covered     
+8'h3f   Not Covered 
+8'h40   Covered     
+8'h41   Covered     
+8'h42   Covered     
+8'h43   Covered     
+8'h44   Covered     
+8'h45   Covered     
+8'h46   Not Covered 
+8'h47   Not Covered 
+8'h48   Not Covered 
+8'h49   Not Covered 
+8'h4a   Covered     
+8'h4b   Covered     
+8'h4c   Covered     
+8'h4d   Not Covered 
+8'h4e   Not Covered 
+8'h4f   Not Covered 
+8'h50   Covered     
+8'h51   Not Covered 
+8'h52   Covered     
+8'h53   Covered     
+8'h54   Not Covered 
+8'h55   Covered     
+8'h56   Not Covered 
+8'h57   Covered     
+8'h58   Covered     
+8'h59   Covered     
+8'h5a   Covered     
+8'h5b   Not Covered 
+8'h5c   Covered     
+8'h5d   Not Covered 
+8'h5e   Covered     
+8'h5f   Covered     
+8'h60   Covered     
+8'h61   Not Covered 
+8'h62   Covered     
+8'h63   Covered     
+8'h64   Not Covered 
+8'h65   Covered     
+8'h66   Covered     
+8'h67   Covered     
+8'h68   Not Covered 
+8'h69   Covered     
+8'h6a   Covered     
+8'h6b   Covered     
+8'h6c   Covered     
+8'h6d   Not Covered 
+8'h6e   Covered     
+8'h6f   Not Covered 
+8'h70   Covered     
+8'h71   Not Covered 
+8'h72   Not Covered 
+8'h73   Covered     
+8'h74   Covered     
+8'h75   Not Covered 
+8'h76   Covered     
+8'h77   Not Covered 
+8'h78   Covered     
+8'h79   Not Covered 
+8'h7a   Covered     
+8'h7b   Not Covered 
+8'h7c   Not Covered 
+8'h7d   Covered     
+8'h7e   Covered     
+8'h7f   Covered     
+8'h80   Covered     
+8'h81   Not Covered 
+8'h82   Covered     
+8'h83   Covered     
+8'h84   Covered     
+8'h85   Covered     
+8'h86   Not Covered 
+8'h87   Covered     
+8'h88   Not Covered 
+8'h89   Not Covered 
+8'h8a   Covered     
+8'h8b   Covered     
+8'h8c   Covered     
+8'h8d   Covered     
+8'h8e   Not Covered 
+8'h8f   Covered     
+8'h90   Covered     
+8'h91   Covered     
+8'h92   Covered     
+8'h93   Covered     
+8'h94   Covered     
+8'h95   Covered     
+8'h96   Covered     
+8'h97   Covered     
+8'h98   Not Covered 
+8'h99   Covered     
+8'h9a   Covered     
+8'h9b   Covered     
+8'h9c   Not Covered 
+8'h9d   Not Covered 
+8'h9e   Covered     
+8'h9f   Covered     
+8'ha0   Not Covered 
+8'ha1   Covered     
+8'ha2   Not Covered 
+8'ha3   Not Covered 
+8'ha4   Covered     
+8'ha5   Covered     
+8'ha6   Not Covered 
+8'ha7   Not Covered 
+8'ha8   Not Covered 
+8'ha9   Covered     
+8'haa   Not Covered 
+8'hab   Not Covered 
+8'hac   Covered     
+8'had   Not Covered 
+8'hae   Covered     
+8'haf   Covered     
+8'hb0   Covered     
+8'hb1   Not Covered 
+8'hb2   Covered     
+8'hb3   Covered     
+8'hb4   Not Covered 
+8'hb5   Not Covered 
+8'hb6   Not Covered 
+8'hb7   Covered     
+8'hb8   Covered     
+8'hb9   Covered     
+8'hba   Covered     
+8'hbb   Covered     
+8'hbc   Covered     
+8'hbd   Covered     
+8'hbe   Covered     
+8'hbf   Covered     
+8'hc0   Covered     
+8'hc1   Not Covered 
+8'hc2   Covered     
+8'hc3   Not Covered 
+8'hc4   Covered     
+8'hc5   Not Covered 
+8'hc6   Covered     
+8'hc7   Not Covered 
+8'hc8   Covered     
+8'hc9   Not Covered 
+8'hca   Covered     
+8'hcb   Covered     
+8'hcc   Covered     
+8'hcd   Covered     
+8'hce   Not Covered 
+8'hcf   Not Covered 
+8'hd0   Covered     
+8'hd1   Covered     
+8'hd2   Covered     
+8'hd3   Covered     
+8'hd4   Not Covered 
+8'hd5   Not Covered 
+8'hd6   Covered     
+8'hd7   Covered     
+8'hd8   Not Covered 
+8'hd9   Not Covered 
+8'hda   Covered     
+8'hdb   Not Covered 
+8'hdc   Covered     
+8'hdd   Covered     
+8'hde   Not Covered 
+8'hdf   Covered     
+8'he0   Not Covered 
+8'he1   Covered     
+8'he2   Not Covered 
+8'he3   Not Covered 
+8'he4   Covered     
+8'he5   Covered     
+8'he6   Covered     
+8'he7   Not Covered 
+8'he8   Not Covered 
+8'he9   Covered     
+8'hea   Not Covered 
+8'heb   Covered     
+8'hec   Covered     
+8'hed   Covered     
+8'hee   Covered     
+8'hef   Not Covered 
+8'hf0   Not Covered 
+8'hf1   Covered     
+8'hf2   Covered     
+8'hf3   Not Covered 
+8'hf4   Not Covered 
+8'hf5   Not Covered 
+8'hf6   Not Covered 
+8'hf7   Covered     
+8'hf8   Not Covered 
+8'hf9   Not Covered 
+8'hfa   Covered     
+8'hfb   Covered     
+8'hfc   Not Covered 
+8'hfd   Not Covered 
+8'hfe   Not Covered 
+8'hff   Covered     
+default Not Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_sm4_key_exp.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 63.96  68.51 100.00  12.99  75.00  63.30 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 63.96  68.51 100.00  12.99  75.00  63.30 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                  
+ 63.96  68.51 100.00  12.99  75.00  63.30 \LIB_RTL.sm4_key_exp  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 48.57  83.19  47.83   7.50 --      55.77 tb_unit_sm4_key_exp 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
