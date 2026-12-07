@@ -1,0 +1,105 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_gcm_ctr -ucli -i vcs_work/dump_fsdb_tb_unit_gcm_ctr.tcl +fsdb+delta +ntb_random_seed=1 -cm line+cond+branch+fsm+tgl -cm_dir vcs_work/cov_tb_unit_gcm_ctr -cm_name cov_tb_unit_gcm_ctr -l vcs_work/log/simv_tb_unit_gcm_ctr.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  7 15:38 2026
+ucli% # ============================================================
+ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
+ucli% # å ä½ç¬¦ï¼waves/tb_unit_gcm_ctr.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_gcm_ctr = TB é¡¶å±å
+ucli% # ç± make gen_tcl ç¨ sed æ³¨å¥çæ vcs_work/dump_fsdb_<TB>.tcl
+ucli% # å»æä¸è®¾ +define+DUMP_FSDBï¼é¿å TB ä¾§å®ä¸ UCLI éå¤è½¬å¨åä¸æä»¶
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_gcm_ctr.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_gcm_ctr.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_gcm_ctr +all
+*Verdi* : Begin traversing the scope (tb_unit_gcm_ctr), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GCM_CTR：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1）
+  golden_file = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file   = ../tools/golden/gmssl.version.lock
+================================================================
+[0][TEST] TC-PARSE-1 : PASS (err=0) GCM-D01 loaded from golden file
+---- GCM-D01 解析结果 ----
+  TYPE      = SM4-GCM
+  ID        = GCM-D01
+  SOURCE    = GB/T 32907-2016 附录 A.1 密钥 + IV/AAD/PT 自定（GmSSL v3.2.0 计算期望值）
+  STREAM    = 1 (单流语义，N=4 流由 TB 映射)
+  KEY       = 0123456789abcdeffedcba9876543210
+  IV        = 000000000000000000000000
+  AAD_LEN   = 1
+  AAD       = 0b
+  PT_LEN    = 1
+  PT        = 0e
+  CT        = bd
+  TAG       = 64a9edfaa7ff021d016e374dc9d47c31
+  H         = 2677f46b09c122cc975533105bd4a22a
+  RK[0]     = f12186f9 ... RK[31] = 9124a012
+  KS_N      = 4
+  KS[1]     = b3136c044e95482d4f652e694f2741cd
+  GHASH_Y_N = 3
+  GHASH_Y[last] = ...2af0b60a98dcbf0d33f5981b513ce4dd
+  字段数    = 18 (期望 18)
+[0][TEST] TC-PARSE-1 : PASS (err=0) field count == 18
+[TESTCASE] TC-PARSE-1 : PASS (err=0)
+[0][TEST] TC-PARSE-2 : PASS (err=0) ID unique: 76 unique IDs / 76 records
+[0][TEST] TC-PARSE-2 : PASS (err=0) re-scan duplicated IDs = 0
+[TESTCASE] TC-PARSE-2 : PASS (err=0)
+[0][FAIL] line 1 : SM4-GCM record: unknown field FOO_BAR (format drift)
+[TESTCASE] TC-PARSE-3 : PASS (err=1, expect-error 'unknown field FOO_BAR' detected)
+[0][FAIL] line 1 : SM4-GCM record: missing field TAG
+[TESTCASE] TC-PARSE-4 : PASS (err=1, expect-error 'missing field TAG' detected)
+[0][FAIL] record@line 1 ID=NEG-KS-LEN.KS : length 32 != 128 hex chars (got 'b3136c044e95482d...')
+[TESTCASE] TC-PARSE-5 : PASS (err=1, expect-error '.KS' detected)
+[0][FAIL] line 1 : [VECTOR] without [END] at EOF
+[0][FAIL] header : missing '# golden_lib: ...' version fingerprint line in file header
+[TESTCASE] TC-PARSE-6 : PASS (err=2, expect-error 'without [END]' detected)
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[0][TEST] TC-PARSE-7 : PASS (err=0) golden_lib fingerprint matches gmssl.version.lock
+[TESTCASE] TC-PARSE-7 : PASS (err=0)
+[SMOKE] TC-INFR-1A: IV=000000000000000000000000 payload_blocks=1 beats=1 KS_N=4 PT_LEN=1
+[SMOKE] TC-INFR-1A: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..0)
+[SMOKE] TC-INFR-1A: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot1 超出载荷（j=1>=1）掩码无效，观测=00000000000000000000000000000003（不比对）
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot2 超出载荷（j=2>=1）掩码无效，观测=00000000000000000000000000000004（不比对）
+[SMOKE][NOTE] TC-INFR-1A: beat0 slot3 超出载荷（j=3>=1）掩码无效，观测=00000000000000000000000000000005（不比对）
+[SMOKE] TC-INFR-1B: IV=000000000000000000000000 payload_blocks=4 beats=1 KS_N=4 PT_LEN=1
+[SMOKE] TC-INFR-1B: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..3)
+[SMOKE] TC-INFR-1B: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1C: IV=9075b199fa82f22c91533142 payload_blocks=5 beats=2 KS_N=5 PT_LEN=73
+[SMOKE] TC-INFR-1C: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..4)
+[SMOKE] TC-INFR-1C: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1C: beat1 计数 6..9 -> golden KS 块 5..8
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot1 超出载荷（j=5>=5）掩码无效，观测=9075b199fa82f22c9153314200000007（不比对）
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot2 超出载荷（j=6>=5）掩码无效，观测=9075b199fa82f22c9153314200000008（不比对）
+[SMOKE][NOTE] TC-INFR-1C: beat1 slot3 超出载荷（j=7>=5）掩码无效，观测=9075b199fa82f22c9153314200000009（不比对）
+[SMOKE] TC-INFR-1D: IV=000102030405060708090a0b payload_blocks=8 beats=2 KS_N=8 PT_LEN=128
+[SMOKE] TC-INFR-1D: 期望块号序列（golden KS 块序推导）：block j 计数=2 = 2+j -> KS 块 1 = j+1 (j=0..7)
+[SMOKE] TC-INFR-1D: beat0 计数 2..5 -> golden KS 块 1..4
+[SMOKE] TC-INFR-1D: beat1 计数 6..9 -> golden KS 块 5..8
+[SMOKE] MISMATCH_COUNT=0
+[TESTCASE] TC-INFR-1 : PASS (mismatch=0)
+================================================================
+用例汇总：total=8 PASS=8 FAIL=0
+ALL TESTS PASSED
+TB_RESULT: PASS
+================================================================
+$finish called from file "../tb/unit/tb_unit_gcm_ctr.sv", line 502.
+$finish at simulation time               235000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 235000 ps
+CPU Time:      0.240 seconds;       Data structure size:   0.1Mb
+Mon Dec  7 15:38:09 2026
