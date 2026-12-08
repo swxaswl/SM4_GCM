@@ -191,6 +191,7 @@ module tb_unit_gcm_ctl;
 
   // ---------------- 检查器/记录 ----------------
   int err_cnt = 0;
+  int blk_err0;   // 每 TC 块起始错误计数（勿用块内静态初始化）
   task automatic chk(input bit cond, input string msg);
     if (!cond) begin
       err_cnt++;
@@ -256,6 +257,29 @@ module tb_unit_gcm_ctl;
     if (e_fsm[10:0] == 11'h002 && fsm_seen_idle) fsm_seen_sop = 1;
     if (e_fsm[10:0] == 11'h004 && fsm_seen_sop) fsm_seen_aad = 1;
   end
+
+  // ---------------- 复验增补观测（TC-M6-9~10B，DEF-2026-12-08-1/2 复验专用） ----------------
+  // 纯增补：不参与 TC-M6-1~8 既有判据；cap_en 仅在新场景置位后记录
+  bit               cap_en;
+  int               adv_cnt;          // o_ctr_blk_adv 拍数（M4 推进）
+  int               fsm_seen_payload; // ST_CTL_PAYLOAD(0x008) 观测
+  int               tlast_cnt;        // 场景内 res TLAST 拍数
+  logic [DATA_W-1:0] res_data_log[$]; // res 拍数据（按序）
+  always @(posedge clk) begin
+    if (cap_en) begin
+      if (e_ctr_adv) adv_cnt++;
+      if (e_fsm[10:0] == 11'h008) fsm_seen_payload = 1;
+      if (e_res_valid && i_res_tready) begin
+        res_data_log.push_back(e_res_tdata);
+        if (e_res_tlast) tlast_cnt++;
+      end
+    end
+  end
+
+  // 期望拍数据：send_pkt_n 激励图案 {8{CAFE_0000_0000_0000+b}}（纯 AAD 拍不 XOR=原文）
+  function automatic logic [DATA_W-1:0] exp_beat(input int b);
+    return {8{64'hCAFE_0000_0000_0000 + 64'(b)}};
+  endfunction
 
   // ---------------- M3 keystream 模型（请求后 ENC_LAT=33 拍回流） ----------------
   logic [33:0]        ks_vld_pipe;
@@ -396,7 +420,7 @@ module tb_unit_gcm_ctl;
   // 发整包：beats=拍数，nbytes[] 每拍字节数（末拍 TLAST）
   task automatic send_pkt(
       input int                    nbeats,
-      input int                    bytes0, bytes1, bytes2,
+      input int                    bytes0, bytes1, bytes2, bytes3,
       input logic [SID_W-1:0]      sid,
       input logic [PKT_LEN_W-1:0]  plen,
       input logic [AAD_LEN_W-1:0]  alen,
@@ -406,7 +430,33 @@ module tb_unit_gcm_ctl;
   );
     logic [TUSER_W-1:0] tu;
     int nbytes [0:7];
-    nbytes[0] = bytes0; nbytes[1] = bytes1; nbytes[2] = bytes2;
+    nbytes[0] = bytes0; nbytes[1] = bytes1; nbytes[2] = bytes2; nbytes[3] = bytes3;
+    i_cfg_mode = cfg_mode_val;
+    repeat (gap_before) @(posedge clk);
+    i_blk_pkt_byte_cnt = PKT_LEN_W'(count);
+    for (int b = 0; b < nbeats; b++) begin
+      tu = mk_tuser(b == 0, 1'b0, sid, plen, alen);
+      send_beat({8{64'hCAFE_0000_0000_0000 + 64'(b)}}, keep_n(nbytes[b]),
+                b == nbeats - 1, tu, b == 0, 200);
+    end
+  endtask
+
+  // 发整包（增补：最多 8 拍，TC-M6-9/10 用；图案与 send_pkt 一致=exp_beat）
+  task automatic send_pkt_n(
+      input int                    nbeats,
+      input int                    bytes0, bytes1, bytes2, bytes3,
+      input int                    bytes4, bytes5, bytes6, bytes7,
+      input logic [SID_W-1:0]      sid,
+      input logic [PKT_LEN_W-1:0]  plen,
+      input logic [AAD_LEN_W-1:0]  alen,
+      input int                    count,
+      input logic                  cfg_mode_val,
+      input int                    gap_before
+  );
+    logic [TUSER_W-1:0] tu;
+    int nbytes [0:7];
+    nbytes[0] = bytes0; nbytes[1] = bytes1; nbytes[2] = bytes2; nbytes[3] = bytes3;
+    nbytes[4] = bytes4; nbytes[5] = bytes5; nbytes[6] = bytes6; nbytes[7] = bytes7;
     i_cfg_mode = cfg_mode_val;
     repeat (gap_before) @(posedge clk);
     i_blk_pkt_byte_cnt = PKT_LEN_W'(count);
@@ -451,7 +501,7 @@ module tb_unit_gcm_ctl;
         strm_rise_cyc = cyc;
       end
       // SOP 附 TUSER：GCM/AAD=32B/PKT=256B；2 拍数+TLAST → 4 拍 64B
-      send_pkt(4, 64, 64, 64, 2'd0, 36'd256, 8'd32, 256, 1'b0, 0);
+      send_pkt(4, 64, 64, 64, 64, 2'd0, 36'd256, 8'd32, 256, 1'b0, 0);
     join
     // 等待 GHASH 发射（strm_ready 后 3 拍内首拍）
     repeat (10) @(posedge clk);
@@ -468,12 +518,10 @@ module tb_unit_gcm_ctl;
 
     // ============ TC-M6-2：strm_ready 0 共 20 拍（反压不丢拍） ============
     begin
-      int err0 = err_cnt;
-      int gh0;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-2 start ----");
       do_soft_rst();
       i_gh_strm_ready = '0;
-      gh0 = 0;
       fork
         begin : rdy_win
           // 20 拍窗口内保持 0，其间统计 tready 低拍数
@@ -485,7 +533,7 @@ module tb_unit_gcm_ctl;
           i_gh_strm_ready = 4'b0001;
         end
         begin
-          send_pkt(4, 64, 64, 64, 2'd0, 36'd256, 8'd32, 256, 1'b0, 0);
+          send_pkt(4, 64, 64, 64, 64, 2'd0, 36'd256, 8'd32, 256, 1'b0, 0);
         end
       join
       repeat (40) @(posedge clk);
@@ -493,84 +541,88 @@ module tb_unit_gcm_ctl;
       chk(tready_lo_seen > 0, "TC2: backpressure observed while hold full");
       chk(gh_cnt == 4 && gh_tlast_any, "TC2: complete 4-beat packet into GHASH");
       $display("TC-M6-2: %s (acc=%0d gh=%0d bp_lo=%0d)",
-               (err_cnt == err0) ? "PASS" : "FAIL", acc_beats, gh_cnt, tready_lo_seen);
+               (err_cnt == blk_err0) ? "PASS" : "FAIL", acc_beats, gh_cnt, tready_lo_seen);
     end
 
     // ============ TC-M6-3：旁路包后 1 拍紧接 GCM 包（②正向） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-3 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
       // 旁路包：cfg_mode=1，SOP=TLAST 单拍（AAD=16B/PKT=64B/count=64B）
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);
       // GCM 包：cfg_mode=0，AAD=16B/PKT=128B/count=128B，3 拍 64/48/16
-      send_pkt(3, 64, 48, 16, 2'd0, 36'd128, 8'd16, 128, 1'b0, 1);
+      send_pkt(3, 64, 48, 16, 0, 2'd0, 36'd128, 8'd16, 128, 1'b0, 1);
       repeat (30) @(posedge clk);
       chk(gh_cnt == 3, $sformatf("TC3: GHASH beats %0d == 3 (GCM 包完整，旁路包 0 拍)", gh_cnt));
       chk(gh_tuser0 == mk_tuser(1'b1, 1'b0, 2'd0, 36'd128, 8'd16),
           "TC3: GHASH 首拍 tuser=包2 TUSER（byp=0 语义，不被上包吞）");
       chk(gh_tlast_any, "TC3: GHASH 收到 TLAST");
-      $display("TC-M6-3: %s (gh=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", gh_cnt);
+      $display("TC-M6-3: %s (gh=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", gh_cnt);
     end
 
     // ============ TC-M6-4：GCM 包后紧接旁路包（②反向） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-4 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
       // GCM 包（3 拍，AAD=192B/PKT=256B/count=256B）
-      send_pkt(3, 64, 64, 64, 2'd0, 36'd256, 8'd192, 256, 1'b0, 0);
+      send_pkt(3, 64, 64, 64, 0, 2'd0, 36'd256, 8'd192, 256, 1'b0, 0);
       // 旁路包（cfg_mode=1，SOP=TLAST；AAD=16B/PKT=64B/count=64B）紧接（0 gap）
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);
       repeat (30) @(posedge clk);
       chk(gh_cnt == 3, $sformatf("TC4: GHASH beats %0d == 3（旁路包 SOP 拍不入 GHASH）", gh_cnt));
       chk(res_cnt_e >= 4 && res_concl_last_e === 1'b1,
           $sformatf("TC4: 旁路包 o_res_concl=1（res=%0d concl=%0b）", res_cnt_e, res_concl_last_e));
       chk(res_tdata_last_e == {8{64'hCAFE_0000_0000_0000}}, "TC4: 旁路包原文直通（不 XOR）");
-      $display("TC-M6-4: %s (gh=%0d res=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", gh_cnt, res_cnt_e);
+      $display("TC-M6-4: %s (gh=%0d res=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", gh_cnt, res_cnt_e);
     end
 
     // ============ TC-M6-5：旁路包后紧接 E3 包（drop 竞态） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-5 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);   // 旁路包
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd64, 8'd0,  64, 1'b0, 0);   // E3 包（AAD_LEN=0）
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd16, 64, 1'b1, 0);   // 旁路包
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd0,  64, 1'b0, 0);   // E3 包（AAD_LEN=0）
       repeat (30) @(posedge clk);
       chk(e3_cnt == 1, $sformatf("TC5: e3 脉冲 1 拍（实际 %0d）", e3_cnt));
       chk(gh_cnt == 0, $sformatf("TC5: E3 包不入 GHASH（gh=%0d）", gh_cnt));
       chk(res_cnt_e >= 2 && res_concl_last_e === 1'b0,
           $sformatf("TC5: BF drop=1→concl=0（res=%0d concl=%0b）", res_cnt_e, res_concl_last_e));
-      $display("TC-M6-5: %s (e3=%0d gh=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", e3_cnt, gh_cnt);
+      $display("TC-M6-5: %s (e3=%0d gh=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", e3_cnt, gh_cnt);
     end
 
     // ============ TC-M6-6：单拍包 PKT=100B vs count=96B（⑤正向） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-6 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd100, 8'd64, 96, 1'b0, 0);  // SOP=TLAST
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd100, 8'd64, 96, 1'b0, 0);  // SOP=TLAST
       repeat (30) @(posedge clk);
       chk(e2_cnt == 1, $sformatf("TC6: e2 脉冲 1 拍（实际 %0d）", e2_cnt));
       chk(res_cnt_e >= 1 && res_concl_last_e === 1'b0,
           $sformatf("TC6: BF drop=1→o_res_concl=0（res=%0d concl=%0b）", res_cnt_e, res_concl_last_e));
-      $display("TC-M6-6: %s (e2=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", e2_cnt);
+      $display("TC-M6-6: %s (e2=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", e2_cnt);
     end
 
     // ============ TC-M6-7：单拍包一致（⑤反向，不误报；DEC 比对通过） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-7 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
-      i_res_tready = 1'b0;   // M7 反压：等 DEC 比对事件（i_tag_match）落地再收结果
-      send_pkt(1, 64, 0, 0, 2'd0, 36'd96, 8'd64, 96, 1'b0, 0);   // PKT==count
-      repeat (15) @(posedge clk);   // 等 M5 模型 tag/match 事件（TLAST+7 拍）
+      i_res_tready = 1'b1;
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd96, 8'd64, 96, 1'b0, 0);   // PKT==count
+      // 接纳完成后立即反压结果流（o_blk_tready 受 i_res_tready 门控〔§14.2#3〕，
+      // 故不得在发送窗口内反压），等 DEC 比对事件落地再放行收结果
+      i_res_tready = 1'b0;
+      repeat (15) @(posedge clk);   // 等 M5 模型 tag/match 事件（GHASH TLAST 后 ~8 拍）
+      @(negedge clk);               // 激励只在 negedge 变更，避免与 posedge 采样竞争
       i_res_tready = 1'b1;
       repeat (30) @(posedge clk);
       chk(e2_cnt == 0, $sformatf("TC7: 无 e2 脉冲（实际 %0d）", e2_cnt));
@@ -578,23 +630,82 @@ module tb_unit_gcm_ctl;
           $sformatf("TC7: ENC concl=1（res=%0d concl=%0b）", res_cnt_e, res_concl_last_e));
       chk(res_cnt_d >= 1 && res_concl_last_d === 1'b1,
           $sformatf("TC7: DEC 比对通过→concl=1（res=%0d concl=%0b）", res_cnt_d, res_concl_last_d));
-      $display("TC-M6-7: %s (e2=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", e2_cnt);
+      $display("TC-M6-7: %s (e2=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", e2_cnt);
     end
 
     // ============ TC-M6-8：多拍包 PKT 不一致（⑤回归） ============
     begin
-      int err0 = err_cnt;
+      blk_err0 = err_cnt;
       $display("---- TC-M6-8 start ----");
       do_soft_rst();
       i_gh_strm_ready = 4'b0001;
       // 2 拍（SOP+TLAST），PKT=192B/count=100B 不一致，AAD=128B
-      send_pkt(2, 64, 64, 0, 2'd0, 36'd192, 8'd128, 100, 1'b0, 0);
+      send_pkt(2, 64, 64, 0, 0, 2'd0, 36'd192, 8'd128, 100, 1'b0, 0);
       repeat (30) @(posedge clk);
       chk(e2_cnt == 1, $sformatf("TC8: e2 脉冲 1 拍（实际 %0d）", e2_cnt));
       chk(res_cnt_e >= 2 && res_tlast_e === 1'b1 && res_concl_last_e === 1'b0,
           $sformatf("TC8: TLAST 拍 drop=1→concl=0（res=%0d tlast=%0b concl=%0b）",
                     res_cnt_e, res_tlast_e, res_concl_last_e));
-      $display("TC-M6-8: %s (e2=%0d)", (err_cnt == err0) ? "PASS" : "FAIL", e2_cnt);
+      $display("TC-M6-8: %s (e2=%0d)", (err_cnt == blk_err0) ? "PASS" : "FAIL", e2_cnt);
+    end
+
+    // ============ TC-M6-9：AAD 多拍→PAYLOAD（DEF-2026-12-08-2 ① 实证）
+    //   + 多包流第二包 SOP 掩码基址（DEF-2026-12-08-2 ② 实证）============
+    // 包1：alen=128B（2 拍 AAD）→载荷 1 拍；包2 紧接（0 gap）：alen=192B
+    //   （3 拍 AAD）→载荷 2 拍（plen=320B/5 拍）。判据：
+    //   FSM 到 PAYLOAD + adv 计数 + AAD 拍原文直通（掩码 0 → 不 XOR）。
+    //   包2 SOP 拍若基址取旧 w_pkt_pos=192 → 掩码全 1 会误 XOR（DEF-2② 反例面）。
+    begin
+      blk_err0 = err_cnt;
+      $display("---- TC-M6-9 start ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      cap_en = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      send_pkt(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd128, 192, 1'b0, 0);
+      send_pkt_n(5, 64, 64, 64, 64, 64, 0, 0, 0, 2'd0, 36'd320, 8'd192, 320, 1'b0, 0);
+      repeat (80) @(posedge clk);
+      chk(fsm_seen_payload == 1,
+          "TC9: FSM 到达 ST_CTL_PAYLOAD（w_aad_left 递减生效，DEF-2①）");
+      chk(adv_cnt == 3,
+          $sformatf("TC9: o_ctr_blk_adv=3（载荷拍推进 M4，实际 %0d）", adv_cnt));
+      chk(res_cnt_e == 8 && tlast_cnt == 2,
+          $sformatf("TC9: 两包 res 收齐 8 拍/2 TLAST（res=%0d tlast=%0d 不停等）",
+                    res_cnt_e, tlast_cnt));
+      if (res_data_log.size() == 8) begin
+        chk(res_data_log[0] == exp_beat(0) && res_data_log[1] == exp_beat(1),
+            "TC9: 包1 AAD 2 拍原文直通（不 XOR）");
+        chk(res_data_log[3] == exp_beat(0) && res_data_log[4] == exp_beat(1)
+            && res_data_log[5] == exp_beat(2),
+            "TC9: 包2 AAD 3 拍原文直通 = SOP 拍掩码基址 0（DEF-2②）");
+      end
+      else
+        chk(0, $sformatf("TC9: res 拍数 %0d != 8", res_data_log.size()));
+      chk(e2_cnt == 0 && e3_cnt == 0, "TC9: 无 e2/e3 误报");
+      $display("TC-M6-9: %s (adv=%0d res=%0d tlast=%0d)",
+               (err_cnt == blk_err0) ? "PASS" : "FAIL", adv_cnt, res_cnt_e, tlast_cnt);
+    end
+
+    // ============ TC-M6-10：alen<128 且 AAD%64≠0 边界（DEF-2026-12-08-3 预期缺陷）============
+    // alen=96B（<128 且 96%64=32≠0）/plen=192B/3 拍：第二拍为混合段（32B AAD+
+    // 32B 载荷）但 AAD 态不推进 M4 → keystream 缺口 32B → 第三拍 res 停等
+    // （w_head_ok=0）。缺口=keystream 推进节奏，DEF-2026-12-08-3 已立单排队。
+    // 【预期缺陷】记录现象，不判 FAIL。
+    begin
+      $display("---- TC-M6-10 start (DEF-2026-12-08-3 expected defect, observe only) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      send_pkt(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd96, 192, 1'b0, 0);
+      repeat (80) @(posedge clk);
+      $display("TC-M6-10: OBSERVED res=%0d/3 tlast=%0d adv=%0d payload_st=%0d => %s [DEF-2026-12-08-3 预期缺陷，记录不判]",
+               res_cnt_e, tlast_cnt, adv_cnt, fsm_seen_payload,
+               (res_cnt_e < 3 || tlast_cnt == 0) ? "res 停等(现象与预期缺陷一致)"
+                                                 : "res 完成(与预期不符，需复核 DEF-3 前提)");
     end
 
     // ============ 汇总 ============

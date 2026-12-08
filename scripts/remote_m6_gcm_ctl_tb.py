@@ -8,7 +8,7 @@ HOST, USER = "10.10.30.100", "songwenlong"
 PASSWORD = "y"  # doc/server_access.md（git c3238a1 明文版）：paramiko 密码通道，禁公钥
 REMOTE = "/home/songwenlong/work/SM4_GCM"
 LOCAL  = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LOGDIR = os.path.join(LOCAL, "sim", "logs", "20261207_m6")
+LOGDIR = os.path.join(LOCAL, "sim", "logs", "20261208_m6")
 
 UPLOAD = [
     "rtl/sm4_gcm_pkg.sv", "rtl/gcm_ctl/gcm_ctl.sv", "rtl/gcm_ctr/gcm_ctr.sv",
@@ -43,10 +43,10 @@ def main():
     ssh = paramiko.SSHClient()
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     ssh.connect(HOST, username=USER, password=PASSWORD, timeout=20)
+    dirs = sorted({f"{REMOTE}/{os.path.dirname(rel)}" for rel in UPLOAD})
+    run(ssh, "mkdir -p " + " ".join(dirs), timeout=120)
     sftp = ssh.open_sftp()
     for rel in UPLOAD:
-        rdir = f"{REMOTE}/{os.path.dirname(rel)}"
-        ssh.exec_command(f"mkdir -p {rdir}").recv_exit_status()
         sftp.put(os.path.join(LOCAL, rel), f"{REMOTE}/{rel}")
         print(f"[UPLOAD] {rel} ok")
     sftp.close()
@@ -82,9 +82,9 @@ def main():
              f"vcs_work/log/urg_tb_unit_gcm_ctl/hierarchy.txt /tmp/m6_arch/ 2>/dev/null; "
              f"cd /tmp && tar czf m6_arch.tgz m6_arch", logname="console_archive.log")
     sftp = ssh.open_sftp()
-    sftp.get("/tmp/m6_arch.tgz", os.path.join(LOGDIR, "20261207_m6.tgz"))
+    sftp.get("/tmp/m6_arch.tgz", os.path.join(LOGDIR, "20261208_m6.tgz"))
     sftp.close()
-    with tarfile.open(os.path.join(LOGDIR, "20261207_m6.tgz")) as t:
+    with tarfile.open(os.path.join(LOGDIR, "20261208_m6.tgz")) as t:
         t.extractall(LOGDIR)
     ssh.close()
 

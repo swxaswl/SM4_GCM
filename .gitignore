@@ -2,6 +2,7 @@
 sim/vcs_work/
 sim/waves/
 sim/vlogan_*/
+.quartus/
 *.vdb
 *.fsdb
 *.vpd

@@ -1,0 +1,62 @@
+rm -rf vcs_work waves
+==== [CLEAN] vcs_work/ waves/ removed ====
+[TCL] vcs_work/dump_fsdb_tb_unit_gcm_ctl.tcl generated
+==== [SIMULATION] simv TB=tb_unit_gcm_ctl ====
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  8 13:59 2026
+ucli% # ============================================================
+ucli% # FSDB 转储静态模板（PROJECT_RULES §6）
+ucli% # 占位符：waves/tb_unit_gcm_ctl.fsdb = FSDB 输出路径（waves/<TB>.fsdb）；tb_unit_gcm_ctl = TB 顶层名
+ucli% # 由 make gen_tcl 用 sed 注入生成 vcs_work/dump_fsdb_<TB>.tcl
+ucli% # 刻意不设 +define+DUMP_FSDB，避免 TB 侧宏与 UCLI 重复转储同一文件
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_gcm_ctl.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* : Create FSDB file 'waves/tb_unit_gcm_ctl.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_gcm_ctl +all
+*Verdi* : Begin traversing the scope (tb_unit_gcm_ctl), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+---- TC-M6-1 start ----
+TC-M6-1: PASS (acc=4 gh=4 fsm_sop=1 fsm_aad=1 gh_lat=0)
+---- TC-M6-2 start ----
+TC-M6-2: PASS (acc=4 gh=4 bp_lo=19)
+---- TC-M6-3 start ----
+[CHK-FAIL] 863000 TC3: GHASH beats 1 == 3 (GCM 包完整，旁路包 0 拍)
+[CHK-FAIL] 863000 TC3: GHASH 收到 TLAST
+TC-M6-3: FAIL (gh=1)
+---- TC-M6-4 start ----
+TC-M6-4: PASS (gh=3 res=4)
+---- TC-M6-5 start ----
+[CHK-FAIL] 1253000 TC5: e3 脉冲 1 拍（实际 0）
+[CHK-FAIL] 1253000 TC5: E3 包不入 GHASH（gh=1）
+[CHK-FAIL] 1253000 TC5: BF drop=1→concl=0（res=0 concl=0）
+TC-M6-5: FAIL (e3=0 gh=1)
+---- TC-M6-6 start ----
+TC-M6-6: PASS (e2=1)
+---- TC-M6-7 start ----
+TC-M6-7: PASS (e2=0)
+---- TC-M6-8 start ----
+TC-M6-8: PASS (e2=1)
+TB_RESULT: FAIL (err=5)
+$finish called from file "../tb/unit/tb_unit_gcm_ctl.sv", line 612.
+$finish at simulation time              1892500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1892500 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 13:59:34 2026
+==== [JUDGE] tb_unit_gcm_ctl ====
+[JUDGE] 未找到 PASS 标记 'TB_RESULT: PASS'
+tb_unit_gcm_ctl_RESULT: FAIL
+make[1]: *** [Makefile:184: judge] Error 1
+make: *** [Makefile:77: run] Error 2

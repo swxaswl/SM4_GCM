@@ -1,0 +1,11 @@
+==== [REGRESSION] 开始 ====
+[REGRESSION] tb_unit_gcm_ctr : PASS
+[REGRESSION] tb_unit_sm4_key_exp : PASS
+[REGRESSION] tb_unit_sm4_enc_core : PASS
+[REGRESSION] tb_unit_ghash_core : PASS
+[REGRESSION] tb_unit_ghash_tag : PASS
+[REGRESSION] tb_unit_gcm_regs : PASS
+[REGRESSION] tb_unit_gcm_ctl : FAIL (见 vcs_work/log/reg_tb_unit_gcm_ctl.log)
+==== [REGRESSION] total=7 pass=6 fail=1 ====
+[REGRESSION] 失败用例: tb_unit_gcm_ctl
+make: *** [Makefile:206: regression] Error 1

@@ -256,9 +256,11 @@ module gcm_ctl
                 if (w_acc && i_blk_sop) w_state_n = ST_CTL_SOP;
             end
             ST_CTL_SOP: begin    // 采样 TUSER、入口检查、上下文锁定、旁路判定〔微架构〕
-                if (w_br_rej)                    w_state_n = ST_CTL_REJ;
-                else if (w_br_e3 || w_br_e5)     w_state_n = ST_CTL_DROP;
-                else if (w_br_byp)               w_state_n = ST_CTL_BYP;
+                // DEF-2026-12-08-1 DEF-A：SOP=TLAST 单拍包在 SOP 态按分支终端直接
+                // 收口（复用各分支 TLAST 退出目标），防 FSM 滞留 BYP/DROP/REJ
+                if (w_br_rej)                    w_state_n = w_br_last ? ST_CTL_DONE : ST_CTL_REJ;
+                else if (w_br_e3 || w_br_e5)     w_state_n = w_br_last ? ST_CTL_DONE : ST_CTL_DROP;
+                else if (w_br_byp)               w_state_n = w_br_last ? ST_CTL_DONE : ST_CTL_BYP;
                 else if (w_br_last)              w_state_n = ST_CTL_FLUSH;
                 else if (w_cur_alen != '0)       w_state_n = ST_CTL_AAD;
                 else                             w_state_n = ST_CTL_PAYLOAD;
@@ -266,7 +268,9 @@ module gcm_ctl
             ST_CTL_AAD: begin
                 if (w_acc) begin
                     if (i_blk_tlast)                  w_state_n = ST_CTL_FLUSH;
-                    else if (w_aad_left == '0)        w_state_n = ST_CTL_PAYLOAD;
+                    // DEF-2026-12-08-2 ①（条件错修复）：w_aad_left=本拍消耗后剩余 AAD
+                    // 字节；剩余 <128B（不足 2 拍）→ 下一拍必含载荷字节，转 PAYLOAD
+                    else if (w_aad_left <= AAD_LEN_W'(127)) w_state_n = ST_CTL_PAYLOAD;
                 end
             end
             ST_CTL_PAYLOAD: begin
@@ -285,8 +289,10 @@ module gcm_ctl
             ST_CTL_REJ: begin     // 吞掉至 TLAST（不入库不输出）
                 if (w_acc && i_blk_tlast) w_state_n = ST_CTL_DONE;
             end
-            ST_CTL_DROP: begin    // 数据继续流转，包尾 concl=0（存转后整包丢弃）
-                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_FLUSH;
+            ST_CTL_DROP: begin    // 数据继续流转，包尾 concl=0（不入 GHASH、不产生 Tag〔TC-AAD-2〕）
+                // DEF-2026-12-08-1 DEF-C 连带：drop 拍不进 GHASH 无 Tag/Match 事件，
+                // TLAST 直达 DONE 回收（原 FLUSH→TAG/CMP 会永久等待）
+                if (w_acc && i_blk_tlast) w_state_n = ST_CTL_DONE;
             end
             ST_CTL_BYP: begin     // 原文直通至 TLAST 包尾交付，不出 Tag
                 if (w_acc && i_blk_tlast) w_state_n = ST_CTL_DONE;
@@ -355,6 +361,13 @@ module gcm_ctl
             if (i_vf_clr)         w_vf_sticky_r <= 1'b0;
             else if (w_e4_r_next) w_vf_sticky_r <= 1'b1;
 
+            // DEF-2026-12-08-2 ①（递减缺失修复）：AAD 字节计数按拍消耗递减
+            // （64B/拍，饱和归零）；w_aad_left 语义=本拍消耗后剩余 AAD 字节，
+            // SOP 拍由下方控制字锁存装载覆盖（装载值已含 SOP 拍消耗）
+            if (w_acc && (w_aad_left != '0))
+                w_aad_left <= (w_aad_left > AAD_LEN_W'(64)) ?
+                              (w_aad_left - AAD_LEN_W'(64)) : '0;
+
             // SOP 拍：控制字锁存 + 入口检查〔微架构 §2 M6〕
             if (w_acc && i_blk_sop && (w_state == ST_CTL_IDLE)) begin
                 w_old_bank <= w_cur_bank;   // 在途包按旧钥〔②-6〕
@@ -363,7 +376,9 @@ module gcm_ctl
                 w_cur_alen <= w_tu_alen;
                 w_cur_byp  <= w_j_byp;
                 w_cur_bank <= i_rk_bank_sel[w_tu_sid];
-                w_aad_left <= w_tu_alen;
+                // DEF-2026-12-08-2 ①：装载值含 SOP 拍消耗（64B/拍，饱和）
+                w_aad_left <= (w_tu_alen > AAD_LEN_W'(64)) ?
+                              (w_tu_alen - AAD_LEN_W'(64)) : '0;
 
                 w_pl_blkcnt <= (w_tu_plen - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
                                 + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
@@ -579,8 +594,11 @@ module gcm_ctl
     // 组合：观测/联动输出
     // =====================================================================
     // 整改①：SOP 接纳路径不依赖调度就绪——仅依赖保持寄存器空位（REJ 吞噬恒收）
+    // DEF-2026-12-08-1 DEF-A：下一包 SOP 仅在 IDLE 态接纳（DONE→IDLE 回收后再接
+    // 下一包），防新包 SOP 拍被旧包收口过程吞掉不锁存
     assign o_blk_tready = (w_state == ST_CTL_REJ) ? 1'b1 :
-                          (i_res_tready && (!w_hold_need || w_hold_room));
+                          (i_res_tready && (!w_hold_need || w_hold_room)
+                           && (!i_blk_sop || (w_state == ST_CTL_IDLE)));
     assign o_bypass     = w_cur_byp;
     assign o_ctx_idle   = w_idle_vec;   // chunk C 组合
     assign o_verify_fail        = w_e4_r;
@@ -621,8 +639,10 @@ module gcm_ctl
     logic [1:0]       w_slot;         // 相位槽 0..2 自由轮转（P2 相位基准）
 
     // 装载判定：块流拍装载（REJ/BYP 拍不进 GHASH，不装载）
+    // DEF-2026-12-08-1 DEF-C：E3/E5 drop 包整包不进 GHASH（含多拍：非 SOP 拍经
+    // w_br_e3/w_br_e5 排除），与 w_hold_need 同口径〔TC-AAD-2〕
     always_comb begin
-        w_hold_load = w_acc && !w_eff_byp && !w_eff_rej;
+        w_hold_load = w_acc && !w_eff_byp && !w_eff_rej && !w_eff_sopdrop;
     end
 
     // 相位槽→流映射：流 s 固定槽 s（s<3）；流 3 借用整段空闲流的槽（stride-3 轮转）
@@ -698,13 +718,17 @@ module gcm_ctl
             end
 
             // ---- BEAT_FIFO 写入（REJ 吞噬拍不写〔微架构〕）----
-            if (w_acc && (w_state != ST_CTL_REJ)) begin
+            // DEF-2026-12-08-2 ③：改本拍生效量 w_eff_rej——REJ 包首拍（SOP 拍，
+            // state=IDLE）同样不写 BF，防孤儿拍破坏 res 流 framing
+            if (w_acc && !w_eff_rej) begin
                 w_bf_data[w_bf_wp] <= i_blk_tdata;
                 w_bf_keep[w_bf_wp] <= i_blk_tkeep & i_blk_tstrb; // 有效字节=TKEEP&TSTRB〔ICD §2.2 同值〕
-                w_bf_mask[w_bf_wp] <= f_pay_mask(w_pkt_pos,
+                w_bf_mask[w_bf_wp] <= f_pay_mask(
+                        (i_blk_sop && (w_state == ST_CTL_IDLE))
+                        ? PKT_LEN_W'(0) : w_pkt_pos,  // DEF-2026-12-08-2 ②：SOP 拍基址=0，不用旧包 w_pkt_pos
                         (i_blk_sop ? w_tu_alen : w_cur_alen),
                         (i_blk_sop ? w_tu_plen : w_cur_plen),
-                        w_cur_byp || w_cur_drop || w_j_rej);
+                        w_eff_byp || w_eff_drop || w_eff_rej);  // DEF-B：本拍生效值
                 w_bf_last[w_bf_wp] <= i_blk_tlast;
                 w_bf_drop[w_bf_wp] <= w_eff_drop || w_e2_hit;  // 整改②：本拍生效值
                 w_bf_byp[w_bf_wp]  <= w_eff_byp;               // 整改②：本拍生效值

@@ -1,0 +1,40 @@
+---- TC-M6-7 start ----
+TC-M6-7: PASS (e2=0)
+---- TC-M6-8 start ----
+TC-M6-8: PASS (e2=1)
+TB_RESULT: FAIL (err=5)
+$finish called from file "../tb/unit/tb_unit_gcm_ctl.sv", line 612.
+$finish at simulation time              1892500
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+
+ Coverage status: End of All Coverages ...
+
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1892500 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 14:00:37 2026
+==== [COVERAGE] urg ====
+Note: Bumping stack limit from 8192 to unlimited Kbytes.
+URG Version V-2023.12-SP1                       Copyright (c) 1991 -  Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Note-[URG-RDG] Report directory generated
+  Report written to directory vcs_work/log/urg_tb_unit_gcm_ctl
+
+[COVERAGE] 报告: vcs_work/log/urg_tb_unit_gcm_ctl

@@ -1,0 +1,12 @@
+Design Hierarchy
+
+
+----------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH                 
+ 58.19  93.70  69.91  12.94  35.71  78.70 tb_unit_gcm_ctl 
+  
+  ----------------
+  SCORE  LINE   COND   TOGGLE FSM    BRANCH       
+   57.06  91.29  68.40  13.60  35.71  76.32 u_dec 
+   57.14  91.29  68.77  13.62  35.71  76.32 u_enc 
+

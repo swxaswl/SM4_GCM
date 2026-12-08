@@ -1,0 +1,9 @@
+==== [REGRESSION] 开始 ====
+[REGRESSION] tb_unit_gcm_ctr : PASS
+[REGRESSION] tb_unit_sm4_key_exp : PASS
+[REGRESSION] tb_unit_sm4_enc_core : PASS
+[REGRESSION] tb_unit_ghash_core : PASS
+[REGRESSION] tb_unit_ghash_tag : PASS
+[REGRESSION] tb_unit_gcm_regs : PASS
+[REGRESSION] tb_unit_gcm_ctl : PASS
+==== [REGRESSION] total=7 pass=7 fail=0 ====
