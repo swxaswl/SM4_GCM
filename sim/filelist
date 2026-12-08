@@ -22,6 +22,10 @@
 ../rtl/sm4_enc_core/sm4_enc_core.sv
 # --- M5 ghash_core RTL（小刘交付 R-M5-1；GHASH/GF(2^128)，2026-12-07）---
 ../rtl/ghash_core/ghash_core.sv
+# --- M6 gcm_ctl RTL（D-2026-12-07-18 整改版，TC-M6-1~8 实证用）---
+../rtl/gcm_ctl/gcm_ctl.sv
+# --- M8 gcm_regs RTL (TC-LITE-1/TC-OBS-1, 2026-12-07) ---
+../rtl/gcm_regs/gcm_regs.sv
 
 #LAYER: tb
 # --- TB 公共子集（所有 TB 共用，进 lib_tb）---
@@ -34,3 +38,5 @@
 ../tb/unit/tb_unit_sm4_enc_core.sv
 ../tb/unit/tb_unit_ghash_core.sv
 ../tb/unit/tb_unit_ghash_tag.sv
+../tb/unit/tb_unit_gcm_regs.sv
+../tb/unit/tb_unit_gcm_ctl.sv

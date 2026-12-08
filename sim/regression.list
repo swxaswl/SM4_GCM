@@ -6,3 +6,5 @@ tb_unit_sm4_key_exp
 tb_unit_sm4_enc_core
 tb_unit_ghash_core
 tb_unit_ghash_tag
+tb_unit_gcm_regs
+tb_unit_gcm_ctl

@@ -212,12 +212,37 @@ module gcm_ctl
     // SOP 拍分支锁存（ST_CTL_SOP 态译码用〔微架构 §2 M6〕）
     logic w_br_rej, w_br_e3, w_br_e5, w_br_byp, w_br_last;
 
+    // 整改①②：本拍生效控制量（SOP 拍取 TUSER 现值，非 SOP 拍取锁存值）
+    // —— 发射/接纳路径禁用锁存旧值，消除 SOP 拍旧包竞态；SOP 接纳不再被
+    //    IDLE 态调度门控封死（w_eff_sid 使 w_sched_ok 在 IDLE+SOP 拍可成立）
+    wire [SID_W-1:0] w_eff_sid  = i_blk_sop ? w_tu_sid : w_cur_sid;
+    wire             w_eff_byp  = i_blk_sop ? w_j_byp  : w_cur_byp;
+    wire             w_eff_rej  = i_blk_sop ? w_j_rej  : (w_state == ST_CTL_REJ);
+    wire             w_eff_drop = i_blk_sop ? (w_j_e3 || w_j_e5) : w_cur_drop;
+    // 整改⑤：E2 命中组合量（含单拍包；TLAST 拍结论正确性依赖）
+    wire             w_e2_hit   = w_acc && i_blk_tlast && !w_eff_rej && !w_eff_byp
+                                  && (i_blk_pkt_byte_cnt
+                                      != (i_blk_sop ? w_tu_plen : w_cur_plen));
+    // GHASH 保持寄存器（整改①②：接纳/发射解耦 + 随拍控制量锁存）
+    logic [DATA_W-1:0]   w_hold_data;
+    logic [DATA_W/8-1:0] w_hold_keep;
+    logic                w_hold_tlast;
+    logic [TUSER_W-1:0]  w_hold_tuser;
+    logic                w_hold_valid;
+    logic [SID_W-1:0]    w_hold_sid;   // 锁存 sid（调度判定用，避免组合环）
+    logic                w_hold_load;  // 本拍装载
+    logic w_sched_ok;     // 该流在其相位槽 + M5 流级许可
+    wire w_gh_fire   = w_hold_valid && w_sched_ok && i_gh_blk_ready; // 发射拍
+    wire w_hold_room = !w_hold_valid || w_gh_fire;                    // 保持寄存器空位
+    wire w_eff_sopdrop = i_blk_sop ? (w_j_e3 || w_j_e5) : (w_br_e3 || w_br_e5);
+    wire w_hold_need   = !w_eff_byp && !w_eff_rej && !w_eff_sopdrop;
+
     // Tag/比对事件（sid 级，多流在途就绪〔R-M6-1〕）
     logic [TAG_W-1:0]  w_tag_reg [0:STREAM_NUM-1];
     logic [STREAM_NUM-1:0] w_tag_vld;
     logic [STREAM_NUM-1:0] w_match_vld, w_match_res;
     // stride-3 调度（chunk C 驱动）
-    logic w_gh_grant, w_gh_rdy;
+    logic w_gh_grant;
     logic [STREAM_NUM-1:0] w_idle_vec;
 
     // =====================================================================
@@ -354,12 +379,10 @@ module gcm_ctl
             end
 
             // E2：TLAST 拍 PKT_LEN 与字节累计一致性〔②-7〕
-            if (w_acc && i_blk_tlast && !i_blk_sop
-                && (w_state != ST_CTL_REJ) && (w_state != ST_CTL_BYP)) begin
-                if (i_blk_pkt_byte_cnt != w_cur_plen) begin
-                    w_e2_r     <= 1'b1;
-                    w_cur_drop <= 1'b1;
-                end
+            // 整改⑤：单拍包（SOP=TLAST）同检——比较值取本拍生效 PKT_LEN
+            if (w_e2_hit) begin
+                w_e2_r     <= 1'b1;
+                w_cur_drop <= 1'b1;
             end
 
             // E4：DEC 比对失败事件
@@ -492,15 +515,17 @@ module gcm_ctl
     assign o_j0_valid      = w_j0_pend;   // 电平保持直至注入〔R-6①〕
     assign o_j0_sid        = w_j0_sid_r;
 
-    // ---- M5 ghash_core：块流转发（M5 内部自带 AAD/载荷重装〔BUG-M5-A~D 修复版〕）----
+    // ---- M5 ghash_core：块流发射（整改①②：经 GHASH 保持寄存器，接纳与
+    //      调度解耦——SOP 接纳仅依赖保持寄存器空位，不依赖调度就绪；
+    //      sid/byp/drop/tuser 随拍锁存于保持寄存器，消除 SOP 旧包竞态）----
     // 块序契约 [m*128 +: 128]=块 m〔R-M6-4〕
-    assign o_gh_blk_adv   = w_gh_grant;   // stride-3 调度许可（chunk C）
-    assign o_gh_blk_data  = i_blk_tdata;
-    assign o_gh_blk_valid = (w_acc && !w_cur_byp && !w_j_rej) ?
-                            {|i_blk_tkeep[48 +: 16], |i_blk_tkeep[32 +: 16],
-                             |i_blk_tkeep[16 +: 16], |i_blk_tkeep[ 0 +: 16]} : 4'b0;
-    assign o_gh_tlast     = i_blk_tlast;
-    assign o_gh_tuser     = i_blk_tuser;
+    assign o_gh_blk_adv   = w_gh_grant;
+    assign o_gh_blk_data  = w_hold_data;
+    assign o_gh_blk_valid = w_hold_valid ?
+                            {|w_hold_keep[48 +: 16], |w_hold_keep[32 +: 16],
+                             |w_hold_keep[16 +: 16], |w_hold_keep[ 0 +: 16]} : 4'b0;
+    assign o_gh_tlast     = w_hold_tlast;
+    assign o_gh_tuser     = w_hold_tuser;
     assign o_gh_y_init    = '0;           // 每包 Y=0〔标准〕
     assign o_gh_j0_enc    = i_j0_enc;     // E_K(J0) 回收转发（M3→M5）
     assign o_gh_j0_valid  = i_j0_enc_valid;
@@ -553,8 +578,9 @@ module gcm_ctl
     // =====================================================================
     // 组合：观测/联动输出
     // =====================================================================
+    // 整改①：SOP 接纳路径不依赖调度就绪——仅依赖保持寄存器空位（REJ 吞噬恒收）
     assign o_blk_tready = (w_state == ST_CTL_REJ) ? 1'b1 :
-                          (i_res_tready && (w_gh_rdy || w_cur_byp));
+                          (i_res_tready && (!w_hold_need || w_hold_room));
     assign o_bypass     = w_cur_byp;
     assign o_ctx_idle   = w_idle_vec;   // chunk C 组合
     assign o_verify_fail        = w_e4_r;
@@ -593,29 +619,36 @@ module gcm_ctl
     // =====================================================================
 
     logic [1:0]       w_slot;         // 相位槽 0..2 自由轮转（P2 相位基准）
-    logic             w_sched_ok;     // 该流在其相位槽 + M5 流级许可
+
+    // 装载判定：块流拍装载（REJ/BYP 拍不进 GHASH，不装载）
+    always_comb begin
+        w_hold_load = w_acc && !w_eff_byp && !w_eff_rej;
+    end
 
     // 相位槽→流映射：流 s 固定槽 s（s<3）；流 3 借用整段空闲流的槽（stride-3 轮转）
+    // 整改①②：判定基于保持寄存器锁存 sid（组合环 free；SOP 接纳不被调度封死）
     always_comb begin
         w_sched_ok  = 1'b0;
-        if (w_state != ST_CTL_IDLE) begin
-            if (w_cur_sid < SID_W'(STREAM_NUM-1)) begin
+        if (w_hold_valid) begin
+            if (w_hold_sid < SID_W'(STREAM_NUM-1)) begin
                 // 流 0..2：固定相位槽 = sid，间隔恰 3〔P2〕
-                w_sched_ok = (w_slot == 2'(w_cur_sid)) && i_gh_strm_ready[w_cur_sid];
+                w_sched_ok = (w_slot == 2'(w_hold_sid)) && i_gh_strm_ready[w_hold_sid];
             end
             else begin
                 // 流 3：仅前三流整段空闲（无在途包）时轮入当前槽〔stride-3〕
                 w_sched_ok = (w_infl[0] == 2'd0) && (w_infl[1] == 2'd0)
                              && (w_infl[2] == 2'd0)
-                             && i_gh_strm_ready[w_cur_sid];
+                             && i_gh_strm_ready[w_hold_sid];
             end
         end
     end
 
-    // GHASH 发射许可（缺窗宁空勿填：不满足即空槽，不切他流）
-    assign w_gh_rdy   = w_sched_ok && (i_gh_blk_ready || w_cur_byp);
-    assign w_gh_grant = w_acc && !w_cur_byp && !w_j_rej && !w_cur_drop
-                        && w_sched_ok && i_gh_blk_ready;
+    // GHASH 发射（缺窗宁空勿填：不满足即空槽，不切他流）
+    // 整改①②：发射源=保持寄存器（随拍锁存），接纳仅依赖保持寄存器空位
+
+    assign w_gh_grant = w_gh_fire;
+    // 保持寄存器空位（本拍发出即空）
+    // 需要 GHASH 通道的拍（REJ 吞噬/SOP 拍 E3/E5 整包不进 GHASH〔TC-AAD-2〕）
 
     // 每流在途空闲向量（M2 换钥排队用）
     always_comb begin
@@ -637,14 +670,32 @@ module gcm_ctl
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
             w_pkt_pos <= '0;
             w_slot <= 2'd0;
+            w_hold_valid <= 1'b0;
+            w_hold_data <= '0; w_hold_keep <= '0;
+            w_hold_tlast <= 1'b0; w_hold_tuser <= '0;
+            w_hold_sid <= '0;
         end
         else if (i_soft_rst) begin
             w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
             w_pkt_pos <= '0;
+            w_hold_valid <= 1'b0;
         end
         else begin
             w_slot   <= (w_slot == 2'd2) ? 2'd0 : (w_slot + 2'd1); // 相位槽轮转
+
+            // ---- GHASH 保持寄存器（整改①②）：装载/发射，sid 随拍锁存 ----
+            if (w_hold_load) begin
+                w_hold_data  <= i_blk_tdata;
+                w_hold_keep  <= i_blk_tkeep;
+                w_hold_tlast <= i_blk_tlast;
+                w_hold_tuser <= i_blk_tuser;
+                w_hold_sid   <= w_eff_sid;
+                w_hold_valid <= 1'b1;
+            end
+            else if (w_gh_fire) begin
+                w_hold_valid <= 1'b0;
+            end
 
             // ---- BEAT_FIFO 写入（REJ 吞噬拍不写〔微架构〕）----
             if (w_acc && (w_state != ST_CTL_REJ)) begin
@@ -655,8 +706,8 @@ module gcm_ctl
                         (i_blk_sop ? w_tu_plen : w_cur_plen),
                         w_cur_byp || w_cur_drop || w_j_rej);
                 w_bf_last[w_bf_wp] <= i_blk_tlast;
-                w_bf_drop[w_bf_wp] <= w_cur_drop || w_j_e3 || w_j_e5;
-                w_bf_byp[w_bf_wp]  <= w_cur_byp;
+                w_bf_drop[w_bf_wp] <= w_eff_drop || w_e2_hit;  // 整改②：本拍生效值
+                w_bf_byp[w_bf_wp]  <= w_eff_byp;               // 整改②：本拍生效值
                 w_bf_sid[w_bf_wp]  <= (i_blk_sop && (w_state == ST_CTL_IDLE))
                                       ? w_tu_sid : w_cur_sid;
                 w_bf_wp   <= w_bf_wp + 1;

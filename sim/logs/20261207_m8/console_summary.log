@@ -1,0 +1,114 @@
+[UPLOAD] 20 files ok
+==== [STEP] make run tb_unit_gcm_regs ====
+[STEP] make run tb_unit_gcm_regs exit=0
+  | MAKE_RUN_EXIT=0
+  | ==== [TC-Begin] TC-RST-1R-B-SOFT-RST ====
+  | [TESTCASE] TC-RST-1R-B-SOFT-RST : PASS (err=0)
+  | ==== [TC-Begin] TC-SIDEBAND-1-KEY-IV ====
+  | [TESTCASE] TC-SIDEBAND-1-KEY-IV : PASS (err=0)
+  | ==== [SUMMARY] tc_pass=9 tc_fail=0 err=0 ====
+  | ==== [CONSISTENCY] 写读一致率 285/285 = 100% ====
+  | ALL TESTS PASSED
+  | TB_RESULT: PASS
+  | $finish called from file "../tb/unit/tb_unit_gcm_regs.sv", line 820.
+  | $finish at simulation time         168476750000
+  |            V C S   S i m u l a t i o n   R e p o r t 
+  | Time: 168476750000 ps
+  | CPU Time:     51.720 seconds;       Data structure size:   0.1Mb
+  | Mon Dec  7 22:36:37 2026
+  | ==== [JUDGE] tb_unit_gcm_regs ====
+  | [TESTCASE] TC-RST-1R-A-RESET-VAL : PASS (err=0)
+  | [TESTCASE] TC-LITE-1A-WR-RD-SWEEP : PASS (err=0)
+  | [TESTCASE] TC-LITE-1B-RESERVED-RO : PASS (err=0)
+  | [TESTCASE] TC-LITE-1C-HANDSHAKE-WSTRB : PASS (err=0)
+  | [TESTCASE] TC-OBS-1B-CNT-WRAP : PASS (err=0)
+  | [TESTCASE] TC-OBS-1A-CNT-EXACT : PASS (err=0)
+  | [TESTCASE] TC-OBS-1C-W1C : PASS (err=0)
+  | [TESTCASE] TC-RST-1R-B-SOFT-RST : PASS (err=0)
+  | [TESTCASE] TC-SIDEBAND-1-KEY-IV : PASS (err=0)
+  | tb_unit_gcm_regs_RESULT: PASS
+==== [STEP] lint ====
+[STEP] lint exit=0
+  | MAKE_LINT_EXIT=0
+  | VERILATOR_EXIT=0
+  | UNDRIVEN=0
+  | UNUSED=0
+  | WARNING=0
+==== [STEP] coverage ====
+[STEP] coverage exit=0
+  | MAKE_COV_EXIT=0
+  |      communicate with Synopsys servers for the purpose of providing software
+  |     updates, detecting software piracy and verifying that customers are using
+  |     Licensed Products in conformity with the applicable License Key for such
+  |   Licensed Products. Synopsys will use information gathered in connection with
+  |     this process to deliver software updates and pursue software pirates and
+  |                                    infringers.
+  | 
+  |  Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+  |             Inclusivity and Diversity" (Refer to article 000036315 at
+  |                         https://solvnetplus.synopsys.com)
+  | 
+  | Note-[URG-RDG] Report directory generated
+  |   Report written to directory vcs_work/log/urg_tb_unit_gcm_regs
+  | 
+  | [COVERAGE] 报告: vcs_work/log/urg_tb_unit_gcm_regs
+  | ---DASHBOARD---
+  | Dashboard
+  | 
+  | Date: Mon Dec  7 22:37:12 2026
+  | 
+  | User: songwenlong
+  | 
+  | Version: V-2023.12-SP1
+  | Command line: urg -dir vcs_work/simv_tb_unit_gcm_regs.vdb vcs_work/cov_tb_unit_gcm_regs.vdb -report vcs_work/log/urg_tb_unit_gcm_regs -format both
+  | Number of tests: 1
+  | 
+  | -------------------------------------------------------------------------------
+  | Total Coverage Summary 
+  | SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+  |  77.79  97.01  86.81  43.73  75.00  86.41 
+  | 
+  | 
+  | -------------------------------------------------------------------------------
+  | Hierarchical coverage data for top-level instances 
+  | SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME             
+  |  77.79  97.01  86.81  43.73  75.00  86.41 tb_unit_gcm_regs 
+  | 
+  | 
+  | -------------------------------------------------------------------------------
+  | Total Module Definition Coverage Summary 
+  | SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+  |  77.79  97.01  86.81  43.73  75.00  86.41 
+  | 
+==== [STEP] regression ====
+[STEP] regression exit=0
+  | REG_EXIT=0
+  | ==== [REGRESSION] 开始 ====
+  | [REGRESSION] tb_unit_gcm_ctr : PASS
+  | [REGRESSION] tb_unit_sm4_key_exp : PASS
+  | [REGRESSION] tb_unit_sm4_enc_core : PASS
+  | [REGRESSION] tb_unit_ghash_core : PASS
+  | [REGRESSION] tb_unit_ghash_tag : PASS
+  | [REGRESSION] tb_unit_gcm_regs : PASS
+  | ==== [REGRESSION] total=6 pass=6 fail=0 ====
+[DL] make_run.log
+[DL] make_lint.log
+[DL] lint_m8_regs.log
+[DL] make_coverage.log
+[DL] make_regression.log
+[DL] vlogan_lib_rtl.log
+[DL] vlogan_lib_tb.log
+[DL] vcs_tb_unit_gcm_regs.log
+[DL] simv_tb_unit_gcm_regs.log
+[DL] reg_tb_unit_gcm_regs.log
+[DL] reg_tb_unit_ghash_core.log
+[DL] reg_tb_unit_gcm_ctr.log
+[DL] reg_tb_unit_sm4_key_exp.log
+[DL] reg_tb_unit_ghash_tag.log
+[DL] reg_tb_unit_sm4_enc_core.log
+[DL] urg_hierarchy.txt
+[DL] urg_tests.txt
+[DL] urg_dashboard.txt
+[DL] urg_modinfo.txt
+[DL] urg_modlist.txt
+[DL] urg_session.xml
