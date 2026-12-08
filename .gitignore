@@ -12,3 +12,4 @@ novas_dump.log
 # 回归日志归档 sim/logs/ 入库（D-2026-12-07-2，回归证据留痕）
 
 doc/server_access.md
+__pycache__/
