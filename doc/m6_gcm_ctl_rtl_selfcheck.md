@@ -169,3 +169,19 @@
   解耦，超最小 diff 范围；小孙 AAD 多拍用例若检查 res 数据会暴露，建议 alen>=128 先行。
 - 备注：本文件尾部曾混入 4881B 异常二进制块（主机加密代理写入异常，非 RTL 范围），
   已清除并复核 §1~§15 文本零丢失。
+
+## 17. 缺陷修复记录（DEF-2026-12-08-4，2026-12-08，小刘；复审：小豪）
+
+- 缺陷：零气泡（back-to-back）拍流下第 2 拍可在 ST_CTL_SOP 译码拍被收（:601 门控仅挡
+  SOP 拍）——(a) 2 拍包 TLAST 被吞 FSM 堵死；(b) REJ 多拍包第 2 拍写 BF+入 GHASH 孤儿拍。
+- 修复（最小 diff，1 行加法 0 删除）：:601 o_blk_tready 表达式追加 (w_state != ST_CTL_SOP)
+  ——SOP 译码拍不收任何拍，零气泡第 2 拍由 M7 保持至 FSM 进入 AAD/PAYLOAD/REJ 后正常消费。
+- 零气泡语义推演（详见缺陷单 §3）：2 拍包 TLAST→次拍正常收口 FLUSH 不再滞留 ✅；REJ 多拍包
+  第 2 拍在 REJ 态收（w_eff_rej=1）不写 BF/不入 GHASH ✅；单拍包背靠背/有气泡/REJ 恒收语义
+  均不变 ✅；ST_CTL_SOP 单拍无条件跳出（:261-266 不依赖 w_acc），tready 仅多反压 ≤1 拍，
+  无死锁/活锁。
+- 双门复验绿（sim/vlogan_m6/）：vlogan EXIT=0 Error=0（vlogan_m6.log）；verilator lint
+  EXIT=0 UNDRIVEN/UNUSED/%Warning 全 0（lint_gcm_ctl.log）。
+- 既有 8 处修复零回退：git diff 仅含 1 行加法，DEF-1 五处（:261-263/:601 原文保留/:731/
+  DEF-A/DEF-C）与 DEF-2 三处（:367-369/:726-728/:723）均在 diff 外，零触碰。
+- TB 零触碰；零气泡拍内用例由小孙并行补入复验（本记录随其结果更新）。

@@ -486,6 +486,19 @@ module gcm_ctl
         return c;
     endfunction
 
+    // DEF-2026-12-08-4（res 写出侧零气泡）：载荷拍推进口径——含载荷字节的收拍在任意态
+    // （AAD 混合段拍、alen≤64 后的纯载荷拍）均推进 M4/M3。原口径限定 ST_CTL_PAYLOAD，
+    // 零气泡 2 拍包（alen=64）载荷拍落 AAD 态被收→0 推进→0 keystream→w_head_ok 恒 0→
+    // BF 队头永卡、res 断流（OBSERVED res=1/res_tlast=0）。与 BF 掩码（f_pay_mask）同口径：
+    // 字节区间 [base,base+64) 与 [alen,plen) 有交且非 byp/drop/rej。
+    wire [PKT_LEN_W-1:0] w_eff_base = (i_blk_sop && (w_state == ST_CTL_IDLE))
+                                      ? PKT_LEN_W'(0) : w_pkt_pos;
+    wire [PKT_LEN_W-1:0] w_eff_plen = i_blk_sop ? w_tu_plen : w_cur_plen;
+    wire [AAD_LEN_W-1:0] w_eff_alen = i_blk_sop ? w_tu_alen : w_cur_alen;
+    wire w_beat_pay = !(w_eff_byp || w_eff_drop || w_eff_rej)
+                      && (w_eff_base < w_eff_plen)
+                      && ((w_eff_base + PKT_LEN_W'(64))
+                          > {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_eff_alen});
 
     always_ff @(posedge clk_data or negedge rst_data_n) begin
         if (!rst_data_n) begin
@@ -598,6 +611,7 @@ module gcm_ctl
     // 下一包），防新包 SOP 拍被旧包收口过程吞掉不锁存
     assign o_blk_tready = (w_state == ST_CTL_REJ) ? 1'b1 :
                           (i_res_tready && (!w_hold_need || w_hold_room)
+                           && (w_state != ST_CTL_SOP)  // DEF-2026-12-08-4：SOP 译码拍不收任何拍（零气泡第 2 拍防吞/防孤儿）
                            && (!i_blk_sop || (w_state == ST_CTL_IDLE)));
     assign o_bypass     = w_cur_byp;
     assign o_ctx_idle   = w_idle_vec;   // chunk C 组合

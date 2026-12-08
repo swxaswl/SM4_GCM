@@ -1,0 +1,35 @@
+==== TC-M6-11~13 零气泡用例基线（DEF-2026-12-08-4）====
+RTL baseline: remote_md5=baca86a6ea6ff04ac017b54b6339cea1 local_md5=baca86a6ea6ff04ac017b54b6339cea1 same=True
+-- 既有用例（回归门，须全 PASS）--
+  TC-M6-1: PASS
+  TC-M6-2: PASS
+  TC-M6-3: PASS
+  TC-M6-4: PASS
+  TC-M6-5: PASS
+  TC-M6-6: PASS
+  TC-M6-7: PASS
+  TC-M6-8: PASS
+  TC-M6-9: PASS
+-- 新用例（预期 FAIL=DEF-4 基线现象，修复后转 PASS）--
+  TC-M6-11: FAIL
+  TC-M6-12: FAIL
+  TC-M6-13: FAIL
+  TB_RESULT: PASS
+  BUBBLELESS_RESULT: FAIL (nb_err=2) [TC-M6-11~13 DEF-2026-12-08-4 基线，RTL 修复后预期转 PASS]
+-- TB-WARN（tready 超时/堵死证据）: 0 条 --
+VERDICT: LEGACY-OK | BUBBLELESS: PASS
+
+---- 完整 TC 行 ----
+TC-M6-1: PASS (acc=4 gh=4 fsm_sop=1 fsm_aad=1 gh_lat=0)
+TC-M6-2: PASS (acc=4 gh=4 bp_lo=19)
+TC-M6-3: PASS (gh=3)
+TC-M6-4: PASS (gh=3 res=4)
+TC-M6-5: PASS (e3=1 gh=0)
+TC-M6-6: PASS (e2=1)
+TC-M6-7: PASS (e2=0)
+TC-M6-8: PASS (e2=1)
+TC-M6-9: PASS (adv=3 res=8 tlast=2)
+TC-M6-10: OBSERVED res=3/3 tlast=1 adv=1 payload_st=1 => res 完成(与预期不符，需复核 DEF-3 前提) [DEF-2026-12-08-3 预期缺陷，记录不判]
+TC-M6-11: FAIL [OBSERVED acc=4 gh=4 gh_tlast=2 res=1 res_tlast=0 fsm=001 | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001] [DEF-2026-12-08-4 基线现象，修复后复跑对照]
+TC-M6-12: FAIL [OBSERVED acc=5 gh=2 gh_tlast=1 res=1 res_tlast=0 | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1] [DEF-2026-12-08-4 基线现象，修复后复跑对照]
+TC-M6-13: FAIL [OBSERVED acc=6 gh=2 gh_tlast=1 res=1 res_tlast=0 | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2] [DEF-2026-12-08-4 基线现象，修复后复跑对照]

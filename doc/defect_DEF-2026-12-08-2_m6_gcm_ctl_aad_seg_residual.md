@@ -1,6 +1,6 @@
 # 缺陷单 DEF-2026-12-08-2：M6 gcm_ctl 遗留观察三项——AAD 递减缺失 / SOP 掩码基址 / REJ 首拍写 BF
 
-- 提交人：小豪（发现人修复）｜日期：2026-12-08｜状态：OPEN→FIXED（待小刘交叉验证→小孙复验）
+- 提交人：小豪（发现人修复）｜日期：2026-12-08｜状态：OPEN→FIXED（小刘交叉验证 2026-12-08：**PARTIAL，维持 FIXED 不关单**，见 §7）
 - 来源：DEF-2026-12-08-1 修复过程中报出的 3 项遗留观察（决策 D-2026-12-08-2 立单派修）
 - 范围：rtl/gcm_ctl/gcm_ctl.sv 最小 diff 共 5 处；TB 零触碰
 - 证据归档：sim/vlogan_m6/vlogan_m6.log、sim/vlogan_m6/lint_gcm_ctl.log（双门）
@@ -77,3 +77,46 @@
 
 - 环境备注：doc/m6_gcm_ctl_rtl_selfcheck.md 尾部曾混入 4881B 异常二进制块（主机加密
   代理写入异常），已清除并复核 §1~§15 文本零丢失；RTL/TB 文件完整性复核 ctrl=0。
+
+## 7. 交叉验证（裁决人：小刘，2026-12-08，与 DEF-2026-12-08-1 合并裁决）
+
+**裁决：PARTIAL**（本单 3 处修复逐条 CONFIRMED、与 DEF-1 五处零回退、证据对应、TB 口径确认；
+但同一修复现场残留 1 项零气泡拍流可达缺口，故维持 FIXED 不关单，见 §7.4）
+
+### 7.1 本单 3 处逐条核对（RTL 现场 commit cb55474）
+- DEF-① ✅：递减（:367-369，饱和归零）+ SOP 装载含首拍消耗（:380-381）+ 阈值 :273。
+  阈值 127 复核：w_aad_left 在第 k 拍周期值=前 k-1 拍消耗后剩余，`<=127` ⟺ 第 k+1 拍必含载荷
+  字节（64B/拍口径）✓；SOP 装载块在 always_ff 中后于递减块，SOP 拍后写覆盖语义正确 ✓。
+  拍推演独立复算一致（alen=192→AAD 拍 1~2、拍 3 起 PAYLOAD；alen=128→拍 1 纯 AAD、拍 2 起
+  PAYLOAD，"拍 N"=SOP 后第 N 拍编号）✓。
+- DEF-② ✅：掩码基址（:726-728）`(i_blk_sop && state==IDLE) ? 0 : w_pkt_pos`，与 w_pkt_pos
+  推进判据（:744）同口径；w_pkt_pos 在 SOP 接纳拍置 64、其后 +64，多包流第二包 SOP 拍基址 0 ✓。
+- DEF-③ ✅：BF 写判定（:723）`w_acc && !w_eff_rej`；非 SOP 拍 w_eff_rej=(state==REJ) 与原
+  `w_state != ST_CTL_REJ` 严格等价（零波及确认）；SOP 首拍取 w_j_rej 现值排除 ✓。
+
+### 7.2 互不回退 / 证据对应 / TB 口径
+- DEF-1 五处零回退 ✅：:261-263（w_br_last 收口）、:601（SOP-IDLE 门控）、:731（掩码第 4 参
+  w_eff_*）、:645（hold_load !w_eff_sopdrop）、DROP→DONE（:295）在本单 5 处 diff 后原样（grep 现场核对）。
+- 证据对应 ✅：TC9（adv=3 res=8 tlast=2）↔DEF-①②——独立复算：包1 alen=128/plen=192（3 拍，
+  载荷 1 拍）+包2 alen=192/plen=320（5 拍，载荷 2 拍）=adv 3、res 8 拍、tlast 2 ✓；TC3/5↔DEF-A/B/C ✓；
+  TC-M6-1~9 PASS、TC-M6-10 仅观测（DEF-3 预期）、7 TB 基线 7/7 PASS 零回退
+  （sim/logs/20261208_m6_reverify/console_regression.log、console_m6_reverify_run.log）✓。
+- TB 口径 ✅：拍数按 plen 字节语义（TC1/2=plen256B=4 拍）；TC9 两包 alen=128/192 均 ≥128
+  （本单修复完整生效域先行）；TB 期望值零改动确认。
+
+### 7.3 DEF-3 范围界定复核
+- ✅ 准确：keystream 节奏缺口（SOP 拍/混合段界拍/alen<128）需 M4/M6 advance 解耦或契约变更，
+  跨接口重构，不在 DEF-1/DEF-2 任一最小 diff 内；两批 diff 均未触及 o_ctr_blk_adv 推进逻辑，
+  与 DEF-3 描述的影响域（res 停等、w_head_ok=0）一致。建议按原单另立并裁决推进节奏方案。
+
+### 7.4 残余（PARTIAL 根因，新观察，非两批引入，建议立 DEF-2026-12-08-4）
+- 现象：零气泡（back-to-back）拍流下，第 2 拍可在 ST_CTL_SOP 译码拍被收（:601 仅挡 i_blk_sop，
+  非 SOP 拍 tready 可为 1）：(a) 2 拍包（TLAST 在第 2 拍）的 TLAST 在 SOP 译码拍被吞，FSM 滞留
+  AAD/PAYLOAD 且被 :601 门控永久堵死下一包 SOP（整流死锁）；(b) REJ 多拍包第 2 拍 w_eff_rej=
+  (state==REJ)=0→写 BF+装载 GHASH，孤儿拍/污染回潮——恰是 DEF-③ 声称收口的症状族。
+- 佐证：TB send_beat 每拍后强制拉低 valid 一拍（tb :387-390），零气泡拍流从未被激励；
+  M7 skid/FIFO 输出可连续 valid，ICD"单包流式连续传输"允许零气泡，故结构性可达。
+- 定性：两批修复前即存在（DEF-③ 原判定 `w_state != ST_CTL_REJ` 对该拍同样放行），
+  非回退；但 DEF-③ "防孤儿拍破坏 res framing" 与 DEF-A "回收后再接下一包" 的目标在
+  零气泡域未完全收口。修复方向（供参考）：w_eff_rej 非 SOP 项补 `w_br_rej`，SOP 译码拍
+  tready 排除非 SOP 拍或 SOP 态补 TLAST 检查。零气泡拍内用例补入 TB 后再关单。

@@ -1,0 +1,13 @@
+Design Module List
+
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 65.54  95.50  76.97  12.80  57.14  85.31 
+
+
+Total modules in report: 2
+-------------------------------------------------------------------------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME              
+ 65.02  94.19  75.74  13.84  57.14  84.21 \LIB_RTL.gcm_ctl  
+ 69.54  96.14  82.76  11.98 --      87.30 tb_unit_gcm_ctl   
+

@@ -260,6 +260,7 @@ module tb_unit_gcm_ctl;
 
   // ---------------- 复验增补观测（TC-M6-9~10B，DEF-2026-12-08-1/2 复验专用） ----------------
   // 纯增补：不参与 TC-M6-1~8 既有判据；cap_en 仅在新场景置位后记录
+  // （增补 2026-12-08：TC-M6-11~13 零气泡用例，DEF-2026-12-08-4 基线，独立 nb_err 通道）
   bit               cap_en;
   int               adv_cnt;          // o_ctr_blk_adv 拍数（M4 推进）
   int               fsm_seen_payload; // ST_CTL_PAYLOAD(0x008) 观测
@@ -274,6 +275,21 @@ module tb_unit_gcm_ctl;
         if (e_res_tlast) tlast_cnt++;
       end
     end
+  end
+
+  // ---------------- 零气泡增补观测/判定（TC-M6-11~13，DEF-2026-12-08-4 基线） ----------------
+  // 纯增补：独立判定通道 nb_err，不并入 err_cnt——既有 TC-M6-1~10 判据与
+  //   TB_RESULT 汇总零改动；零气泡结果单独打 BUBBLELESS_RESULT。
+  int nb_err = 0;        // 零气泡用例独立错误计数
+  int gh_tlast_cnt = 0;  // GHASH 发射 TLAST 拍数（每包尾不被吞验证）
+  task automatic nb_chk(input bit cond, input string msg);
+    if (!cond) begin
+      nb_err++;
+      $display("[NB-CHK-FAIL] %0t %s", $time, msg);
+    end
+  endtask
+  always @(posedge clk) begin
+    if (e_gh_adv && (e_gh_valid != 4'b0) && e_gh_tlast) gh_tlast_cnt++;
   end
 
   // 期望拍数据：send_pkt_n 激励图案 {8{CAFE_0000_0000_0000+b}}（纯 AAD 拍不 XOR=原文）
@@ -464,6 +480,82 @@ module tb_unit_gcm_ctl;
       tu = mk_tuser(b == 0, 1'b0, sid, plen, alen);
       send_beat({8{64'hCAFE_0000_0000_0000 + 64'(b)}}, keep_n(nbytes[b]),
                 b == nbeats - 1, tu, b == 0, 200);
+    end
+  endtask
+
+  // ---------------- 零气泡激励（TC-M6-11~13 专用，DEF-2026-12-08-4 基线） ----------------
+  // 与 send_beat 差异：握手成功后不拉低 i_blk_valid——下一拍在下一 negedge
+  // 直接换数据，valid 连续保持 1（back-to-back，包内/包间均零气泡）。
+  // DUT 反压（o_blk_tready=0）时照常等待，超时打 [TB-WARN] 并强制收尾。
+  // clear_after=0：调用返回后 valid 保持 1，调用方必须紧接着送下一拍；
+  // 整串最后一拍必须 clear_after=1（防残留重复拍）。
+  task automatic send_beat_nb(
+      input logic [DATA_W-1:0]   dat,
+      input logic [DATA_W/8-1:0] keep,
+      input logic                last,
+      input logic [TUSER_W-1:0]  tuser,
+      input logic                sop,
+      input int                  wait_tready_max,
+      input bit                  clear_after
+  );
+    int waited;
+    bit timed_out;
+    @(negedge clk);
+    i_blk_tdata  = dat;
+    i_blk_tkeep  = keep;
+    i_blk_tstrb  = keep;
+    i_blk_tlast  = last;
+    i_blk_tuser  = tuser;
+    i_blk_sop    = sop;
+    i_blk_valid  = 1'b1;
+    waited = 0;
+    timed_out = 1'b0;
+    forever begin
+      @(posedge clk);
+      if (e_tready) begin
+        acc_beats++;
+        break;
+      end
+      waited++;
+      if (waited > wait_tready_max) begin
+        $display("[TB-WARN] %0t send_beat_nb timeout waiting tready (sop=%0b)", $time, sop);
+        timed_out = 1'b1;
+        break;
+      end
+    end
+    if (clear_after || timed_out) begin
+      @(negedge clk);
+      i_blk_valid = 1'b0;
+      i_blk_sop   = 1'b0;
+      i_blk_tlast = 1'b0;
+    end
+  endtask
+
+  // 发整包（零气泡）：包内拍间 valid 不拉低；clear_after=0 允许与下一包背靠背
+  // （cfg_mode/count 在上一包末拍握手后、本包 SOP 拍 negedge 前设置，SOP 拍采样）
+  task automatic send_pkt_nb(
+      input int                    nbeats,
+      input int                    bytes0, bytes1, bytes2, bytes3,
+      input logic [SID_W-1:0]      sid,
+      input logic [PKT_LEN_W-1:0]  plen,
+      input logic [AAD_LEN_W-1:0]  alen,
+      input int                    count,
+      input logic                  cfg_mode_val,
+      input logic                  err_val,
+      input int                    gap_before,
+      input bit                    clear_after
+  );
+    logic [TUSER_W-1:0] tu;
+    int nbytes [0:3];
+    nbytes[0] = bytes0; nbytes[1] = bytes1; nbytes[2] = bytes2; nbytes[3] = bytes3;
+    i_cfg_mode = cfg_mode_val;
+    repeat (gap_before) @(posedge clk);
+    i_blk_pkt_byte_cnt = PKT_LEN_W'(count);
+    for (int b = 0; b < nbeats; b++) begin
+      tu = mk_tuser(b == 0, err_val, sid, plen, alen);
+      send_beat_nb({8{64'hCAFE_0000_0000_0000 + 64'(b)}}, keep_n(nbytes[b]),
+                   b == nbeats - 1, tu, b == 0, 200,
+                   clear_after && (b == nbeats - 1));
     end
   endtask
 
@@ -708,6 +800,107 @@ module tb_unit_gcm_ctl;
                                                  : "res 完成(与预期不符，需复核 DEF-3 前提)");
     end
 
+    // ============ TC-M6-11：零气泡 2 拍包×2 连续（DEF-2026-12-08-4 基线）============
+    // 既有 send_beat 每拍强制拉低 valid 一拍，back-to-back 域从未激励；本用例
+    // send_pkt_nb valid 连续：包内与包间均零气泡（包2 SOP 紧跟包1 TLAST 下一拍）。
+    // 期望（RTL 修复后）：两包 TLAST 均不被吞（GHASH 2 个 TLAST、res 2 个 TLAST、
+    // res 4 拍收齐）、FSM 处理完回 IDLE 不堵死、无 e2/e3。
+    // 当前 RTL 未修（DEF-4：SOP 译码拍收第 2 拍缺口）：预期 FAIL，记录现象对照。
+    begin
+      nb_err = 0; gh_tlast_cnt = 0;
+      $display("---- TC-M6-11 start (bubbleless 2x2-beat, DEF-2026-12-08-4 baseline) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      cap_en = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      // 包1：2 拍（SOP=拍0/TLAST=拍1），AAD=64B/PKT=128B/count=128B
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b0);
+      // 包2：同参，0 gap 背靠背
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b1);
+      repeat (100) @(posedge clk);
+      nb_chk(acc_beats == 4, $sformatf("TC11: 4 拍全握手（acc=%0d）", acc_beats));
+      nb_chk(gh_cnt == 4, $sformatf("TC11: GHASH 4 拍全收（gh=%0d，第 2 拍不丢）", gh_cnt));
+      nb_chk(gh_tlast_cnt == 2, $sformatf("TC11: GHASH TLAST 2 个不被吞（gh_tlast=%0d）", gh_tlast_cnt));
+      nb_chk(res_cnt_e == 4 && tlast_cnt == 2,
+             $sformatf("TC11: res 4 拍/2 TLAST 收齐（res=%0d res_tlast=%0d）", res_cnt_e, tlast_cnt));
+      nb_chk(e_fsm[10:0] == 11'h001,
+             $sformatf("TC11: FSM 处理完回 IDLE 不堵死（fsm=%03h）", e_fsm[10:0]));
+      nb_chk(e2_cnt == 0 && e3_cnt == 0, "TC11: 无 e2/e3 误报");
+      $display("TC-M6-11: %s [OBSERVED acc=%0d gh=%0d gh_tlast=%0d res=%0d res_tlast=%0d fsm=%03h | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001]%s",
+               (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
+               res_cnt_e, tlast_cnt, e_fsm[10:0],
+               (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+    end
+
+    // ============ TC-M6-12：零气泡 REJ 多拍包（DEF-2026-12-08-4 基线）============
+    // REJ=TUSER.err=1（w_j_rej），语义：吞掉至 TLAST，不写 BF、不进 GHASH。
+    // REJ 3 拍零气泡 + 探针正常 2 拍零气泡（探针包用于外部观测孤儿拍：
+    //   若 REJ 第 2/3 拍误写 BF/误入 GHASH，则 gh/res 计数与 TLAST framing 被污染）。
+    // 期望（RTL 修复后）：acc=5；GHASH 只收探针包 2 拍+1 TLAST（REJ 0 拍孤儿）；
+    //   res 只收探针包 2 拍/1 TLAST（REJ 第 2/3 拍不写 BF）。
+    begin
+      nb_err = 0; gh_tlast_cnt = 0;
+      $display("---- TC-M6-12 start (bubbleless REJ multi-beat, DEF-2026-12-08-4 baseline) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      cap_en = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      // REJ 包：3 拍（SOP/mid/TLAST），err=1，AAD=64B/PKT=192B/count=192B
+      send_pkt_nb(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd64, 192, 1'b0, 1'b1, 0, 1'b0);
+      // 探针正常包：2 拍，0 gap 背靠背
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b1);
+      repeat (100) @(posedge clk);
+      nb_chk(acc_beats == 5, $sformatf("TC12: 5 拍全握手（acc=%0d）", acc_beats));
+      nb_chk(gh_cnt == 2 && gh_tlast_cnt == 1,
+             $sformatf("TC12: 无孤儿拍入 GHASH（gh=%0d/2 gh_tlast=%0d/1）", gh_cnt, gh_tlast_cnt));
+      nb_chk(res_cnt_e == 2 && tlast_cnt == 1,
+             $sformatf("TC12: REJ 第 2/3 拍不写 BF（res=%0d/2 res_tlast=%0d/1，无孤儿拍）",
+                       res_cnt_e, tlast_cnt));
+      $display("TC-M6-12: %s [OBSERVED acc=%0d gh=%0d gh_tlast=%0d res=%0d res_tlast=%0d | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1]%s",
+               (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
+               res_cnt_e, tlast_cnt,
+               (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+    end
+
+    // ============ TC-M6-13：零气泡混合流（正常/REJ/旁路交错连续拍，DEF-4 基线）============
+    // 3 包背靠背（包间零气泡）：正常 GCM 2 拍 → REJ(err=1) 2 拍 → 旁路(cfg_mode=1) 2 拍。
+    // 期望（RTL 修复后）：acc=6；GHASH 只收正常包 2 拍+1 TLAST；res=正常 2 拍+旁路
+    //   2 拍共 4 拍/2 TLAST，旁路 2 拍原文直通；REJ 0 拍入库；无 e2/e3。
+    begin
+      nb_err = 0; gh_tlast_cnt = 0;
+      $display("---- TC-M6-13 start (bubbleless mixed normal/REJ/bypass, DEF-2026-12-08-4 baseline) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      cap_en = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b0);  // 正常
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b1, 0, 1'b0);  // REJ
+      send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b1, 1'b0, 0, 1'b1);  // 旁路
+      repeat (100) @(posedge clk);
+      nb_chk(acc_beats == 6, $sformatf("TC13: 6 拍全握手（acc=%0d）", acc_beats));
+      nb_chk(gh_cnt == 2, $sformatf("TC13: GHASH 只收正常包 2 拍（gh=%0d）", gh_cnt));
+      nb_chk(gh_tlast_cnt == 1, $sformatf("TC13: GHASH TLAST=1 正常包尾（gh_tlast=%0d）", gh_tlast_cnt));
+      nb_chk(res_cnt_e == 4 && tlast_cnt == 2,
+             $sformatf("TC13: res=正常2+旁路2 共 4 拍/2 TLAST（res=%0d res_tlast=%0d，REJ 0 拍）",
+                       res_cnt_e, tlast_cnt));
+      if (res_data_log.size() == 4)
+        nb_chk(res_data_log[2] == exp_beat(0) && res_data_log[3] == exp_beat(1),
+               "TC13: 旁路包 2 拍原文直通（不 XOR）");
+      else
+        nb_chk(0, $sformatf("TC13: res 拍数 %0d != 4（framing 被污染）", res_data_log.size()));
+      nb_chk(e2_cnt == 0 && e3_cnt == 0, "TC13: 无 e2/e3 误报");
+      $display("TC-M6-13: %s [OBSERVED acc=%0d gh=%0d gh_tlast=%0d res=%0d res_tlast=%0d | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2]%s",
+               (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
+               res_cnt_e, tlast_cnt,
+               (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+    end
+
     // ============ 汇总 ============
     repeat (5) @(posedge clk);
     if (err_cnt == 0) begin
@@ -717,6 +910,11 @@ module tb_unit_gcm_ctl;
     else begin
       $display("TB_RESULT: FAIL (err=%0d)", err_cnt);
     end
+    // ---- 零气泡增补汇总（独立 nb_err 通道，既有 TB_RESULT 判据零改动）----
+    if (nb_err == 0)
+      $display("BUBBLELESS_RESULT: PASS");
+    else
+      $display("BUBBLELESS_RESULT: FAIL (nb_err=%0d) [TC-M6-11~13 DEF-2026-12-08-4 基线，RTL 修复后预期转 PASS]", nb_err);
     $finish;
   end
 

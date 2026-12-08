@@ -1,6 +1,6 @@
 # 缺陷单 DEF-2026-12-08-1：M6 gcm_ctl 整改②⑤残余——单拍包 FSM 回收 / BF 掩码旧值 / drop 拍进 GHASH
 
-- 提交人：小孙（仿真验证）｜日期：2026-12-08｜状态：FIXED（小刘整改 2026-12-08，待小孙复验→小豪复审）
+- 提交人：小孙（仿真验证）｜日期：2026-12-08｜状态：FIXED→**维持 FIXED（交叉验证 PARTIAL，见 §6，不关单）**
 - 发现方式：tb/unit/tb_unit_gcm_ctl.sv TC-M6-1~8 实证（doc/m6_gcm_ctl_rtl_selfcheck.md §14.3 清单）
 - 证据归档：sim/logs/20261208_m6/（simv_tb_unit_gcm_ctl.log 等）
 - 复现：`make run TB=tb_unit_gcm_ctl`（服务器 10.10.30.100，VCS V-2023.12-SP1）
@@ -71,3 +71,31 @@
 - TB 零触碰；功能复验（TC-M6-1~8）由小孙按 `make run TB=tb_unit_gcm_ctl` 复跑。
 - TB 口径留痕（行为基准）：拍数/字节按"字节语义 plen 优先"——TC1/2=4 拍（4×64B=plen256B）、
   TC4 AAD=192B；本次修复行为均按该口径推演，未改任何 TB 期望值。
+
+## 6. 交叉验证（裁决人：小刘，2026-12-08，合并两批 DEF-2026-12-08-1/2 裁决）
+
+**裁决：PARTIAL**（本单 5 处修复逐条 CONFIRMED、零回退；但合并裁决发现 1 项拍间契约残余，见 §6.3）
+
+### 6.1 本单 5 处逐条核对（对照 RTL 现场 commit cb55474）
+- DEF-A 改动1（:261-263）✅：SOP 态 `w_br_last ? DONE : <分支>` 三分支收口，单拍包不再滞留 BYP/DROP/REJ；
+  w_br_rej/w_br_e3/e5/w_br_byp/w_br_last 均为 SOP 接纳拍锁存（:386-390），时序自洽。
+- DEF-A 改动2（:599-601）✅：`(!i_blk_sop || state==IDLE)` 落实 DONE→IDLE 回收后再接下一包 SOP。
+- DEF-B 改动3（:731）✅：f_pay_mask 第 4 参接 `w_eff_byp||w_eff_drop||w_eff_rej`，SOP 拍取 w_j_* 现值。
+- DEF-C 改动4（:645）✅：`w_hold_load` 补 `!w_eff_sopdrop`（:237 定义 SOP 拍取 w_j_e3/e5、非 SOP 拍取 w_br_e3/e5，多拍 drop 整包等价排除），与 w_hold_need（:238）同口径。
+- DEF-C 改动5（:292-295）✅：ST_CTL_DROP TLAST→DONE，绕开 FLUSH→TAG/CMP 永等；drop 拍不入 GHASH 无 Tag 事件，改道依据成立。
+
+### 6.2 互不回退 / 证据对应性 / TB 口径
+- 互不回退 ✅：DEF-2 五处 diff（:273/:367-369/:380-381/:723/:726-728）不触及 DEF-1 五处；DEF-1 五处在当前 RTL 原样（grep 现场核对）。
+- 证据对应 ✅：TC3（gh=3、tuser=包2）↔DEF-A 改动1/2；TC5（e3=1、gh=0、res concl=0）↔DEF-A+B+C 合力；
+  TC9（adv=3 res=8 tlast=2）↔DEF-2①②；TC-M6-1~9 PASS + TC-M6-10 仅观测（DEF-3 预期缺陷不判）+
+  7 TB 基线 7/7 PASS 零回退（sim/logs/20261208_m6_reverify/console_regression.log、console_m6_reverify_run.log）。
+- TB 口径 ✅：plen 优先（TC1/2=4 拍=4×64B）、alen≥128（TC9 两包 alen=128/192）与两单推演一致；TB 期望值零改动确认。
+
+### 6.3 残余（PARTIAL 根因，新观察，非本两批引入）
+- 现象：本 TB 发拍节奏为拍间 ≥1 空拍（send_beat 发完拉低 valid 一拍）；若上行按 ICD"单包流式
+  连续传输"零气泡背靠背发拍，ST_CTL_SOP 译码拍同拍可再收 1 个非 SOP 数据拍（:601 仅挡 i_blk_sop），
+  状态/拍错位一拍。后果：(a) 2 拍包（plen≤128B）TLAST 拍在 SOP 态被吞→FSM 滞留 AAD/PAYLOAD，
+  且下一包 SOP 被 IDLE 门控永久堵死（整流死锁）；(b) REJ 多拍包第 2 拍（SOP 态、w_eff_rej=state==REJ
+  为 0）写入 BF→孤儿非末拍回潮（DEF-2③ 症状族）；(c) alen≥128 多拍包 keystream 缺 1 拍推进→res 停等（DEF-3 族）。
+- 边界：该家族两批修复前已存在（SOP 译码态吞拍为微架构固有），非回退；现 TB 无零气泡拍内用例，无法在本批复验覆盖。
+- 建议：新立 DEF-2026-12-08-4（P1 候选，SOP 译码态吞拍家族，含零气泡拍内背靠背用例）；两单按 §6.1/6.2 所列已修复点可独立关账或与新单一并裁决。
