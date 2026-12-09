@@ -1,5 +1,9 @@
 # 缺陷单草稿 DEF-2026-12-09-1（待经理/设计侧确认后转正式单）
 
+> **状态更新（2026-12-09 小豪）**：M6 侧根因（冷启动互锁）已按修复建议 A 修复，OPEN→**FIXED（根因域）**，
+> 证据见 doc/defect_DEF-2026-12-09-1_m6_gcm_ctl_zero_bubble_sop_gating.md 修复记录 + sim/logs/console_fixproof_DEF-2026-12-09-1.log。
+> 残余零输出系第二断点（D-2026-12-09-3 ADV-SOP 契约违例）；四组吞吐复测待 tb_tp_measure.sv:222 TB 编译缺陷修复后进行。
+
 - **标题**：顶层 S_AXIS 输入 10 拍后永久反压、零输出——M7→M6 数据通路不消费（GCM 与旁路模式均复现）
 - **提交**：小孙（仿真验证）｜日期：2026-12-09｜来源：TC-TP 吞吐实测（验证门首棒 D-2026-12-09-2）
 - **环境**：10.10.30.100，VCS V-2023.12-SP1，TB=tb/feature/tb_tp_measure.sv（N=4 stride-3、AAD=16B、PKT_LEN=65536）

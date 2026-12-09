@@ -200,6 +200,8 @@ module tb_tp_measure;
     if (t >= 200) $display("[AXI-WARN] %03h RRESP 超时", a);
   endtask
 
+  bit   bypass_mode = 0;   // 声明前移（修前向引用编译缺陷）：phase_reset_cfg(:222) 使用早于原声明(:388)
+
   task automatic phase_reset_cfg();   // 每相位前：重配 KEY/IV + IV_RELOAD 归位 IV 计数器〔②-6〕
     int n; logic [CFG_ADDR_W-1:0] base; logic [CFG_DATA_W-1:0] v;
     // 注：不用 CTRL.SOFT_RST——rst_cfg_n=hard&soft 组合会复位 M8 自身 AXI FSM
@@ -385,7 +387,6 @@ module tb_tp_measure;
 
   // ---------------- 报告与判定 ----------------
   string dist_str = "FIXED", phase_str = "ABCVD";
-  bit   bypass_mode = 0;
   int   seed_in = 1, pps = 16, pps_gap = 8;
   int   timeout_err = 0, byte_err = 0, dup_err = 0;
   bit   judged_pass = 1;

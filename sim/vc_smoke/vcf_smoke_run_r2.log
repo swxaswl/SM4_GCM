@@ -1,0 +1,77 @@
+[01m[31mNote:[0m DISPLAY is not set, GUI view commands are disabled.
+
+                                   VC Static 
+
+                Version V-2023.12-SP2 for linux64 - Jun 03, 2024
+
+                    Copyright (c) 2010 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+[1;34mvcf> [0m[J[0m[1;34mvcf> [0m[J[0m# =============================================================================
+# 文件：sim/vc_smoke/vcf_smoke.tcl
+# 用途：VC Formal 端到端最小 smoke —— gcm_ctr（M4）BMC/证明链路打通（F1~F8 铺路）
+# 语法依据：$VC_STATIC_HOME/doc/vcst/VC_Formal_Docs/Tcl_Templates/fpv.tcl
+#           $VC_STATIC_HOME/doc/vcst/examples/FPV/FPV/solution/run.tcl
+# 执行：cd /home/songwenlong/work/SM4_GCM && vcf -f sim/vc_smoke/vcf_smoke.tcl
+# =============================================================================
+set_fml_appmode FPV
+1
+# smoke 时限保护（单位 M=分钟，参照官方示例 5M/10M/15M）
+set_fml_var fml_max_time 5M
+5M
+# 无属性时降噪（官方模板要求）
+set_message_severity -names NO_PROPERTIES_FOUND_FV  info
+[Info] COM_OPT030: Accepted message severity specification
+1
+set_message_severity -names NO_PROPERTIES_FOUND_COV info
+[Info] COM_OPT030: Accepted message severity specification
+1
+# ---- 编译/展开（RTL 只读；SVA 检查器 bind 挂载于 gcm_ctr_props.sv）----
+read_file -top gcm_ctr -format sverilog -sva -vcs {-f sim/vc_smoke/files.f}
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+[0;31mError-[STASKEC_TIWFE] Task not expected[0m
+sim/vc_smoke/gcm_ctr_props.sv, 22
+  Task $initstate is invoked where function is expected.
+  Please correct the task call and recompile.
+
+1 error
+[Info] DB_COPT045: Vcs analyzer task has finished.
+[0;31m[Error] DB_COPT012: VCS reader failed[0m
+[0;31m	No scm file is generated, thus no NLDM is created.[0m
+[0;31m[Error] COM_ENV005: Design read using VCS & Simon failed.[0m
+[0;31mError: 0[0m
+[0;31m	Use error_info for more info. (CMD-013)[0m
+Information: script 'sim/vc_smoke/vcf_smoke.tcl'
+	stopped at line 18 due to error. (CMD-081)
+Extended error info:
+0
+    while executing
+"read_file -top gcm_ctr -format sverilog -sva -vcs {-f sim/vc_smoke/files.f}"
+    (file "sim/vc_smoke/vcf_smoke.tcl" line 18)
+ -- End Extended Error Info
+
+[1;34mvcf> [0m[J[0m

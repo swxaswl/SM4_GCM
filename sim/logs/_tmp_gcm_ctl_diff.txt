@@ -1,0 +1,34 @@
+diff --git a/rtl/gcm_ctl/gcm_ctl.sv b/rtl/gcm_ctl/gcm_ctl.sv
+index 9777e5d..cc29f43 100644
+--- a/rtl/gcm_ctl/gcm_ctl.sv
++++ b/rtl/gcm_ctl/gcm_ctl.sv
+@@ -201,6 +201,13 @@ module gcm_ctl
+     logic [AAD_LEN_W-1:0]  w_aad_left;
+ 
+     logic [PKT_LEN_W-1:0]  w_pl_blkcnt;   // 杞借嵎鍧楁暟锛堝惈灏惧潡锛?+    // DEF-2026-12-08-5 鈶㈠煙澶嶆牳锛氳浇鑽峰潡鏁扮粍鍚堢洿绠楋紙SOP 鎷?TUSER 鐜扮畻锛夈€?+    // M4 鍦?i_pkt_start 鍚屾媿閲囨牱 i_payload_blocks锛坓cm_ctr:132锛夛紝鑰?w_pl_blkcnt
++    // 鍚屾媿鎵嶈杞斤紙:387锛夋櫄 1 鎷嶁啋M4 閿佸瓨鏃у€硷紙棣栧寘=0锛夆啋w_blk_rem=0鈫抩_ctr_valid=0
++    // 鈫扢3 闆舵帴鏀躲€攕m4_enc_core:501銆曗啋w_ks_cnt=0鈫抴_head_ok 鎭?0銆?+    wire [PKT_LEN_W-1:0]   w_pl_blkcnt_n = (w_tu_plen
++                                 - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
++                                 + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
+ 
+     // 閿欒鑴夊啿瀵勫瓨锛? 鎷嶈剦鍐诧紱E4 绮樻粸锛?     logic w_e1_r, w_e2_r, w_e3_r, w_e4_r, w_e5_r;
+@@ -384,8 +391,7 @@ module gcm_ctl
+                 w_aad_left <= (w_tu_alen > AAD_LEN_W'(64)) ?
+                               (w_tu_alen - AAD_LEN_W'(64)) : '0;
+ 
+-                w_pl_blkcnt <= (w_tu_plen - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
+-                                + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
++                w_pl_blkcnt <= w_pl_blkcnt_n;   // DEF-2026-12-08-5 鈶㈠煙澶嶆牳锛氫笌缁勫悎鐩寸畻鍚屾簮
+                 w_cur_drop <= w_j_e3 || w_j_e5;
+                 w_br_rej   <= w_j_rej;
+                 w_br_e3    <= w_j_e3;
+@@ -544,7 +550,10 @@ module gcm_ctl
+                                  && !w_j_rej && !w_j_e3 && !w_j_e5 && !w_j_byp
+                                  && i_rk_valid[w_tu_sid];
+     assign o_pkt_sid           = w_cur_sid;
+-    assign o_pkt_payload_blocks= w_pl_blkcnt;
++    // DEF-2026-12-08-5 鈶㈠煙澶嶆牳锛歱kt_start 鍚屾媿杈撳嚭缁勫悎鍊硷紙M4 鍚屾媿閲囨牱锛夛紝
++    // 鍏朵綑鎷嶅洖閫€瀵勫瓨鍊硷紙w_pl_blkcnt 鑷?T+1 璧峰悓鍊硷紝浠呬緵瑙傚療/淇濇寔 ICD 鍙ｅ緞锛?+    assign o_pkt_payload_blocks= (i_blk_sop && (w_state == ST_CTL_IDLE))
++                                 ? w_pl_blkcnt_n : w_pl_blkcnt;
+     assign o_ctr_blk_adv       = w_adv_out;  // DEF-2026-12-08-5 鈶細w_beat_pay 鍒ゆ嵁淇濈暀锛圖EF-4 鍙ｅ緞锛夛紝
+                                              // 鍙戝皠鎺ㄨ繜 2 鎷嶆亽钀?M4 RUN 鎬侊紙鍘熷悓鎷?accept 鍙戝皠钀?IDLE/J0 琚涪锛?     assign o_ctr_blk_last      = o_ctr_blk_adv && w_adv_last_q2;  // last 闅?adv 鍚屾媿鎺ㄨ繜锛堝崟鎷嶅寘涓嶄涪锛?

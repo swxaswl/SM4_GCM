@@ -9,6 +9,22 @@
 6. BEAT_FIFO 仅在 `w_acc`（gcm_ctl.sv:178, :763）写入，而 `w_acc = i_blk_valid && o_blk_tready`；冷启动 `w_bf_cnt=0` → `w_head_ok=0` → `res_valid=0` → `grant=0` → `i_res_tready=0` → `o_blk_tready=0` → `w_acc` 恒 0 → `w_bf_cnt` 永为 0 —— **互锁环闭合，第一拍永远进不来，tready 永久 0、M_AXIS 零输出**。
 7. 旁路同冻结系 FIFO 保序队头阻塞（gcm_axis_if.sv:274 队头为非旁路拍卡死，其后旁路拍不可达；旁路 grant 本身 :697-702 无 valid 限定，可独立 pop）。
 
+## 修复记录（RTL 责任人 小豪，2026-12-09，状态 OPEN→FIXED〔根因域〕）
+- 修复（建议 A）：gcm_ctl.sv:629 `o_blk_tready` 的 `i_res_tready` 依赖换 BF 空位检查
+  `(w_bf_cnt != (BF_AW+1)'(1<<BF_AW))`（1 行语义 diff）；:626-631 SOP 门控（DEF-2026-12-08-1 DEF-A
+  `!i_blk_sop || (w_state==ST_CTL_IDLE)`、DEF-2026-12-08-4 `w_state != ST_CTL_SOP`）逐行核对**零改动**。
+- 双门：vlogan EXIT=0/Error=0（sim/vlogan_m6/vlogan_m6.log）；verilator lint UNDRIVEN=0/UNUSED=0/WARN=0。
+- 自证（tb_tp_measure，与 14:53 复现 binary 同 TB 仅换 RTL）：修复前 in_beats=10 永久冻结 →
+  修复后 **in_beats=74**（=skid2+fifo8+BF64 全路径收满，冷启动互锁解除、首拍接纳成立）。
+  证据：sim/logs/console_fixproof_DEF-2026-12-09-1.log（远端 vcs_work/log/tp_smoke_fixproof.log、
+  gcm_mode_fixproof.log，旁路/GCM 双模式一致）。
+- **残余（非本单根因，不改码）**：out_beats 仍=0，74 拍后 BF 满冻结——第二断点在 keystream 链，
+  与 D-2026-12-09-3 已登记「ADV-SOP 同拍契约违例（SOP 接纳拍含载荷〔AAD=16B<64〕→M4 IDLE 不收→
+  keystream 断→w_head_ok 恒 0）」吻合。症状"零输出"全清待该缺陷修复后复测。
+- 遗留阻塞：tb_tp_measure.sv:222 `bypass_mode` 前向引用致 vlogan lib_tb 分析失败（先在 TB 缺陷，
+  今早归档 console 同报错、早于本修改）；本次自证经 lib_rtl 重分析+复用 14:53 lib_tb 等价达成。
+  该 TB 编译缺陷请验证侧（小孙）修复后按 remote_tp_measure.py 全量复测四组吞吐。
+
 ## 最小修复建议（仅建议，未改码）
 - A（推荐）：gcm_ctl.sv:629 将 `o_blk_tready` 中 `i_res_tready` 替换为 BF 空位检查（`w_bf_cnt != 深度 64`，BF 深已覆盖在途余量 gcm_ctl.sv:448）；`i_res_tready` 仅保留为 res 流握手（:778/:804），打破"BF 空↔tready=0"冷启动环。
 - B（备选）：gcm_axis_if.sv:694-696 将 `o_res_enc_tready` 改为纯空间就绪（owner/buf/desc 检查、去掉 `i_res_enc_valid &&`），grant 语义另行保留；影响面更大（握手语义改变），不推荐首选。

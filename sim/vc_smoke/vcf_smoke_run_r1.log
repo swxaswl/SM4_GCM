@@ -1,0 +1,163 @@
+[01m[31mNote:[0m DISPLAY is not set, GUI view commands are disabled.
+
+                                   VC Static 
+
+                Version V-2023.12-SP2 for linux64 - Jun 03, 2024
+
+                    Copyright (c) 2010 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+[1;34mvcf> [0m[J[0m[1;34mvcf> [0m[J[0m# =============================================================================
+# 文件：sim/vc_smoke/vcf_smoke.tcl
+# 用途：VC Formal 端到端最小 smoke —— gcm_ctr（M4）BMC/证明链路打通（F1~F8 铺路）
+# 语法依据：$VC_STATIC_HOME/doc/vcst/VC_Formal_Docs/Tcl_Templates/fpv.tcl
+#           $VC_STATIC_HOME/doc/vcst/examples/FPV/FPV/solution/run.tcl
+# 执行：cd /home/songwenlong/work/SM4_GCM && vcf -f sim/vc_smoke/vcf_smoke.tcl
+# =============================================================================
+set_fml_appmode FPV
+1
+# smoke 时限保护（单位 M=分钟，参照官方示例 5M/10M/15M）
+set_fml_var fml_max_time 5M
+5M
+# 无属性时降噪（官方模板要求）
+set_message_severity -names NO_PROPERTIES_FOUND_FV  info
+[Info] COM_OPT030: Accepted message severity specification
+1
+set_message_severity -names NO_PROPERTIES_FOUND_COV info
+[Info] COM_OPT030: Accepted message severity specification
+1
+# ---- 编译/展开（RTL 只读；SVA 检查器 bind 挂载于 gcm_ctr_props.sv）----
+read_file -top gcm_ctr -format sverilog -sva -vcs {-f sim/vc_smoke/files.f}
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Info: Invoking New SVA Compiler Instrument...
+Info: SVAC-NC Start
+Info: SVAC-NC Finished
+Info: Invoking Simon...
+Info: Simon VCS Start
+=======================================================
+VCS CPU Time(s)     :0.10
+SIMON CPU Time(s)   :0.01
+SIMON Total Time(s) :0.03
+Peak Memory(MB)     :419
+=======================================================
+Info: Simon VCS Finished
+Info: Simon call complete 
+Info: Exiting after Simon Analysis 
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[Info] DB_COPT045: Vcs analyzer task has finished.
+[Info] PROP_I_COLLECT: Collecting Source Properties from the view:gcm_ctr.
+# Gate Counts 
+Number of Flat Instances = 2065
+Number of Operator = 2065
+Number of Libcells = 0
+Number of Black-Box Instances = 0
+Number of FlipFlop BitWise 1200
+Number of Latch Bitwise 0
+Number of Nand BitWise 1
+Number of Comb logic = 156
+
+1
+# ---- 时钟/复位（clk_data 200MHz；rst_data_n 异步低有效）----
+create_clock clk_data -period 5
+1
+create_reset rst_data_n -sense low
+1
+# ---- 初态建立（官方模板 Mandatory）----
+sim_run -stable
+[Warning] CLOCK_W_UNIT_ADJUST: The clock unit for formal check is 100X zoomed in to avoid period round-off such that the relative frequency of the clock remains the same
+	Users can adjust the time unit in Verdi display to retrieve the original periods
+[Info] SIM_I_CREATE: Create Simulation Model.
+1
+sim_save_reset
+1
+# ---- 最小证明（2 assert + 1 cover）----
+check_fv -block
+[Info] FORMAL_I_CREATE: Create Formal Model:gcm_ctr.
+[Warning] POTENTIAL_SETUP_ISSUES: There are potential setup issues. Please run check_fv_setup to confirm.
+	  Reset: 1  Clock: 0  Glitch: 0  Osc_loop: 0  Osc_seq: 0
+[Info] FORMAL_I_RUN: Starting formal verification for check_fv
+	  Id: 0  Goals: 4  Constraints: 0  Block Mode: true
+[Info] APP_LIC_CHKOUT: Checkout 1 app license(s).
+[Info] BITLEVEL_MODEL_STATS: Generated model with 736 gates, 39 inputs, 44 registers, 0 initial constraints, 0 constraints.
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.a_valid_zero_after_reset  vacuous  vacuity  00:00:00
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.a_valid_zero_after_reset  vacuous    00:00:00
+[Info] BITLEVEL_MODEL_STATS: Generated model with 489 gates, 39 inputs, 40 registers, 0 initial constraints, 0 constraints.
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.a_valid_mask_monotone  checking    00:00:01
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.c_valid_full  checking    00:00:01
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.c_valid_full  covered:3    00:00:01
+[Info] PROP_I_RESULT: gcm_ctr.u_gcm_ctr_props.a_valid_mask_monotone  proven    00:00:01
+1
+# ---- 结果汇总 ----
+report_fv -list
+
+  Summary Results
+   Property Summary: FPV
+   -----------------
+   > Assertion
+     - # found        : 2
+     - # proven       : 1
+     - # vacuous      : 1
+
+   > Vacuity
+     - # found        : 1
+     - # vacuous      : 1
+
+   > Cover
+     - # found        : 1
+     - # covered      : 1
+
+   > Constraint
+     - # found        : 1
+
+
+  List Results
+   Property List:
+   --------------
+   > Assertion
+     # Assertion: 2
+     [  0] proven                                  -  gcm_ctr.u_gcm_ctr_props.a_valid_mask_monotone
+     [  1] vacuous                  (vacuous)      -  gcm_ctr.u_gcm_ctr_props.a_valid_zero_after_reset
+
+   > Cover
+     # Cover: 1
+     [  2] covered     (depth=3)                   -  gcm_ctr.u_gcm_ctr_props.c_valid_full
+
+   > Constraint
+     # Constraint: 1
+     [  3] constrained                             -  constant_3 - rst_data_n==1
+
+
+1
+exit
+=======================================================
+Total Time(S)  :12.93
+CPU Time(S)    :5.17
+Peak Memory(MB):1238
+========================Formal=========================
+Engine Wall Time(S)    :9.49
+Engine Peak Memory(MB) :120
+=======================================================

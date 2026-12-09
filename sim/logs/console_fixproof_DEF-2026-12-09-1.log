@@ -1,0 +1,15 @@
+DEF-2026-12-09-1 修复自证记录（2026-12-09，小豪）——远端 10.10.30.100 关键输出摘录
+[双门-1] vlogan（scripts/remote_vlogan_check_m6.py）: EXIT=0, Error 计数=0（sim/vlogan_m6/vlogan_m6.log）
+[双门-2] verilator lint（scripts/remote_lint_check_m6.py）: EXIT=0, UNDRIVEN=0 UNUSED=0 WARN=0
+[自证-修复前] 14:53 复现 binary（sim/logs/20261209_tp_measure/tp_smoke_bypass.log）:
+  [HB] in_beats=10 恒定 ×80，out_beats=0 —— 冷启动互锁（BF 空↔tready=0）
+[自证-修复后] lib_rtl 重分析（含 gcm_ctl 修复）+ run_elaboration 重链（simv 17:17 重建）:
+  旁路 smoke（+TP_BYPASS，与复现同命令）: [HB] in_beats=74 恒定，out_beats=0
+  GCM 模式（同参去 BYPASS）:                [HB] in_beats=74 恒定，out_beats=0
+  => 10 拍冻结解除，in_beats 10→74（=skid2+fifo8+BF64 全路径收满），首拍接纳成立、互锁环已破
+[残余-非本单根因] out_beats=0、74 拍后 BF 满冻结：keystream 链断，吻合 D-2026-12-09-3
+  ADV-SOP 同拍契约违例（SOP 拍含载荷 AAD=16B<64 → M4 IDLE 不收 → w_ks_cnt=0 → w_head_ok 恒 0）。
+[遗留阻塞] tb_tp_measure.sv:222 bypass_mode 前向引用致 vlogan lib_tb 失败（先在 TB 缺陷，
+  今早归档 console_tp_measure.log 同报错、早于本次 RTL 修改）；自证走 lib_rtl 重分析+复用
+  14:53 lib_tb 等价路径（复现/验证同 TB，仅 RTL 单变量）。remote_tp_measure.py 全量四组
+  复测待 TB 编译缺陷修复后执行。

@@ -723,8 +723,8 @@ module gcm_axis_if
     //      放行包 Tag FIFO 满时等待，不误入丢弃）----
     logic                        w_rd_enc_pass_ok;
     logic                        w_rd_enc_gate_ok;
-    assign w_rd_enc_pass_ok = w_desc_enc_head[DESC_CONCL_LSB] &&
-                              !w_desc_enc_head[DESC_BYP_LSB];
+    assign w_rd_enc_pass_ok = w_desc_enc_head[DESC_CONCL_LSB] ||
+                              w_desc_enc_head[DESC_BYP_LSB];  // 旁路包直通放行〔D-2026-12-09-9 次生①：微架构「旁路包经存转包尾交付/原文直出」〕
     assign w_rd_enc_gate_ok = !w_rd_enc_pass_ok || (w_tag_enc_cnt != $bits(w_tag_enc_cnt)'(TAG_FIFO_DEPTH_ENC));
     assign w_rd_enc_deq = (w_out_enc_rd_state == ST_OUT_IDLE) && (w_desc_enc_cnt != '0) &&
                           (w_desc_enc_head[DESC_WORDS_LSB +: (BUF_AW+1)] != '0) &&
@@ -1102,8 +1102,8 @@ module gcm_axis_if
     assign w_byp_dec_ready   = w_byp_dec_grant;
 
     assign w_desc_dec_head = w_desc_dec_fifo[w_desc_dec_rd_ptr];
-    assign w_rd_dec_pass_ok = w_desc_dec_head[DESC_CONCL_LSB] &&
-                              !w_desc_dec_head[DESC_BYP_LSB];
+    assign w_rd_dec_pass_ok = w_desc_dec_head[DESC_CONCL_LSB] ||
+                              w_desc_dec_head[DESC_BYP_LSB];  // 旁路包直通放行〔D-2026-12-09-9 次生①〕
     assign w_rd_dec_deq = (w_out_dec_rd_state == ST_OUT_IDLE) && (w_desc_dec_cnt != '0) &&
                           (w_desc_dec_head[DESC_WORDS_LSB +: (BUF_AW+1)] != '0) &&
                           w_rd_dec_pass_ok;

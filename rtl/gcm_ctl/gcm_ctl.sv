@@ -201,6 +201,13 @@ module gcm_ctl
     logic [AAD_LEN_W-1:0]  w_aad_left;
 
     logic [PKT_LEN_W-1:0]  w_pl_blkcnt;   // 载荷块数（含尾块）
+    // DEF-2026-12-08-5 ③域复核：载荷块数组合直算（SOP 拍 TUSER 现算）。
+    // M4 在 i_pkt_start 同拍采样 i_payload_blocks（gcm_ctr:132），而 w_pl_blkcnt
+    // 同拍才装载（:387）晚 1 拍→M4 锁存旧值（首包=0）→w_blk_rem=0→o_ctr_valid=0
+    // →M3 零接收〔sm4_enc_core:501〕→w_ks_cnt=0→w_head_ok 恒 0。
+    wire [PKT_LEN_W-1:0]   w_pl_blkcnt_n = (w_tu_plen
+                                 - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
+                                 + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
 
     // 错误脉冲寄存（1 拍脉冲；E4 粘滞）
     logic w_e1_r, w_e2_r, w_e3_r, w_e4_r, w_e5_r;
@@ -384,8 +391,7 @@ module gcm_ctl
                 w_aad_left <= (w_tu_alen > AAD_LEN_W'(64)) ?
                               (w_tu_alen - AAD_LEN_W'(64)) : '0;
 
-                w_pl_blkcnt <= (w_tu_plen - {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_tu_alen}
-                                + {{(PKT_LEN_W-4){1'b0}}, 4'd15}) >> 4;
+                w_pl_blkcnt <= w_pl_blkcnt_n;   // DEF-2026-12-08-5 ③域复核：与组合直算同源
                 w_cur_drop <= w_j_e3 || w_j_e5;
                 w_br_rej   <= w_j_rej;
                 w_br_e3    <= w_j_e3;
@@ -544,7 +550,10 @@ module gcm_ctl
                                  && !w_j_rej && !w_j_e3 && !w_j_e5 && !w_j_byp
                                  && i_rk_valid[w_tu_sid];
     assign o_pkt_sid           = w_cur_sid;
-    assign o_pkt_payload_blocks= w_pl_blkcnt;
+    // DEF-2026-12-08-5 ③域复核：pkt_start 同拍输出组合值（M4 同拍采样），
+    // 其余拍回退寄存值（w_pl_blkcnt 自 T+1 起同值，仅供观察/保持 ICD 口径）
+    assign o_pkt_payload_blocks= (i_blk_sop && (w_state == ST_CTL_IDLE))
+                                 ? w_pl_blkcnt_n : w_pl_blkcnt;
     assign o_ctr_blk_adv       = w_adv_out;  // DEF-2026-12-08-5 ③：w_beat_pay 判据保留（DEF-4 口径），
                                              // 发射推迟 2 拍恒落 M4 RUN 态（原同拍 accept 发射落 IDLE/J0 被丢）
     assign o_ctr_blk_last      = o_ctr_blk_adv && w_adv_last_q2;  // last 随 adv 同拍推迟（单拍包不丢）
@@ -630,7 +639,7 @@ module gcm_ctl
                            && (!w_hold_need || w_hold_room)
                            && (w_state != ST_CTL_SOP)  // DEF-2026-12-08-4：SOP 译码拍不收任何拍（零气泡第 2 拍防吞/防孤儿）
                            && (!i_blk_sop || (w_state == ST_CTL_IDLE)));
-    assign o_bypass     = w_cur_byp;
+    assign o_bypass     = w_eff_byp;   // SOP 拍直出当包值〔D-2026-12-09-9 次生②：消除滞后一包，M7 SOP 采样对齐〕
     assign o_ctx_idle   = w_idle_vec;   // chunk C 组合
     assign o_verify_fail        = w_e4_r;
     assign o_verify_fail_sticky = w_vf_sticky_r;
@@ -805,7 +814,12 @@ module gcm_ctl
             if (o_res_valid && i_res_tready) begin
                 w_bf_rp   <= w_bf_rp + 1'b1;
                 w_ks_rp   <= w_ks_rp_next;
-                if (w_bf_cnt != '0) w_bf_cnt <= w_bf_cnt - 1;
+                // DEF-2026-12-09-2 根因：同拍 push+pop 时上方 push 侧被 !pop 门控不加、本侧却恒减
+                // → w_bf_cnt 净 -1 系统性低估 → o_blk_tready(:638) 满判据失效 → BF 物理溢出覆写
+                //   w_bf_last → res 流丢 TLAST → M7 ST_OUT_CHECK 不可达 → 描述符不 push → 读侧不出队
+                //   → 存转缓冲涨满冻结（in_beats=1024+8+2=1034，out_beats=0）。
+                // 修复：同拍 push（w_acc && !w_eff_rej）时抑制本侧递减，占用数同拍净 0。
+                if ((w_bf_cnt != '0) && !(w_acc && !w_eff_rej)) w_bf_cnt <= w_bf_cnt - 1;
                 if (o_res_tlast) begin
                     // 包尾收口：残留 keystream（尾块填充）清零〔按序流契约〕
                     // DEF-2026-12-08-5 ①（同拍 push 归零域）：同拍 push 的新包首组写在

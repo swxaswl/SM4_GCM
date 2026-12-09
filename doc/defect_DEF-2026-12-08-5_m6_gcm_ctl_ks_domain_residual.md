@@ -71,3 +71,29 @@
 TB 内残留注释文本属标签性遗留，不影响判据，由小刘顺手清理。
 
 残留风险（不阻关账）：③域 SOP 含载荷×REJ/E2 并发组合待补用例（记验证计划）；GLS/SDF 上板前确认归 R-M6-6。
+
+## 7. ③域多拍包复核（2026-12-09，小刘，响应 tb_tp_measure 残余断点）
+
+**结论：③修复（adv/last 推迟 2 拍）覆盖足够，SOP 含载荷+多拍载荷域 adv 链静态推演通过；断点在别处
+——`o_pkt_payload_blocks` 采样拍差（新缺陷），最小修复 3 处（仅 gcm_ctl.sv）后双门过。**
+
+推演（AAD=16B、plen=1536 多拍包，SOP 拍含 48B 载荷）：
+- T0 SOP 接纳：adv_in@T0 → adv_out@T0+2 = M4 首个 RUN 拍（pkt_start@T0→J0@T+1→RUN@T+2）
+  精确对齐，M4 可收；后续拍 adv 逐拍落 RUN、adv_last 落 RUN 回 IDLE——**③链无断点**（TC-14/15 PASS 一致）。
+- 真断点：`w_pl_blkcnt` 同拍才装载（:387，T0+1 有效），而 gcm_ctr:132 在 i_pkt_start **同拍**采样
+  i_payload_blocks → 锁存旧值（首包=0）→ w_blk_rem=0 → `o_ctr_valid`=0 → M3 零接收
+  （sm4_enc_core:501 = adv&&valid）→ w_ks_cnt=0 → w_head_ok 恒 0 → BF 不排、满 64 →
+  in_beats 冻结 74（=skid2+FIFO8+BF64）、out_beats=0——与 tp_measure 症状逐点吻合。
+- 反证 TC-14/15 为何 PASS：tb_unit_gcm_ctl.sv:539 `i_ctr_valid=4'hF` 常数桩，M4 o_ctr_valid
+  截断域被掩盖（u_m4_obs 不查 valid）；此前"ADV-SOP 同拍契约违例"判词不成立（推迟 2 拍后已对齐 RUN）。
+
+修复 diff（gcm_ctl.sv，3 处，DEF 系 25+ 处零触碰）：
+1. :204 后增 `w_pl_blkcnt_n` 组合直算（表达式自 :387 原样移出）；
+2. :387 `w_pl_blkcnt <= w_pl_blkcnt_n;`（同源消重复）；
+3. :547 `o_pkt_payload_blocks = (i_blk_sop && IDLE) ? w_pl_blkcnt_n : w_pl_blkcnt;`
+   ——pkt_start 同拍输出组合值，M4 采样对齐（E1 超限同拍判定一并修正）。
+
+证据：vlogan（scripts/remote_vlogan_check_m6.py）EXIT=0、Error=0（sim/vlogan_m6/vlogan_m6.log）；
+verilator lint（remote_lint_check_m6.py）EXIT=0 UNDRIVEN=0 UNUSED=0 WARN=0。
+待复测：tb_tp_measure（GCM 模式 in/out 恢复流、w_head_ok 起摆）由验证侧重跑；旁路模式同症状疑
+另有断点（byp 域 need=0 应直通），不在本复核范围，建议另单跟踪。
