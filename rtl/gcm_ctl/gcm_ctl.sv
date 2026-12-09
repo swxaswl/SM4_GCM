@@ -626,7 +626,8 @@ module gcm_ctl
     // DEF-2026-12-08-1 DEF-A：下一包 SOP 仅在 IDLE 态接纳（DONE→IDLE 回收后再接
     // 下一包），防新包 SOP 拍被旧包收口过程吞掉不锁存
     assign o_blk_tready = (w_state == ST_CTL_REJ) ? 1'b1 :
-                          (i_res_tready && (!w_hold_need || w_hold_room)
+                          ((w_bf_cnt != (BF_AW+1)'(1<<BF_AW))  // DEF-2026-12-09-1 修复A：BF 空位检查取代 i_res_tready，破冷启动互锁（首拍接纳不依赖下游 grant）
+                           && (!w_hold_need || w_hold_room)
                            && (w_state != ST_CTL_SOP)  // DEF-2026-12-08-4：SOP 译码拍不收任何拍（零气泡第 2 拍防吞/防孤儿）
                            && (!i_blk_sop || (w_state == ST_CTL_IDLE)));
     assign o_bypass     = w_cur_byp;

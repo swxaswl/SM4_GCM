@@ -1,7 +1,7 @@
 Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=A +TP_PPS=2 +TP_BYPASS -l vcs_work/log/tp_smoke_bypass.log
 Chronologic VCS simulator copyright 1991-2023
 Contains Synopsys proprietary information.
-Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  9 14:57 2026
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  9 16:42 2026
 ==== TB_TP_MEASURE start dist=FIXED seed=1 pps=2 phases=A ====
 [PHASE] A begin @595000
 [CFG] VERSION(pre)=00010000 @635000

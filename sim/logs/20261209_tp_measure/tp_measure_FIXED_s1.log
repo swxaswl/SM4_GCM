@@ -1,7 +1,7 @@
 Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABCVD -l vcs_work/log/tp_measure_FIXED_s1.log
 Chronologic VCS simulator copyright 1991-2023
 Contains Synopsys proprietary information.
-Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  9 14:57 2026
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  9 16:42 2026
 ==== TB_TP_MEASURE start dist=FIXED seed=1 pps=16 phases=ABCVD ====
 [PHASE] A begin @595000
 [CFG] VERSION(pre)=00010000 @635000
@@ -5093,5 +5093,5 @@ $finish at simulation time          50000000000
 "../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1064: tb_tp_measure.dut.unnamed$$_0, 10000000 attempts, 0 total match, 0 first match
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 50000000000 ps
-CPU Time:      9.010 seconds;       Data structure size:   0.5Mb
-Wed Dec  9 14:57:57 2026
+CPU Time:      9.020 seconds;       Data structure size:   0.5Mb
+Wed Dec  9 16:42:58 2026

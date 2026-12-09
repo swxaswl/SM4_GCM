@@ -118,6 +118,7 @@
 - 决策（用户拍板 2026-12-07）：**选项 B——改 M3 适配真 BRAM**：M3 加读出缓存，轮密钥真入 BRAM（行为级推断，禁原语〔②-13〕），U-C 裁决严格执行不修订。
 - **变更登记（对已交付 M2/M3 的接口变更）**：M3 `i_rk_data` 表式接口改造（加读出缓存/装载握手）；M2 存储结构改真 BRAM 推断；M2↔M3 接口会签表随改。受影响：M2/M3 RTL 与自审清单、KAT 回归（TC-ALG-1/2、TC-KEY-1）需重跑、资源预估 BRAM 项计入（小涛复核）。
 - 影响：存储资源最省（BRAM 块）；M2/M3 重编译重验后回归须全绿；性能语义（4 块/拍@200MHz 吞吐）不变。
+- **实施随访（2026-12-07，xiaoliu；2026-12-09 归位自 D-2026-12-09-4 尾部）**：①M2=真 BRAM 简单双口推断（ram_style="block"，禁原语）+ 新增 ST_KEY_LOAD 装载态；M3=读出缓存（双 bank 寄存器缓存=原 i_rk_data 读口替身，4:1 key-mux 结构不变）；接口=装载通道（rk_load_* 字自描述 valid/ready 握手，批量/分批）+ o_rk_bank_sel，M2↔M3 会签表随改重出（M2 自审 §7，装载时序契约 T-L1~T-L7 固化）。②命名随访：新词根 `load`/`sel` 入表 naming_dictionary 追加行 4（词典 v1.2）。③快检：sim/vlogan_m2、sim/vlogan_m3 error=0；verilator lint 双模块 UNDRIVEN/UNUSED=0 且 0 警告（WIDTH 项修复，R-M2-4 关闭）；KAT 模型级 RK 32/32 不回退（m2_kat_rk_check_log RECHECK 注记）。④R-M2-1/R-M2-4/R-M2-5 关闭；新增 R-M2-8（TB 适配+KAT 回归重跑移交小孙）、R-M2-9（资源影响：M2 BRAM ≈1 块 8kb、M3 读出缓存 ≈8k FF/实例×8 实例集成口径 ≈65k FF（估算），小涛复核）。
 
 ### D-2026-12-07-8 R-M2-9 处置：维持 B（真 BRAM + M3 读出缓存）
 - 事项：M2/M3 改造后资源代价复核（小涛 v0.4：B 方案 FF 136k~191k≈5.5%、LUT 82k~146k≈8.4%、BRAM 31~35≈1.8%，均估算；净差较 A 仅 FF +57k~58k；时序无恶化）。
@@ -383,7 +384,8 @@
 - 事项：小豪静态定位成功（最小任务模式验证有效，空跑确系任务书重量所致）：**冷启动互锁环**——BF 空→o_blk_tready=0（gcm_ctl:628-631 依赖 i_res_enc_grant→w_head_ok→w_bf_cnt!=0）→w_acc 恒 0→BF 永空→第一拍永进不来→skid+FIFO 10 拍满→s_rdy 永久 0；旁路冻结=FIFO 保序队头阻塞。
 - 决策（经理裁定）：**最小修复派小豪**（新会话自包含，修复建议 A：:629 的 i_res_tready 换 BF 空位检查；保留 DEF-4〔:630〕/DEF-A〔:626-631〕SOP 门控零回退）；修复后 tb_tp_measure 自证（10 拍冻结解除）→ 小孙 TC-TP 四组复测。
 - 影响：断点根因闭环路径明确；小任务模式（≤30 分钟单点产出）确立为派工默认。
-- **实施随访（2026-12-07，xiaoliu）**：①M2=真 BRAM 简单双口推断（ram_style="block"，禁原语）+ 新增 ST_KEY_LOAD 装载态；M3=读出缓存（双 bank 寄存器缓存=原 i_rk_data 读口替身，4:1 key-mux 结构不变）；接口=装载通道（rk_load_* 字自描述 valid/ready 握手，批量/分批）+ o_rk_bank_sel，M2↔M3 会签表随改重出（M2 自审 §7，装载时序契约 T-L1~T-L7 固化）。②命名随访：新词根 `load`/`sel` 入表 naming_dictionary 追加行 4（词典 v1.2）。③快检：sim/vlogan_m2、sim/vlogan_m3 error=0；verilator lint 双模块 UNDRIVEN/UNUSED=0 且 0 警告（WIDTH 项修复，R-M2-4 关闭）；KAT 模型级 RK 32/32 不回退（m2_kat_rk_check_log RECHECK 注记）。④R-M2-1/R-M2-4/R-M2-5 关闭；新增 R-M2-8（TB 适配+KAT 回归重跑移交小孙）、R-M2-9（资源影响：M2 BRAM ≈1 块 8kb、M3 读出缓存 ≈8k FF/实例×8 实例集成口径 ≈65k FF（估算），小涛复核）。
+<!-- 以下实施随访段已归位至 D-2026-12-07-7 条目（2026-12-09 经理核实：内容为 M2/M3 BRAM 改造实施随访，与本条 D-2026-12-09-4 无关，系此前粘贴错位） -->
+
 
 ---
 *新条目追加在本节之后，按日期倒序维护。*
