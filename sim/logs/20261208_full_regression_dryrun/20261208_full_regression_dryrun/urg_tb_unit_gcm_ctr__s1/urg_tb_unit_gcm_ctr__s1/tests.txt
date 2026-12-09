@@ -1,0 +1,12 @@
+Tests
+
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 61.71  91.77  77.27  38.39  50.00  51.11 
+
+
+Total tests in report: 1
+-------------------------------------------------------------------------------
+Data from the following tests was used to generate this report
+vcs_work/cov_tb_unit_gcm_ctr/cov_tb_unit_gcm_ctr 
+

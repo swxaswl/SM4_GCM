@@ -1,0 +1,170 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_gcm_ctl -ucli -i vcs_work/dump_fsdb_tb_unit_gcm_ctl.tcl +fsdb+delta +ntb_random_seed=2 -l vcs_work/log/simv_tb_unit_gcm_ctl.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  8 21:35 2026
+ucli% # ============================================================
+ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
+ucli% # å ä½ç¬¦ï¼waves/tb_unit_gcm_ctl.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_gcm_ctl = TB é¡¶å±å
+ucli% # ç± make gen_tcl ç¨ sed æ³¨å¥çæ vcs_work/dump_fsdb_<TB>.tcl
+ucli% # å»æä¸è®¾ +define+DUMP_FSDBï¼é¿å TB ä¾§å®ä¸ UCLI éå¤è½¬å¨åä¸æä»¶
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_gcm_ctl.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_gcm_ctl.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_gcm_ctl +all
+*Verdi* : Begin traversing the scope (tb_unit_gcm_ctl), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+---- TC-M6-1 start ----
+TC-M6-1: PASS (acc=4 gh=4 fsm_sop=1 fsm_aad=1 gh_lat=0)
+---- TC-M6-2 start ----
+TC-M6-2: PASS (acc=4 gh=4 bp_lo=19)
+---- TC-M6-3 start ----
+TC-M6-3: PASS (gh=3)
+---- TC-M6-4 start ----
+TC-M6-4: PASS (gh=3 res=4)
+---- TC-M6-5 start ----
+TC-M6-5: PASS (e3=1 gh=0)
+---- TC-M6-6 start ----
+TC-M6-6: PASS (e2=1)
+---- TC-M6-7 start ----
+TC-M6-7: PASS (e2=0)
+---- TC-M6-8 start ----
+TC-M6-8: PASS (e2=1)
+---- TC-M6-9 start ----
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=0
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=1
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=2
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=3
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=4
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=5
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=6
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=7
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=8
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=9
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=10
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=11
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=12
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=13
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=14
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=15
+[XOR-FAIL] 2278000 pid=13 流字节 k=15 exp=04 got=7f
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=16
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=17
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=18
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=19
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=20
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=21
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=22
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=23
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=24
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=25
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=26
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=27
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=28
+[XOR-FAIL] 2278000 pid=13 流字节 k=28 exp=00 got=01
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=29
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=30
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=31
+[XOR-FAIL] 2278000 pid=13 流字节 k=31 exp=04 got=7f
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=32
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=33
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=34
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=35
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=36
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=37
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=38
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=39
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=40
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=41
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=42
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=43
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=44
+[XOR-FAIL] 2278000 pid=13 流字节 k=44 exp=00 got=02
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=45
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=46
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=47
+[XOR-FAIL] 2278000 pid=13 流字节 k=47 exp=04 got=7f
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=48
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=49
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=50
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=51
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=52
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=53
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=54
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=55
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=56
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=57
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=58
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=59
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=60
+[XOR-FAIL] 2278000 pid=13 流字节 k=60 exp=00 got=03
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=61
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=62
+[XOR-FAIL] 2278000 pid=13 KS 字节缺失 k=63
+[XOR-FAIL] 2278000 pid=13 流字节 k=63 exp=04 got=7f
+TC-M6-9: PASS (adv=3 res=8 tlast=2)
+XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=71 cmp_bytes=512 resid_beats=0 resid_ks=64
+---- TC-M6-10 start (DEF-2026-12-08-3 expected defect, observe only) ----
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=32
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=33
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=34
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=35
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=36
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=37
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=38
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=39
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=40
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=41
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=42
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=43
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=44
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=45
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=46
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=47
+[XOR-FAIL] 2728000 pid=14 流字节 k=47 exp=02 got=79
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=48
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=49
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=50
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=51
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=52
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=53
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=54
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=55
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=56
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=57
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=58
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=59
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=60
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=61
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=62
+[XOR-FAIL] 2728000 pid=14 KS 字节缺失 k=63
+TC-M6-10: OBSERVED res=3/3 tlast=1 adv=2 payload_st=1 => res 完成(与预期不符，需复核 DEF-3 前提) [DEF-2026-12-08-3 预期缺陷，记录不判]
+XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=106 cmp_bytes=704 resid_beats=0 resid_ks=64
+---- TC-M6-11 start (bubbleless 2x2-beat, DEF-2026-12-08-4 baseline) ----
+TC-M6-11: PASS [OBSERVED acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001 | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001]                                                        
+XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=106 cmp_bytes=960 resid_beats=0 resid_ks=0
+---- TC-M6-12 start (bubbleless REJ multi-beat, DEF-2026-12-08-4 baseline) ----
+TC-M6-12: PASS [OBSERVED acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1 | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1]                                                        
+XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=106 cmp_bytes=1088 resid_beats=0 resid_ks=0
+---- TC-M6-13 start (bubbleless mixed normal/REJ/bypass, DEF-2026-12-08-4 baseline) ----
+TC-M6-13: PASS [OBSERVED acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2 | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2]                                                        
+XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=106 cmp_bytes=1344 resid_beats=0 resid_ks=0
+ALL TESTS PASSED
+TB_RESULT: PASS
+BUBBLELESS_RESULT: PASS
+XOR_RESULT: FAIL (mismatch=106 cmp_bytes=1344)
+$finish called from file "../tb/unit/tb_unit_gcm_ctl.sv", line 1100.
+$finish at simulation time              4802500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 4802500 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 21:35:28 2026

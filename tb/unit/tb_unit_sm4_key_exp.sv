@@ -668,6 +668,49 @@ module tb_unit_sm4_key_exp;
     else begin n_tc_fail++; sb.report_first_fail(); end
 
     //------------------------------------------------------------------
+    // TC-KEY-2（第二轮 B 类）：多钥 KAT 扫描——8 把不同 golden 钥（KEY/RK 均为
+    //   golden 字段）逐把走 EXPAND→H_CALC→LOAD，覆盖 S 盒输入多样性（L116 case
+    //   未达条目）与装载握手臂（L555/L528 分支组）；逐字比对装载批=golden RK。
+    //   期望值来源：gcm_vectors_v0.txt KEY/RK 字段（无自造）。
+    //------------------------------------------------------------------
+    begin
+      string        kid[8];
+      golden_vec    vk;
+      logic [KEY_W-1:0] kkey;
+      logic [31:0]      krk[0:31];
+      int unsigned  mism_key2, mark2, w2;
+      mism_key2 = 0;
+      kid[0] = "GCM-D01"; kid[1] = "GCM-D03"; kid[2] = "GCM-D05"; kid[3] = "GCM-D07";
+      kid[4] = "GCM-D09"; kid[5] = "GCM-D11"; kid[6] = "GCM-R001"; kid[7] = "GCM-R003";
+      foreach (kid[i]) begin
+        vk = find_vec(pg, kid[i]);
+        if (vk == null) begin
+          sb.fail("TC-KEY-2", $sformatf("%s not found in gcm golden file", kid[i]));
+          continue;
+        end
+        kkey = bytes2blk(vk.key);
+        foreach (krk[j]) krk[j] = vk.rk[j];
+        mark2 = ld_q.size();
+        t_key_load(2'd0, kkey);
+        // 等装载批 32 字全部握手（EXPAND 32 拍 → H_CALC 34 拍 → LOAD）
+        w2 = 0;
+        while (((ld_q.size() - mark2) < RK_NUM) && (w2 < 300)) begin
+          @(negedge clk_data);
+          w2++;
+        end
+        sb.check((ld_q.size() - mark2) == RK_NUM, "TC-KEY-2",
+                 $sformatf("%s: 装载批 32 字未在 300 拍内完成", kid[i]));
+        check_load_batch("TC-KEY-2", mark2, 2'd0, krk, mism_key2);
+        $display("[KEY2] %s: KEY=%032x 装载批比对完成（RK[0]=%08x RK[31]=%08x）",
+                 kid[i], kkey, krk[0], krk[31]);
+      end
+      $display("[TESTCASE] TC-KEY-2 : %s (mismatch=%0d / %0d 钥)",
+               (mism_key2 == 0) ? "PASS" : "FAIL", mism_key2, 8);
+      if (mism_key2 == 0) n_tc_pass++;
+      else begin n_tc_fail++; sb.report_first_fail(); end
+    end
+
+    //------------------------------------------------------------------
     // 汇总（§7.2 + §6 PASS 标记）
     //------------------------------------------------------------------
     $display("================================================================");

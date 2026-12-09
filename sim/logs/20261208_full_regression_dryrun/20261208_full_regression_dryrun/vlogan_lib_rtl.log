@@ -15,7 +15,7 @@ Warning-[LNX_OS_VERUN] Unsupported Linux version
 Command: vlogan -full64 -sverilog -timescale=1ns/1ps -kdb -work lib_rtl -f vcs_work/flist_lib_rtl.f \
 -l vcs_work/log/vlogan_lib_rtl.log
                          Chronologic VCS (TM)
-       Version V-2023.12-SP1_Full64 -- Tue Dec  8 19:27:37 2026
+       Version V-2023.12-SP1_Full64 -- Tue Dec  8 19:42:21 2026
 
                     Copyright (c) 1991 - 2024 Synopsys, Inc.
    This software and the associated documentation are proprietary to Synopsys,
@@ -40,4 +40,4 @@ Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
 Parsing design file '../rtl/ghash_core/ghash_core.sv'
 Parsing design file '../rtl/gcm_ctl/gcm_ctl.sv'
 Parsing design file '../rtl/gcm_regs/gcm_regs.sv'
-CPU time: .159 seconds to compile
+CPU time: .183 seconds to compile

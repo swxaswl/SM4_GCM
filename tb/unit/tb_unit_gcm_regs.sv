@@ -592,6 +592,160 @@ module tb_unit_gcm_regs;
     tc_end();
 
     //------------------------------------------------------------------
+    // TC-LITE-1D（第二轮 B 类·AXI 反压/背靠背组合）：期望=ICD §7 寄存器语义
+    //（写读一致/顺序生效），激励均为合法 AXI-Lite 时序。
+    //   D-1 AW 先行+AW2 背靠背呈现（WR 态 aw_got_q=1&&awvalid=1 → L269 (0,1)）
+    //   D-2 W 先行+W2 背靠背呈现（WR 态 w_got_q=1&&wvalid=1 → L273 (0,1)）
+    //   D-3 bvalid 先于 bready（写响应反压 L293 (1,0)）+ 写 RESP 期 rready=1（L297 (0,1)）
+    //   D-4 rvalid 先于 rready（读响应反压 L297 (1,0)）+ 读 RESP 期 bready=1（L293 (0,1)）
+    //   D-5 单半部预登记 + axi_wr/axi_wr_pulse 等待环（TB L248/313 (0,1)(1,0)）
+    //------------------------------------------------------------------
+    tc_begin("TC-LITE-1D-AXI-BP");
+    // D-1：AW1 → AW2 背靠背（同址）→ W1(D1) → B1 → AW2 入队 → W2(D2) → B2
+    begin
+      @(negedge clk_cfg);
+      s_axi_awaddr  = A_ERR_MASK;
+      s_axi_awvalid = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_awready);   // AW1 接收（IDLE）
+      // AW2 同址背靠背呈现（合法待接收）：WR 态 aw_got_q=1 && awvalid=1 → L269 (0,1)
+      @(negedge clk_cfg);
+      s_axi_wdata   = 32'h0000_002A;
+      s_axi_wstrb   = 4'hF;
+      s_axi_wvalid  = 1'b1;
+      s_axi_bready  = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_wready);    // W1 接收 → commit1（D1=0x2A）
+      @(negedge clk_cfg);
+      s_axi_wvalid = 1'b0;
+      do @(posedge clk_cfg); while (!s_axi_bvalid);    // B1
+      do @(posedge clk_cfg); while (!(s_axi_awvalid && s_axi_awready)); // AW2 入队
+      @(negedge clk_cfg);
+      s_axi_awvalid = 1'b0;
+      s_axi_wdata   = 32'h0000_0033;
+      s_axi_wvalid  = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_wready);    // W2 → commit2（D2=0x33）
+      @(negedge clk_cfg);
+      s_axi_wvalid = 1'b0;
+      do @(posedge clk_cfg); while (!s_axi_bvalid);
+      b_resp_check(s_axi_bresp, "WR(btb-AW)");
+      @(negedge clk_cfg);
+      s_axi_bready = 1'b0;
+      rd_chk(A_ERR_MASK, 32'h0000_0033, "AW 背靠背双写顺序生效（末写 0x33）");
+    end
+    // D-2：W1 → W2 背靠背（同址不同数）→ AW1 → B1 → W2 入队 → AW2 → B2
+    begin
+      @(negedge clk_cfg);
+      s_axi_wdata   = 32'h0000_002A;
+      s_axi_wstrb   = 4'hF;
+      s_axi_wvalid  = 1'b1;
+      s_axi_bready  = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_wready);    // W1 接收（IDLE）→ w_got_q=1
+      // W2 背靠背呈现：WR 态 w_got_q=1 && wvalid=1 → L273 (0,1)（合法待接收）
+      @(negedge clk_cfg);
+      s_axi_wdata   = 32'h0000_0033;
+      s_axi_awaddr  = A_ERR_MASK;
+      s_axi_awvalid = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_awready);   // AW1 → commit1（D=w_wdata_q=0x2A）
+      @(negedge clk_cfg);
+      s_axi_awvalid = 1'b0;                            // W2 仍挂待接收
+      do @(posedge clk_cfg); while (!s_axi_bvalid);    // B1
+      do @(posedge clk_cfg); while (!(s_axi_wvalid && s_axi_wready)); // W2 入队
+      @(negedge clk_cfg);
+      s_axi_wvalid  = 1'b0;
+      s_axi_awvalid = 1'b1;                            // AW2 → commit2（D=0x33）
+      do @(posedge clk_cfg); while (!s_axi_awready);
+      @(negedge clk_cfg);
+      s_axi_awvalid = 1'b0;
+      do @(posedge clk_cfg); while (!s_axi_bvalid);
+      b_resp_check(s_axi_bresp, "WR(btb-W)");
+      @(negedge clk_cfg);
+      s_axi_bready = 1'b0;
+      rd_chk(A_ERR_MASK, 32'h0000_0033, "W 背靠背双写顺序生效（末写 0x33）");
+    end
+    // D-3：写响应反压——bvalid 先立 2 拍 bready=0（L293 (1,0)），
+    //      同时置 rready=1（读响应窗口 bvalid=0&rready=1 之反向由 D-4 兼顾）
+    begin
+      @(negedge clk_cfg);
+      s_axi_awaddr  = A_ERR_MASK;
+      s_axi_awvalid = 1'b1;
+      s_axi_wdata   = 32'h0000_0015;      // ERR_MASK 仅 6b，用 <0x40 值
+      s_axi_wstrb   = 4'hF;
+      s_axi_wvalid  = 1'b1;
+      s_axi_bready  = 1'b0;
+      s_axi_rready  = 1'b1;              // 写 RESP 期 rvalid=0&rready=1 → L297 (0,1)
+      do @(posedge clk_cfg); while (!(s_axi_awready && s_axi_wready));
+      @(negedge clk_cfg);
+      s_axi_awvalid = 1'b0;
+      s_axi_wvalid  = 1'b0;
+      do @(posedge clk_cfg); while (!s_axi_bvalid);
+      repeat (2) @(posedge clk_cfg);    // bvalid=1 且 bready=0 反压 2 拍
+      @(negedge clk_cfg);
+      s_axi_bready = 1'b1;               // L293 (1,1) 放行
+      do @(posedge clk_cfg); while (s_axi_bvalid);
+      @(negedge clk_cfg);
+      s_axi_bready = 1'b0;
+      s_axi_rready = 1'b0;
+      rd_chk(A_ERR_MASK, 32'h0000_0015, "bready 反压后写结果一致");
+    end
+    // D-4：读响应反压——rvalid 先立 2 拍 rready=0（L297 (1,0)），
+    //      读 RESP 期 bready=1 → L293 (0,1)
+    begin
+      @(negedge clk_cfg);
+      s_axi_araddr  = A_ERR_MASK;
+      s_axi_arvalid = 1'b1;
+      s_axi_rready  = 1'b0;
+      s_axi_bready  = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_arready);
+      @(negedge clk_cfg);
+      s_axi_arvalid = 1'b0;
+      do @(posedge clk_cfg); while (!s_axi_rvalid);
+      begin
+        logic [31:0] rd_bp;
+        rd_bp = s_axi_rdata;
+        repeat (2) @(posedge clk_cfg);  // rvalid=1 且 rready=0 反压 2 拍
+        @(negedge clk_cfg);
+        s_axi_rready = 1'b1;
+        do @(posedge clk_cfg); while (s_axi_rvalid);
+        chk32("rready 反压后读数据一致", rd_bp, 32'h0000_0015);
+      end
+      @(negedge clk_cfg);
+      s_axi_rready = 1'b0;
+      s_axi_bready = 1'b0;
+    end
+    // D-5：单半部预登记 + axi_wr/axi_wr_pulse 等待环（TB L248/313 (0,1)(1,0)）
+    //   (a) AW 预登记（合法握手完成）→ axi_wr：等待环采样 (awready,wready)=(0,1)，
+    //       同时 WR 态 aw_got_q=1&&axi_wr.awvalid=1 → DUT L269 (0,1)；同址同数幂等
+    //   (b) W 预登记 → axi_wr：采样 (1,0)；提交数据=首 W（取同值幂等）→ L273 (0,1)
+    //   (c) AW 预登记 + axi_wr_pulse（pulse=0 纯写）覆盖 L313 等待环
+    begin
+      // (a) AW 预登记 → axi_wr（L248 (0,1) + DUT L269 (0,1)）
+      @(negedge clk_cfg);
+      s_axi_awaddr  = A_ERR_MASK;
+      s_axi_awvalid = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_awready);
+      @(negedge clk_cfg);
+      axi_wr(A_ERR_MASK, 32'h0000_0026);
+      rd_chk(A_ERR_MASK, 32'h0000_0026, "AW 预登记 + axi_wr 提交一致");
+      // (b) W 预登记 → axi_wr（L248 (1,0) + DUT L273 (0,1)）
+      @(negedge clk_cfg);
+      s_axi_wdata  = 32'h0000_0037;
+      s_axi_wstrb  = 4'hF;
+      s_axi_wvalid = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_wready);
+      @(negedge clk_cfg);
+      axi_wr(A_ERR_MASK, 32'h0000_0037);     // 同值：首 W 数据=本次数据，幂等
+      rd_chk(A_ERR_MASK, 32'h0000_0037, "W 预登记 + axi_wr 提交一致");
+      // (c) axi_wr_pulse 等待环（L313）同法（无 err 脉冲，纯写）
+      @(negedge clk_cfg);
+      s_axi_awaddr  = A_ERR_MASK;
+      s_axi_awvalid = 1'b1;
+      do @(posedge clk_cfg); while (!s_axi_awready);
+      @(negedge clk_cfg);
+      axi_wr_pulse(A_ERR_MASK, 32'h0000_0026, 4'hF, 6'h0);
+      rd_chk(A_ERR_MASK, 32'h0000_0026, "AW 预登记 + axi_wr_pulse 提交一致");
+    end
+    tc_end();
+
+    //------------------------------------------------------------------
     // TC-OBS-1B：32b 自然回绕〔②-5〕（PERF 字节计数造回绕激励）
     //   口径：模 2^32 自然回绕、无饱和。+1 计数器完整回绕需 2^32 次事件
     //   （仿真不可行），以同构累加器 PERF_BYTE_CNT（+add/拍）强制跨

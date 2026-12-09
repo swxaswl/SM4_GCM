@@ -1,0 +1,27 @@
+# pre-run local manifest 2026-12-09T09:13:54.304189 git=2b2988cf93ccc37f3dfa55c35e5a9b9ffaf27bbd
+414c793e025a43e94e5cddb403ddd483  rtl/sm4_gcm_pkg.sv
+42f31872c1f4b7b5c891a3d77da9cb83  rtl/gcm_ctr/gcm_ctr.sv
+8918b6f2fc350f90a194fff6d8480007  rtl/sm4_key_exp/sm4_key_exp.sv
+747156f123a5eda8acd5b9c1737b8246  rtl/sm4_enc_core/sm4_enc_core.sv
+3be240102835ed485549e1f994cff3c0  rtl/ghash_core/ghash_core.sv
+0fcdcc19f4fab4dae7c44b5b2f290734  rtl/gcm_ctl/gcm_ctl.sv
+ecf7696d1a1af61fcb23a6c09253e703  rtl/gcm_regs/gcm_regs.sv
+df06028e11d53c3c7fc47d3dc37ca5bd  rtl/gcm_axis_if/gcm_axis_if.sv
+77a78ed7456e513eb19159e89bc58f4d  rtl/gcm_cfg_cdc/gcm_cfg_cdc.sv
+ad0f237ce673cd1e95d082844d54537c  rtl/gcm_err_obs/gcm_err_obs.sv
+bc1a7bcdac30c7fdc8331ee3d968be2c  rtl/sm4_gcm_top/sm4_gcm_top.sv
+8d0006708139a17bb389fb8fd6938f17  tb/common/tb_utils_pkg.sv
+7de329d94902ca8ba7a6f8aa0ae46b3b  tb/common/golden_file_pkg.sv
+4080a9881fcadfa58c2a07f5bb734321  tb/common/ghash_stream_pkg.sv
+bce2766f283c5a63eeda27db12441b46  tb/unit/tb_unit_gcm_ctr.sv
+2989d8ba2d69aee9ba3dd7faf2065892  tb/unit/tb_unit_sm4_key_exp.sv
+26c1863fefa7bee1edf3dc5e8eec7780  tb/unit/tb_unit_sm4_enc_core.sv
+2f34e593ada57c506d491566acc5fa23  tb/unit/tb_unit_ghash_core.sv
+4dcfe90a961379343eb0cb99b8446af9  tb/unit/tb_unit_ghash_tag.sv
+6484b03a7d1375bab00d423b120b7bcf  tb/unit/tb_unit_gcm_regs.sv
+d5852f30909a87f8dbd8f331c03b432a  tb/unit/tb_unit_gcm_ctl.sv
+73a7e7273dbc36cfd10488c0ac635215  sim/Makefile
+8d1c3af0d71501cd5fe08976bd41262b  sim/filelist
+759973a618a72281dddac1f69b091899  sim/regression.list
+6662d82a71c989be8d84dc7a835fcba2  sim/synopsys_sim.setup
+e363c33568492ca13d1e62a38b9340c8  sim/dump_fsdb_vcs.tcl

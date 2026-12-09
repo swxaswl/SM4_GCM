@@ -1,6 +1,6 @@
 # 缺陷单 DEF-2026-12-08-1：M6 gcm_ctl 整改②⑤残余——单拍包 FSM 回收 / BF 掩码旧值 / drop 拍进 GHASH
 
-- 提交人：小孙（仿真验证）｜日期：2026-12-08｜状态：FIXED→**维持 FIXED（交叉验证 PARTIAL，见 §6，不关单）**
+- 提交人：小孙（仿真验证）｜日期：2026-12-08｜状态：FIXED→**CLOSED（关账复审 CONFIRMED_FIXED，见 §7，裁决人：小豪 2026-12-08）**
 - 发现方式：tb/unit/tb_unit_gcm_ctl.sv TC-M6-1~8 实证（doc/m6_gcm_ctl_rtl_selfcheck.md §14.3 清单）
 - 证据归档：sim/logs/20261208_m6/（simv_tb_unit_gcm_ctl.log 等）
 - 复现：`make run TB=tb_unit_gcm_ctl`（服务器 10.10.30.100，VCS V-2023.12-SP1）
@@ -99,3 +99,19 @@
   为 0）写入 BF→孤儿非末拍回潮（DEF-2③ 症状族）；(c) alen≥128 多拍包 keystream 缺 1 拍推进→res 停等（DEF-3 族）。
 - 边界：该家族两批修复前已存在（SOP 译码态吞拍为微架构固有），非回退；现 TB 无零气泡拍内用例，无法在本批复验覆盖。
 - 建议：新立 DEF-2026-12-08-4（P1 候选，SOP 译码态吞拍家族，含零气泡拍内背靠背用例）；两单按 §6.1/6.2 所列已修复点可独立关账或与新单一并裁决。
+
+## 7. 关账复审（裁决人：小豪，2026-12-08，只裁决不改码）
+
+**裁决：CONFIRMED_FIXED → CLOSED**
+
+1. 双轮 PASS 实证：reverify 轮 `sim/logs/20261208_m6_reverify/console_m6_reverify_run.log`
+   （TC-M6-1~8 全 PASS、TB_RESULT PASS）+ reverify2 轮 `sim/logs/20261208_m6_reverify2/
+   console_reg_tb_unit_gcm_ctl.log`（TC-M6-1~8 二轮全 PASS）——双轮归档齐全。
+2. 「SOP 仅 IDLE 接纳」现场核对（RTL MD5=880C66E3…，工作区仅叠加 D-7 lint 导入改动，
+   与缺陷单 diff 一致、无混版）：gcm_ctl.sv :619 `(!i_blk_sop || (w_state == ST_CTL_IDLE))`
+   与 :618 `(w_state != ST_CTL_SOP)`（DEF-4 纵深防御）并存，DEF-1 五处修复原样。
+3. §6.3 交叉验证残余（零气泡家族 a/b/c）已由 DEF-2026-12-08-4 收口：TC-M6-11~13 全转
+   PASS（res_tlast=2/1/2、REJ 零泄漏、adv/res 计数全 EXPECT），残余不再阻本单关账。
+4. XOR 失配（TC-9=71B、TC-10=35B，累计 106）定位在 keystream 推进/收口域（DEF-5，
+   w_ks_* 收口），非本单 FSM/掩码/GHASH 域，不阻本单关账。
+5. 互不回退：DEF-2/DEF-4 diff 均未触及本单五处（git diff + grep 现场核对）。

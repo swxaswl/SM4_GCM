@@ -1,0 +1,27 @@
+Dashboard
+
+Date: Wed Dec  9 00:50:04 2026
+
+User: songwenlong
+
+Version: V-2023.12-SP1
+Command line: urg -dir vcs_work/simv_tb_unit_sm4_key_exp.vdb vcs_work/cov_tb_unit_sm4_key_exp.vdb -report vcs_work/log/urg_tb_unit_sm4_key_exp -format both
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 84.01  91.34  81.82  92.93  62.50  91.48 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                
+ 84.01  91.34  81.82  92.93  62.50  91.48 tb_unit_sm4_key_exp 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 84.01  91.34  81.82  92.93  62.50  91.48 
+

@@ -1,0 +1,27 @@
+Dashboard
+
+Date: Wed Dec  9 13:29:04 2026
+
+User: songwenlong
+
+Version: V-2023.12-SP1
+Command line: urg -dir vcs_work/simv_tb_unit_ghash_core.vdb vcs_work/cov_tb_unit_ghash_core.vdb -report vcs_work/log/urg_tb_unit_ghash_core -format both
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 77.74  90.46  77.66  84.25  65.00  71.31 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME               
+ 77.74  90.46  77.66  84.25  65.00  71.31 tb_unit_ghash_core 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 77.74  90.46  77.66  84.25  65.00  71.31 
+

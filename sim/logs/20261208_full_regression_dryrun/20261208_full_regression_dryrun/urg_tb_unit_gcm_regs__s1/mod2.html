@@ -1,0 +1,3909 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Author" content="<username>"> <meta name="GENERATOR" content="urg/version [en] (platform name) [urg]">
+<title>Unified Coverage Report :: Module :: tb_unit_gcm_regs</title>
+<link type="text/css" rel="stylesheet" href="css/.urg.css">
+<link type="text/css" rel="stylesheet" href="css/.layout.css">
+<link type="text/css" rel="stylesheet" href="css/.breadcrumb.css">
+<script type="text/javascript" src="js/.jquery.js"></script>
+<script type="text/javascript" src="js/.jquery-ui.js"></script>
+<script type="text/javascript" src="js/.sortable.js"></script>
+<script type="text/javascript" src="js/.layout.js"></script>
+<script type="text/javascript" src="js/.breadcrumb.js"></script>
+<script type="text/javascript">
+var layout, westLayout, centerLayout;
+$(document).ready(function () {
+  if ($("#north-bread-crumb")) {
+    $("#north-bread-crumb").jBreadCrumb({easing:'swing'})
+  }
+  layout = $("body").layout({ 
+    resizable: true,
+    spacing_open: 4,
+    spacing_closed: 4,
+    north: {
+      size: 76
+    },
+    south: {
+      size: 45,
+      initClosed: true
+    },
+    west: {
+      size: 500,
+      resizable: true,
+      initClosed: false
+    }
+  });
+  centerLayout = $('div.ui-layout-center').layout({
+    north__paneSelector: ".ui-layout-center-inner-north",
+    center__paneSelector: ".ui-layout-center-inner-center", 
+    north__size: 50,
+    spacing_open: 4,
+    spacing_closed: 4
+  });
+});
+</script>
+</head>
+<body onLoad="initPage();"><div class="ui-layout-north">
+<div class="logo"></div>
+<center class="pagetitle">Module Definition</center>
+<div align="center"><a href="dashboard.html" ><b>dashboard</b></a> | <a href="hierarchy.html" ><b>hierarchy</b></a> | <a href="modlist.html" ><b>modlist</b></a> | groups | <a href="tests.html" ><b>tests</b></a> | asserts</div>
+
+</div>
+<div class="ui-layout-west">
+<div name='tag_tb_unit_gcm_regs'>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module : <a href="#"  onclick="showContent('tag_tb_unit_gcm_regs')">tb_unit_gcm_regs</a></span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s5 cl rt"> 58.42</td>
+<td class="s9 cl rt"><a href="mod2.html#Line" > 96.46</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Cond" > 40.00</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Toggle" > 42.67</a></td>
+<td class="wht cl rt"></td>
+<td class="s5 cl rt"><a href="mod2.html#Branch" > 54.55</a></td>
+</tr></table><br clear=all>
+<span class=repname>Source File(s) : </span>
+<br clear=all>
+<a href="javascript:void(0);"  onclick="openSrcFile('/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_gcm_regs.sv')">/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_gcm_regs.sv</a><br clear=all>
+<br clear=all>
+<span class=repname>Module self-instances :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod2.html#inst_tag_2"  onclick="showContent('inst_tag_2')">tb_unit_gcm_regs</a></td>
+<td class="s5 cl rt"> 58.42</td>
+<td class="s9 cl rt"><a href="mod2.html#Line" > 96.46</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Cond" > 40.00</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Toggle" > 42.67</a></td>
+<td class="wht cl rt"></td>
+<td class="s5 cl rt"><a href="mod2.html#Branch" > 54.55</a></td>
+</tr></table></div>
+</div>
+<br clear=all>
+<div name='tag_tb_unit_gcm_regs'>
+<hr>
+<a name="inst_tag_2"></a>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module Instance : <a href="hierarchy.html#tag_urg_inst_2" >tb_unit_gcm_regs</a></span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Instance :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s5 cl rt"> 58.42</td>
+<td class="s9 cl rt"><a href="mod2.html#Line" > 96.46</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Cond" > 40.00</a></td>
+<td class="s4 cl rt"><a href="mod2.html#Toggle" > 42.67</a></td>
+<td class="wht cl rt"></td>
+<td class="s5 cl rt"><a href="mod2.html#Branch" > 54.55</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Instance's subtree :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s7 cl rt"> 77.79</td>
+<td class="s9 cl rt"> 97.01</td>
+<td class="s8 cl rt"> 86.81</td>
+<td class="s4 cl rt"> 43.73</td>
+<td class="s7 cl rt"> 75.00</td>
+<td class="s8 cl rt"> 86.41</td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Parent : </span>
+<br clear=all>
+<span class=inst>none</span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Subtrees :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod3.html#inst_tag_3" id="tag_urg_inst_3">u_dut</a></td>
+<td class="s8 cl rt"> 81.30</td>
+<td class="s9 cl rt"> 99.30</td>
+<td class="s9 cl rt"> 92.59</td>
+<td class="s4 cl rt"> 44.53</td>
+<td class="s7 cl rt"> 75.00</td>
+<td class="s9 cl rt"> 95.06</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<hr>
+Since this is the module's only instance, the coverage report is the same as for the module.</div>
+<div class="ui-layout-center">
+<div class="ui-layout-center-inner-center">
+<div name='tag_tb_unit_gcm_regs'>
+<a name="Line"></a>
+Line Coverage for Module : <a href="mod2.html" >tb_unit_gcm_regs</a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="4" width="82">
+<tr><th></th><th>Line No.</th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s9"><td class="lf">TOTAL</td><td></td><td>594</td><td>573</td><td>96.46</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>58</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>155</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>156</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>159</td><td>4</td><td>4</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>166</td><td>21</td><td>21</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>191</td><td>3</td><td>3</td><td>100.00</td></tr>
+<tr class="s5"><td class="lf">ROUTINE</td><td>197</td><td>6</td><td>3</td><td>50.00</td></tr>
+<tr class="s7"><td class="lf">ROUTINE</td><td>209</td><td>4</td><td>3</td><td>75.00</td></tr>
+<tr class="s7"><td class="lf">ROUTINE</td><td>218</td><td>4</td><td>3</td><td>75.00</td></tr>
+<tr class="s5"><td class="lf">ROUTINE</td><td>235</td><td>2</td><td>1</td><td>50.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>241</td><td>22</td><td>22</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>260</td><td>30</td><td>30</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>282</td><td>30</td><td>30</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>305</td><td>24</td><td>24</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>326</td><td>20</td><td>20</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>344</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>352</td><td>6</td><td>6</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>357</td><td>8</td><td>8</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>362</td><td>6</td><td>6</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>370</td><td>7</td><td>7</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>376</td><td>7</td><td>7</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>382</td><td>6</td><td>6</td><td>100.00</td></tr>
+<tr class="s9"><td class="lf">INITIAL</td><td>401</td><td>373</td><td>362</td><td>97.05</td></tr>
+<tr class="s2"><td class="lf">INITIAL</td><td>827</td><td>5</td><td>1</td><td>20.00</td></tr>
+</table>
+<pre class="code"><br clear=all>
+57                        function automatic logic [11:0] ctx_a(input int n, input logic [11:0] off);
+58         1/1              return 12'h100 + (n * 12'h040) + off;
+59                        endfunction
+60                      
+61                        //--------------------------------------------------------------------
+62                        // DUT 接口信号（gcm_regs，clk_cfg 单域）
+63                        //--------------------------------------------------------------------
+64                        logic clk_cfg;
+65                        logic rst_cfg_n;
+66                      
+67                        logic [11:0]  s_axi_awaddr;
+68                        logic         s_axi_awvalid;
+69                        logic         s_axi_awready;
+70                        logic [31:0]  s_axi_wdata;
+71                        logic [3:0]   s_axi_wstrb;
+72                        logic         s_axi_wvalid;
+73                        logic         s_axi_wready;
+74                        logic [1:0]   s_axi_bresp;
+75                        logic         s_axi_bvalid;
+76                        logic         s_axi_bready;
+77                        logic [11:0]  s_axi_araddr;
+78                        logic         s_axi_arvalid;
+79                        logic         s_axi_arready;
+80                        logic [31:0]  s_axi_rdata;
+81                        logic [1:0]   s_axi_rresp;
+82                        logic         s_axi_rvalid;
+83                        logic         s_axi_rready;
+84                      
+85                        logic         o_ctrl_mode;
+86                        logic         o_ctrl_core_en;
+87                        logic         o_soft_rst_req;
+88                        logic [5:0]   o_err_mask;
+89                        logic         o_snap_trig;
+90                      
+91                        logic [NSTRM-1:0]     o_key_valid;
+92                        logic [NSTRM*128-1:0] o_key_data;
+93                        logic [NSTRM-1:0]     o_iv_init_valid;
+94                        logic [NSTRM*96-1:0]  o_iv_init;
+95                      
+96                        logic           i_busy;
+97                        logic           i_enc_active;
+98                        logic           i_dec_active;
+99                        logic [NSTRM-1:0]   i_ctx_busy;
+100                       logic [NSTRM*4-1:0] i_cur_iv_low;
+101                       logic [1:0]     i_dbg_last_sid;
+102                       logic [31:0]    i_dbg_last_len;
+103                       logic [7:0]     i_dbg_fsm_state;
+104                       logic           i_enc_pkt_inc;
+105                       logic           i_dec_pkt_inc;
+106                       logic [5:0]     i_err_pulse;
+107                       logic [7:0]     i_perf_byte_add;
+108                     
+109                       gcm_regs u_dut (
+110                         .clk_cfg          (clk_cfg),
+111                         .rst_cfg_n        (rst_cfg_n),
+112                         .s_axi_awaddr     (s_axi_awaddr),
+113                         .s_axi_awvalid    (s_axi_awvalid),
+114                         .s_axi_awready    (s_axi_awready),
+115                         .s_axi_wdata      (s_axi_wdata),
+116                         .s_axi_wstrb      (s_axi_wstrb),
+117                         .s_axi_wvalid     (s_axi_wvalid),
+118                         .s_axi_wready     (s_axi_wready),
+119                         .s_axi_bresp      (s_axi_bresp),
+120                         .s_axi_bvalid     (s_axi_bvalid),
+121                         .s_axi_bready     (s_axi_bready),
+122                         .s_axi_araddr     (s_axi_araddr),
+123                         .s_axi_arvalid    (s_axi_arvalid),
+124                         .s_axi_arready    (s_axi_arready),
+125                         .s_axi_rdata      (s_axi_rdata),
+126                         .s_axi_rresp      (s_axi_rresp),
+127                         .s_axi_rvalid     (s_axi_rvalid),
+128                         .s_axi_rready     (s_axi_rready),
+129                         .o_ctrl_mode      (o_ctrl_mode),
+130                         .o_ctrl_core_en   (o_ctrl_core_en),
+131                         .o_soft_rst_req   (o_soft_rst_req),
+132                         .o_err_mask       (o_err_mask),
+133                         .o_snap_trig      (o_snap_trig),
+134                         .o_key_valid      (o_key_valid),
+135                         .o_key_data       (o_key_data),
+136                         .o_iv_init_valid  (o_iv_init_valid),
+137                         .o_iv_init        (o_iv_init),
+138                         .i_busy           (i_busy),
+139                         .i_enc_active     (i_enc_active),
+140                         .i_dec_active     (i_dec_active),
+141                         .i_ctx_busy       (i_ctx_busy),
+142                         .i_cur_iv_low     (i_cur_iv_low),
+143                         .i_dbg_last_sid   (i_dbg_last_sid),
+144                         .i_dbg_last_len   (i_dbg_last_len),
+145                         .i_dbg_fsm_state  (i_dbg_fsm_state),
+146                         .i_enc_pkt_inc    (i_enc_pkt_inc),
+147                         .i_dec_pkt_inc    (i_dec_pkt_inc),
+148                         .i_err_pulse      (i_err_pulse),
+149                         .i_perf_byte_add  (i_perf_byte_add)
+150                       );
+151                     
+152                       //--------------------------------------------------------------------
+153                       // 时钟/复位（clk_cfg 100MHz；rst_cfg_n 异步低有效）
+154                       //--------------------------------------------------------------------
+155        1/1            initial clk_cfg = 1'b0;
+156        2/2            always #5.0 clk_cfg = ~clk_cfg;
+157                     
+158                       initial begin
+159        1/1              rst_cfg_n = 1'b0;
+160        2/2              #100;
+161        1/1              rst_cfg_n = 1'b1;
+162                       end
+163                     
+164                       // 驱动信号初始化（防 X 传播进激励口）
+165                       initial begin
+166        2/2              s_axi_awaddr = '0; s_axi_awvalid = 1'b0;
+167        3/3              s_axi_wdata  = '0; s_axi_wstrb = '0; s_axi_wvalid = 1'b0;
+168        1/1              s_axi_bready = 1'b0;
+169        3/3              s_axi_araddr = '0; s_axi_arvalid = 1'b0; s_axi_rready = 1'b0;
+170        3/3              i_busy = 1'b0; i_enc_active = 1'b0; i_dec_active = 1'b0;
+171        2/2              i_ctx_busy = '0; i_cur_iv_low = '0;
+172        3/3              i_dbg_last_sid = '0; i_dbg_last_len = '0; i_dbg_fsm_state = '0;
+173        2/2              i_enc_pkt_inc = 1'b0; i_dec_pkt_inc = 1'b0;
+174        2/2              i_err_pulse = '0; i_perf_byte_add = '0;
+175                       end
+176                     
+177                       //--------------------------------------------------------------------
+178                       // 自检记分板 + 用例判定（§7.2）
+179                       //--------------------------------------------------------------------
+180                       tb_scoreboard sb = new();   // 声明即建（防与 main 初值竞争）
+181                       string        cur_tc;
+182                       int           tc_err_base;
+183                       int unsigned  n_tc_pass;
+184                       int unsigned  n_tc_fail;
+185                       int unsigned  rw_total;   // 写读一致率统计（TC-LITE-1 验收指标）
+186                       int unsigned  rw_match;
+187                     
+188                     
+189                     
+190                       task automatic tc_begin(input string tc);
+191        1/1              cur_tc      = tc;
+192        1/1              tc_err_base = sb.err_cnt;
+193        1/1              $display(&quot;==== [TC-Begin] %s ====&quot;, tc);
+194                       endtask
+195                     
+196                       task automatic tc_end();
+197        1/1              if (sb.err_cnt == tc_err_base) begin
+198        1/1                n_tc_pass++;
+199        1/1                $display(&quot;[TESTCASE] %s : PASS (err=0)&quot;, cur_tc);
+200                         end else begin
+201        <font color = "red">0/1     ==>        n_tc_fail++;</font>
+202        <font color = "red">0/1     ==>        $display(&quot;[TESTCASE] %s : FAIL (err=%0d)&quot;, cur_tc, sb.err_cnt - tc_err_base);</font>
+203        <font color = "red">0/1     ==>        sb.report_first_fail();</font>
+204                         end
+205                       endtask
+206                     
+207                       // 32b 读值比对（写读一致性计数）
+208                       task automatic chk32(input string msg, input logic [31:0] got, input logic [31:0] exp);
+209        1/1              rw_total++;
+210        1/1              if (got !== exp) begin
+211        <font color = "red">0/1     ==>        sb.fail(cur_tc, $sformatf(&quot;%s: got=0x%08h exp=0x%08h&quot;, msg, got, exp));</font>
+212                         end else begin
+213        1/1                rw_match++;
+214                         end
+215                       endtask
+216                     
+217                       task automatic chk_bit(input string msg, input logic got, input logic exp);
+218        1/1              rw_total++;
+219        1/1              if (got !== exp) begin
+220        <font color = "red">0/1     ==>        sb.fail(cur_tc, $sformatf(&quot;%s: got=%0b exp=%0b&quot;, msg, got, exp));</font>
+221                         end else begin
+222        1/1                rw_match++;
+223                         end
+224                       endtask
+225                     
+226                       //--------------------------------------------------------------------
+227                       // AXI-Lite BFM（negedge 驱动 / posedge 采样；响应恒判 OKAY〔ICD §7.3〕）
+228                       //   axi_wr         ：AW+W 同拍
+229                       //   axi_wr_aw_first：AW 先、W 后
+230                       //   axi_wr_w_first ：W 先、AW 后
+231                       //   axi_wr_pulse   ：写提交沿同拍给 i_err_pulse（W1C 同拍置位优先语义用）
+232                       //   axi_rd         ：读并返回数据
+233                       //--------------------------------------------------------------------
+234                       task automatic b_resp_check(input logic [1:0] resp, input string kind);
+235        1/1              if (resp !== RESP_OKAY)
+236        <font color = "red">0/1     ==>        sb.fail(cur_tc, $sformatf(&quot;%s: 响应非 OKAY（ICD §7.3 恒 OKAY）got=0x%0b&quot;, kind, resp));</font>
+                        MISSING_ELSE
+237                       endtask
+238                     
+239                       task automatic axi_wr(input logic [11:0] addr, input logic [31:0] data,
+240                                             input logic [3:0] strb = 4'hF);
+241        2/2              @(negedge clk_cfg);
+242        1/1              s_axi_awaddr  = addr;
+243        1/1              s_axi_awvalid = 1'b1;
+244        1/1              s_axi_wdata   = data;
+245        1/1              s_axi_wstrb   = strb;
+246        1/1              s_axi_wvalid  = 1'b1;
+247        1/1              s_axi_bready  = 1'b1;
+248        3/3              do @(posedge clk_cfg); while (!(s_axi_awready &amp;&amp; s_axi_wready));
+                   <font color = "red">==>  WHILE_FALSE</font>
+249        2/2              @(negedge clk_cfg);
+250        1/1              s_axi_awvalid = 1'b0;
+251        1/1              s_axi_wvalid  = 1'b0;
+252        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   <font color = "red">==>  WHILE_FALSE</font>
+253        1/1              b_resp_check(s_axi_bresp, &quot;WR&quot;);
+254        2/2              @(negedge clk_cfg);
+255        1/1              s_axi_bready = 1'b0;
+256                       endtask
+257                     
+258                       task automatic axi_wr_aw_first(input logic [11:0] addr, input logic [31:0] data,
+259                                                      input logic [3:0] strb = 4'hF);
+260        2/2              @(negedge clk_cfg);
+261        1/1              s_axi_awaddr  = addr;
+262        1/1              s_axi_awvalid = 1'b1;
+263        1/1              s_axi_bready  = 1'b1;
+264        3/3              do @(posedge clk_cfg); while (!s_axi_awready);
+                   <font color = "red">==>  WHILE_FALSE</font>
+265        2/2              @(negedge clk_cfg);
+266        1/1              s_axi_awvalid = 1'b0;
+267        3/3              repeat (2) @(negedge clk_cfg);          // W 半部滞后 2 拍
+                        REPEAT_FALSE
+268        1/1              s_axi_wdata  = data;
+269        1/1              s_axi_wstrb  = strb;
+270        1/1              s_axi_wvalid = 1'b1;
+271        3/3              do @(posedge clk_cfg); while (!s_axi_wready);
+                   <font color = "red">==>  WHILE_FALSE</font>
+272        2/2              @(negedge clk_cfg);
+273        1/1              s_axi_wvalid = 1'b0;
+274        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   <font color = "red">==>  WHILE_FALSE</font>
+275        1/1              b_resp_check(s_axi_bresp, &quot;WR(AW-first)&quot;);
+276        2/2              @(negedge clk_cfg);
+277        1/1              s_axi_bready = 1'b0;
+278                       endtask
+279                     
+280                       task automatic axi_wr_w_first(input logic [11:0] addr, input logic [31:0] data,
+281                                                     input logic [3:0] strb = 4'hF);
+282        2/2              @(negedge clk_cfg);
+283        1/1              s_axi_wdata  = data;
+284        1/1              s_axi_wstrb  = strb;
+285        1/1              s_axi_wvalid = 1'b1;
+286        1/1              s_axi_bready = 1'b1;
+287        3/3              do @(posedge clk_cfg); while (!s_axi_wready);
+                   <font color = "red">==>  WHILE_FALSE</font>
+288        2/2              @(negedge clk_cfg);
+289        1/1              s_axi_wvalid = 1'b0;
+290        3/3              repeat (2) @(negedge clk_cfg);          // AW 半部滞后 2 拍
+                        REPEAT_FALSE
+291        1/1              s_axi_awaddr  = addr;
+292        1/1              s_axi_awvalid = 1'b1;
+293        3/3              do @(posedge clk_cfg); while (!s_axi_awready);
+                   <font color = "red">==>  WHILE_FALSE</font>
+294        2/2              @(negedge clk_cfg);
+295        1/1              s_axi_awvalid = 1'b0;
+296        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   <font color = "red">==>  WHILE_FALSE</font>
+297        1/1              b_resp_check(s_axi_bresp, &quot;WR(W-first)&quot;);
+298        2/2              @(negedge clk_cfg);
+299        1/1              s_axi_bready = 1'b0;
+300                       endtask
+301                     
+302                       // 写提交沿与 i_err_pulse 同拍（同拍置位优先语义专用）
+303                       task automatic axi_wr_pulse(input logic [11:0] addr, input logic [31:0] data,
+304                                                   input logic [3:0] strb, input logic [5:0] pulse);
+305        2/2              @(negedge clk_cfg);
+306        1/1              s_axi_awaddr  = addr;
+307        1/1              s_axi_awvalid = 1'b1;
+308        1/1              s_axi_wdata   = data;
+309        1/1              s_axi_wstrb   = strb;
+310        1/1              s_axi_wvalid  = 1'b1;
+311        1/1              s_axi_bready  = 1'b1;
+312        1/1              i_err_pulse   = pulse;
+313        3/3              do @(posedge clk_cfg); while (!(s_axi_awready &amp;&amp; s_axi_wready));
+                   <font color = "red">==>  WHILE_FALSE</font>
+314        2/2              @(negedge clk_cfg);
+315        1/1              s_axi_awvalid = 1'b0;
+316        1/1              s_axi_wvalid  = 1'b0;
+317        1/1              i_err_pulse   = 6'h0;
+318        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   <font color = "red">==>  WHILE_FALSE</font>
+319        1/1              b_resp_check(s_axi_bresp, &quot;WR(pulse)&quot;);
+320        2/2              @(negedge clk_cfg);
+321        1/1              s_axi_bready = 1'b0;
+322                       endtask
+323                     
+324                       task automatic axi_rd(input logic [11:0] addr, output logic [31:0] data);
+325                         logic [1:0] resp;
+326        2/2              @(negedge clk_cfg);
+327        1/1              s_axi_araddr  = addr;
+328        1/1              s_axi_arvalid = 1'b1;
+329        1/1              s_axi_rready  = 1'b1;
+330        3/3              do @(posedge clk_cfg); while (!s_axi_arready);
+                   <font color = "red">==>  WHILE_FALSE</font>
+331        2/2              @(negedge clk_cfg);
+332        1/1              s_axi_arvalid = 1'b0;
+333        3/3              do @(posedge clk_cfg); while (!s_axi_rvalid);
+                   <font color = "red">==>  WHILE_FALSE</font>
+334        1/1              data = s_axi_rdata;
+335        1/1              resp = s_axi_rresp;
+336        1/1              b_resp_check(resp, &quot;RD&quot;);
+337        2/2              @(negedge clk_cfg);
+338        1/1              s_axi_rready = 1'b0;
+339                       endtask
+340                     
+341                       // 读并比对（回读检查主入口）
+342                       task automatic rd_chk(input logic [11:0] addr, input logic [31:0] exp, input string msg);
+343                         logic [31:0] d;
+344        1/1              axi_rd(addr, d);
+345        1/1              chk32(msg, d, exp);
+346                       endtask
+347                     
+348                       //--------------------------------------------------------------------
+349                       // 事件激励（单拍脉冲：negedge 置位、跨 1 个 posedge、negedge 撤销）
+350                       //--------------------------------------------------------------------
+351                       task automatic pulse_err(input logic [5:0] bits);
+352        3/3              @(negedge clk_cfg); i_err_pulse = bits;
+353        3/3              @(negedge clk_cfg); i_err_pulse = 6'h0;
+354                       endtask
+355                     
+356                       task automatic pulse_inc(input bit enc, input bit dec);
+357        4/4              @(negedge clk_cfg); i_enc_pkt_inc = enc; i_dec_pkt_inc = dec;
+358        4/4              @(negedge clk_cfg); i_enc_pkt_inc = 1'b0; i_dec_pkt_inc = 1'b0;
+359                       endtask
+360                     
+361                       task automatic pulse_perf(input logic [7:0] add);
+362        3/3              @(negedge clk_cfg); i_perf_byte_add = add;
+363        3/3              @(negedge clk_cfg); i_perf_byte_add = 8'h0;
+364                       endtask
+365                     
+366                       //--------------------------------------------------------------------
+367                       // 观测输入驱动
+368                       //--------------------------------------------------------------------
+369                       task automatic drive_status(input bit busy, input bit enc, input bit dec);
+370        2/2              @(negedge clk_cfg);
+371        3/3              i_busy = busy; i_enc_active = enc; i_dec_active = dec;
+372        2/2              @(negedge clk_cfg);
+373                       endtask
+374                     
+375                       task automatic drive_dbg(input logic [1:0] sid, input logic [31:0] len, input logic [7:0] fsm);
+376        2/2              @(negedge clk_cfg);
+377        3/3              i_dbg_last_sid = sid; i_dbg_last_len = len; i_dbg_fsm_state = fsm;
+378        2/2              @(negedge clk_cfg);
+379                       endtask
+380                     
+381                       task automatic drive_ctx(input int n, input bit busy, input logic [3:0] ivlow);
+382        2/2              @(negedge clk_cfg);
+383        1/1              i_ctx_busy[n]          = busy;
+384        1/1              i_cur_iv_low[n*4 +: 4] = ivlow;
+385        2/2              @(negedge clk_cfg);
+386                       endtask
+387                     
+388                       //--------------------------------------------------------------------
+389                       // 主激励序列
+390                       //--------------------------------------------------------------------
+391                       logic [31:0] rd0, rd1;
+392                       logic [31:0] cnt_b [8];
+393                       int          n, k;
+394                     
+395                       initial begin : main
+396                         logic [31:0] pat_k0, pat_k1, pat_k2, pat_k3, pat_i0, pat_i1, pat_i2;
+397                     
+398                         //------------------------------------------------------------------
+399                         // TC-RST-1R-A：复位值（ICD §7 复位列）
+400                         //------------------------------------------------------------------
+401        1/1              tc_begin(&quot;TC-RST-1R-A-RESET-VAL&quot;);
+402        2/2              @(posedge rst_cfg_n);
+403        3/3              repeat (4) @(negedge clk_cfg);
+                        REPEAT_FALSE
+404        1/1              rd_chk(A_CTRL,          32'h0000_0000, &quot;CTRL reset=0&quot;);
+405        1/1              rd_chk(A_ERR_FLAG,      32'h0000_0000, &quot;ERR_FLAG reset=0&quot;);
+406        1/1              rd_chk(A_ERR_MASK,      32'h0000_0000, &quot;ERR_MASK reset=0&quot;);
+407        1/1              rd_chk(A_ENC_PKT_CNT,   32'h0000_0000, &quot;ENC_PKT_CNT reset=0&quot;);
+408        1/1              rd_chk(A_DEC_PKT_CNT,   32'h0000_0000, &quot;DEC_PKT_CNT reset=0&quot;);
+409        1/1              rd_chk(A_TAG_FAIL_CNT,  32'h0000_0000, &quot;TAG_FAIL_CNT reset=0&quot;);
+410        1/1              rd_chk(A_ERR_OVF_CNT,   32'h0000_0000, &quot;ERR_OVF_CNT reset=0&quot;);
+411        1/1              rd_chk(A_ERR_MIS_CNT,   32'h0000_0000, &quot;ERR_MIS_CNT reset=0&quot;);
+412        1/1              rd_chk(A_ERR_AAD0_CNT,  32'h0000_0000, &quot;ERR_AAD0_CNT reset=0&quot;);
+413        1/1              rd_chk(A_ERR_SID_CNT,   32'h0000_0000, &quot;ERR_SID_CNT reset=0&quot;);
+414        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0000_0000, &quot;PERF_BYTE_CNT reset=0&quot;);
+415        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0000, &quot;DBG_SNAP_TRIG reset=0&quot;);
+416        1/1              for (n = 0; n &lt; NSTRM; n++) begin
+417        1/1                rd_chk(ctx_a(n, O_KEY_W0),   32'h0, $sformatf(&quot;S%0d KEY_W0 reset=0&quot;, n));
+418        1/1                rd_chk(ctx_a(n, O_KEY_W3),   32'h0, $sformatf(&quot;S%0d KEY_W3 reset=0&quot;, n));
+419        1/1                rd_chk(ctx_a(n, O_IV_W0),    32'h0, $sformatf(&quot;S%0d IV_W0 reset=0&quot;, n));
+420        1/1                rd_chk(ctx_a(n, O_IV_W2),    32'h0, $sformatf(&quot;S%0d IV_W2 reset=0&quot;, n));
+421        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0, $sformatf(&quot;S%0d CTX_CTRL reset=0&quot;, n));
+422                         end
+423                         // VERSION：RO + 稳定（数值编码 ICD 未冻结，记录实测值为观察项）
+424        1/1              axi_rd(A_VERSION, rd0);
+425        1/1              axi_rd(A_VERSION, rd1);
+426        <font color = "red">1/2     ==>      if (rd0 !== rd1) sb.fail(cur_tc, $sformatf(&quot;VERSION 不稳定: 0x%08h vs 0x%08h&quot;, rd0, rd1));</font>
+                        MISSING_ELSE
+427        1/1              $display(&quot;[INFO] VERSION 实测值=0x%08h（ICD §7 仅冻结'版本编码'RO 语义，数值为 M8 自定【AI 提案】，观察项）&quot;, rd0);
+428        1/1              chk_bit(&quot;o_ctrl_mode reset=0&quot;,  o_ctrl_mode,  1'b0);
+429        1/1              chk_bit(&quot;o_ctrl_core_en reset=0&quot;, o_ctrl_core_en, 1'b0);
+430        1/1              chk_bit(&quot;o_snap_trig reset=0&quot;,  o_snap_trig,  1'b0);
+431        <font color = "red">1/2     ==>      if (o_key_valid !== 4'h0)     sb.fail(cur_tc, &quot;o_key_valid 复位非 0&quot;);</font>
+                        MISSING_ELSE
+432        <font color = "red">1/2     ==>      if (o_iv_init_valid !== 4'h0) sb.fail(cur_tc, &quot;o_iv_init_valid 复位非 0&quot;);</font>
+                        MISSING_ELSE
+433        1/1              tc_end();
+434                     
+435                         //------------------------------------------------------------------
+436                         // TC-LITE-1A：逐寄存器写后读回全遍历（ICD §7 冻结映射，含 4 流上下文）
+437                         //------------------------------------------------------------------
+438        1/1              tc_begin(&quot;TC-LITE-1A-WR-RD-SWEEP&quot;);
+439                         // --- CTRL：[0]MODE [2]CORE_EN RW；[1]SOFT_RST 写 1 读 0（自清零）---
+440        1/1              axi_wr(A_CTRL, 32'h0000_0005);
+441        1/1              rd_chk(A_CTRL, 32'h0000_0005, &quot;CTRL wr 0x5&quot;);
+442        1/1              chk_bit(&quot;o_ctrl_mode=1&quot;,    o_ctrl_mode,    1'b1);
+443        1/1              chk_bit(&quot;o_ctrl_core_en=1&quot;, o_ctrl_core_en, 1'b1);
+444        1/1              axi_wr(A_CTRL, 32'h0000_0003);
+445        1/1              rd_chk(A_CTRL, 32'h0000_0001, &quot;CTRL wr 0x3（[1]SOFT_RST 读 0）&quot;);
+446        1/1              axi_wr(A_CTRL, 32'h0000_0002);
+447        1/1              rd_chk(A_CTRL, 32'h0000_0000, &quot;CTRL wr 0x2（SOFT_RST 自清零，MODE/CORE_EN 跟写 0）&quot;);
+448                         // --- ERR_MASK：6b RW（写全 1 读 0x3F，高位未实现读 0）---
+449        1/1              axi_wr(A_ERR_MASK, 32'h0000_003F);
+450        1/1              rd_chk(A_ERR_MASK, 32'h0000_003F, &quot;ERR_MASK wr 0x3F&quot;);
+451        <font color = "red">1/2     ==>      if (o_err_mask !== 6'h3F) sb.fail(cur_tc, &quot;o_err_mask 输出与 ERR_MASK 写入不一致&quot;);</font>
+                        MISSING_ELSE
+452        1/1              axi_wr(A_ERR_MASK, 32'h0000_0015);
+453        1/1              rd_chk(A_ERR_MASK, 32'h0000_0015, &quot;ERR_MASK wr 0x15&quot;);
+454        1/1              axi_wr(A_ERR_MASK, 32'hFFFF_FFFF);
+455        1/1              rd_chk(A_ERR_MASK, 32'h0000_003F, &quot;ERR_MASK wr 全 1 → 高位读 0&quot;);
+456        1/1              axi_wr(A_ERR_MASK, 32'h0000_0000);
+457        1/1              rd_chk(A_ERR_MASK, 32'h0000_0000, &quot;ERR_MASK wr 0&quot;);
+458        <font color = "red">1/2     ==>      if (o_err_mask !== 6'h00) sb.fail(cur_tc, &quot;o_err_mask 输出清 0 不一致&quot;);</font>
+                        MISSING_ELSE
+459                         // --- DBG_SNAP_TRIG：1b RW ---
+460        1/1              axi_wr(A_DBG_SNAP_TRIG, 32'h0000_0001);
+461        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0001, &quot;DBG_SNAP_TRIG wr 1&quot;);
+462        1/1              chk_bit(&quot;o_snap_trig=1&quot;, o_snap_trig, 1'b1);
+463        1/1              axi_wr(A_DBG_SNAP_TRIG, 32'h0000_0000);
+464        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0000, &quot;DBG_SNAP_TRIG wr 0&quot;);
+465        1/1              chk_bit(&quot;o_snap_trig=0&quot;, o_snap_trig, 1'b0);
+466                         // --- STATUS RO 直通：[0]BUSY [1]ENC_ACTIVE [2]DEC_ACTIVE ---
+467        1/1              drive_status(1'b1, 1'b0, 1'b1);
+468        1/1              rd_chk(A_STATUS, 32'h0000_0005, &quot;STATUS busy=1,enc=0,dec=1&quot;);
+469        1/1              drive_status(1'b0, 1'b1, 1'b0);
+470        1/1              rd_chk(A_STATUS, 32'h0000_0002, &quot;STATUS busy=0,enc=1,dec=0&quot;);
+471        1/1              drive_status(1'b0, 1'b0, 1'b0);
+472        1/1              rd_chk(A_STATUS, 32'h0000_0000, &quot;STATUS 全 0&quot;);
+473                         // --- DBG 观测 RO 直通 ---
+474        1/1              drive_dbg(2'b10, 32'hDEAD_BEEF, 8'hA5);
+475        1/1              rd_chk(A_DBG_LAST_SID,  32'h0000_0002, &quot;DBG_LAST_SID=2（零扩展）&quot;);
+476        1/1              rd_chk(A_DBG_LAST_LEN,  32'hDEAD_BEEF, &quot;DBG_LAST_LEN 直通&quot;);
+477        1/1              rd_chk(A_DBG_FSM_STATE, 32'h0000_00A5, &quot;DBG_FSM_STATE=0xA5（零扩展）&quot;);
+478        1/1              drive_dbg(2'b11, 32'h1234_5678, 8'h5A);
+479        1/1              rd_chk(A_DBG_LAST_SID,  32'h0000_0003, &quot;DBG_LAST_SID=3&quot;);
+480        1/1              rd_chk(A_DBG_LAST_LEN,  32'h1234_5678, &quot;DBG_LAST_LEN 直通 2&quot;);
+481        1/1              rd_chk(A_DBG_FSM_STATE, 32'h0000_005A, &quot;DBG_FSM_STATE=0x5A&quot;);
+482                         // --- ERR_FLAG W1C：写 0x3F 无置位事件 → 读 0（详测在 TC-OBS-1C）---
+483        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);
+484        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, &quot;ERR_FLAG 无事件时 W1C 读 0&quot;);
+485                         // --- 计数器 RO（复位值 0，本阶段无事件）---
+486        1/1              rd_chk(A_ENC_PKT_CNT,   32'h0, &quot;ENC_PKT_CNT=0&quot;);
+487        1/1              rd_chk(A_DEC_PKT_CNT,   32'h0, &quot;DEC_PKT_CNT=0&quot;);
+488        1/1              rd_chk(A_TAG_FAIL_CNT,  32'h0, &quot;TAG_FAIL_CNT=0&quot;);
+489        1/1              rd_chk(A_ERR_OVF_CNT,   32'h0, &quot;ERR_OVF_CNT=0&quot;);
+490        1/1              rd_chk(A_ERR_MIS_CNT,   32'h0, &quot;ERR_MIS_CNT=0&quot;);
+491        1/1              rd_chk(A_ERR_AAD0_CNT,  32'h0, &quot;ERR_AAD0_CNT=0&quot;);
+492        1/1              rd_chk(A_ERR_SID_CNT,   32'h0, &quot;ERR_SID_CNT=0&quot;);
+493        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, &quot;PERF_BYTE_CNT=0&quot;);
+494                         // --- 每流上下文 0x100+n*0x40：KEY/IV/CTX_CTRL/CTX_STATUS ---
+495        1/1              for (n = 0; n &lt; NSTRM; n++) begin
+496        1/1                pat_k0 = 32'hC0DE_0000 | (n &lt;&lt; 12) | 32'h0001;
+497        1/1                pat_k1 = 32'hC0DE_0000 | (n &lt;&lt; 12) | 32'h0002;
+498        1/1                pat_k2 = 32'hC0DE_0000 | (n &lt;&lt; 12) | 32'h0003;
+499        1/1                pat_k3 = 32'hC0DE_0000 | (n &lt;&lt; 12) | 32'h0004;
+500        1/1                pat_i0 = 32'h1000_0000 | (n &lt;&lt; 8) | 32'h10;
+501        1/1                pat_i1 = 32'h1000_0000 | (n &lt;&lt; 8) | 32'h20;
+502        1/1                pat_i2 = 32'h1000_0000 | (n &lt;&lt; 8) | 32'h30;
+503        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+504        1/1                axi_wr(ctx_a(n, O_KEY_W1), pat_k1);
+505        1/1                axi_wr(ctx_a(n, O_KEY_W2), pat_k2);
+506        1/1                axi_wr(ctx_a(n, O_KEY_W3), pat_k3);
+507        1/1                axi_wr(ctx_a(n, O_IV_W0),  pat_i0);
+508        1/1                axi_wr(ctx_a(n, O_IV_W1),  pat_i1);
+509        1/1                axi_wr(ctx_a(n, O_IV_W2),  pat_i2);
+510        1/1                rd_chk(ctx_a(n, O_KEY_W0), pat_k0, $sformatf(&quot;S%0d KEY_W0 写读&quot;, n));
+511        1/1                rd_chk(ctx_a(n, O_KEY_W1), pat_k1, $sformatf(&quot;S%0d KEY_W1 写读&quot;, n));
+512        1/1                rd_chk(ctx_a(n, O_KEY_W2), pat_k2, $sformatf(&quot;S%0d KEY_W2 写读&quot;, n));
+513        1/1                rd_chk(ctx_a(n, O_KEY_W3), pat_k3, $sformatf(&quot;S%0d KEY_W3 写读&quot;, n));
+514        1/1                rd_chk(ctx_a(n, O_IV_W0),  pat_i0, $sformatf(&quot;S%0d IV_W0 写读&quot;, n));
+515        1/1                rd_chk(ctx_a(n, O_IV_W1),  pat_i1, $sformatf(&quot;S%0d IV_W1 写读&quot;, n));
+516        1/1                rd_chk(ctx_a(n, O_IV_W2),  pat_i2, $sformatf(&quot;S%0d IV_W2 写读&quot;, n));
+517                           // CTX_CTRL：[0]KEY_VALID [1]IV_RELOAD，[31:2] 读 0
+518        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'hFFFF_FFFF);
+519        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0003, $sformatf(&quot;S%0d CTX_CTRL wr 全 1 → 读 0x3&quot;, n));
+520        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0002);
+521        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0002, $sformatf(&quot;S%0d CTX_CTRL wr 0x2&quot;, n));
+522        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0000);
+523        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0000, $sformatf(&quot;S%0d CTX_CTRL wr 0&quot;, n));
+524                           // CTX_STATUS RO 直通：[0]CTX_BUSY [7:4]CUR_IV_LOW
+525        1/1                drive_ctx(n, 1'b1, 4'hA);
+526        1/1                rd_chk(ctx_a(n, O_CTX_STATUS), 32'h0000_00A1, $sformatf(&quot;S%0d CTX_STATUS busy=1,ivlow=0xA&quot;, n));
+527        1/1                drive_ctx(n, 1'b0, 4'h5);
+528        1/1                rd_chk(ctx_a(n, O_CTX_STATUS), 32'h0000_0050, $sformatf(&quot;S%0d CTX_STATUS busy=0,ivlow=0x5&quot;, n));
+529                         end
+530        1/1              tc_end();
+531                     
+532                         //------------------------------------------------------------------
+533                         // TC-LITE-1B：保留地址写忽略/读 0/恒 OKAY + RO 写忽略
+534                         //------------------------------------------------------------------
+535        1/1              tc_begin(&quot;TC-LITE-1B-RESERVED-RO&quot;);
+536                         // 保留地址（全局空洞 / 流上下文空洞 / 0x200 以上）：写忽略、读 0、恒 OKAY
+537                         // （bresp/rresp 由 BFM 全程判 OKAY）
+538        2/2              axi_wr(12'h014, 32'hFFFF_FFFF);   rd_chk(12'h014, 32'h0, &quot;保留 0x014 读 0&quot;);
+539        2/2              axi_wr(12'h018, 32'hFFFF_FFFF);   rd_chk(12'h018, 32'h0, &quot;保留 0x018 读 0&quot;);
+540        2/2              axi_wr(12'h01C, 32'hFFFF_FFFF);   rd_chk(12'h01C, 32'h0, &quot;保留 0x01C 读 0&quot;);
+541        2/2              axi_wr(12'h050, 32'hFFFF_FFFF);   rd_chk(12'h050, 32'h0, &quot;保留 0x050 读 0&quot;);
+542        2/2              axi_wr(12'h080, 32'hFFFF_FFFF);   rd_chk(12'h080, 32'h0, &quot;保留 0x080 读 0&quot;);
+543        2/2              axi_wr(12'h0FC, 32'hFFFF_FFFF);   rd_chk(12'h0FC, 32'h0, &quot;保留 0x0FC 读 0&quot;);
+544        1/1              axi_wr(ctx_a(0, 12'h024), 32'hFFFF_FFFF);
+545        1/1              rd_chk(ctx_a(0, 12'h024), 32'h0, &quot;S0 +0x24 保留读 0&quot;);
+546        1/1              axi_wr(ctx_a(1, 12'h028), 32'hFFFF_FFFF);
+547        1/1              rd_chk(ctx_a(1, 12'h028), 32'h0, &quot;S1 +0x28 保留读 0&quot;);
+548        1/1              axi_wr(ctx_a(3, 12'h03C), 32'hFFFF_FFFF);
+549        1/1              rd_chk(ctx_a(3, 12'h03C), 32'h0, &quot;S3 +0x3C 保留读 0&quot;);
+550        2/2              axi_wr(12'h200, 32'hFFFF_FFFF);   rd_chk(12'h200, 32'h0, &quot;0x200 读 0&quot;);
+551        2/2              axi_wr(12'h7FC, 32'hFFFF_FFFF);   rd_chk(12'h7FC, 32'h0, &quot;0x7FC 读 0&quot;);
+552        2/2              axi_wr(12'hFFC, 32'hFFFF_FFFF);   rd_chk(12'hFFC, 32'h0, &quot;0xFFC 读 0&quot;);
+553                         // 保留写无副作用：邻近真实寄存器保持
+554        1/1              rd_chk(A_ERR_MASK, 32'h0, &quot;保留写后 ERR_MASK 不受影响&quot;);
+555        1/1              rd_chk(A_CTRL, 32'h0, &quot;保留写后 CTRL 不受影响&quot;);
+556                         // RO 写忽略：VERSION / 计数器 / 观测寄存器
+557        1/1              axi_rd(A_VERSION, rd0);
+558        1/1              axi_wr(A_VERSION, 32'hFFFF_FFFF);
+559        1/1              rd_chk(A_VERSION, rd0, &quot;VERSION RO 写忽略&quot;);
+560        1/1              axi_wr(A_ENC_PKT_CNT, 32'hFFFF_FFFF);
+561        1/1              rd_chk(A_ENC_PKT_CNT, 32'h0, &quot;ENC_PKT_CNT RO 写忽略&quot;);
+562        1/1              axi_wr(A_PERF_BYTE_CNT, 32'hFFFF_FFFF);
+563        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, &quot;PERF_BYTE_CNT RO 写忽略&quot;);
+564        1/1              axi_wr(A_DBG_LAST_LEN, 32'hFFFF_FFFF);
+565        1/1              rd_chk(A_DBG_LAST_LEN, 32'h1234_5678, &quot;DBG_LAST_LEN RO 写忽略（直通保持）&quot;);
+566        1/1              axi_wr(ctx_a(2, O_CTX_STATUS), 32'hFFFF_FFFF);
+567        1/1              rd_chk(ctx_a(2, O_CTX_STATUS), 32'h0000_0050, &quot;S2 CTX_STATUS RO 写忽略&quot;);
+568        1/1              tc_end();
+569                     
+570                         //------------------------------------------------------------------
+571                         // TC-LITE-1C：AXI-Lite 握手序（AW 先/W 先/同拍）+ WSTRB 字节生效
+572                         //------------------------------------------------------------------
+573        1/1              tc_begin(&quot;TC-LITE-1C-HANDSHAKE-WSTRB&quot;);
+574        1/1              axi_wr_aw_first(A_ERR_MASK, 32'h0000_002A);
+575        1/1              rd_chk(A_ERR_MASK, 32'h0000_002A, &quot;AW 先 W 后写读一致&quot;);
+576        1/1              axi_wr_w_first(A_ERR_MASK, 32'h0000_0031);
+577        1/1              rd_chk(A_ERR_MASK, 32'h0000_0031, &quot;W 先 AW 后写读一致&quot;);
+578        1/1              axi_wr(A_ERR_MASK, 32'h0000_0000);
+579                         // WSTRB 按字节生效于 RW 寄存器（KEY 字）
+580        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'h1122_3344);
+581        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b0010);
+582        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'h1122_CC44, &quot;WSTRB=0010 仅 byte1 生效&quot;);
+583        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b1010);
+584        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'hAA22_CC44, &quot;WSTRB=1010 仅 byte2/0 生效&quot;);
+585        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b0000);
+586        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'hAA22_CC44, &quot;WSTRB=0000 全不生效&quot;);
+587                         // 控制/W1C 位仅 STRB[0] 生效：STRB[0]=0 写 CTRL 不改 MODE/CORE_EN
+588        1/1              axi_wr(A_CTRL, 32'h0000_0005);
+589        1/1              axi_wr(A_CTRL, 32'h0000_0000, 4'b1110);
+590        1/1              rd_chk(A_CTRL, 32'h0000_0005, &quot;CTRL STRB[0]=0 写被忽略&quot;);
+591        1/1              axi_wr(A_CTRL, 32'h0000_0000);
+592        1/1              tc_end();
+593                     
+594                         //------------------------------------------------------------------
+595                         // TC-OBS-1B：32b 自然回绕〔②-5〕（PERF 字节计数造回绕激励）
+596                         //   口径：模 2^32 自然回绕、无饱和。+1 计数器完整回绕需 2^32 次事件
+597                         //   （仿真不可行），以同构累加器 PERF_BYTE_CNT（+add/拍）强制跨
+598                         //   0xFFFF_FFFF 验证回绕语义（残余风险见报告）。
+599                         //------------------------------------------------------------------
+600        1/1              tc_begin(&quot;TC-OBS-1B-CNT-WRAP&quot;);
+601        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, &quot;回绕前置：PERF=0&quot;);
+602                         // 255*16843009 = 2^32-1：回绕前边界值
+603        2/2              @(negedge clk_cfg);
+604        1/1              i_perf_byte_add = 8'hFF;
+605        3/3              repeat (16843009) @(posedge clk_cfg);
+                        REPEAT_FALSE
+606        2/2              @(negedge clk_cfg);
+607        1/1              i_perf_byte_add = 8'h0;
+608        1/1              rd_chk(A_PERF_BYTE_CNT, 32'hFFFF_FFFF, &quot;PERF 边界值 0xFFFF_FFFF&quot;);
+609                         // 再 +255：越过 2^32 → 254（自然回绕，无饱和）
+610        1/1              pulse_perf(8'hFF);
+611        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0000_00FE, &quot;PERF 回绕后=254（模 2^32）&quot;);
+612        1/1              tc_end();
+613                     
+614                         //------------------------------------------------------------------
+615                         // TC-OBS-1A：已知事件数读回计数器（M8 部分；E1/E6 合并脉冲 1:1 口径）
+616                         //------------------------------------------------------------------
+617        1/1              tc_begin(&quot;TC-OBS-1A-CNT-EXACT&quot;);
+618        1/1              axi_rd(A_ENC_PKT_CNT,   cnt_b[0]);
+619        1/1              axi_rd(A_DEC_PKT_CNT,   cnt_b[1]);
+620        1/1              axi_rd(A_TAG_FAIL_CNT,  cnt_b[2]);
+621        1/1              axi_rd(A_ERR_OVF_CNT,   cnt_b[3]);
+622        1/1              axi_rd(A_ERR_MIS_CNT,   cnt_b[4]);
+623        1/1              axi_rd(A_ERR_AAD0_CNT,  cnt_b[5]);
+624        1/1              axi_rd(A_ERR_SID_CNT,   cnt_b[6]);
+625        1/1              axi_rd(A_PERF_BYTE_CNT, cnt_b[7]);
+626        2/2              for (k = 0; k &lt; 1000; k++) pulse_inc(1'b1, 1'b0);
+627        2/2              for (k = 0; k &lt; 500;  k++) pulse_inc(1'b0, 1'b1);
+628        2/2              for (k = 0; k &lt; 3; k++) pulse_err(6'b00_0001);  // E1×3
+629        2/2              for (k = 0; k &lt; 4; k++) pulse_err(6'b00_0010);  // E2×4
+630        2/2              for (k = 0; k &lt; 5; k++) pulse_err(6'b00_0100);  // E3×5
+631        2/2              for (k = 0; k &lt; 6; k++) pulse_err(6'b00_1000);  // E4×6（TAG_FAIL）
+632        2/2              for (k = 0; k &lt; 7; k++) pulse_err(6'b01_0000);  // E5×7
+633        2/2              for (k = 0; k &lt; 2; k++) pulse_err(6'b10_0000);  // E6×2（仅置标志，无计数器）
+634        2/2              for (k = 0; k &lt; 10; k++) pulse_perf(8'd100);    // PERF +100×10
+635        2/2              axi_rd(A_ENC_PKT_CNT,   rd0); chk32(&quot;ENC_PKT_CNT=+1000&quot;,   rd0 - cnt_b[0], 32'd1000);
+636        2/2              axi_rd(A_DEC_PKT_CNT,   rd0); chk32(&quot;DEC_PKT_CNT=+500&quot;,    rd0 - cnt_b[1], 32'd500);
+637        2/2              axi_rd(A_TAG_FAIL_CNT,  rd0); chk32(&quot;TAG_FAIL_CNT=+6&quot;,     rd0 - cnt_b[2], 32'd6);
+638        2/2              axi_rd(A_ERR_OVF_CNT,   rd0); chk32(&quot;ERR_OVF_CNT=+3&quot;,      rd0 - cnt_b[3], 32'd3);
+639        2/2              axi_rd(A_ERR_MIS_CNT,   rd0); chk32(&quot;ERR_MIS_CNT=+4&quot;,      rd0 - cnt_b[4], 32'd4);
+640        2/2              axi_rd(A_ERR_AAD0_CNT,  rd0); chk32(&quot;ERR_AAD0_CNT=+5&quot;,     rd0 - cnt_b[5], 32'd5);
+641        2/2              axi_rd(A_ERR_SID_CNT,   rd0); chk32(&quot;ERR_SID_CNT=+7&quot;,      rd0 - cnt_b[6], 32'd7);
+642        2/2              axi_rd(A_PERF_BYTE_CNT, rd0); chk32(&quot;PERF_BYTE_CNT=+1000&quot;, rd0 - cnt_b[7], 32'd1000);
+643                         // ERR_FLAG 粘滞位（E1~E6 全置位）
+644        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, &quot;ERR_FLAG E1~E6 全置位&quot;);
+645                         // E6（bit5）无对应计数器〔ICD §7/自审 §8 注〕：再注 E6×3，全部计数器不动
+646        1/1              axi_rd(A_ENC_PKT_CNT,   cnt_b[0]);
+647        1/1              axi_rd(A_TAG_FAIL_CNT,  cnt_b[1]);
+648        1/1              axi_rd(A_ERR_OVF_CNT,   cnt_b[2]);
+649        1/1              axi_rd(A_ERR_MIS_CNT,   cnt_b[3]);
+650        1/1              axi_rd(A_ERR_AAD0_CNT,  cnt_b[4]);
+651        1/1              axi_rd(A_ERR_SID_CNT,   cnt_b[5]);
+652        1/1              axi_rd(A_DEC_PKT_CNT,   cnt_b[6]);
+653        1/1              axi_rd(A_PERF_BYTE_CNT, cnt_b[7]);
+654        2/2              for (k = 0; k &lt; 3; k++) pulse_err(6'b10_0000);
+655        2/2              axi_rd(A_ENC_PKT_CNT,   rd0); chk32(&quot;E6 不计 ENC_PKT&quot;,   rd0 - cnt_b[0], 32'd0);
+656        2/2              axi_rd(A_TAG_FAIL_CNT,  rd0); chk32(&quot;E6 不计 TAG_FAIL&quot;,  rd0 - cnt_b[1], 32'd0);
+657        2/2              axi_rd(A_ERR_OVF_CNT,   rd0); chk32(&quot;E6 不计 ERR_OVF&quot;,   rd0 - cnt_b[2], 32'd0);
+658        2/2              axi_rd(A_ERR_MIS_CNT,   rd0); chk32(&quot;E6 不计 ERR_MIS&quot;,   rd0 - cnt_b[3], 32'd0);
+659        2/2              axi_rd(A_ERR_AAD0_CNT,  rd0); chk32(&quot;E6 不计 ERR_AAD0&quot;,  rd0 - cnt_b[4], 32'd0);
+660        2/2              axi_rd(A_ERR_SID_CNT,   rd0); chk32(&quot;E6 不计 ERR_SID&quot;,   rd0 - cnt_b[5], 32'd0);
+661        2/2              axi_rd(A_DEC_PKT_CNT,   rd0); chk32(&quot;E6 不计 DEC_PKT&quot;,   rd0 - cnt_b[6], 32'd0);
+662        2/2              axi_rd(A_PERF_BYTE_CNT, rd0); chk32(&quot;E6 不计 PERF&quot;,      rd0 - cnt_b[7], 32'd0);
+663        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, &quot;E6 脉冲不改其他 flag 位&quot;);
+664        1/1              tc_end();
+665                     
+666                         //------------------------------------------------------------------
+667                         // TC-OBS-1C：ERR_FLAG W1C 逐位 + 同拍置位优先〔②-4/自审 §7.1〕
+668                         //------------------------------------------------------------------
+669        1/1              tc_begin(&quot;TC-OBS-1C-W1C&quot;);
+670                         // 逐位 W1C：置全 6 位后逐位清，其余位不受影响
+671        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);            // 清干净（当前全置位）
+672        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, &quot;W1C 全清&quot;);
+673        1/1              for (k = 0; k &lt; 6; k++) begin
+674        1/1                pulse_err(6'h1 &lt;&lt; k);
+675        1/1                rd_chk(A_ERR_FLAG, 32'h1 &lt;&lt; k, $sformatf(&quot;E%0d 脉冲置位 bit%0d&quot;, k+1, k));
+676        1/1                axi_wr(A_ERR_FLAG, 32'h1 &lt;&lt; k);            // 逐位 W1C
+677        1/1                rd_chk(A_ERR_FLAG, 32'h0, $sformatf(&quot;bit%0d W1C 清零&quot;, k));
+678                         end
+679                         // 写 0 无效果
+680        1/1              pulse_err(6'h3F);
+681        1/1              axi_wr(A_ERR_FLAG, 32'h0000_0000);
+682        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, &quot;W1C 写 0 无效果&quot;);
+683                         // STRB[0]=0 不清（W1C 仅 STRB[0] 生效）
+684        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F, 4'b1110);
+685        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, &quot;W1C STRB[0]=0 不清&quot;);
+686        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);
+687        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, &quot;W1C 清干净&quot;);
+688                         // 同拍置位优先（新错误不丢），逐位双向：
+689                         //   a) flag[k]=0：同拍 W1C(1&lt;&lt;k)+脉冲(1&lt;&lt;k) → 置位优先 → flag[k]=1
+690                         //   b) flag[k]=1（粘滞）：同拍 W1C+新脉冲 → 保持 1
+691                         //   计数器：同拍事件各计一次（两方向共 +2；一次事件计一次）；E6 无计数器
+692        1/1              for (k = 0; k &lt; 6; k++) begin
+693        1/1                axi_rd(A_ERR_OVF_CNT,  cnt_b[0]);
+694        1/1                axi_rd(A_ERR_MIS_CNT,  cnt_b[1]);
+695        1/1                axi_rd(A_ERR_AAD0_CNT, cnt_b[2]);
+696        1/1                axi_rd(A_TAG_FAIL_CNT, cnt_b[3]);
+697        1/1                axi_rd(A_ERR_SID_CNT,  cnt_b[4]);
+698                           // 方向 a（flag[k]=0）
+699        1/1                axi_wr_pulse(A_ERR_FLAG, 32'h1 &lt;&lt; k, 4'hF, 6'h1 &lt;&lt; k);
+700        1/1                rd_chk(A_ERR_FLAG, 32'h1 &lt;&lt; k, $sformatf(&quot;bit%0d 同拍 W1C+脉冲（flag=0）→ 置位优先&quot;, k));
+701                           // 方向 b（flag[k]=1 粘滞）
+702        1/1                axi_wr_pulse(A_ERR_FLAG, 32'h1 &lt;&lt; k, 4'hF, 6'h1 &lt;&lt; k);
+703        1/1                rd_chk(A_ERR_FLAG, 32'h1 &lt;&lt; k, $sformatf(&quot;bit%0d 同拍 W1C+脉冲（flag=1）→ 保持 1&quot;, k));
+704        1/1                axi_rd(A_ERR_OVF_CNT,  rd0);
+705        1/1                chk32($sformatf(&quot;bit%0d 同拍 ERR_OVF 计数&quot;, k), rd0 - cnt_b[0], (k == 0) ? 32'd2 : 32'd0);
+706        1/1                axi_rd(A_ERR_MIS_CNT,  rd0);
+707        1/1                chk32($sformatf(&quot;bit%0d 同拍 ERR_MIS 计数&quot;, k), rd0 - cnt_b[1], (k == 1) ? 32'd2 : 32'd0);
+708        1/1                axi_rd(A_ERR_AAD0_CNT, rd0);
+709        1/1                chk32($sformatf(&quot;bit%0d 同拍 ERR_AAD0 计数&quot;, k), rd0 - cnt_b[2], (k == 2) ? 32'd2 : 32'd0);
+710        1/1                axi_rd(A_TAG_FAIL_CNT, rd0);
+711        1/1                chk32($sformatf(&quot;bit%0d 同拍 TAG_FAIL 计数&quot;, k), rd0 - cnt_b[3], (k == 3) ? 32'd2 : 32'd0);
+712        1/1                axi_rd(A_ERR_SID_CNT,  rd0);
+713        1/1                chk32($sformatf(&quot;bit%0d 同拍 ERR_SID 计数&quot;, k), rd0 - cnt_b[4], (k == 4) ? 32'd2 : 32'd0);
+714        1/1                axi_wr(A_ERR_FLAG, 32'h0000_003F);        // 清干净供下一位
+715                         end
+716        1/1              tc_end();
+717                     
+718                         //------------------------------------------------------------------
+719                         // TC-RST-1R-B：软复位 SOFT_RST 自清零 + o_soft_rst_req 单拍脉冲〔②-12〕
+720                         //------------------------------------------------------------------
+721        1/1              tc_begin(&quot;TC-RST-1R-B-SOFT-RST&quot;);
+722                         fork
+723                           begin : mon_pulse
+724                             int unsigned n_high;
+725        1/1                  n_high = 0;
+726        1/1                  repeat (12) begin
+727        2/2                    @(posedge clk_cfg);
+728        2/2                    if (o_soft_rst_req === 1'b1) n_high++;
+                        MISSING_ELSE
+729                             end
+                        REPEAT_FALSE
+730        1/1                  chk32(&quot;o_soft_rst_req 高电平拍数=1&quot;, n_high, 32'd1);
+731                           end
+732                           begin : drive_wr
+733        1/1                  axi_wr(A_CTRL, 32'h0000_0002);
+734        1/1                  rd_chk(A_CTRL, 32'h0000_0000, &quot;SOFT_RST 写 1 读 0（自清零）&quot;);
+735                           end
+736                         join
+737                         // 连续写 1×3：每次单拍脉冲、寄存器无粘滞
+738        2/2              for (k = 0; k &lt; 3; k++) axi_wr(A_CTRL, 32'h0000_0002);
+739        1/1              rd_chk(A_CTRL, 32'h0000_0000, &quot;SOFT_RST 连写 3 次后读 0&quot;);
+740        1/1              tc_end();
+741                     
+742                         //------------------------------------------------------------------
+743                         // TC-SIDEBAND-1：KEY/IV 装载侧带（cfg 域 valid+数据）〔自审 §1/§7.4〕
+744                         //   寄存器写触发：CTX_CTRL 写提交沿更新寄存器 → o_*_valid 为寄存器输出；
+745                         //   o_key_data/o_iv_init 恒为该流 KEY/IV 寄存器当前值（{W3,W2,W1,W0} /
+746                         //   {W2,W1,W0} 字序，高位字在前）。
+747                         //------------------------------------------------------------------
+748        1/1              tc_begin(&quot;TC-SIDEBAND-1-KEY-IV&quot;);
+749        1/1              for (n = 0; n &lt; NSTRM; n++) begin
+750        1/1                pat_k0 = 32'h1111_0000 | (n &lt;&lt; 16) | 32'h0001;
+751        1/1                pat_k1 = 32'h2222_0000 | (n &lt;&lt; 16) | 32'h0002;
+752        1/1                pat_k2 = 32'h3333_0000 | (n &lt;&lt; 16) | 32'h0003;
+753        1/1                pat_k3 = 32'h4444_0000 | (n &lt;&lt; 16) | 32'h0004;
+754        1/1                pat_i0 = 32'h5555_0000 | (n &lt;&lt; 16) | 32'h0005;
+755        1/1                pat_i1 = 32'h6666_0000 | (n &lt;&lt; 16) | 32'h0006;
+756        1/1                pat_i2 = 32'h7777_0000 | (n &lt;&lt; 16) | 32'h0007;
+757        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+758        1/1                axi_wr(ctx_a(n, O_KEY_W1), pat_k1);
+759        1/1                axi_wr(ctx_a(n, O_KEY_W2), pat_k2);
+760        1/1                axi_wr(ctx_a(n, O_KEY_W3), pat_k3);
+761        1/1                axi_wr(ctx_a(n, O_IV_W0),  pat_i0);
+762        1/1                axi_wr(ctx_a(n, O_IV_W1),  pat_i1);
+763        1/1                axi_wr(ctx_a(n, O_IV_W2),  pat_i2);
+764                           // 数据侧带 = 寄存器当前值（写后供数），字序 {W3,W2,W1,W0} / {W2,W1,W0}
+765        1/1                chk32($sformatf(&quot;S%0d o_key_data W0&quot;, n), o_key_data[n*128 + 0*32 +: 32], pat_k0);
+766        1/1                chk32($sformatf(&quot;S%0d o_key_data W1&quot;, n), o_key_data[n*128 + 1*32 +: 32], pat_k1);
+767        1/1                chk32($sformatf(&quot;S%0d o_key_data W2&quot;, n), o_key_data[n*128 + 2*32 +: 32], pat_k2);
+768        1/1                chk32($sformatf(&quot;S%0d o_key_data W3&quot;, n), o_key_data[n*128 + 3*32 +: 32], pat_k3);
+769        1/1                chk32($sformatf(&quot;S%0d o_iv_init W0&quot;, n),  o_iv_init[n*96 + 0*32 +: 32],  pat_i0);
+770        1/1                chk32($sformatf(&quot;S%0d o_iv_init W1&quot;, n),  o_iv_init[n*96 + 1*32 +: 32],  pat_i1);
+771        1/1                chk32($sformatf(&quot;S%0d o_iv_init W2&quot;, n),  o_iv_init[n*96 + 2*32 +: 32],  pat_i2);
+772        <font color = "red">1/2     ==>        if (o_key_valid[n] !== 1'b0)     sb.fail(cur_tc, $sformatf(&quot;S%0d KEY_VALID 写前非 0&quot;, n));</font>
+                        MISSING_ELSE
+773        <font color = "red">1/2     ==>        if (o_iv_init_valid[n] !== 1'b0) sb.fail(cur_tc, $sformatf(&quot;S%0d IV_RELOAD 写前非 0&quot;, n));</font>
+                        MISSING_ELSE
+774                           // CTX_CTRL[0] KEY_VALID=1 → o_key_valid[n]（写提交沿寄存器输出生效）
+775        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0001);
+776        1/1                chk_bit($sformatf(&quot;S%0d o_key_valid=1&quot;, n),     o_key_valid[n],     1'b1);
+777        1/1                chk_bit($sformatf(&quot;S%0d o_iv_init_valid=0&quot;, n), o_iv_init_valid[n], 1'b0);
+778                           // CTX_CTRL=0x3：双 valid
+779        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0003);
+780        1/1                chk_bit($sformatf(&quot;S%0d KEY_VALID=1 (0x3)&quot;, n), o_key_valid[n],     1'b1);
+781        1/1                chk_bit($sformatf(&quot;S%0d IV_RELOAD=1 (0x3)&quot;, n), o_iv_init_valid[n], 1'b1);
+782                           // 更新 KEY_W0：数据侧带跟踪寄存器当前值（换钥供数即时更新，包边界
+783                           // 生效由 M2/M6 侧保证〔②-6〕，M8 只供数）
+784        1/1                pat_k0 = pat_k0 ^ 32'h00FF_00FF;
+785        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+786        1/1                chk32($sformatf(&quot;S%0d o_key_data 跟踪更新&quot;, n), o_key_data[n*128 +: 32], pat_k0);
+787                           // CTX_CTRL=0x2：仅 IV_RELOAD
+788        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0002);
+789        1/1                chk_bit($sformatf(&quot;S%0d KEY_VALID=0 (0x2)&quot;, n), o_key_valid[n],     1'b0);
+790        1/1                chk_bit($sformatf(&quot;S%0d IV_RELOAD=1 (0x2)&quot;, n), o_iv_init_valid[n], 1'b1);
+791                           // CTX_CTRL=0x0：撤 valid
+792        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0000);
+793        1/1                chk_bit($sformatf(&quot;S%0d KEY_VALID=0&quot;, n), o_key_valid[n],     1'b0);
+794        1/1                chk_bit($sformatf(&quot;S%0d IV_RELOAD=0&quot;, n), o_iv_init_valid[n], 1'b0);
+795                           // 流间独立性：其他流 valid 保持 0
+796        1/1                for (k = 0; k &lt; NSTRM; k++) begin
+797        1/1                  if (k != n) begin
+798        1/1                    if (o_key_valid[k] !== 1'b0)
+799        <font color = "red">0/1     ==>              sb.fail(cur_tc, $sformatf(&quot;S%0d 操作影响 S%0d o_key_valid&quot;, n, k));</font>
+                        MISSING_ELSE
+800        1/1                    if (o_iv_init_valid[k] !== 1'b0)
+801        <font color = "red">0/1     ==>              sb.fail(cur_tc, $sformatf(&quot;S%0d 操作影响 S%0d o_iv_init_valid&quot;, n, k));</font>
+                        MISSING_ELSE
+802                             end
+                        MISSING_ELSE
+803                           end
+804                         end
+805        1/1              tc_end();
+806                     
+807                         //------------------------------------------------------------------
+808                         // 汇总
+809                         //------------------------------------------------------------------
+810        1/1              $display(&quot;==== [SUMMARY] tc_pass=%0d tc_fail=%0d err=%0d ====&quot;, n_tc_pass, n_tc_fail, sb.err_cnt);
+811        1/1              $display(&quot;==== [CONSISTENCY] 写读一致率 %0d/%0d = %0d%% ====&quot;,
+812                                  rw_match, rw_total, (rw_total == 0) ? 0 : (rw_match * 100) / rw_total);
+813        1/1              if (sb.err_cnt == 0) begin
+814        1/1                $display(&quot;ALL TESTS PASSED&quot;);
+815        1/1                $display(&quot;TB_RESULT: PASS&quot;);
+816                         end else begin
+817        <font color = "red">0/1     ==>        sb.report_first_fail();</font>
+818        <font color = "red">0/1     ==>        $display(&quot;TB_RESULT: FAIL (err=%0d)&quot;, sb.err_cnt);</font>
+819                         end
+820        1/1              $finish;
+821                       end
+822                     
+823                       //--------------------------------------------------------------------
+824                       // 看门狗
+825                       //--------------------------------------------------------------------
+826                       initial begin
+827        <font color = "red">1/2     ==>      #400ms;</font>
+828        <font color = "red">0/1     ==>      $display(&quot;[FAIL] TB watchdog timeout (400ms)&quot;);</font>
+829        <font color = "red">0/1     ==>      $display(&quot;TB_RESULT: FAIL (timeout)&quot;);</font>
+830        <font color = "red">0/1     ==>      $fatal(1);</font>
+</pre>
+<hr>
+<a name="Cond"></a>
+Cond Coverage for Module : <a href="mod2.html" >tb_unit_gcm_regs</a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="3" width="82">
+<tr><th></th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s4"><td class="lf">Conditions</td><td>10</td><td>4</td><td>40.00</td></tr>
+<tr class="s4"><td class="lf">Logical</td><td>10</td><td>4</td><td>40.00</td></tr>
+<tr class="wht"><td class="lf">Non-Logical</td><td>0</td><td>0</td><td></td></tr>
+<tr class="wht"><td class="lf">Event</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       248
+ EXPRESSION ( ! (s_axi_awready &amp;&amp; s_axi_wready) )
+                ---------------1---------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       248
+ SUB-EXPRESSION (s_axi_awready &amp;&amp; s_axi_wready)
+                 ------1------    ------2-----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       313
+ EXPRESSION ( ! (s_axi_awready &amp;&amp; s_axi_wready) )
+                ---------------1---------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       313
+ SUB-EXPRESSION (s_axi_awready &amp;&amp; s_axi_wready)
+                 ------1------    ------2-----
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<hr>
+<a name="Toggle"></a>
+Toggle Coverage for Module : <a href="mod2.html" >tb_unit_gcm_regs</a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s6">
+<td>Totals</td>
+<td class="rt">42</td>
+<td class="rt">29</td>
+<td class="rt">69.05 </td>
+</tr><tr class="s4">
+<td>Total Bits</td>
+<td class="rt">2334</td>
+<td class="rt">996</td>
+<td class="rt">42.67 </td>
+</tr><tr class="s5">
+<td nowrap>Total Bits 0->1</td>
+<td class="rt">1167</td>
+<td class="rt">644</td>
+<td class="rt">55.18 </td>
+</tr><tr class="s3">
+<td nowrap>Total Bits 1->0</td>
+<td class="rt">1167</td>
+<td class="rt">352</td>
+<td class="rt">30.16 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s6">
+<td>Signals</td>
+<td class="rt">42</td>
+<td class="rt">29</td>
+<td class="rt">69.05 </td>
+</tr><tr class="s4">
+<td>Signal Bits</td>
+<td class="rt">2334</td>
+<td class="rt">996</td>
+<td class="rt">42.67 </td>
+</tr><tr class="s5">
+<td nowrap>Signal Bits 0->1</td>
+<td class="rt">1167</td>
+<td class="rt">644</td>
+<td class="rt">55.18 </td>
+</tr><tr class="s3">
+<td nowrap>Signal Bits 1->0</td>
+<td class="rt">1167</td>
+<td class="rt">352</td>
+<td class="rt">30.16 </td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Signal Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td></tr><tr>
+<td>clk_cfg</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>rst_cfg_n</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_awaddr[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>s_axi_awaddr[11:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_awvalid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_awready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_wdata[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_wstrb[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_wvalid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_wready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_bresp[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>s_axi_bvalid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_bready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_araddr[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>s_axi_araddr[11:2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_arvalid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_arready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_rdata[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_rresp[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>s_axi_rvalid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>s_axi_rready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_ctrl_mode</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_ctrl_core_en</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_soft_rst_req</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_err_mask[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_snap_trig</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_valid[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[5:3]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[6]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[7]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[25:8]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[26]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[31:27]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[33]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[48:34]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[52:50]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[53]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[55:54]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[56]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[57]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[60:58]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[61]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[63:62]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[65:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[79:66]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[81:80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[83:82]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[85:84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[87:86]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[89:88]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[91:90]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[93:92]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[95:94]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[97:96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[98]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[112:99]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[113]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[114]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[116:115]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[117]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[118]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[119]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[121:120]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[122]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[125:123]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[126]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[128:127]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[135:129]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[139:136]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[140]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[143:141]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[148:144]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[149]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[151:150]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[152]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[155:153]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[156]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[157]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[159:158]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[160]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[161]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[171:162]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[172]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[175:173]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[177:176]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[180:178]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[181]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[183:182]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[184]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[185]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[188:186]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[189]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[191:190]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[193:192]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[203:194]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[204]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[207:205]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[209:208]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[211:210]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[213:212]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[215:214]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[217:216]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[219:218]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[221:220]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[223:222]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[225:224]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[226]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[235:227]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[236]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[239:237]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[240]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[241]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[242]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[244:243]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[245]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[246]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[247]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[249:248]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[250]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[253:251]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[254]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[256:255]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[263:257]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[268:264]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[269]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[271:270]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[276:272]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[277]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[279:278]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[280]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[283:281]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[284]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[285]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[287:286]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[288]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[289]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[300:290]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[301]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[304:302]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[305]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[308:306]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[309]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[311:310]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[312]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[313]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[316:314]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[317]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[319:318]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[321:320]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[332:322]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[333]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[335:334]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[337:336]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[339:338]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[341:340]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[343:342]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[345:344]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[347:346]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[349:348]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[351:350]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[353:352]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[354]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[364:355]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[365]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[368:366]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[370:369]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[372:371]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[373]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[374]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[375]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[377:376]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[378]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[381:379]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[382]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[384:383]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[391:385]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[395:392]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[397:396]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[399:398]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[404:400]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[405]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[407:406]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[408]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[411:409]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[412]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[413]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[415:414]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[416]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[417]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[427:418]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[429:428]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[431:430]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[433:432]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[436:434]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[437]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[439:438]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[440]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[441]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[444:442]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[445]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[447:446]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[449:448]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[459:450]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[461:460]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[463:462]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[465:464]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[467:466]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[469:468]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[471:470]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[473:472]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[475:474]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[477:476]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[479:478]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[481:480]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[482]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[491:483]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[493:492]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[495:494]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[498:496]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[500:499]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[501]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[502]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[503]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[505:504]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[506]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[509:507]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_key_data[510]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_data[511]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init_valid[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[3]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[4]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[15:5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[16]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[17]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[18]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[19]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[20]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[21]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[22]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[23]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[24]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[25]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[26]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[27]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[28]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[29]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[30]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[32:31]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[34:33]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[36:35]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[37]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[48:38]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[50:49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[52:51]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[54:53]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[56:55]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[58:57]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[59]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[60]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[62:61]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[63]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[66:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[67]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[69:68]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[79:70]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[82:80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[83]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[86:84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[87]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[90:88]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[91]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[94:92]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[95]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[97]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[98]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[99]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[100]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[103:101]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[104]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[111:105]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[112]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[113]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[114]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[115]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[116]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[117]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[118]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[119]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[120]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[121]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[122]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[123]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[124]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[125]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[126]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[128:127]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[130:129]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[132:131]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[133]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[135:134]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[136]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[143:137]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[146:144]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[148:147]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[150:149]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[152:151]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[154:153]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[155]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[156]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[158:157]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[159]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[162:160]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[163]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[165:164]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[167:166]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[168]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[175:169]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[178:176]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[179]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[182:180]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[183]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[186:184]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[187]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[190:188]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[191]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[192]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[193]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[194]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[195]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[196]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[200:197]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[201]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[207:202]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[210:208]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[211]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[212]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[213]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[214]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[215]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[216]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[217]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[218]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[219]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[220]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[221]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[222]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[224:223]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[226:225]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[228:227]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[229]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[232:230]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[233]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[240:234]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[242:241]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[244:243]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[246:245]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[248:247]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[250:249]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[251]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[252]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[254:253]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[255]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[258:256]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[259]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[261:260]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[264:262]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[265]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[271:266]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[274:272]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[275]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[278:276]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[279]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[282:280]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[283]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[286:284]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[287]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[288]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[289]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[290]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[291]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[292]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[295:293]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[297:296]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[303:298]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[306:304]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[307]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[308]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[309]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[310]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[311]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[312]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[313]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[314]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[315]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[316]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[317]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[318]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[320:319]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[322:321]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[324:323]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[325]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[327:326]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[329:328]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[335:330]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[338:336]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[340:339]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[342:341]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[344:343]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[346:345]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[347]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[348]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[350:349]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[351]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[354:352]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[355]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[357:356]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[359:358]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[361:360]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[367:362]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[370:368]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[371]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[374:372]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[375]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[378:376]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[379]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_iv_init[382:380]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_iv_init[383]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_busy</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_enc_active</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dec_active</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_ctx_busy[3:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[1]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[3]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[5]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[9]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[10]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[11]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[12]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[13]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_cur_iv_low[15]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_sid[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[6:3]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_dbg_last_len[10:9]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[11]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[12]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[13]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[16:15]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[17]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_dbg_last_len[18]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[19]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[21:20]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[22]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_dbg_last_len[23]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[24]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_dbg_last_len[25]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[27:26]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[28]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_last_len[29]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_dbg_last_len[31:30]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[2]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[4:3]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[5]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dbg_fsm_state[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_enc_pkt_inc</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_dec_pkt_inc</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_err_pulse[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_perf_byte_add[7:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>rd0[10:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>rd0[15:11]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>rd0[16]</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>rd0[31:17]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>rd1[31:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr></table><br clear=all>
+<hr>
+<a name="Branch"></a>
+Branch Coverage for Module : <a href="mod2.html" >tb_unit_gcm_regs</a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Line No.</th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s5">
+<td>Branches</td>
+<td></td>
+<td class="rt">22</td>
+<td class="rt">12</td>
+<td class="rt">54.55 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">426</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">431</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">432</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">451</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">458</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">728</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">813</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">197</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">210</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">219</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">235</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+426            if (rd0 !== rd1) sb.fail(cur_tc, $sformatf("VERSION 不稳定: 0x%08h vs 0x%08h", rd0, rd1));
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+431            if (o_key_valid !== 4'h0)     sb.fail(cur_tc, "o_key_valid 复位非 0");
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+432            if (o_iv_init_valid !== 4'h0) sb.fail(cur_tc, "o_iv_init_valid 复位非 0");
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+451            if (o_err_mask !== 6'h3F) sb.fail(cur_tc, "o_err_mask 输出与 ERR_MASK 写入不一致");
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+458            if (o_err_mask !== 6'h00) sb.fail(cur_tc, "o_err_mask 输出清 0 不一致");
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+728                  if (o_soft_rst_req === 1'b1) n_high++;
+                     <font color = "green">-1-</font>  
+           <font color = "green">          ==></font>
+                     MISSING_ELSE
+           <font color = "green">          ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+813            if (sb.err_cnt == 0) begin
+               <font color = "red">-1-</font>  
+814              $display("ALL TESTS PASSED");
+           <font color = "green">      ==></font>
+815              $display("TB_RESULT: PASS");
+816            end else begin
+817              sb.report_first_fail();
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+197            if (sb.err_cnt == tc_err_base) begin
+               <font color = "red">-1-</font>  
+198              n_tc_pass++;
+           <font color = "green">      ==></font>
+199              $display("[TESTCASE] %s : PASS (err=0)", cur_tc);
+200            end else begin
+201              n_tc_fail++;
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+210            if (got !== exp) begin
+               <font color = "red">-1-</font>  
+211              sb.fail(cur_tc, $sformatf("%s: got=0x%08h exp=0x%08h", msg, got, exp));
+           <font color = "red">      ==></font>
+212            end else begin
+213              rw_match++;
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+219            if (got !== exp) begin
+               <font color = "red">-1-</font>  
+220              sb.fail(cur_tc, $sformatf("%s: got=%0b exp=%0b", msg, got, exp));
+           <font color = "red">      ==></font>
+221            end else begin
+222              rw_match++;
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+235            if (resp !== RESP_OKAY)
+               <font color = "red">-1-</font>  
+236              sb.fail(cur_tc, $sformatf("%s: 响应非 OKAY（ICD §7.3 恒 OKAY）got=0x%0b", kind, resp));
+           <font color = "red">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<div class="ui-layout-center-inner-north">
+<div id="center-bread-crumb" class="breadCrumb module urg-margin-bottom">
+  <ul name="inst_tag_2">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+  <ul name="tag_tb_unit_gcm_regs">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+</div>
+</div>
+</div>
+<div class="ui-layout-south">
+<table align=center><tr><td class="s0 cl">0%</td>
+<td class="s1 cl">10%</td>
+<td class="s2 cl">20%</td>
+<td class="s3 cl">30%</td>
+<td class="s4 cl">40%</td>
+<td class="s5 cl">50%</td>
+<td class="s6 cl">60%</td>
+<td class="s7 cl">70%</td>
+<td class="s8 cl">80%</td>
+<td class="s9 cl">90%</td>
+<td class="s10 cl">100%</td></tr></table></div>
+</body>
+</html>

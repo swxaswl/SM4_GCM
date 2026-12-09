@@ -1,0 +1,73 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_gcm_ctl -ucli -i vcs_work/dump_fsdb_tb_unit_gcm_ctl.tcl +fsdb+delta +ntb_random_seed=2 -l vcs_work/log/simv_tb_unit_gcm_ctl.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  8 23:06 2026
+ucli% # ============================================================
+ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
+ucli% # å ä½ç¬¦ï¼waves/tb_unit_gcm_ctl.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_gcm_ctl = TB é¡¶å±å
+ucli% # ç± make gen_tcl ç¨ sed æ³¨å¥çæ vcs_work/dump_fsdb_<TB>.tcl
+ucli% # å»æä¸è®¾ +define+DUMP_FSDBï¼é¿å TB ä¾§å®ä¸ UCLI éå¤è½¬å¨åä¸æä»¶
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_gcm_ctl.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_gcm_ctl.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_gcm_ctl +all
+*Verdi* : Begin traversing the scope (tb_unit_gcm_ctl), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+---- TC-M6-1 start ----
+TC-M6-1: PASS (acc=4 gh=4 fsm_sop=1 fsm_aad=1 gh_lat=0)
+---- TC-M6-2 start ----
+TC-M6-2: PASS (acc=4 gh=4 bp_lo=19)
+---- TC-M6-3 start ----
+TC-M6-3: PASS (gh=3)
+---- TC-M6-4 start ----
+TC-M6-4: PASS (gh=3 res=4)
+---- TC-M6-5 start ----
+TC-M6-5: PASS (e3=1 gh=0)
+---- TC-M6-6 start ----
+TC-M6-6: PASS (e2=1)
+---- TC-M6-7 start ----
+TC-M6-7: PASS (e2=0)
+---- TC-M6-8 start ----
+TC-M6-8: PASS (e2=1)
+---- TC-M6-9 start ----
+TC-M6-9: PASS (adv=3 res=8 tlast=2)
+XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=0 cmp_bytes=512 resid_beats=0 resid_ks=0
+---- TC-M6-10 start (DEF-2026-12-08-3 expected defect, observe only) ----
+TC-M6-10: OBSERVED res=3/3 tlast=1 adv=2 payload_st=1 => res 完成(与预期不符，需复核 DEF-3 前提) [DEF-2026-12-08-3 预期缺陷，记录不判]
+XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=0 cmp_bytes=704 resid_beats=0 resid_ks=0
+---- TC-M6-11 start (bubbleless 2x2-beat, DEF-2026-12-08-4 baseline) ----
+TC-M6-11: PASS [OBSERVED acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001 | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001]                                                        
+XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=0 cmp_bytes=960 resid_beats=0 resid_ks=0
+---- TC-M6-12 start (bubbleless REJ multi-beat, DEF-2026-12-08-4 baseline) ----
+TC-M6-12: PASS [OBSERVED acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1 | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1]                                                        
+XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=0 cmp_bytes=1088 resid_beats=0 resid_ks=0
+---- TC-M6-13 start (bubbleless mixed normal/REJ/bypass, DEF-2026-12-08-4 baseline) ----
+TC-M6-13: PASS [OBSERVED acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2 | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2]                                                        
+XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=0 cmp_bytes=1344 resid_beats=0 resid_ks=0
+---- TC-M6-14 start (DEF-2026-12-08-5 ③ single-beat SOP-with-payload) ----
+XOR-CHK TC-M6-14 (③单拍包 alen=1/63 SOP 含载荷拍，载荷 XOR): mismatch=0 cmp_bytes=1472 resid_beats=0 resid_ks=0
+TC-M6-14: PASS [OBSERVED acc=2 adv=2 adv_last=2 ks=2 m4_done=2 res=2 tlast=2 | EXPECT acc=2 adv=2 adv_last=2 ks=2 m4_done=2 res=2 tlast=2]
+---- TC-M6-15 start (DEF-2026-12-08-5 ③ single-beat back-to-back) ----
+XOR-CHK TC-M6-15 (③单拍包背靠背 alen=8/32/48，载荷 XOR): mismatch=0 cmp_bytes=1664 resid_beats=0 resid_ks=0
+TC-M6-15: PASS [OBSERVED acc=3 adv=3 adv_last=3 ks=3 m4_done=3 res=3 tlast=3 | EXPECT acc=3 adv=3 adv_last=3 ks=3 m4_done=3 res=3 tlast=3]
+ALL TESTS PASSED
+TB_RESULT: PASS
+BUBBLELESS_RESULT: PASS
+XOR_RESULT: PASS (cmp_bytes=1664)
+SOPPAY_RESULT: PASS
+$finish called from file "../tb/unit/tb_unit_gcm_ctl.sv", line 1263.
+$finish at simulation time              6417500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 6417500 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 23:06:31 2026

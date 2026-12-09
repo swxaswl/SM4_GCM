@@ -1,0 +1,42 @@
+== DEF-2026-12-08-5 关账复验（①重复发射/②混合拍 adv 丢/③SOP 含载荷拍 adv+last 丢）TAG=20261208_m6_reverify3 ==
+-- [tb_unit_gcm_ctl] TB_RESULT=PASS BUBBLELESS=PASS TC-M6-1~13 零回退=全 PASS(10=OBSERVED)
+  TC-M6-11: PASS OBS(acc=4 gh=4/2 res=4/2)
+  TC-M6-12: PASS OBS(acc=5 gh=2/1 res=2/1)
+  TC-M6-13: PASS OBS(acc=6 gh=2/1 res=4/2)
+  TC-M6-14: PASS OBS(acc=2 adv=2/2 ks=2 m4_done=2 res=2/2) EXPECT(acc=2 adv=2/2 ks=2 m4_done=2 res=2/2) [③域 PASS]
+  TC-M6-15: PASS OBS(acc=3 adv=3/3 ks=3 m4_done=3 res=3/3) EXPECT(acc=3 adv=3/3 ks=3 m4_done=3 res=3/3) [③域 PASS]
+  XOR: 全部 mismatch=0 XOR_RESULT=PASS
+  XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=0 cmp_bytes=512 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=0 cmp_bytes=704 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=0 cmp_bytes=960 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=0 cmp_bytes=1088 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=0 cmp_bytes=1344 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-14 (③单拍包 alen=1/63 SOP 含载荷拍，载荷 XOR): mismatch=0 cmp_bytes=1472 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-15 (③单拍包背靠背 alen=8/32/48，载荷 XOR): mismatch=0 cmp_bytes=1664 resid_beats=0 resid_ks=0
+  XOR_RESULT: PASS (cmp_bytes=1664)
+  SOPPAY_RESULT: PASS (③域 TC-M6-14/15 独立通道)
+-- [bubbleless] TB_RESULT=PASS BUBBLELESS=PASS TC-M6-1~13 零回退=全 PASS(10=OBSERVED)
+  TC-M6-11: PASS OBS(acc=4 gh=4/2 res=4/2)
+  TC-M6-12: PASS OBS(acc=5 gh=2/1 res=2/1)
+  TC-M6-13: PASS OBS(acc=6 gh=2/1 res=4/2)
+  TC-M6-14: PASS OBS(acc=2 adv=2/2 ks=2 m4_done=2 res=2/2) EXPECT(acc=2 adv=2/2 ks=2 m4_done=2 res=2/2) [③域 PASS]
+  TC-M6-15: PASS OBS(acc=3 adv=3/3 ks=3 m4_done=3 res=3/3) EXPECT(acc=3 adv=3/3 ks=3 m4_done=3 res=3/3) [③域 PASS]
+  XOR: 全部 mismatch=0 XOR_RESULT=PASS
+  XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=0 cmp_bytes=512 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=0 cmp_bytes=704 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=0 cmp_bytes=960 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=0 cmp_bytes=1088 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=0 cmp_bytes=1344 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-14 (③单拍包 alen=1/63 SOP 含载荷拍，载荷 XOR): mismatch=0 cmp_bytes=1472 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-15 (③单拍包背靠背 alen=8/32/48，载荷 XOR): mismatch=0 cmp_bytes=1664 resid_beats=0 resid_ks=0
+  XOR_RESULT: PASS (cmp_bytes=1664)
+  SOPPAY_RESULT: PASS (③域 TC-M6-14/15 独立通道)
+8 条目回归: 8/8 全绿
+lint 门: 10/10 全绿
+
+== DEF-5 关账建议（三症状逐条证据）==
+① 重复发射（KS 流多 64B、b4 消费 b3 组，原 TC-9 mismatch=106B）：修复=o_enc_blk_valid 电平→同拍脉冲（:555）。证据：TC-M6-9 XOR mismatch=0；TC-14/15 KS 组数=adv 数（ks=2/2、3/3，停顿/气泡拍零重复发射）；KS 收口域 cnt 消费入账+同拍 push 基址跟随（:792-815）经 TC-9 多包流验证。
+② 混合拍 adv 被丢（alen%64≠0，原 TC-10 k=32..63 KS 缺失、mismatch=35B）：修复=adv 推迟 2 拍落 M4 RUN 态（:506-515/:548）。证据：TC-M6-10 XOR mismatch=0 且 res 3 拍/1 TLAST 收齐（原停等 res<3）；TC-M6-9 载荷推进 adv=3 零回退。
+③ SOP 含载荷拍 adv/last 被丢（单拍包 M4 永滞 RUN，此前 TB 全盲区）：修复=adv/last 同拍推迟 2 拍（:550/:742-745）。证据：TC-M6-14（alen=1/63 单拍包）与 TC-M6-15（单拍包背靠背）PASS：+2 推迟逐拍核对、last 随 adv=2/2、3/3、M4 契约观察器（gcm_ctr 无源副本）每包回 IDLE 不滞留 RUN（done=2/2、3/3 busy=0）、XOR 归零、包尾收口不污染下一包。
+结论：建议 DEF-2026-12-08-5 三症状全部关账，上板前签核单可盖章
+VERDICT: REVERIFY3-PASS

@@ -1,0 +1,11 @@
+Design Hierarchy
+
+
+----------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH                     
+ 84.01  91.34  81.82  92.93  62.50  91.48 tb_unit_sm4_key_exp 
+  
+  ----------------
+  SCORE  LINE   COND   TOGGLE FSM    BRANCH       
+   91.05  99.73  98.18  95.17  62.50  99.65 u_dut 
+

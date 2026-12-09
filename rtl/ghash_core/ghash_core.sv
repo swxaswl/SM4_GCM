@@ -225,6 +225,11 @@ module ghash_core
                           || (({1'b0, w_asm_cnt} + {2'b00, w_rep_n}) <= 5'd9))
                       && ((w_state == ST_GH_REJ) || !i_tuser[0]
                           || w_h_ready[i_tuser[3:2]]);
+    end
+    // 〔lint清零 D-2026-12-08-7〕w_beat_use 独立成块：原与 o_blk_ready 同块被 lint
+    //   工具合并判定 UNOPTFLAT 假环（i_blk_adv←w_gh_fire→o_blk_ready 反馈）；
+    //   实际 o_blk_ready 不依赖 i_blk_adv，拆分后环消失，逻辑不变
+    always_comb begin
         w_beat_use  = i_blk_adv && o_blk_ready && (w_state != ST_GH_REJ)
                       && !((w_state == ST_GH_IDLE) && i_tuser[1]);
     end

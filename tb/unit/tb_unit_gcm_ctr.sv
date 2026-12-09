@@ -151,6 +151,17 @@ module tb_unit_gcm_ctr;
     end
   endfunction
 
+  // 用例级冒烟判定（D-2026-12-08-7 覆盖率补强用例共用；PASS/FAIL 打印与计数）
+  function automatic void smoke_verdict(string tc, int unsigned mism);
+    if (mism == 0) begin
+      n_tc_pass++;
+      $display("[TESTCASE] %s : PASS (mismatch=0)", tc);
+    end else begin
+      n_tc_fail++;
+      $display("[TESTCASE] %s : FAIL (mismatch=%0d)", tc, mism);
+    end
+  endfunction
+
   //--------------------------------------------------------------------
   // M4 时序契约驱动（negedge 激励、negedge 采样，单拍脉冲语义）
   //--------------------------------------------------------------------
@@ -181,7 +192,8 @@ module tb_unit_gcm_ctr;
   //   计数 = 2+j -> golden KS 块序 j+1。不读 DUT 内部信号。
   //--------------------------------------------------------------------
   task automatic run_packet(input string tc, input golden_vec v,
-                            input logic [1:0] sid, input int unsigned nblk);
+                            input logic [1:0] sid, input int unsigned nblk,
+                            input int unsigned bubble_after = 9999);
     logic [95:0]  iv;
     logic [3:0]   exp_mask;
     logic [127:0] exp_blk;
@@ -236,6 +248,20 @@ module tb_unit_gcm_ctr;
       @(negedge clk_data);
       i_blk_adv  = 1'b0;
       i_blk_last = 1'b0;
+      // TC-COV-5（B 类）：RUN 态气泡拍——i_blk_adv=0 整 1 拍，输出须保持不变
+      if (b == bubble_after && b != beats - 1) begin
+        logic [3:0]    hold_mask;
+        logic [511:0] hold_blk;
+        hold_mask = o_ctr_valid;
+        hold_blk  = o_ctr_blocks;
+        @(negedge clk_data);
+        smoke_check(o_j0_valid === 1'b1, tc, $sformatf("bubble@beat%0d: o_j0_valid 保持 1", b));
+        smoke_check(o_ctr_valid === hold_mask, tc,
+                    $sformatf("bubble@beat%0d: o_ctr_valid 保持（adv=0 不推进）", b));
+        smoke_check(o_ctr_blocks === hold_blk, tc,
+                    $sformatf("bubble@beat%0d: o_ctr_blocks 保持", b));
+        $display("[SMOKE] %s: RUN 气泡拍@beat%0d（i_blk_adv=0）输出保持核对", tc, b);
+      end
     end
 
     // 末拍 adv+last 后回 IDLE
@@ -483,6 +509,150 @@ module tb_unit_gcm_ctr;
                (smoke_mismatch == 0) ? "PASS" : "FAIL", smoke_mismatch);
       if (smoke_mismatch == 0) n_tc_pass++;
       else begin n_tc_fail++; sb.report_first_fail(); end
+    end
+
+    //------------------------------------------------------------------
+    // D-2026-12-08-7 覆盖率补强定向用例（期望值来源：需求卡答 1.8/答 4.3、
+    // ②-6 IV 递增裁决、gcm_ctr ICD 输出公式〔J0={IV,32'h1}、掩码=剩余块数截断〕；
+    // 不读 DUT 内部信号、不新增 golden 期望）
+    //------------------------------------------------------------------
+    // TC-COV-1：E1 超限拒包（i_payload_blocks=2^32-1 > MAX_PAYLOAD_BLOCKS〔答 1.8〕）
+    //   期望：o_err_len_overflow 脉冲 1 拍、不发 J0、不消耗 IV 编号（下包 J0 仍取写入 IV）
+    begin
+      logic [95:0] iv_e1;
+      smoke_mismatch = 0;
+      iv_e1 = 96'h0123_4567_89ab_cdef_0123_4567;
+      t_iv_write(2'd0, iv_e1);
+      t_pkt_start(2'd0, 36'h0_FFFF_FFFF);          // 2^32-1 > 2^32-2
+      smoke_check(o_err_len_overflow === 1'b1, "TC-COV-1", "E1 pulse at OVF beat");
+      smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "no J0 emitted on OVF");
+      @(negedge clk_data);
+      smoke_check(o_err_len_overflow === 1'b0, "TC-COV-1", "E1 clears after 1 cycle");
+      smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "back to IDLE after OVF");
+      // 不消耗 IV 编号：随后正常包 J0 仍取写入 IV 原值
+      t_pkt_start(2'd0, 36'd1);
+      smoke_check(o_j0 === {iv_e1, 32'h0000_0001}, "TC-COV-1",
+                  $sformatf("J0 after OVF={IV,1} exp=%032x act=%032x",
+                            {iv_e1, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "back to IDLE");
+      smoke_verdict("TC-COV-1", smoke_mismatch);
+    end
+
+    // TC-COV-2：0 块载荷边界（J0 照发、RUN 拍掩码全 0〔ICD 掩码公式〕）
+    //   2A：run_packet(nblk=0) 防御分支；2B：裸序列直驱 i_payload_blocks=0
+    begin
+      logic [95:0] iv_z;
+      smoke_mismatch = 0;
+      iv_z = 96'h0011_2233_4455_6677_8899_aabb;
+      run_packet("TC-COV-2A", v, 2'd0, 0);          // nblk=0 -> run_packet 内部防御换算
+      t_iv_write(2'd2, iv_z);
+      t_pkt_start(2'd2, 36'd0);
+      smoke_check(o_j0_valid === 1'b1, "TC-COV-2B", "J0 valid for 0-block pkt");
+      smoke_check(o_j0 === {iv_z, 32'h0000_0001}, "TC-COV-2B",
+                  $sformatf("J0={IV,1} exp=%032x act=%032x", {iv_z, 32'h0000_0001}, o_j0));
+      smoke_check(o_ctr_valid === 4'h0, "TC-COV-2B", "no CTR block at J0 beat");
+      @(negedge clk_data);
+      smoke_check(o_j0_valid === 1'b1, "TC-COV-2B", "RUN with 0 remaining");
+      smoke_check(o_ctr_valid === 4'h0, "TC-COV-2B", "mask=0 at RUN beat (0 blocks)");
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      smoke_check(o_j0_valid === 1'b0, "TC-COV-2B", "back to IDLE");
+      smoke_verdict("TC-COV-2B", smoke_mismatch);
+    end
+
+    // TC-COV-3A：同拍同流 IV 写 + 包启动（〔②-6〕写优先于递增、不改本包 J0）
+    begin
+      logic [95:0] iv_a, iv_b;
+      smoke_mismatch = 0;
+      iv_a = 96'h0aaa_0000_0000_0000_0000_0001;
+      iv_b = 96'h0bbb_0000_0000_0000_0000_0002;
+      t_iv_write(2'd1, iv_a);
+      @(negedge clk_data);
+      i_iv_sid = 2'd1; i_iv_init = iv_b; i_iv_wr = 1'b1;
+      i_sid = 2'd1; i_payload_blocks = 36'd1; i_pkt_start = 1'b1;
+      @(negedge clk_data);
+      i_iv_wr = 1'b0; i_pkt_start = 1'b0;
+      smoke_check(o_j0 === {iv_a, 32'h0000_0001}, "TC-COV-3A",
+                  $sformatf("same-beat write: pkt J0 uses old ctr exp=%032x act=%032x",
+                            {iv_a, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      t_pkt_start(2'd1, 36'd1);
+      smoke_check(o_j0 === {iv_b, 32'h0000_0001}, "TC-COV-3A",
+                  $sformatf("write wins over auto-inc: next J0 exp=%032x act=%032x",
+                            {iv_b, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      smoke_verdict("TC-COV-3A", smoke_mismatch);
+    end
+
+    // TC-COV-3B：同拍异流 IV 写 + 包启动（异流写不影响本流、本流正常递增〔②-6〕）
+    begin
+      logic [95:0] iv_c, iv_d;
+      smoke_mismatch = 0;
+      iv_c = 96'h0ccc_0000_0000_0000_0000_0003;
+      iv_d = 96'h0ddd_0000_0000_0000_0000_0004;
+      t_iv_write(2'd2, iv_c);
+      @(negedge clk_data);
+      i_iv_sid = 2'd3; i_iv_init = iv_d; i_iv_wr = 1'b1;
+      i_sid = 2'd2; i_payload_blocks = 36'd1; i_pkt_start = 1'b1;
+      @(negedge clk_data);
+      i_iv_wr = 1'b0; i_pkt_start = 1'b0;
+      smoke_check(o_j0 === {iv_c, 32'h0000_0001}, "TC-COV-3B",
+                  $sformatf("cross-sid write: pkt J0 unaffected exp=%032x act=%032x",
+                            {iv_c, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      t_pkt_start(2'd2, 36'd1);
+      smoke_check(o_j0 === {iv_c + 96'd1, 32'h0000_0001}, "TC-COV-3B",
+                  $sformatf("auto-inc on start exp=%032x act=%032x",
+                            {iv_c + 96'd1, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      t_pkt_start(2'd3, 36'd1);
+      smoke_check(o_j0 === {iv_d, 32'h0000_0001}, "TC-COV-3B",
+                  $sformatf("cross-sid write applied exp=%032x act=%032x",
+                            {iv_d, 32'h0000_0001}, o_j0));
+      @(negedge clk_data);
+      i_blk_adv = 1'b1; i_blk_last = 1'b1;
+      @(negedge clk_data);
+      i_blk_adv = 1'b0; i_blk_last = 1'b0;
+      smoke_verdict("TC-COV-3B", smoke_mismatch);
+    end
+
+    // TC-COV-4：辅助函数短入参边界（tail_hex 不截断路径，期望=golden TAG 原文）
+    begin
+      string th;
+      smoke_mismatch = 0;
+      th = tail_hex(v.tag, 32);
+      smoke_check(th == bytes2hex(v.tag), "TC-COV-4",
+                  $sformatf("tail_hex(short) passthrough exp=%s act=%s", bytes2hex(v.tag), th));
+      smoke_verdict("TC-COV-4", smoke_mismatch);
+    end
+
+    // TC-COV-5（第二轮 B 类）：RUN 态气泡拍——beat 0 后插 1 拍 i_blk_adv=0，
+    //   期望（ICD M4：i_blk_adv=0 不推进、输出保持）：o_j0_valid/o_ctr_valid/o_ctr_blocks
+    //   气泡拍内不变，后续 beat 块号序列不受影响（仍由 golden KS 块序比对）
+    begin
+      golden_vec vb;
+      smoke_mismatch = 0;
+      vb = find_vec(p, "GCM-R001");
+      if (vb == null) vb = v;
+      run_packet("TC-COV-5", vb, 2'd0, (vb.pt_len + 15) / 16, 0);
+      smoke_verdict("TC-COV-5", smoke_mismatch);
     end
 
     //------------------------------------------------------------------

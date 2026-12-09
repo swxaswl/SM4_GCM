@@ -292,6 +292,221 @@ module tb_unit_gcm_ctl;
     if (e_gh_adv && (e_gh_valid != 4'b0) && e_gh_tlast) gh_tlast_cnt++;
   end
 
+  // ---------------- payload XOR golden 比对（增补观测 2026-12-08，xor_err 独立通道） ----------------
+  // 小刘 DEF-2026-12-08-4 移交：载荷 XOR 静默数据错可见性保障。期望 = KS⊕PT：
+  //   PT = 激励原文（i_blk_tdata）；KS = TB 注入 i_enc_blocks 的 keystream，按
+  //   [R-M6-4] 块序流字节序采样（流字节 k=m*16+b ↔ tdata[m*BLK_W+(15-b)*8 +: 8]）；
+  //   载荷字节（f_pay_mask 同口径：包内 pos∈[alen,plen) 非 byp/rej）按序逐字节取 KS XOR；
+  //   AAD/旁路字节原文直通；REJ 拍不入 BF 不比对；包尾收口残留 KS 清零〔按序流契约〕。
+  //   KS 消费模型与 RTL 完全同构：单条全局字节 FIFO（w_ks_mem），弹出序=流字节序，
+  //   TLAST 弹出时清残留（同拍推入保留，RTL w_ks_cnt<=push?64:0 同口径）。
+  // 覆盖：AAD 多拍（alen≥128）+ 零气泡 + 混合段（alen%64≠0）。
+  // 纯增补：xor_err 不并入 err_cnt/nb_err，既有 TB_RESULT/BUBBLELESS_RESULT 判据零改动。
+  int        xor_err = 0, xor_cmp_bytes = 0, xor_mm_log = 0;
+  bit        xor_en = 0;                // 仅 TC-M6-9/10/11/12/13 场景窗口置位
+  int        xor_pid = 0;               // 包归属计数（仅诊断打印用）
+  logic [PKT_LEN_W-1:0] xor_base, xor_plen;
+  logic [AAD_LEN_W-1:0] xor_alen;
+  bit        xor_byp, xor_rej, xor_drop; // SOP 拍锁存（w_eff_* 同口径）
+  typedef byte xor_byte_q_t[$];
+  xor_byte_q_t xor_ks_q;               // 全局 keystream 字节 FIFO（=w_ks_mem 语义）
+  xor_byte_q_t xor_push_b;             // 本拍推入的 64B（TLAST 同拍收口保留用）
+  int        xor_push_cyc = -1;        // 最近一次推入的 cyc（-1=无）
+  typedef struct {
+    int                 pid;
+    logic [DATA_W-1:0]  data;           // PT 原文
+    logic [DATA_W/8-1:0] keep, mask;    // mask=1 载荷字节（需 XOR）
+    logic               last;
+  } xor_beat_t;
+  xor_beat_t xor_q[$], xor_xb, xor_x;
+
+  function automatic logic [DATA_W/8-1:0] xor_pay_mask(
+      input logic [PKT_LEN_W-1:0] base,
+      input logic [AAD_LEN_W-1:0] alen,
+      input logic [PKT_LEN_W-1:0] plen,
+      input bit                   byp);
+    logic [DATA_W/8-1:0] v_m;
+    logic [PKT_LEN_W-1:0] v_pos;
+    v_m = '0;
+    for (int m = 0; m < 4; m++)
+      for (int b = 0; b < 16; b++) begin
+        v_pos = base + PKT_LEN_W'(m*16) + PKT_LEN_W'(b);
+        v_m[m*16 + b] = !byp && (v_pos >= {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, alen})
+                        && (v_pos < plen);
+      end
+    return v_m;
+  endfunction
+
+  task automatic xor_win(input bit on);
+    xor_en = on;
+    if (on) begin
+      xor_q.delete();
+      xor_ks_q.delete();
+      xor_push_cyc = -1;
+    end
+  endtask
+
+  task automatic xor_report(input string tag);
+    $display("XOR-CHK %s: mismatch=%0d cmp_bytes=%0d resid_beats=%0d resid_ks=%0d",
+             tag, xor_err, xor_cmp_bytes, xor_q.size(), xor_ks_q.size());
+  endtask
+
+  logic [7:0] xor_exp;
+  bit        xor_flush;                 // 本拍 TLAST 收口（残留清零；同拍推入保留）
+  always @(posedge clk) begin
+    // (1) 块流接纳捕获：SOP 锁存包参（w_eff_* 同口径）；REJ 拍不入 BF 不比对。
+    //     DROP/BYP 拍入 BF 但 mask=0 原文直通。
+    if (i_blk_valid && e_tready) begin
+      if (i_blk_sop) begin
+        xor_pid++;
+        xor_base = '0;
+        xor_alen = i_blk_tuser[40 +: AAD_LEN_W];
+        xor_plen = i_blk_tuser[4 +: PKT_LEN_W];
+        xor_byp  = i_cfg_mode || !i_cfg_core_en;
+        xor_rej  = i_blk_tuser[1]
+                   || (xor_plen == {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, xor_alen})
+                   || (xor_plen > PKT_LEN_W'(MAX_PKT_BYTES));
+        xor_drop = (xor_alen == '0)
+                   || (int'(i_blk_tuser[2 +: SID_W]) >= STREAM_NUM);
+      end
+      if (xor_en && !xor_rej) begin
+        xor_xb.pid  = xor_pid;
+        xor_xb.data = i_blk_tdata;
+        xor_xb.keep = i_blk_tkeep & i_blk_tstrb;
+        xor_xb.mask = xor_pay_mask(xor_base, xor_alen, xor_plen,
+                                   xor_byp || xor_drop || xor_rej);
+        xor_xb.last = i_blk_tlast;
+        xor_q.push_back(xor_xb);
+      end
+      xor_base += 64;
+    end
+    // (2) 结果流逐字节比对（先于推入：RTL 推入为 NBA 写、同拍不可见，弹出序=写入序）
+    //     期望 = KS⊕PT（载荷字节按流字节序取 KS）；AAD/旁路/DROP 原文直通；
+    //     TLAST 弹出收口：残留 KS 清零（同拍推入保留，RTL w_ks_cnt<=push?64:0 同口径）
+    xor_flush = 1'b0;
+    if (xor_en && e_res_valid && i_res_tready) begin
+      if (xor_q.size() == 0) begin
+        xor_err++;
+        $display("[XOR-FAIL] %0t res 拍无期望（多余拍） data=%h", $time, e_res_tdata);
+      end
+      else begin
+        xor_x = xor_q.pop_front();
+        for (int m = 0; m < 4; m++)
+          for (int b = 0; b < 16; b++) begin
+            if (xor_x.mask[m*16 + b]) begin
+              xor_exp = xor_x.data[m*BLK_W + (15-b)*8 +: 8];
+              if (xor_ks_q.size() == 0) begin
+                xor_err++;
+                $display("[XOR-FAIL] %0t pid=%0d KS 字节缺失 k=%0d",
+                         $time, xor_x.pid, m*16 + b);
+              end
+              else
+                xor_exp = xor_exp ^ xor_ks_q.pop_front();
+              if (xor_x.keep[m*16 + b]) begin
+                xor_cmp_bytes++;
+                if (e_res_tdata[m*BLK_W + (15-b)*8 +: 8] !== xor_exp) begin
+                  xor_err++;
+                  if (xor_mm_log < 8) begin
+                    xor_mm_log++;
+                    $display("[XOR-FAIL] %0t pid=%0d 流字节 k=%0d exp=%02h got=%02h",
+                             $time, xor_x.pid, m*16 + b, xor_exp,
+                             e_res_tdata[m*BLK_W + (15-b)*8 +: 8]);
+                  end
+                end
+              end
+            end
+            else if (xor_x.keep[m*16 + b]) begin
+              xor_cmp_bytes++;
+              if (e_res_tdata[m*BLK_W + (15-b)*8 +: 8] !==
+                  xor_x.data[m*BLK_W + (15-b)*8 +: 8]) begin
+                xor_err++;
+                if (xor_mm_log < 8) begin
+                  xor_mm_log++;
+                  $display("[XOR-FAIL] %0t pid=%0d 流字节 k=%0d 直通 exp=%02h got=%02h",
+                           $time, xor_x.pid, m*16 + b,
+                           xor_x.data[m*BLK_W + (15-b)*8 +: 8],
+                           e_res_tdata[m*BLK_W + (15-b)*8 +: 8]);
+                end
+              end
+            end
+          end
+        if (e_res_tlast !== xor_x.last) begin
+          xor_err++;
+          $display("[XOR-FAIL] %0t pid=%0d tlast 期望 %0b 实测 %0b",
+                   $time, xor_x.pid, xor_x.last, e_res_tlast);
+        end
+        if (xor_x.last) begin
+          xor_flush = 1'b1;              // 包尾收口：残留 KS 清零（同拍推入在下方保留）
+          xor_ks_q.delete();
+        end
+      end
+    end
+    // (3) keystream 推入采样（i_enc_valid 拍，块序流字节序；与 ks_vld_pipe 同步）
+    if (i_enc_valid != 4'b0) begin
+      if (xor_flush) begin               // 同拍 TLAST 收口+推入：仅保留本次推入（RTL 同口径）
+        xor_ks_q.delete();
+        xor_flush = 1'b0;
+      end
+      for (int m = 0; m < 4; m++)
+        for (int b = 0; b < 16; b++)
+          xor_ks_q.push_back(i_enc_blocks[m*BLK_W + (15-b)*8 +: 8]);
+      xor_push_cyc = cyc;
+    end
+  end
+
+  // ---------------- ③域增补观测/判定（TC-M6-14/15，DEF-2026-12-08-5 复验专用） ----------------
+  // 纯增补：独立判定通道 s3_err，不并入 err_cnt/nb_err/xor_err——既有 TC-M6-1~13 判据、
+  //   TB_RESULT/BUBBLELESS_RESULT/XOR_RESULT 汇总零改动。
+  // M4 契约观察器：gcm_ctr 无源副本（只读 u_enc 观测线，不回驱 DUT），连线与 sm4_gcm_top
+  //   集成同口径（pkt_start/sid/payload_blocks/blk_adv/blk_last）。③域此前为盲区：本 TB 内
+  //   M4 为常驻供给模型（i_ctr_*），adv/last 发射后落 M4 是否被收/是否滞留 RUN 无判据。
+  // ③判点：adv 相对接纳拍推迟 2 拍（恒落 M4 RUN 态）、last 随 adv 同拍不丢、每包后 M4
+  //   观察器回 IDLE（不滞留 RUN）、KS 回流组数=adv 数（①无重复/②无缺失发射可见）。
+  int  s3_err = 0, s3_err_tot = 0, s3_xor0 = 0;
+  int  s3_ks_push = 0;              // M3 回流组数（i_enc_valid 拍数）
+  int  s3_adv = 0, s3_adv_last = 0; // adv 拍数 / adv&&last 拍数
+  int  s3_m4_done = 0;              // M4 观察器 J0/RUN→IDLE 回落次数
+  int  s3_acc_pay = 0;              // 接纳拍数（TC-14/15 全部为 SOP 含载荷拍）
+  int  s3_acc_cy[$];               // 接纳拍节拍（+2 推迟逐拍核对）
+  int  s3_adv_cy[$];               // adv 拍节拍
+  bit  s3_cap = 0;
+  bit  s3_m4_busy_q = 0;
+  logic s3_m4_busy;
+  task automatic s3_chk(input bit cond, input string msg);
+    if (!cond) begin
+      s3_err++;
+      $display("[S3-CHK-FAIL] %0t %s", $time, msg);
+    end
+  endtask
+
+  // M4 契约观察器（gcm_ctr 无源副本；i_iv_wr=0 恒不重载；o_j0_valid=J0|RUN=busy）
+  gcm_ctr u_m4_obs (
+    .clk_data(clk), .rst_data_n(rst_data_n),
+    .i_iv_sid('0), .i_iv_init('0), .i_iv_wr(1'b0),
+    .i_pkt_start(e_pkt_start), .i_sid(e_pkt_sid),
+    .i_payload_blocks(e_pkt_pblk),
+    .i_blk_adv(e_ctr_adv), .i_blk_last(e_ctr_last),
+    .o_j0(), .o_j0_valid(s3_m4_busy),
+    .o_ctr_blocks(), .o_ctr_valid(), .o_sid(), .o_err_len_overflow()
+  );
+
+  always @(posedge clk) begin
+    s3_m4_busy_q <= s3_m4_busy;
+    if (s3_cap) begin
+      if (i_blk_valid && e_tready) begin
+        s3_acc_pay++;
+        s3_acc_cy.push_back(cyc);
+      end
+      if (e_ctr_adv) begin
+        s3_adv++;
+        s3_adv_cy.push_back(cyc);
+        if (e_ctr_last) s3_adv_last++;
+      end
+      if (i_enc_valid != 4'b0) s3_ks_push++;
+      if (s3_m4_busy_q && !s3_m4_busy) s3_m4_done++;
+    end
+  end
+
   // 期望拍数据：send_pkt_n 激励图案 {8{CAFE_0000_0000_0000+b}}（纯 AAD 拍不 XOR=原文）
   function automatic logic [DATA_W-1:0] exp_beat(input int b);
     return {8{64'hCAFE_0000_0000_0000 + 64'(b)}};
@@ -756,6 +971,7 @@ module tb_unit_gcm_ctl;
       cap_en = 1'b1;
       adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
       res_data_log.delete();
+      xor_win(1'b1);
       send_pkt(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd128, 192, 1'b0, 0);
       send_pkt_n(5, 64, 64, 64, 64, 64, 0, 0, 0, 2'd0, 36'd320, 8'd192, 320, 1'b0, 0);
       repeat (80) @(posedge clk);
@@ -778,6 +994,8 @@ module tb_unit_gcm_ctl;
       chk(e2_cnt == 0 && e3_cnt == 0, "TC9: 无 e2/e3 误报");
       $display("TC-M6-9: %s (adv=%0d res=%0d tlast=%0d)",
                (err_cnt == blk_err0) ? "PASS" : "FAIL", adv_cnt, res_cnt_e, tlast_cnt);
+      xor_report("TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR)");
+      xor_win(1'b0);
     end
 
     // ============ TC-M6-10：alen<128 且 AAD%64≠0 边界（DEF-2026-12-08-3 预期缺陷）============
@@ -792,12 +1010,15 @@ module tb_unit_gcm_ctl;
       i_res_tready = 1'b1;
       adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
       res_data_log.delete();
+      xor_win(1'b1);
       send_pkt(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd96, 192, 1'b0, 0);
       repeat (80) @(posedge clk);
       $display("TC-M6-10: OBSERVED res=%0d/3 tlast=%0d adv=%0d payload_st=%0d => %s [DEF-2026-12-08-3 预期缺陷，记录不判]",
                res_cnt_e, tlast_cnt, adv_cnt, fsm_seen_payload,
                (res_cnt_e < 3 || tlast_cnt == 0) ? "res 停等(现象与预期缺陷一致)"
                                                  : "res 完成(与预期不符，需复核 DEF-3 前提)");
+      xor_report("TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注)");
+      xor_win(1'b0);
     end
 
     // ============ TC-M6-11：零气泡 2 拍包×2 连续（DEF-2026-12-08-4 基线）============
@@ -815,6 +1036,7 @@ module tb_unit_gcm_ctl;
       cap_en = 1'b1;
       adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
       res_data_log.delete();
+      xor_win(1'b1);
       // 包1：2 拍（SOP=拍0/TLAST=拍1），AAD=64B/PKT=128B/count=128B
       send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b0);
       // 包2：同参，0 gap 背靠背
@@ -832,6 +1054,8 @@ module tb_unit_gcm_ctl;
                (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
                res_cnt_e, tlast_cnt, e_fsm[10:0],
                (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+      xor_report("TC-M6-11 (零气泡 2x2 拍，载荷 XOR)");
+      xor_win(1'b0);
     end
 
     // ============ TC-M6-12：零气泡 REJ 多拍包（DEF-2026-12-08-4 基线）============
@@ -849,6 +1073,7 @@ module tb_unit_gcm_ctl;
       cap_en = 1'b1;
       adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
       res_data_log.delete();
+      xor_win(1'b1);
       // REJ 包：3 拍（SOP/mid/TLAST），err=1，AAD=64B/PKT=192B/count=192B
       send_pkt_nb(3, 64, 64, 64, 0, 2'd0, 36'd192, 8'd64, 192, 1'b0, 1'b1, 0, 1'b0);
       // 探针正常包：2 拍，0 gap 背靠背
@@ -864,6 +1089,8 @@ module tb_unit_gcm_ctl;
                (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
                res_cnt_e, tlast_cnt,
                (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+      xor_report("TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR)");
+      xor_win(1'b0);
     end
 
     // ============ TC-M6-13：零气泡混合流（正常/REJ/旁路交错连续拍，DEF-4 基线）============
@@ -879,6 +1106,7 @@ module tb_unit_gcm_ctl;
       cap_en = 1'b1;
       adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
       res_data_log.delete();
+      xor_win(1'b1);
       send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b0, 0, 1'b0);  // 正常
       send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b0, 1'b1, 0, 1'b0);  // REJ
       send_pkt_nb(2, 64, 64, 0, 0, 2'd0, 36'd128, 8'd64, 128, 1'b1, 1'b0, 0, 1'b1);  // 旁路
@@ -899,6 +1127,113 @@ module tb_unit_gcm_ctl;
                (nb_err == 0) ? "PASS" : "FAIL", acc_beats, gh_cnt, gh_tlast_cnt,
                res_cnt_e, tlast_cnt,
                (nb_err == 0) ? "" : " [DEF-2026-12-08-4 基线现象，修复后复跑对照]");
+      xor_report("TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对)");
+      xor_win(1'b0);
+    end
+
+    // ============ TC-M6-14：③域 SOP 含载荷拍单拍包（1≤alen<64，DEF-2026-12-08-5 复验）============
+    // 单拍包（SOP=TLAST）且 SOP 拍含载荷字节，此前全盲区：alen=1（载荷 63B）/ alen=63
+    // （载荷 1B）两端点各 1 包（包间隔 6 拍）。③判点（s3 独立通道，判据零改动）：
+    //   adv/last 推迟 2 拍（+2 逐拍核对）→ 恒落 M4 RUN 态被收、M4 观察器每包回 IDLE 不滞留
+    //   RUN、KS 回流组数=adv 数（①重复/②缺失发射均可见）、XOR 归零。
+    begin
+      s3_err = 0; s3_xor0 = xor_err; s3_cap = 1'b1;
+      s3_ks_push = 0; s3_adv = 0; s3_adv_last = 0; s3_m4_done = 0; s3_acc_pay = 0;
+      s3_acc_cy.delete(); s3_adv_cy.delete();
+      $display("---- TC-M6-14 start (DEF-2026-12-08-5 ③ single-beat SOP-with-payload) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      xor_win(1'b1);
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd1,  64, 1'b0, 6);  // alen=1：载荷 63B
+      send_pkt(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd63, 64, 1'b0, 6);  // alen=63：载荷 1B
+      repeat (120) @(posedge clk);
+      s3_chk(s3_acc_pay == 2, $sformatf("TC14: 2 拍全握手（acc=%0d）", s3_acc_pay));
+      s3_chk(s3_adv == 2 && s3_adv_last == 2,
+             $sformatf("TC14: adv=2 且 last 随 adv（adv=%0d adv_last=%0d，③last 不丢）",
+                       s3_adv, s3_adv_last));
+      s3_chk(s3_adv_cy.size() == s3_acc_cy.size(),
+             $sformatf("TC14: adv 拍数=接纳拍数（adv=%0d acc=%0d）",
+                       s3_adv_cy.size(), s3_acc_cy.size()));
+      if (s3_adv_cy.size() == s3_acc_cy.size())
+        foreach (s3_adv_cy[j])
+          s3_chk(s3_adv_cy[j] - s3_acc_cy[j] == 2,
+                 $sformatf("TC14: adv[%0d] 相对接纳拍推迟 2 拍（实际 %0d，③发射时序）",
+                           j, s3_adv_cy[j] - s3_acc_cy[j]));
+      s3_chk(s3_ks_push == 2,
+             $sformatf("TC14: KS 回流组数=adv 数（ks=%0d/2，①无重复/②无缺失发射）", s3_ks_push));
+      s3_chk(s3_m4_done == 2 && !s3_m4_busy,
+             $sformatf("TC14: M4 每包回 IDLE 不滞留 RUN（done=%0d/2 busy=%0b）",
+                       s3_m4_done, s3_m4_busy));
+      s3_chk(res_cnt_e == 2 && tlast_cnt == 2,
+             $sformatf("TC14: res 2 拍/2 TLAST 收齐（res=%0d tlast=%0d）", res_cnt_e, tlast_cnt));
+      s3_chk(e_fsm[10:0] == 11'h001,
+             $sformatf("TC14: FSM 处理完回 IDLE（fsm=%03h）", e_fsm[10:0]));
+      s3_chk(e2_cnt == 0 && e3_cnt == 0, "TC14: 无 e2/e3 误报");
+      s3_chk(xor_err == s3_xor0,
+             $sformatf("TC14: XOR 归零（本场景 mismatch=%0d）", xor_err - s3_xor0));
+      xor_report("TC-M6-14 (③单拍包 alen=1/63 SOP 含载荷拍，载荷 XOR)");
+      xor_win(1'b0);
+      s3_cap = 1'b0;
+      s3_err_tot += s3_err;
+      $display("TC-M6-14: %s [OBSERVED acc=%0d adv=%0d adv_last=%0d ks=%0d m4_done=%0d res=%0d tlast=%0d | EXPECT acc=2 adv=2 adv_last=2 ks=2 m4_done=2 res=2 tlast=2]",
+               (s3_err == 0) ? "PASS" : "FAIL", s3_acc_pay, s3_adv, s3_adv_last,
+               s3_ks_push, s3_m4_done, res_cnt_e, tlast_cnt);
+    end
+
+    // ============ TC-M6-15：③域单拍包背靠背（零气泡，DEF-2026-12-08-5 复验）============
+    // 3 个单拍包 valid 连续（alen=8/32/48，均 1≤alen<64），DUT 反压自然节流（SOP 仅 IDLE
+    // 接纳）。③判点：每包 adv/last 各 1（+2 推迟逐拍核对）、M4 观察器每包回 IDLE 不滞留
+    // RUN、KS 组数=3、包尾收口残留 KS 不污染下一包（XOR 归零）。
+    begin
+      s3_err = 0; s3_xor0 = xor_err; s3_cap = 1'b1;
+      s3_ks_push = 0; s3_adv = 0; s3_adv_last = 0; s3_m4_done = 0; s3_acc_pay = 0;
+      s3_acc_cy.delete(); s3_adv_cy.delete();
+      $display("---- TC-M6-15 start (DEF-2026-12-08-5 ③ single-beat back-to-back) ----");
+      do_soft_rst();
+      i_gh_strm_ready = 4'b0001;
+      i_res_tready = 1'b1;
+      adv_cnt = 0; fsm_seen_payload = 0; tlast_cnt = 0;
+      res_data_log.delete();
+      xor_win(1'b1);
+      send_pkt_nb(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd8,  64, 1'b0, 1'b0, 0, 1'b0);
+      send_pkt_nb(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd32, 64, 1'b0, 1'b0, 0, 1'b0);
+      send_pkt_nb(1, 64, 0, 0, 0, 2'd0, 36'd64, 8'd48, 64, 1'b0, 1'b0, 0, 1'b1);
+      repeat (150) @(posedge clk);
+      s3_chk(s3_acc_pay == 3, $sformatf("TC15: 3 拍全握手（acc=%0d）", s3_acc_pay));
+      s3_chk(s3_adv == 3 && s3_adv_last == 3,
+             $sformatf("TC15: adv=3 且 last 随 adv（adv=%0d adv_last=%0d，③last 不丢）",
+                       s3_adv, s3_adv_last));
+      s3_chk(s3_adv_cy.size() == s3_acc_cy.size(),
+             $sformatf("TC15: adv 拍数=接纳拍数（adv=%0d acc=%0d）",
+                       s3_adv_cy.size(), s3_acc_cy.size()));
+      if (s3_adv_cy.size() == s3_acc_cy.size())
+        foreach (s3_adv_cy[j])
+          s3_chk(s3_adv_cy[j] - s3_acc_cy[j] == 2,
+                 $sformatf("TC15: adv[%0d] 相对接纳拍推迟 2 拍（实际 %0d，③发射时序）",
+                           j, s3_adv_cy[j] - s3_acc_cy[j]));
+      s3_chk(s3_ks_push == 3,
+             $sformatf("TC15: KS 回流组数=adv 数（ks=%0d/3，①无重复/②无缺失发射）", s3_ks_push));
+      s3_chk(s3_m4_done == 3 && !s3_m4_busy,
+             $sformatf("TC15: M4 每包回 IDLE 不滞留 RUN（done=%0d/3 busy=%0b）",
+                       s3_m4_done, s3_m4_busy));
+      s3_chk(res_cnt_e == 3 && tlast_cnt == 3,
+             $sformatf("TC15: res 3 拍/3 TLAST 收齐（res=%0d tlast=%0d，包尾收口不污染下一包）",
+                       res_cnt_e, tlast_cnt));
+      s3_chk(e_fsm[10:0] == 11'h001,
+             $sformatf("TC15: FSM 处理完回 IDLE（fsm=%03h）", e_fsm[10:0]));
+      s3_chk(e2_cnt == 0 && e3_cnt == 0, "TC15: 无 e2/e3 误报");
+      s3_chk(xor_err == s3_xor0,
+             $sformatf("TC15: XOR 归零（本场景 mismatch=%0d）", xor_err - s3_xor0));
+      xor_report("TC-M6-15 (③单拍包背靠背 alen=8/32/48，载荷 XOR)");
+      xor_win(1'b0);
+      s3_cap = 1'b0;
+      s3_err_tot += s3_err;
+      $display("TC-M6-15: %s [OBSERVED acc=%0d adv=%0d adv_last=%0d ks=%0d m4_done=%0d res=%0d tlast=%0d | EXPECT acc=3 adv=3 adv_last=3 ks=3 m4_done=3 res=3 tlast=3]",
+               (s3_err == 0) ? "PASS" : "FAIL", s3_acc_pay, s3_adv, s3_adv_last,
+               s3_ks_push, s3_m4_done, res_cnt_e, tlast_cnt);
     end
 
     // ============ 汇总 ============
@@ -915,6 +1250,16 @@ module tb_unit_gcm_ctl;
       $display("BUBBLELESS_RESULT: PASS");
     else
       $display("BUBBLELESS_RESULT: FAIL (nb_err=%0d) [TC-M6-11~13 DEF-2026-12-08-4 基线，RTL 修复后预期转 PASS]", nb_err);
+    // ---- payload XOR golden 比对汇总（独立 xor_err 通道，判据零改动）----
+    if (xor_err == 0)
+      $display("XOR_RESULT: PASS (cmp_bytes=%0d)", xor_cmp_bytes);
+    else
+      $display("XOR_RESULT: FAIL (mismatch=%0d cmp_bytes=%0d)", xor_err, xor_cmp_bytes);
+    // ---- ③域增补汇总（独立 s3_err_tot 通道，既有判据零改动）----
+    if (s3_err_tot == 0)
+      $display("SOPPAY_RESULT: PASS");
+    else
+      $display("SOPPAY_RESULT: FAIL (s3_err=%0d) [TC-M6-14/15 ③域增补判定]", s3_err_tot);
     $finish;
   end
 

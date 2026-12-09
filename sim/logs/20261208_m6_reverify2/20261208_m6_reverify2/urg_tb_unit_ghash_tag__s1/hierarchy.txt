@@ -1,0 +1,13 @@
+Design Hierarchy
+
+
+----------------
+SCORE  LINE   COND   TOGGLE FSM    BRANCH                   
+ 75.32  95.53  69.92  64.42  53.57  93.15 tb_unit_ghash_tag 
+  
+  ----------------
+  SCORE  LINE   COND   TOGGLE FSM    BRANCH            
+   74.40  99.35  40.00  58.63 --      99.62 u_enc_core 
+   74.68  97.72  67.70  71.96  50.00  86.00 u_ghash    
+   85.20  96.47  85.45  86.52  62.50  95.07 u_key_exp  
+

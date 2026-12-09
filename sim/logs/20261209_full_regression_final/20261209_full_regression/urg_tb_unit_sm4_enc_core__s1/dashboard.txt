@@ -1,0 +1,27 @@
+Dashboard
+
+Date: Wed Dec  9 13:28:58 2026
+
+User: songwenlong
+
+Version: V-2023.12-SP1
+Command line: urg -dir vcs_work/simv_tb_unit_sm4_enc_core.vdb vcs_work/cov_tb_unit_sm4_enc_core.vdb -report vcs_work/log/urg_tb_unit_sm4_enc_core -format both
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 78.81  94.52  77.92  66.16  62.50  92.96 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                 
+ 78.81  94.52  77.92  66.16  62.50  92.96 tb_unit_sm4_enc_core 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 78.81  94.52  77.92  66.16  62.50  92.96 
+

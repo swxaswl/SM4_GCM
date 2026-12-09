@@ -3,7 +3,7 @@
 8918b6f2fc350f90a194fff6d8480007  rtl/sm4_key_exp/sm4_key_exp.sv
 747156f123a5eda8acd5b9c1737b8246  rtl/sm4_enc_core/sm4_enc_core.sv
 9f434ed3bfc6bc4195401fe11611296d  rtl/ghash_core/ghash_core.sv
-baca86a6ea6ff04ac017b54b6339cea1  rtl/gcm_ctl/gcm_ctl.sv
+b997e3a956f34f926c99685600813395  rtl/gcm_ctl/gcm_ctl.sv
 ecf7696d1a1af61fcb23a6c09253e703  rtl/gcm_regs/gcm_regs.sv
 df06028e11d53c3c7fc47d3dc37ca5bd  rtl/gcm_axis_if/gcm_axis_if.sv
 77a78ed7456e513eb19159e89bc58f4d  rtl/gcm_cfg_cdc/gcm_cfg_cdc.sv

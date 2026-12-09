@@ -1,0 +1,1770 @@
+===============================================================================
+Module : tb_unit_gcm_ctr
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 71.27  94.13  62.50  74.18 --      54.29 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_gcm_ctr.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 71.27  94.13  62.50  74.18 --      54.29 tb_unit_gcm_ctr 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_gcm_ctr
+
+             Line No.   Total   Covered  Percent
+TOTAL                      426      401    94.13
+INITIAL            69        8        8   100.00
+INITIAL            77        1        1   100.00
+INITIAL            78        1        1   100.00
+ALWAYS             79        2        2   100.00
+ALWAYS             80        2        2   100.00
+INITIAL            83        6        6   100.00
+ROUTINE           102        6        3    50.00
+ROUTINE           114        6        3    50.00
+ROUTINE           133        4        4   100.00
+ROUTINE           140        4        3    75.00
+ROUTINE           147        4        1    25.00
+ROUTINE           156        5        3    60.00
+ROUTINE           170        8        8   100.00
+ROUTINE           180        8        8   100.00
+ROUTINE           201       45       45   100.00
+INITIAL           286      312      299    95.83
+ROUTINE           680        4        4   100.00
+
+68                        initial begin
+69         3/3              i_iv_sid = '0; i_iv_init = '0; i_iv_wr = 1'b0;
+70         3/3              i_pkt_start = 1'b0; i_sid = '0; i_payload_blocks = '0;
+71         2/2              i_blk_adv = 1'b0; i_blk_last = 1'b0;
+72                        end
+73                      
+74                        //--------------------------------------------------------------------
+75                        // 时钟/复位占位
+76                        //--------------------------------------------------------------------
+77         1/1            initial clk_data = 1'b0;
+78         1/1            initial clk_cfg  = 1'b0;
+79         2/2            always #2.5 clk_data = ~clk_data;   // 200MHz
+80         2/2            always #5.0 clk_cfg  = ~clk_cfg;    // 100MHz
+81                      
+82                        initial begin
+83         1/1              rst_data_n = 1'b0;
+84         1/1              rst_cfg_n  = 1'b0;
+85         2/2              #100;
+86         1/1              rst_data_n = 1'b1;
+87         1/1              rst_cfg_n  = 1'b1;
+88                        end
+89                      
+90                        //--------------------------------------------------------------------
+91                        // 自检记分板（§7.2：PASS/FAIL + 错误计数 + 首个不匹配位置）
+92                        //--------------------------------------------------------------------
+93                        tb_scoreboard sb;
+94                      
+95                        int unsigned n_tc_pass;
+96                        int unsigned n_tc_fail;
+97                      
+98                        //--------------------------------------------------------------------
+99                        // 用例级判定辅助（§7.2）
+100                       //--------------------------------------------------------------------
+101                       function automatic void tc_verdict(string tc, tb_scoreboard tsb);
+102        1/1              if (tsb.err_cnt == 0) begin
+103        1/1                n_tc_pass++;
+104        1/1                $display("[TESTCASE] %s : PASS (err=0)", tc);
+105                         end else begin
+106        0/1     ==>        n_tc_fail++;
+107        0/1     ==>        $display("[TESTCASE] %s : FAIL (err=%0d)", tc, tsb.err_cnt);
+108        0/1     ==>        tsb.report_first_fail();
+109                         end
+110                       endfunction
+111                     
+112                       // 负测试判定：期望解析器必须报错（防御项生效）
+113                       function automatic void tc_verdict_neg(string tc, tb_scoreboard tsb, string pat);
+114        1/1              if (tsb.saw(pat)) begin
+115        1/1                n_tc_pass++;
+116        1/1                $display("[TESTCASE] %s : PASS (err=%0d, expect-error '%s' detected)", tc, tsb.err_cnt, pat);
+117                         end else begin
+118        0/1     ==>        n_tc_fail++;
+119        0/1     ==>        sb.fail(tc, {"parser missed expected error pattern: ", pat});
+120        0/1     ==>        $display("[TESTCASE] %s : FAIL (expected error '%s' NOT detected)", tc, pat);
+121                         end
+122                       endfunction
+123                     
+124                       //--------------------------------------------------------------------
+125                       // 冒烟比对计数（TC-INFR-1 验收指标：冒烟比对不一致数）
+126                       //--------------------------------------------------------------------
+127                       int unsigned smoke_mismatch;
+128                     
+129                       // golden 期望辅助：IV 字节序（golden hex 大端）→ 96b
+130                       function automatic logic [95:0] bytes2iv(byte_q_t q);
+131                         logic [95:0] r;
+132                         int i;
+133        1/1              r = '0;
+134        2/2              for (i = 0; i < 12; i++) r = {r[87:0], q[i]};
+135        1/1              return r;
+136                       endfunction
+137                     
+138                       // 按 ID 查 golden 记录（期望值只来自 golden 文件）
+139                       function automatic golden_vec find_vec(golden_parser p, string id);
+140        1/1              foreach (p.vecs[i])
+141        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+142        0/1     ==>      return null;
+143                       endfunction
+144                     
+145                       // 冒烟检查：失败计数 + 首个不匹配落 sb（通过项静默，节制刷屏）
+146                       function automatic void smoke_check(bit cond, string tc, string msg);
+147        1/1              if (!cond) begin
+148        0/1     ==>        smoke_mismatch++;
+149        0/1     ==>        sb.fail(tc, msg);
+150        0/1     ==>        $display("[SMOKE][MISMATCH] %s: %s", tc, msg);
+151                         end
+                        MISSING_ELSE
+152                       endfunction
+153                     
+154                       // 用例级冒烟判定（D-2026-12-08-7 覆盖率补强用例共用；PASS/FAIL 打印与计数）
+155                       function automatic void smoke_verdict(string tc, int unsigned mism);
+156        1/1              if (mism == 0) begin
+157        1/1                n_tc_pass++;
+158        1/1                $display("[TESTCASE] %s : PASS (mismatch=0)", tc);
+159                         end else begin
+160        0/1     ==>        n_tc_fail++;
+161        0/1     ==>        $display("[TESTCASE] %s : FAIL (mismatch=%0d)", tc, mism);
+162                         end
+163                       endfunction
+164                     
+165                       //--------------------------------------------------------------------
+166                       // M4 时序契约驱动（negedge 激励、negedge 采样，单拍脉冲语义）
+167                       //--------------------------------------------------------------------
+168                       // i_iv_wr 单拍写脉冲（含 IV_RELOAD 语义）
+169                       task automatic t_iv_write(input logic [1:0] sid, input logic [95:0] iv);
+170        2/2              @(negedge clk_data);
+171        1/1              i_iv_sid  = sid;
+172        1/1              i_iv_init = iv;
+173        1/1              i_iv_wr   = 1'b1;
+174        2/2              @(negedge clk_data);
+175        1/1              i_iv_wr   = 1'b0;
+176                       endtask
+177                     
+178                       // i_pkt_start 单拍脉冲（仅 ST_CTR_IDLE 采样）
+179                       task automatic t_pkt_start(input logic [1:0] sid, input logic [35:0] nblk);
+180        2/2              @(negedge clk_data);
+181        1/1              i_sid            = sid;
+182        1/1              i_payload_blocks = nblk;
+183        1/1              i_pkt_start      = 1'b1;
+184        2/2              @(negedge clk_data);
+185        1/1              i_pkt_start      = 1'b0;
+186                       endtask
+187                     
+188                       //--------------------------------------------------------------------
+189                       // 冒烟主流程：IV 写 → pkt_start → J0 拍 → adv 逐拍推进 → 尾拍 last
+190                       // 期望值来源（红线）：golden 文件字段（IV/KS_N/PT_LEN）+ 期望文件格式
+191                       //   §3.1 规则「KS 第 i 块 = E_K(inc32^i(J0))」→ 第 j 个载荷块（0 起）块号
+192                       //   计数 = 2+j -> golden KS 块序 j+1。不读 DUT 内部信号。
+193                       //--------------------------------------------------------------------
+194                       task automatic run_packet(input string tc, input golden_vec v,
+195                                                 input logic [1:0] sid, input int unsigned nblk,
+196                                                 input int unsigned bubble_after = 9999);
+197                         logic [95:0]  iv;
+198                         logic [3:0]   exp_mask;
+199                         logic [127:0] exp_blk;
+200                         int unsigned  beats, b, k, j;
+201        1/1              iv = bytes2iv(v.iv);
+202        2/2              if (nblk == 0) nblk = 1;
+                        MISSING_ELSE
+203                         // golden 自洽前置：KS 块序必须覆盖要比对的载荷块数
+204        1/1              smoke_check(v.ks_n >= nblk, tc,
+205                                     $sformatf("golden self-check: KS_N=%0d >= payload_blocks=%0d", v.ks_n, nblk));
+206        1/1              beats = (nblk + 3) / 4;
+207        1/1              $display("[SMOKE] %s: IV=%024x payload_blocks=%0d beats=%0d KS_N=%0d PT_LEN=%0d",
+208                                  tc, iv, nblk, beats, v.ks_n, v.pt_len);
+209        1/1              $display("[SMOKE] %s: 期望块号序列（golden KS 块序推导）：block j 计数=%0d = 2+j -> KS 块 %0d = j+1 (j=0..%0d)",
+210                                  tc, 2, 1, nblk - 1);
+211                     
+212        1/1              t_iv_write(sid, iv);
+213        1/1              t_pkt_start(sid, 36'(nblk));
+214                     
+215                         // J0 登记拍（1 拍 J0 登记延迟）：J0 可查、块号未发射
+216        1/1              smoke_check(o_j0_valid === 1'b1, tc, "o_j0_valid=1 at J0 beat");
+217        1/1              smoke_check(o_j0 === {iv, 32'h0000_0001}, tc,
+218                                     $sformatf("o_j0={IV,32'h1} exp=%032x act=%032x", {iv, 32'h0000_0001}, o_j0));
+219        1/1              smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 at J0 beat (1 拍登记延迟)");
+220                     
+221                         // 拍推进：每拍「negedge 采样检查 → 同 negedge 置 adv → 下一 negedge 撤 adv」
+222        2/2              @(negedge clk_data);   // 进入 ST_CTR_RUN 第 0 拍
+223        1/1              for (b = 0; b < beats; b++) begin
+224        1/1                exp_mask = ((nblk - 4 * b) >= 4) ? 4'hF : 4'((1 << (nblk - 4 * b)) - 1);
+225        1/1                smoke_check(o_j0_valid === 1'b1, tc, $sformatf("beat%0d: o_j0_valid=1", b));
+226        1/1                smoke_check(o_sid === sid, tc, $sformatf("beat%0d: o_sid exp=%0d act=%0d", b, sid, o_sid));
+227        1/1                smoke_check(o_ctr_valid === exp_mask, tc,
+228                                       $sformatf("beat%0d: mask exp=%b act=%b", b, exp_mask, o_ctr_valid));
+229        1/1                $display("[SMOKE] %s: beat%0d 计数 %0d..%0d -> golden KS 块 %0d..%0d",
+230                                    tc, b, 2 + 4 * b, 5 + 4 * b, 1 + 4 * b, 4 + 4 * b);
+231        1/1                for (k = 0; k < 4; k++) begin
+232        1/1                  j = 4 * b + k;
+233        1/1                  if (j < nblk) begin
+234        1/1                    exp_blk = {iv, 32'(2 + j)};
+235        1/1                    smoke_check(o_ctr_blocks[k * 128 +: 128] === exp_blk, tc,
+236                                           $sformatf("beat%0d slot%0d: 块号 exp={IV,%0d}=%032x act=%032x",
+237                                                     b, k, 2 + j, exp_blk, o_ctr_blocks[k * 128 +: 128]));
+238                             end
+239                             else begin
+240        1/1                    $display("[SMOKE][NOTE] %s: beat%0d slot%0d 超出载荷（j=%0d>=%0d）掩码无效，观测=%032x（不比对）",
+241                                        tc, b, k, j, nblk, o_ctr_blocks[k * 128 +: 128]);
+242                             end
+243                           end
+244        1/1                smoke_check(o_err_len_overflow === 1'b0, tc, $sformatf("beat%0d: 无 E1", b));
+245                           // i_blk_adv 单拍推进（末拍同拍带 i_blk_last）
+246        1/1                i_blk_adv  = 1'b1;
+247        1/1                i_blk_last = (b == beats - 1);
+248        2/2                @(negedge clk_data);
+249        1/1                i_blk_adv  = 1'b0;
+250        1/1                i_blk_last = 1'b0;
+251                           // TC-COV-5（B 类）：RUN 态气泡拍——i_blk_adv=0 整 1 拍，输出须保持不变
+252        1/1                if (b == bubble_after && b != beats - 1) begin
+253                             logic [3:0]    hold_mask;
+254                             logic [511:0] hold_blk;
+255        1/1                  hold_mask = o_ctr_valid;
+256        1/1                  hold_blk  = o_ctr_blocks;
+257        2/2                  @(negedge clk_data);
+258        1/1                  smoke_check(o_j0_valid === 1'b1, tc, $sformatf("bubble@beat%0d: o_j0_valid 保持 1", b));
+259        1/1                  smoke_check(o_ctr_valid === hold_mask, tc,
+260                                         $sformatf("bubble@beat%0d: o_ctr_valid 保持（adv=0 不推进）", b));
+261        1/1                  smoke_check(o_ctr_blocks === hold_blk, tc,
+262                                         $sformatf("bubble@beat%0d: o_ctr_blocks 保持", b));
+263        1/1                  $display("[SMOKE] %s: RUN 气泡拍@beat%0d（i_blk_adv=0）输出保持核对", tc, b);
+264                           end
+                        MISSING_ELSE
+265                         end
+266                     
+267                         // 末拍 adv+last 后回 IDLE
+268        1/1              smoke_check(o_ctr_valid === 4'h0, tc, "o_ctr_valid=0 back to IDLE");
+269        1/1              smoke_check(o_j0_valid === 1'b0, tc, "o_j0_valid=0 back to IDLE");
+270        1/1              smoke_check(o_err_len_overflow === 1'b0, tc, "无 E1 残留");
+271                       endtask
+272                     
+273                       //--------------------------------------------------------------------
+274                       // 主流程
+275                       //--------------------------------------------------------------------
+276                       initial begin
+277                         golden_vec   v;
+278                         golden_vec   q[$];
+279                         golden_parser p;
+280                         tb_scoreboard sbn;          // 负测试用独立记分板
+281                         golden_parser pn;
+282                         int unsigned n_records;
+283                         bit          found;
+284                         int          err_before;
+285                     
+286        1/1              sb      = new();
+287        1/1              n_tc_pass = 0;
+288        1/1              n_tc_fail = 0;
+289                     
+290        1/1              if (!$value$plusargs("GOLDEN_FILE=%s", golden_file))
+291        1/1                golden_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                   ==>  MISSING_ELSE
+292        1/1              if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+293        1/1                lock_file = "../tools/golden/gmssl.version.lock";
+                   ==>  MISSING_ELSE
+294                     
+295        1/1              $display("================================================================");
+296        1/1              $display("TB_UNIT_GCM_CTR：golden 解析自测 + M4 gcm_ctr DUT 联调冒烟（TC-INFR-1）");
+297        1/1              $display("  golden_file = %s", golden_file);
+298        1/1              $display("  lock_file   = %s", lock_file);
+299        1/1              $display("================================================================");
+300                     
+301                         //------------------------------------------------------------------
+302                         // TC-PARSE-1：GCM-D01 加载 + 18 字段全量解析打印
+303                         //------------------------------------------------------------------
+304                         begin
+305        1/1                p = new(sb);
+306        1/1                p.parse_file(golden_file);
+307        1/1                n_records = p.n_record;
+308        1/1                found = 0;
+309        1/1                foreach (p.vecs[i])
+310        1/1                  if (p.vecs[i].id == "GCM-D01") begin
+311        1/1                    v = p.vecs[i];
+312        1/1                    found = 1;
+313                             end
+                        MISSING_ELSE
+314        1/1                sb.check(found, "TC-PARSE-1", "GCM-D01 loaded from golden file");
+315        1/1                if (found) begin
+316        1/1                  $display("---- GCM-D01 解析结果 ----");
+317        1/1                  $display("  TYPE      = %s", v.typ);
+318        1/1                  $display("  ID        = %s", v.id);
+319        1/1                  $display("  SOURCE    = %s", v.source);
+320        1/1                  $display("  STREAM    = %0d (单流语义，N=4 流由 TB 映射)", v.stream);
+321        1/1                  $display("  KEY       = %s", bytes2hex(v.key));
+322        1/1                  $display("  IV        = %s", bytes2hex(v.iv));
+323        1/1                  $display("  AAD_LEN   = %0d", v.aad_len);
+324        1/1                  $display("  AAD       = %s", bytes2hex(v.aad));
+325        1/1                  $display("  PT_LEN    = %0d", v.pt_len);
+326        1/1                  $display("  PT        = %s", bytes2hex(v.pt));
+327        1/1                  $display("  CT        = %s", bytes2hex(v.ct));
+328        1/1                  $display("  TAG       = %s", bytes2hex(v.tag));
+329        1/1                  $display("  H         = %s", bytes2hex(v.h));
+330        1/1                  $display("  RK[0]     = %08x ... RK[31] = %08x", v.rk[0], v.rk[31]);
+331        1/1                  $display("  KS_N      = %0d", v.ks_n);
+332        1/1                  $display("  KS[1]     = %s", hex_head(v.ks, 32));
+333        1/1                  $display("  GHASH_Y_N = %0d", v.ghash_y_n);
+334        1/1                  $display("  GHASH_Y[last] = ...%s", tail_hex(v.ghash_y, 32));
+335        1/1                  $display("  字段数    = %0d (期望 18)", v.n_fields);
+336        1/1                  sb.check(v.n_fields == 18, "TC-PARSE-1", "field count == 18");
+337                           end else begin
+338        0/1     ==>          sb.fail("TC-PARSE-1", "GCM-D01 not found in golden file");
+339                           end
+340        1/1                tc_verdict("TC-PARSE-1", sb);
+341                         end
+342                     
+343                         //------------------------------------------------------------------
+344                         // TC-PARSE-2：ID 唯一性（全文件 76 条记录无重复 ID）
+345                         //------------------------------------------------------------------
+346                         begin
+347        1/1                err_before = sb.err_cnt;
+348        1/1                sb.check(p.id_seen.num() == n_records, "TC-PARSE-2",
+349                                    $sformatf("ID unique: %0d unique IDs / %0d records", p.id_seen.num(), n_records));
+350                           // 防御复核：逐条 ID 再查一遍重复
+351                           begin
+352                             string seen[string];
+353                             int unsigned dup;
+354        1/1                  dup = 0;
+355        1/1                  foreach (p.vecs[i]) begin
+356        1/2     ==>            if (seen.exists(p.vecs[i].id)) dup++;
+357        1/1                    else seen[p.vecs[i].id] = p.vecs[i].id;
+358                             end
+359        1/1                  sb.check(dup == 0, "TC-PARSE-2", $sformatf("re-scan duplicated IDs = %0d", dup));
+360                           end
+361        1/1                $display("[TESTCASE] TC-PARSE-2 : %s (err=%0d)",
+362                                    (sb.err_cnt == err_before) ? "PASS" : "FAIL", sb.err_cnt - err_before);
+363        2/4     ==>        if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+364                         end
+365                     
+366                         //------------------------------------------------------------------
+367                         // TC-PARSE-3（负测试）：未知字段必须报错（防格式漂移，防御项 D3）
+368                         //------------------------------------------------------------------
+369                         begin
+370        1/1                sbn = new();
+371        1/1                pn  = new(sbn);
+372        1/1                pn.feed_line("[VECTOR]");
+373        1/1                pn.feed_line("TYPE: SM4-GCM");
+374        1/1                pn.feed_line("ID: NEG-UNKNOWN-FIELD");
+375        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+376        1/1                pn.feed_line("STREAM: 1");
+377        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+378        1/1                pn.feed_line("IV: 000000000000000000000000");
+379        1/1                pn.feed_line("AAD_LEN: 1");
+380        1/1                pn.feed_line("AAD: 0b");
+381        1/1                pn.feed_line("PT_LEN: 1");
+382        1/1                pn.feed_line("PT: 0e");
+383        1/1                pn.feed_line("CT: bd");
+384        1/1                pn.feed_line("TAG: 64a9edfaa7ff021d016e374dc9d47c31");
+385        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+386        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+387        1/1                pn.feed_line("KS_N: 4");
+388        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cda12512558b0ee7529bfda71530c140e19a251ba4fcc4244d9cccb00a7807943ab1b41e5f9b79573a4a2f52fe7c2fdc46");
+389        1/1                pn.feed_line("GHASH_Y_N: 3");
+390        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+391        1/1                pn.feed_line("FOO_BAR: 00");                       // 未知字段注入
+392        1/1                pn.feed_line("[END]");
+393        1/1                tc_verdict_neg("TC-PARSE-3", sbn, "unknown field FOO_BAR");
+394                         end
+395                     
+396                         //------------------------------------------------------------------
+397                         // TC-PARSE-4（负测试）：缺失字段必须报错（防御项 D3）
+398                         //------------------------------------------------------------------
+399                         begin
+400        1/1                sbn = new();
+401        1/1                pn  = new(sbn);
+402        1/1                pn.feed_line("[VECTOR]");
+403        1/1                pn.feed_line("TYPE: SM4-GCM");
+404        1/1                pn.feed_line("ID: NEG-MISSING-TAG");
+405        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+406        1/1                pn.feed_line("STREAM: 1");
+407        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+408        1/1                pn.feed_line("IV: 000000000000000000000000");
+409        1/1                pn.feed_line("AAD_LEN: 1");
+410        1/1                pn.feed_line("AAD: 0b");
+411        1/1                pn.feed_line("PT_LEN: 1");
+412        1/1                pn.feed_line("PT: 0e");
+413        1/1                pn.feed_line("CT: bd");
+414                           // TAG 故意缺失
+415        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+416        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+417        1/1                pn.feed_line("KS_N: 4");
+418        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cda12512558b0ee7529bfda71530c140e19a251ba4fcc4244d9cccb00a7807943ab1b41e5f9b79573a4a2f52fe7c2fdc46");
+419        1/1                pn.feed_line("GHASH_Y_N: 3");
+420        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+421        1/1                pn.feed_line("[END]");
+422        1/1                tc_verdict_neg("TC-PARSE-4", sbn, "missing field TAG");
+423                         end
+424                     
+425                         //------------------------------------------------------------------
+426                         // TC-PARSE-5（负测试）：KS 长度与 KS_N 不符必须报错（防御项 D2）
+427                         //------------------------------------------------------------------
+428                         begin
+429        1/1                sbn = new();
+430        1/1                pn  = new(sbn);
+431        1/1                pn.feed_line("[VECTOR]");
+432        1/1                pn.feed_line("TYPE: SM4-GCM");
+433        1/1                pn.feed_line("ID: NEG-KS-LEN");
+434        1/1                pn.feed_line("SOURCE: tb synthetic negative case");
+435        1/1                pn.feed_line("STREAM: 1");
+436        1/1                pn.feed_line("KEY: 0123456789abcdeffedcba9876543210");
+437        1/1                pn.feed_line("IV: 000000000000000000000000");
+438        1/1                pn.feed_line("AAD_LEN: 1");
+439        1/1                pn.feed_line("AAD: 0b");
+440        1/1                pn.feed_line("PT_LEN: 1");
+441        1/1                pn.feed_line("PT: 0e");
+442        1/1                pn.feed_line("CT: bd");
+443        1/1                pn.feed_line("TAG: 64a9edfaa7ff021d016e374dc9d47c31");
+444        1/1                pn.feed_line("H: 2677f46b09c122cc975533105bd4a22a");
+445        1/1                pn.feed_line("RK: f12186f9 41662b61 5a6ab19a 7ba92077 367360f4 776a0c61 b6bb89b3 24763151 a520307c b7584dbd c30753ed 7ee55b57 6988608c 30d895b7 44ba14af 104495a1 d120b428 73b55fa3 cc874966 92244439 e89e641f 98ca015a c7159060 99e1fd2e b79bd80c 1d2115b0 0e228aeb f1780c81 428d3654 62293496 01cf72e5 9124a012");
+446        1/1                pn.feed_line("KS_N: 4");
+447        1/1                pn.feed_line("KS: b3136c044e95482d4f652e694f2741cd");   // 长度 32 != 4*32
+448        1/1                pn.feed_line("GHASH_Y_N: 3");
+449        1/1                pn.feed_line("GHASH_Y: 670a4f7fcaa894e26206ad9b6465b1ee4d4cd0303d3ad92bd3a8d9f00c2c44f22af0b60a98dcbf0d33f5981b513ce4dd");
+450        1/1                pn.feed_line("[END]");
+451        1/1                tc_verdict_neg("TC-PARSE-5", sbn, ".KS");
+452                         end
+453                     
+454                         //------------------------------------------------------------------
+455                         // TC-PARSE-6（负测试）：[VECTOR]/[END] 未成对必须报错（防御项 D1）
+456                         //------------------------------------------------------------------
+457                         begin
+458        1/1                sbn = new();
+459        1/1                pn  = new(sbn);
+460        1/1                pn.feed_line("[VECTOR]");
+461        1/1                pn.feed_line("TYPE: SM4-GCM");
+462        1/1                pn.feed_line("ID: NEG-UNPAIRED");
+463        1/1                pn.finish();                        // EOF 收尾：未见 [END]
+464        1/1                tc_verdict_neg("TC-PARSE-6", sbn, "without [END]");
+465                         end
+466                     
+467                         //------------------------------------------------------------------
+468                         // TC-PARSE-7：golden_lib 版本指纹核对（防御项 D4，§2.3 判定顺序）
+469                         //------------------------------------------------------------------
+470                         begin
+471        1/1                err_before = sb.err_cnt;
+472        1/1                sb.check(p.check_fingerprint(lock_file), "TC-PARSE-7",
+473                                    "golden_lib fingerprint matches gmssl.version.lock");
+474        1/1                $display("[TESTCASE] TC-PARSE-7 : %s (err=%0d)",
+475                                    (sb.err_cnt == err_before) ? "PASS" : "FAIL", sb.err_cnt - err_before);
+476        2/4     ==>        if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+477                         end
+478                     
+479                         //------------------------------------------------------------------
+480                         // TC-INFR-1（INFRA-1 冒烟）：M4 gcm_ctr DUT 联调——golden 期望文件 → TB → DUT → 比对
+481                         // 激励：IV 写（单拍 IV_RELOAD）→ pkt_start → adv 逐拍推进（末拍 i_blk_last）
+482                         // 比对：o_ctr_blocks 块号序列（J0+1 起、每拍 4 块预递增）-> golden KS 块序
+483                         //   D01A：payload=ceil(PT_LEN/16)=1（尾拍截断），D01B：payload=KS_N=4（满拍 4 槽全比对）
+484                         //   R001：payload=5（2 拍 + 尾拍截断），D09：payload=8（2 拍 +4 步进）
+485                         //------------------------------------------------------------------
+486                         begin
+487                           golden_vec vd1, vr1, vd9;
+488                           int unsigned n1;
+489        1/1                smoke_mismatch = 0;
+490                           // 复位释放后再驱动（M4 契约：rst_data_n 异步低有效；复位期间输出为 0/不可观测）
+491        2/2                wait (rst_data_n === 1'b1);
+492        2/2                @(negedge clk_data);
+493        1/1                vd1 = find_vec(p, "GCM-D01");
+494        1/1                vr1 = find_vec(p, "GCM-R001");
+495        1/1                vd9 = find_vec(p, "GCM-D09");
+496        1/1                smoke_check(vd1 != null, "TC-INFR-1", "GCM-D01 loaded");
+497        1/1                smoke_check(vr1 != null, "TC-INFR-1", "GCM-R001 loaded");
+498        1/1                smoke_check(vd9 != null, "TC-INFR-1", "GCM-D09 loaded");
+499        1/1                if (vd1 != null) begin
+500        1/1                  n1 = (vd1.pt_len + 15) / 16;
+501        1/2     ==>          if (n1 == 0) n1 = 1;
+                        MISSING_ELSE
+502        1/1                  run_packet("TC-INFR-1A", vd1, 2'd0, n1);        // GCM-D01 按真实包形
+503        1/1                  run_packet("TC-INFR-1B", vd1, 2'd1, vd1.ks_n);  // GCM-D01 满 KS 块序
+504                           end
+                   ==>  MISSING_ELSE
+505        2/2                if (vr1 != null) run_packet("TC-INFR-1C", vr1, 2'd2, (vr1.pt_len + 15) / 16); // 多拍+尾拍截断
+                   ==>  MISSING_ELSE
+506        2/2                if (vd9 != null) run_packet("TC-INFR-1D", vd9, 2'd3, (vd9.pt_len + 15) / 16); // 多拍 +4 步进
+                   ==>  MISSING_ELSE
+507        1/1                $display("[SMOKE] MISMATCH_COUNT=%0d", smoke_mismatch);
+508        1/1                $display("[TESTCASE] TC-INFR-1 : %s (mismatch=%0d)",
+509                                    (smoke_mismatch == 0) ? "PASS" : "FAIL", smoke_mismatch);
+510        2/2                if (smoke_mismatch == 0) n_tc_pass++;
+511        0/2     ==>        else begin n_tc_fail++; sb.report_first_fail(); end
+512                         end
+513                     
+514                         //------------------------------------------------------------------
+515                         // D-2026-12-08-7 覆盖率补强定向用例（期望值来源：需求卡答 1.8/答 4.3、
+516                         // ②-6 IV 递增裁决、gcm_ctr ICD 输出公式〔J0={IV,32'h1}、掩码=剩余块数截断〕；
+517                         // 不读 DUT 内部信号、不新增 golden 期望）
+518                         //------------------------------------------------------------------
+519                         // TC-COV-1：E1 超限拒包（i_payload_blocks=2^32-1 > MAX_PAYLOAD_BLOCKS〔答 1.8〕）
+520                         //   期望：o_err_len_overflow 脉冲 1 拍、不发 J0、不消耗 IV 编号（下包 J0 仍取写入 IV）
+521                         begin
+522                           logic [95:0] iv_e1;
+523        1/1                smoke_mismatch = 0;
+524        1/1                iv_e1 = 96'h0123_4567_89ab_cdef_0123_4567;
+525        1/1                t_iv_write(2'd0, iv_e1);
+526        1/1                t_pkt_start(2'd0, 36'h0_FFFF_FFFF);          // 2^32-1 > 2^32-2
+527        1/1                smoke_check(o_err_len_overflow === 1'b1, "TC-COV-1", "E1 pulse at OVF beat");
+528        1/1                smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "no J0 emitted on OVF");
+529        2/2                @(negedge clk_data);
+530        1/1                smoke_check(o_err_len_overflow === 1'b0, "TC-COV-1", "E1 clears after 1 cycle");
+531        1/1                smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "back to IDLE after OVF");
+532                           // 不消耗 IV 编号：随后正常包 J0 仍取写入 IV 原值
+533        1/1                t_pkt_start(2'd0, 36'd1);
+534        1/1                smoke_check(o_j0 === {iv_e1, 32'h0000_0001}, "TC-COV-1",
+535                                       $sformatf("J0 after OVF={IV,1} exp=%032x act=%032x",
+536                                                 {iv_e1, 32'h0000_0001}, o_j0));
+537        2/2                @(negedge clk_data);
+538        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+539        2/2                @(negedge clk_data);
+540        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+541        1/1                smoke_check(o_j0_valid === 1'b0, "TC-COV-1", "back to IDLE");
+542        1/1                smoke_verdict("TC-COV-1", smoke_mismatch);
+543                         end
+544                     
+545                         // TC-COV-2：0 块载荷边界（J0 照发、RUN 拍掩码全 0〔ICD 掩码公式〕）
+546                         //   2A：run_packet(nblk=0) 防御分支；2B：裸序列直驱 i_payload_blocks=0
+547                         begin
+548                           logic [95:0] iv_z;
+549        1/1                smoke_mismatch = 0;
+550        1/1                iv_z = 96'h0011_2233_4455_6677_8899_aabb;
+551        1/1                run_packet("TC-COV-2A", v, 2'd0, 0);          // nblk=0 -> run_packet 内部防御换算
+552        1/1                t_iv_write(2'd2, iv_z);
+553        1/1                t_pkt_start(2'd2, 36'd0);
+554        1/1                smoke_check(o_j0_valid === 1'b1, "TC-COV-2B", "J0 valid for 0-block pkt");
+555        1/1                smoke_check(o_j0 === {iv_z, 32'h0000_0001}, "TC-COV-2B",
+556                                       $sformatf("J0={IV,1} exp=%032x act=%032x", {iv_z, 32'h0000_0001}, o_j0));
+557        1/1                smoke_check(o_ctr_valid === 4'h0, "TC-COV-2B", "no CTR block at J0 beat");
+558        2/2                @(negedge clk_data);
+559        1/1                smoke_check(o_j0_valid === 1'b1, "TC-COV-2B", "RUN with 0 remaining");
+560        1/1                smoke_check(o_ctr_valid === 4'h0, "TC-COV-2B", "mask=0 at RUN beat (0 blocks)");
+561        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+562        2/2                @(negedge clk_data);
+563        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+564        1/1                smoke_check(o_j0_valid === 1'b0, "TC-COV-2B", "back to IDLE");
+565        1/1                smoke_verdict("TC-COV-2B", smoke_mismatch);
+566                         end
+567                     
+568                         // TC-COV-3A：同拍同流 IV 写 + 包启动（〔②-6〕写优先于递增、不改本包 J0）
+569                         begin
+570                           logic [95:0] iv_a, iv_b;
+571        1/1                smoke_mismatch = 0;
+572        1/1                iv_a = 96'h0aaa_0000_0000_0000_0000_0001;
+573        1/1                iv_b = 96'h0bbb_0000_0000_0000_0000_0002;
+574        1/1                t_iv_write(2'd1, iv_a);
+575        2/2                @(negedge clk_data);
+576        3/3                i_iv_sid = 2'd1; i_iv_init = iv_b; i_iv_wr = 1'b1;
+577        3/3                i_sid = 2'd1; i_payload_blocks = 36'd1; i_pkt_start = 1'b1;
+578        2/2                @(negedge clk_data);
+579        2/2                i_iv_wr = 1'b0; i_pkt_start = 1'b0;
+580        1/1                smoke_check(o_j0 === {iv_a, 32'h0000_0001}, "TC-COV-3A",
+581                                       $sformatf("same-beat write: pkt J0 uses old ctr exp=%032x act=%032x",
+582                                                 {iv_a, 32'h0000_0001}, o_j0));
+583        2/2                @(negedge clk_data);
+584        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+585        2/2                @(negedge clk_data);
+586        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+587        1/1                t_pkt_start(2'd1, 36'd1);
+588        1/1                smoke_check(o_j0 === {iv_b, 32'h0000_0001}, "TC-COV-3A",
+589                                       $sformatf("write wins over auto-inc: next J0 exp=%032x act=%032x",
+590                                                 {iv_b, 32'h0000_0001}, o_j0));
+591        2/2                @(negedge clk_data);
+592        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+593        2/2                @(negedge clk_data);
+594        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+595        1/1                smoke_verdict("TC-COV-3A", smoke_mismatch);
+596                         end
+597                     
+598                         // TC-COV-3B：同拍异流 IV 写 + 包启动（异流写不影响本流、本流正常递增〔②-6〕）
+599                         begin
+600                           logic [95:0] iv_c, iv_d;
+601        1/1                smoke_mismatch = 0;
+602        1/1                iv_c = 96'h0ccc_0000_0000_0000_0000_0003;
+603        1/1                iv_d = 96'h0ddd_0000_0000_0000_0000_0004;
+604        1/1                t_iv_write(2'd2, iv_c);
+605        2/2                @(negedge clk_data);
+606        3/3                i_iv_sid = 2'd3; i_iv_init = iv_d; i_iv_wr = 1'b1;
+607        3/3                i_sid = 2'd2; i_payload_blocks = 36'd1; i_pkt_start = 1'b1;
+608        2/2                @(negedge clk_data);
+609        2/2                i_iv_wr = 1'b0; i_pkt_start = 1'b0;
+610        1/1                smoke_check(o_j0 === {iv_c, 32'h0000_0001}, "TC-COV-3B",
+611                                       $sformatf("cross-sid write: pkt J0 unaffected exp=%032x act=%032x",
+612                                                 {iv_c, 32'h0000_0001}, o_j0));
+613        2/2                @(negedge clk_data);
+614        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+615        2/2                @(negedge clk_data);
+616        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+617        1/1                t_pkt_start(2'd2, 36'd1);
+618        1/1                smoke_check(o_j0 === {iv_c + 96'd1, 32'h0000_0001}, "TC-COV-3B",
+619                                       $sformatf("auto-inc on start exp=%032x act=%032x",
+620                                                 {iv_c + 96'd1, 32'h0000_0001}, o_j0));
+621        2/2                @(negedge clk_data);
+622        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+623        2/2                @(negedge clk_data);
+624        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+625        1/1                t_pkt_start(2'd3, 36'd1);
+626        1/1                smoke_check(o_j0 === {iv_d, 32'h0000_0001}, "TC-COV-3B",
+627                                       $sformatf("cross-sid write applied exp=%032x act=%032x",
+628                                                 {iv_d, 32'h0000_0001}, o_j0));
+629        2/2                @(negedge clk_data);
+630        2/2                i_blk_adv = 1'b1; i_blk_last = 1'b1;
+631        2/2                @(negedge clk_data);
+632        2/2                i_blk_adv = 1'b0; i_blk_last = 1'b0;
+633        1/1                smoke_verdict("TC-COV-3B", smoke_mismatch);
+634                         end
+635                     
+636                         // TC-COV-4：辅助函数短入参边界（tail_hex 不截断路径，期望=golden TAG 原文）
+637                         begin
+638                           string th;
+639        1/1                smoke_mismatch = 0;
+640        1/1                th = tail_hex(v.tag, 32);
+641        1/1                smoke_check(th == bytes2hex(v.tag), "TC-COV-4",
+642                                       $sformatf("tail_hex(short) passthrough exp=%s act=%s", bytes2hex(v.tag), th));
+643        1/1                smoke_verdict("TC-COV-4", smoke_mismatch);
+644                         end
+645                     
+646                         // TC-COV-5（第二轮 B 类）：RUN 态气泡拍——beat 0 后插 1 拍 i_blk_adv=0，
+647                         //   期望（ICD M4：i_blk_adv=0 不推进、输出保持）：o_j0_valid/o_ctr_valid/o_ctr_blocks
+648                         //   气泡拍内不变，后续 beat 块号序列不受影响（仍由 golden KS 块序比对）
+649                         begin
+650                           golden_vec vb;
+651        1/1                smoke_mismatch = 0;
+652        1/1                vb = find_vec(p, "GCM-R001");
+653        1/2     ==>        if (vb == null) vb = v;
+                        MISSING_ELSE
+654        1/1                run_packet("TC-COV-5", vb, 2'd0, (vb.pt_len + 15) / 16, 0);
+655        1/1                smoke_verdict("TC-COV-5", smoke_mismatch);
+656                         end
+657                     
+658                         //------------------------------------------------------------------
+659                         // 汇总（§7.2 + §6 PASS 标记）
+660                         //------------------------------------------------------------------
+661        1/1              $display("================================================================");
+662        1/1              $display("用例汇总：total=%0d PASS=%0d FAIL=%0d", n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+663        1/1              if (sb.err_cnt == 0) begin
+664        1/1                $display("ALL TESTS PASSED");
+665        1/1                $display("TB_RESULT: PASS");
+666                         end else begin
+667        0/1     ==>        sb.report_first_fail();
+668        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+669        0/1     ==>        $display("  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）");
+670                         end
+671        1/1              $display("================================================================");
+672        1/1              $finish;
+673                       end
+674                     
+675                       //--------------------------------------------------------------------
+676                       // 尾部 hex 抽取（多块字段取末块）
+677                       //--------------------------------------------------------------------
+678                       function automatic string tail_hex(byte_q_t q, int nchars);
+679                         string r;
+680        1/1              r = bytes2hex(q);
+681        2/2              if (r.len() > nchars) r = r.substr(r.len() - nchars, r.len() - 1);
+                        MISSING_ELSE
+682        1/1              return r;
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_gcm_ctr
+
+               Total   Covered  Percent
+Conditions          8        5    62.50
+Logical             8        5    62.50
+Non-Logical         0        0
+Event               0        0
+
+ LINE       202
+ EXPRESSION (nblk == 0)
+            -----1-----
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       156
+ EXPRESSION (mism == 0)
+            -----1-----
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       501
+ EXPRESSION (n1 == 0)
+            ----1----
+
+-1- Status
+ 0  Covered
+ 1  Not Covered
+
+ LINE       510
+ EXPRESSION (smoke_mismatch == 0)
+            ----------1----------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_gcm_ctr
+                Total Covered Percent 
+Totals          18    12      66.67   
+Total Bits      1584  1175    74.18   
+Total Bits 0->1 792   591     74.62   
+Total Bits 1->0 792   584     73.74   
+
+                                  
+Signals          18   12   66.67  
+Signal Bits      1584 1175 74.18  
+Signal Bits 0->1 792  591  74.62  
+Signal Bits 1->0 792  584  73.74  
+
+Signal Details
+                        Toggle Toggle 1->0 Toggle 0->1 
+clk_data                Yes    Yes         Yes         
+clk_cfg                 Yes    Yes         Yes         
+rst_data_n              No     No          Yes         
+rst_cfg_n               No     No          Yes         
+i_iv_sid[1:0]           Yes    Yes         Yes         
+i_iv_init[17:0]         Yes    Yes         Yes         
+i_iv_init[18]           No     No          No          
+i_iv_init[24:19]        Yes    Yes         Yes         
+i_iv_init[26:25]        No     No          No          
+i_iv_init[28:27]        Yes    Yes         Yes         
+i_iv_init[30:29]        No     No          No          
+i_iv_init[74:31]        Yes    Yes         Yes         
+i_iv_init[75]           No     No          No          
+i_iv_init[92:76]        Yes    Yes         Yes         
+i_iv_init[94:93]        No     No          No          
+i_iv_init[95]           Yes    Yes         Yes         
+i_iv_wr                 Yes    Yes         Yes         
+i_pkt_start             Yes    Yes         Yes         
+i_sid[1:0]              Yes    Yes         Yes         
+i_payload_blocks[31:0]  Yes    Yes         Yes         
+i_payload_blocks[35:32] No     No          No          
+i_blk_adv               Yes    Yes         Yes         
+i_blk_last              Yes    Yes         Yes         
+o_j0[0]                 No     No          Yes         
+o_j0[31:1]              No     No          No          
+o_j0[49:32]             Yes    Yes         Yes         
+o_j0[50]                No     No          No          
+o_j0[56:51]             Yes    Yes         Yes         
+o_j0[58:57]             No     No          No          
+o_j0[60:59]             Yes    Yes         Yes         
+o_j0[62:61]             No     No          No          
+o_j0[106:63]            Yes    Yes         Yes         
+o_j0[107]               No     No          No          
+o_j0[124:108]           Yes    Yes         Yes         
+o_j0[126:125]           No     No          No          
+o_j0[127]               Yes    Yes         Yes         
+o_j0_valid              Yes    Yes         Yes         
+o_ctr_blocks[0]         No     No          No          
+o_ctr_blocks[1]         No     No          Yes         
+o_ctr_blocks[2]         Yes    Yes         Yes         
+o_ctr_blocks[31:3]      No     No          No          
+o_ctr_blocks[49:32]     Yes    Yes         Yes         
+o_ctr_blocks[50]        No     No          No          
+o_ctr_blocks[56:51]     Yes    Yes         Yes         
+o_ctr_blocks[58:57]     No     No          No          
+o_ctr_blocks[60:59]     Yes    Yes         Yes         
+o_ctr_blocks[62:61]     No     No          No          
+o_ctr_blocks[106:63]    Yes    Yes         Yes         
+o_ctr_blocks[107]       No     No          No          
+o_ctr_blocks[124:108]   Yes    Yes         Yes         
+o_ctr_blocks[126:125]   No     No          No          
+o_ctr_blocks[127]       Yes    Yes         Yes         
+o_ctr_blocks[129:128]   No     No          Yes         
+o_ctr_blocks[130]       Yes    Yes         Yes         
+o_ctr_blocks[159:131]   No     No          No          
+o_ctr_blocks[177:160]   Yes    Yes         Yes         
+o_ctr_blocks[178]       No     No          No          
+o_ctr_blocks[184:179]   Yes    Yes         Yes         
+o_ctr_blocks[186:185]   No     No          No          
+o_ctr_blocks[188:187]   Yes    Yes         Yes         
+o_ctr_blocks[190:189]   No     No          No          
+o_ctr_blocks[234:191]   Yes    Yes         Yes         
+o_ctr_blocks[235]       No     No          No          
+o_ctr_blocks[252:236]   Yes    Yes         Yes         
+o_ctr_blocks[254:253]   No     No          No          
+o_ctr_blocks[255]       Yes    Yes         Yes         
+o_ctr_blocks[257:256]   No     No          No          
+o_ctr_blocks[259:258]   Yes    Yes         Yes         
+o_ctr_blocks[287:260]   No     No          No          
+o_ctr_blocks[305:288]   Yes    Yes         Yes         
+o_ctr_blocks[306]       No     No          No          
+o_ctr_blocks[312:307]   Yes    Yes         Yes         
+o_ctr_blocks[314:313]   No     No          No          
+o_ctr_blocks[316:315]   Yes    Yes         Yes         
+o_ctr_blocks[318:317]   No     No          No          
+o_ctr_blocks[362:319]   Yes    Yes         Yes         
+o_ctr_blocks[363]       No     No          No          
+o_ctr_blocks[380:364]   Yes    Yes         Yes         
+o_ctr_blocks[382:381]   No     No          No          
+o_ctr_blocks[383]       Yes    Yes         Yes         
+o_ctr_blocks[384]       No     No          Yes         
+o_ctr_blocks[385]       No     No          No          
+o_ctr_blocks[387:386]   Yes    Yes         Yes         
+o_ctr_blocks[415:388]   No     No          No          
+o_ctr_blocks[433:416]   Yes    Yes         Yes         
+o_ctr_blocks[434]       No     No          No          
+o_ctr_blocks[440:435]   Yes    Yes         Yes         
+o_ctr_blocks[442:441]   No     No          No          
+o_ctr_blocks[444:443]   Yes    Yes         Yes         
+o_ctr_blocks[446:445]   No     No          No          
+o_ctr_blocks[490:447]   Yes    Yes         Yes         
+o_ctr_blocks[491]       No     No          No          
+o_ctr_blocks[508:492]   Yes    Yes         Yes         
+o_ctr_blocks[510:509]   No     No          No          
+o_ctr_blocks[511]       Yes    Yes         Yes         
+o_ctr_valid[3:0]        Yes    Yes         Yes         
+o_sid[1:0]              Yes    Yes         Yes         
+o_err_len_overflow      Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_gcm_ctr
+         Line No. Total Covered Percent 
+Branches          35    19      54.29   
+IF       290      2     1       50.00   
+IF       292      2     1       50.00   
+IF       315      2     1       50.00   
+IF       363      2     1       50.00   
+IF       476      2     1       50.00   
+IF       499      3     1       33.33   
+IF       505      2     1       50.00   
+IF       506      2     1       50.00   
+IF       510      2     1       50.00   
+IF       653      2     1       50.00   
+IF       663      2     1       50.00   
+IF       202      2     2       100.00  
+IF       102      2     1       50.00   
+IF       114      2     1       50.00   
+IF       147      2     1       50.00   
+IF       156      2     1       50.00   
+IF       681      2     2       100.00  
+
+
+290            if (!$value$plusargs("GOLDEN_FILE=%s", golden_file))
+               -1-  
+291              golden_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+292            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               -1-  
+293              lock_file = "../tools/golden/gmssl.version.lock";
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+315              if (found) begin
+                 -1-  
+316                $display("---- GCM-D01 解析结果 ----");
+                   ==>
+317                $display("  TYPE      = %s", v.typ);
+318                $display("  ID        = %s", v.id);
+319                $display("  SOURCE    = %s", v.source);
+320                $display("  STREAM    = %0d (单流语义，N=4 流由 TB 映射)", v.stream);
+321                $display("  KEY       = %s", bytes2hex(v.key));
+322                $display("  IV        = %s", bytes2hex(v.iv));
+323                $display("  AAD_LEN   = %0d", v.aad_len);
+324                $display("  AAD       = %s", bytes2hex(v.aad));
+325                $display("  PT_LEN    = %0d", v.pt_len);
+326                $display("  PT        = %s", bytes2hex(v.pt));
+327                $display("  CT        = %s", bytes2hex(v.ct));
+328                $display("  TAG       = %s", bytes2hex(v.tag));
+329                $display("  H         = %s", bytes2hex(v.h));
+330                $display("  RK[0]     = %08x ... RK[31] = %08x", v.rk[0], v.rk[31]);
+331                $display("  KS_N      = %0d", v.ks_n);
+332                $display("  KS[1]     = %s", hex_head(v.ks, 32));
+333                $display("  GHASH_Y_N = %0d", v.ghash_y_n);
+334                $display("  GHASH_Y[last] = ...%s", tail_hex(v.ghash_y, 32));
+335                $display("  字段数    = %0d (期望 18)", v.n_fields);
+336                sb.check(v.n_fields == 18, "TC-PARSE-1", "field count == 18");
+337              end else begin
+338                sb.fail("TC-PARSE-1", "GCM-D01 not found in golden file");
+                   ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+363              if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+                 -1-  
+                 ==>  
+                 ==>  
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+476              if (sb.err_cnt == err_before) n_tc_pass++; else begin n_tc_fail++; sb.report_first_fail(); end
+                 -1-  
+                 ==>  
+                 ==>  
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+499              if (vd1 != null) begin
+                 -1-  
+500                n1 = (vd1.pt_len + 15) / 16;
+501                if (n1 == 0) n1 = 1;
+                   -2-  
+                   ==>
+                   MISSING_ELSE
+                   ==>
+502                run_packet("TC-INFR-1A", vd1, 2'd0, n1);        // GCM-D01 按真实包形
+503                run_packet("TC-INFR-1B", vd1, 2'd1, vd1.ks_n);  // GCM-D01 满 KS 块序
+504              end
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- -2- Status      
+1   1   Not Covered 
+1   0   Covered     
+0   -   Not Covered 
+
+
+505              if (vr1 != null) run_packet("TC-INFR-1C", vr1, 2'd2, (vr1.pt_len + 15) / 16); // 多拍+尾拍截断
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+506              if (vd9 != null) run_packet("TC-INFR-1D", vd9, 2'd3, (vd9.pt_len + 15) / 16); // 多拍 +4 步进
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+510              if (smoke_mismatch == 0) n_tc_pass++;
+                 -1-  
+                 ==>
+511              else begin n_tc_fail++; sb.report_first_fail(); end
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+653              if (vb == null) vb = v;
+                 -1-  
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+663            if (sb.err_cnt == 0) begin
+               -1-  
+664              $display("ALL TESTS PASSED");
+                 ==>
+665              $display("TB_RESULT: PASS");
+666            end else begin
+667              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+202            if (nblk == 0) nblk = 1;
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+102            if (tsb.err_cnt == 0) begin
+               -1-  
+103              n_tc_pass++;
+                 ==>
+104              $display("[TESTCASE] %s : PASS (err=0)", tc);
+105            end else begin
+106              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+114            if (tsb.saw(pat)) begin
+               -1-  
+115              n_tc_pass++;
+                 ==>
+116              $display("[TESTCASE] %s : PASS (err=%0d, expect-error '%s' detected)", tc, tsb.err_cnt, pat);
+117            end else begin
+118              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+147            if (!cond) begin
+               -1-  
+148              smoke_mismatch++;
+                 ==>
+149              sb.fail(tc, msg);
+150              $display("[SMOKE][MISMATCH] %s: %s", tc, msg);
+151            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+156            if (mism == 0) begin
+               -1-  
+157              n_tc_pass++;
+                 ==>
+158              $display("[TESTCASE] %s : PASS (mismatch=0)", tc);
+159            end else begin
+160              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+681            if (r.len() > nchars) r = r.substr(r.len() - nchars, r.len() - 1);
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_ctr
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 71.27  94.13  62.50  74.18 --      54.29 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 80.97  94.40  91.30  72.54  83.33  63.27 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 71.27  94.13  62.50  74.18 --      54.29 tb_unit_gcm_ctr 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 86.99  97.37  97.37  71.18  83.33  85.71 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.gcm_ctr 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 86.99  97.37  97.37  71.18  83.33  85.71 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/gcm_ctr/gcm_ctr.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                  
+ 86.99  97.37  97.37  71.18  83.33  85.71 tb_unit_gcm_ctr.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.gcm_ctr 
+
+             Line No.   Total   Covered  Percent
+TOTAL                       38       37    97.37
+ALWAYS             98       35       34    97.14
+ALWAYS            191        3        3   100.00
+
+97                          always_ff @(posedge clk_data or negedge rst_data_n) begin
+98         1/1                  if (!rst_data_n) begin
+99         1/1                      w_state      <= ST_CTR_IDLE;
+100        1/1                      w_pkt_iv     <= '0;
+101        1/1                      w_ctr_base   <= '0;
+102        1/1                      w_blk_rem    <= '0;
+103        1/1                      o_j0         <= '0;
+104        1/1                      o_sid        <= '0;
+105        1/1                      o_ctr_blocks <= '0;
+106        1/1                      for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+107        1/1                          w_iv_ctr[idx] <= '0;
+108                                 end
+109                             end
+110                             else begin
+111                                 // IV 初值写入/重载（外部重载为权威值，优先于同拍同流的包启动递增）
+112        1/1                      if (i_iv_wr) begin
+113        1/1                          w_iv_ctr[i_iv_sid] <= i_iv_init;
+114                                 end
+                        MISSING_ELSE
+115                     
+116        1/1                      case (w_state)
+117                                     // ---------------------------------------------------------
+118                                     ST_CTR_IDLE: begin
+119        1/1                              if (i_pkt_start) begin
+120        1/1                                  if (i_payload_blocks > MAX_PAYLOAD_BLOCKS) begin
+121                                                 // 载荷块数 > 2^32-2：E1 报错拒包〔答 1.8〕，不消耗 IV 编号
+122        1/1                                      w_state <= ST_CTR_OVF;
+123                                             end
+124                                             else begin
+125        1/1                                      w_state     <= ST_CTR_J0;
+126        1/1                                      o_sid       <= i_sid;
+127        1/1                                      w_pkt_iv    <= w_iv_ctr[i_sid];
+128                                                 // J0 = {IV_ctr, 32'h1}〔标准〕
+129        1/1                                      o_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+130                                                 // 首拍 4 个 CTR 块 = J0+1 起 {2,3,4,5}〔答 4.3〕
+131        1/1                                      w_ctr_base  <= CNT_SLOT0;
+132        1/1                                      w_blk_rem   <= i_payload_blocks;
+133        1/1                                      o_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
+134                                                                  w_iv_ctr[i_sid], CNT_SLOT2,
+135                                                                  w_iv_ctr[i_sid], CNT_SLOT1,
+136                                                                  w_iv_ctr[i_sid], CNT_SLOT0};
+137                                                 // 每流 IV 计数器每包自动递增〔②-6〕（同拍同流写入时不递增）
+138        1/1                                      if (!(i_iv_wr && (i_iv_sid == i_sid))) begin
+139        1/1                                          w_iv_ctr[i_sid] <= w_iv_ctr[i_sid] + IV_INC_ONE;
+140                                                 end
+                        MISSING_ELSE
+141                                             end
+142                                         end
+                        MISSING_ELSE
+143                                     end
+144                     
+145                                     // ---------------------------------------------------------
+146                                     ST_CTR_J0: begin
+147                                         // J0 登记拍（o_j0 已在包启动拍寄存）；载荷 CTR 块已装载
+148        1/1                              w_state <= ST_CTR_RUN;
+149                                     end
+150                     
+151                                     // ---------------------------------------------------------
+152                                     ST_CTR_RUN: begin
+153        1/1                              if (i_blk_adv) begin
+154        1/1                                  if (i_blk_last) begin
+155        1/1                                      w_state   <= ST_CTR_IDLE;
+156        1/1                                      w_blk_rem <= '0;
+157                                             end
+158                                             else begin
+159                                                 // 推进 4 块/拍：下一拍块号 = {IV, base+4..base+7}
+160        1/1                                      w_ctr_base <= w_ctr_base + CNT_STEP;
+161        1/1                                      w_blk_rem  <= (w_blk_rem > BLK_CNT_W'(4)) ?
+162                                                               (w_blk_rem - BLK_CNT_W'(4)) :
+163                                                               {BLK_CNT_W{1'b0}};
+164        1/1                                      o_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
+165                                                                  w_pkt_iv, (w_ctr_base + 32'd6),
+166                                                                  w_pkt_iv, (w_ctr_base + 32'd5),
+167                                                                  w_pkt_iv, (w_ctr_base + 32'd4)};
+168                                             end
+169                                         end
+                        MISSING_ELSE
+170                                     end
+171                     
+172                                     // ---------------------------------------------------------
+173                                     ST_CTR_OVF: begin
+174                                         // E1 脉冲 1 拍后回空闲（丢包由 M6 总控）
+175        1/1                              w_state <= ST_CTR_IDLE;
+176                                     end
+177                     
+178                                     // ---------------------------------------------------------
+179                                     default: begin
+180                                         // 非法态自恢复〔规则 §4.3〕
+181        0/1     ==>                      w_state <= ST_CTR_IDLE;
+182                                     end
+183                                 endcase
+184                             end
+185                         end
+186                     
+187                         // =========================================================================
+188                         // 组合输出（always_comb 全赋值，无锁存〔规则 §4.7〕）
+189                         // =========================================================================
+190                         always_comb begin
+191        1/1                  o_j0_valid         = (w_state == ST_CTR_J0) || (w_state == ST_CTR_RUN);
+192        1/1                  o_err_len_overflow = (w_state == ST_CTR_OVF);
+193                             // 块号有效掩码：仅 ST_CTR_RUN 发射；尾拍按剩余块数截断
+194        1/1                  o_ctr_valid = {((w_state == ST_CTR_RUN) && (w_blk_rem >= BLK_CNT_W'(4))),
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.gcm_ctr 
+
+               Total   Covered  Percent
+Conditions         38       37    97.37
+Logical            38       37    97.37
+Non-Logical         0        0
+Event               0        0
+
+ LINE       138
+ EXPRESSION ( ! (i_iv_wr && (i_iv_sid == i_sid)) )
+                ----------------1---------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       138
+ SUB-EXPRESSION (i_iv_wr && (i_iv_sid == i_sid))
+                 ---1---    ---------2---------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       138
+ SUB-EXPRESSION (i_iv_sid == i_sid)
+                ---------1---------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       161
+ EXPRESSION ((w_blk_rem > 36'(4)) ? ((w_blk_rem - 36'(4))) : ({BLK_CNT_W {1'b0}}))
+             ----------1---------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       191
+ EXPRESSION ((w_state == ST_CTR_J0) || (w_state == ST_CTR_RUN))
+             -----------1----------    -----------2-----------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       191
+ SUB-EXPRESSION (w_state == ST_CTR_J0)
+                -----------1----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       191
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       192
+ EXPRESSION (w_state == ST_CTR_OVF)
+            -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       194
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(4)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       194
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       194
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(3)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       194
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       194
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(2)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       194
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       194
+ SUB-EXPRESSION ((w_state == ST_CTR_RUN) && (w_blk_rem >= 36'(1)))
+                 -----------1-----------    ----------2----------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       194
+ SUB-EXPRESSION (w_state == ST_CTR_RUN)
+                -----------1-----------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.gcm_ctr 
+                Total Covered Percent 
+Totals          20    12      60.00   
+Total Bits      1912  1361    71.18   
+Total Bits 0->1 956   684     71.55   
+Total Bits 1->0 956   677     70.82   
+
+                                
+Ports          16   11   68.75  
+Port Bits      1580 1172 74.18  
+Port Bits 0->1 790  589  74.56  
+Port Bits 1->0 790  583  73.80  
+
+                                
+Signals          4   1   25.00  
+Signal Bits      332 189 56.93  
+Signal Bits 0->1 166 95  57.23  
+Signal Bits 1->0 166 94  56.63  
+
+Port Details
+                        Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_data                Yes    Yes         Yes         INPUT     
+rst_data_n              No     No          Yes         INPUT     
+i_iv_sid[1:0]           Yes    Yes         Yes         INPUT     
+i_iv_init[17:0]         Yes    Yes         Yes         INPUT     
+i_iv_init[18]           No     No          No          INPUT     
+i_iv_init[24:19]        Yes    Yes         Yes         INPUT     
+i_iv_init[26:25]        No     No          No          INPUT     
+i_iv_init[28:27]        Yes    Yes         Yes         INPUT     
+i_iv_init[30:29]        No     No          No          INPUT     
+i_iv_init[74:31]        Yes    Yes         Yes         INPUT     
+i_iv_init[75]           No     No          No          INPUT     
+i_iv_init[92:76]        Yes    Yes         Yes         INPUT     
+i_iv_init[94:93]        No     No          No          INPUT     
+i_iv_init[95]           Yes    Yes         Yes         INPUT     
+i_iv_wr                 Yes    Yes         Yes         INPUT     
+i_pkt_start             Yes    Yes         Yes         INPUT     
+i_sid[1:0]              Yes    Yes         Yes         INPUT     
+i_payload_blocks[31:0]  Yes    Yes         Yes         INPUT     
+i_payload_blocks[35:32] No     No          No          INPUT     
+i_blk_adv               Yes    Yes         Yes         INPUT     
+i_blk_last              Yes    Yes         Yes         INPUT     
+o_j0[0]                 No     No          Yes         OUTPUT    
+o_j0[31:1]              No     No          No          OUTPUT    
+o_j0[49:32]             Yes    Yes         Yes         OUTPUT    
+o_j0[50]                No     No          No          OUTPUT    
+o_j0[56:51]             Yes    Yes         Yes         OUTPUT    
+o_j0[58:57]             No     No          No          OUTPUT    
+o_j0[60:59]             Yes    Yes         Yes         OUTPUT    
+o_j0[62:61]             No     No          No          OUTPUT    
+o_j0[106:63]            Yes    Yes         Yes         OUTPUT    
+o_j0[107]               No     No          No          OUTPUT    
+o_j0[124:108]           Yes    Yes         Yes         OUTPUT    
+o_j0[126:125]           No     No          No          OUTPUT    
+o_j0[127]               Yes    Yes         Yes         OUTPUT    
+o_j0_valid              Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[0]         No     No          No          OUTPUT    
+o_ctr_blocks[1]         No     No          Yes         OUTPUT    
+o_ctr_blocks[2]         Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[31:3]      No     No          No          OUTPUT    
+o_ctr_blocks[49:32]     Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[50]        No     No          No          OUTPUT    
+o_ctr_blocks[56:51]     Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[58:57]     No     No          No          OUTPUT    
+o_ctr_blocks[60:59]     Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[62:61]     No     No          No          OUTPUT    
+o_ctr_blocks[106:63]    Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[107]       No     No          No          OUTPUT    
+o_ctr_blocks[124:108]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[126:125]   No     No          No          OUTPUT    
+o_ctr_blocks[127]       Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[129:128]   No     No          Yes         OUTPUT    
+o_ctr_blocks[130]       Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[159:131]   No     No          No          OUTPUT    
+o_ctr_blocks[177:160]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[178]       No     No          No          OUTPUT    
+o_ctr_blocks[184:179]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[186:185]   No     No          No          OUTPUT    
+o_ctr_blocks[188:187]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[190:189]   No     No          No          OUTPUT    
+o_ctr_blocks[234:191]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[235]       No     No          No          OUTPUT    
+o_ctr_blocks[252:236]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[254:253]   No     No          No          OUTPUT    
+o_ctr_blocks[255]       Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[257:256]   No     No          No          OUTPUT    
+o_ctr_blocks[259:258]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[287:260]   No     No          No          OUTPUT    
+o_ctr_blocks[305:288]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[306]       No     No          No          OUTPUT    
+o_ctr_blocks[312:307]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[314:313]   No     No          No          OUTPUT    
+o_ctr_blocks[316:315]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[318:317]   No     No          No          OUTPUT    
+o_ctr_blocks[362:319]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[363]       No     No          No          OUTPUT    
+o_ctr_blocks[380:364]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[382:381]   No     No          No          OUTPUT    
+o_ctr_blocks[383]       Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[384]       No     No          Yes         OUTPUT    
+o_ctr_blocks[385]       No     No          No          OUTPUT    
+o_ctr_blocks[387:386]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[415:388]   No     No          No          OUTPUT    
+o_ctr_blocks[433:416]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[434]       No     No          No          OUTPUT    
+o_ctr_blocks[440:435]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[442:441]   No     No          No          OUTPUT    
+o_ctr_blocks[444:443]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[446:445]   No     No          No          OUTPUT    
+o_ctr_blocks[490:447]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[491]       No     No          No          OUTPUT    
+o_ctr_blocks[508:492]   Yes    Yes         Yes         OUTPUT    
+o_ctr_blocks[510:509]   No     No          No          OUTPUT    
+o_ctr_blocks[511]       Yes    Yes         Yes         OUTPUT    
+o_ctr_valid[3:0]        Yes    Yes         Yes         OUTPUT    
+o_sid[1:0]              Yes    Yes         Yes         OUTPUT    
+o_err_len_overflow      Yes    Yes         Yes         OUTPUT    
+
+Signal Details
+                 Toggle Toggle 1->0 Toggle 0->1 
+w_state[1:0]     Yes    Yes         Yes         
+w_pkt_iv[17:0]   Yes    Yes         Yes         
+w_pkt_iv[18]     No     No          No          
+w_pkt_iv[24:19]  Yes    Yes         Yes         
+w_pkt_iv[26:25]  No     No          No          
+w_pkt_iv[28:27]  Yes    Yes         Yes         
+w_pkt_iv[30:29]  No     No          No          
+w_pkt_iv[74:31]  Yes    Yes         Yes         
+w_pkt_iv[75]     No     No          No          
+w_pkt_iv[92:76]  Yes    Yes         Yes         
+w_pkt_iv[94:93]  No     No          No          
+w_pkt_iv[95]     Yes    Yes         Yes         
+w_ctr_base[0]    No     No          No          
+w_ctr_base[1]    No     No          Yes         
+w_ctr_base[2]    Yes    Yes         Yes         
+w_ctr_base[31:3] No     No          No          
+w_blk_rem[0]     Yes    Yes         Yes         
+w_blk_rem[1]     No     No          No          
+w_blk_rem[3:2]   Yes    Yes         Yes         
+w_blk_rem[35:4]  No     No          No          
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.gcm_ctr 
+Summary for FSM :: w_state
+            Total Covered Percent                         
+States      4     4       100.00  (Not included in score) 
+Transitions 6     5       83.33                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state
+-------------------------------------------------------------------------------
+states      Line No. Covered 
+ST_CTR_IDLE 99       Covered 
+ST_CTR_J0   125      Covered 
+ST_CTR_OVF  122      Covered 
+ST_CTR_RUN  148      Covered 
+
+transitions             Line No. Covered     
+ST_CTR_IDLE->ST_CTR_J0  125      Covered     
+ST_CTR_IDLE->ST_CTR_OVF 122      Covered     
+ST_CTR_J0->ST_CTR_IDLE  99       Not Covered 
+ST_CTR_J0->ST_CTR_RUN   148      Covered     
+ST_CTR_OVF->ST_CTR_IDLE 99       Covered     
+ST_CTR_RUN->ST_CTR_IDLE 99       Covered     
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.gcm_ctr 
+         Line No. Total Covered Percent 
+Branches          14    12      85.71   
+IF       98       14    12      85.71   
+
+
+98                 if (!rst_data_n) begin
+                   -1-  
+99                     w_state      <= ST_CTR_IDLE;
+                       ==>
+100                    w_pkt_iv     <= '0;
+101                    w_ctr_base   <= '0;
+102                    w_blk_rem    <= '0;
+103                    o_j0         <= '0;
+104                    o_sid        <= '0;
+105                    o_ctr_blocks <= '0;
+106                    for (idx = 0; idx < STREAM_NUM; idx = idx + 1) begin
+107                        w_iv_ctr[idx] <= '0;
+108                    end
+109                end
+110                else begin
+111                    // IV 初值写入/重载（外部重载为权威值，优先于同拍同流的包启动递增）
+112                    if (i_iv_wr) begin
+                       -2-  
+113                        w_iv_ctr[i_iv_sid] <= i_iv_init;
+                           ==>
+114                    end
+                       MISSING_ELSE
+                       ==>
+115        
+116                    case (w_state)
+                       -3-  
+117                        // ---------------------------------------------------------
+118                        ST_CTR_IDLE: begin
+119                            if (i_pkt_start) begin
+                               -4-  
+120                                if (i_payload_blocks > MAX_PAYLOAD_BLOCKS) begin
+                                   -5-  
+121                                    // 载荷块数 > 2^32-2：E1 报错拒包〔答 1.8〕，不消耗 IV 编号
+122                                    w_state <= ST_CTR_OVF;
+                                       ==>
+123                                end
+124                                else begin
+125                                    w_state     <= ST_CTR_J0;
+126                                    o_sid       <= i_sid;
+127                                    w_pkt_iv    <= w_iv_ctr[i_sid];
+128                                    // J0 = {IV_ctr, 32'h1}〔标准〕
+129                                    o_j0        <= {w_iv_ctr[i_sid], CNT_J0};
+130                                    // 首拍 4 个 CTR 块 = J0+1 起 {2,3,4,5}〔答 4.3〕
+131                                    w_ctr_base  <= CNT_SLOT0;
+132                                    w_blk_rem   <= i_payload_blocks;
+133                                    o_ctr_blocks <= {w_iv_ctr[i_sid], CNT_SLOT3,
+134                                                     w_iv_ctr[i_sid], CNT_SLOT2,
+135                                                     w_iv_ctr[i_sid], CNT_SLOT1,
+136                                                     w_iv_ctr[i_sid], CNT_SLOT0};
+137                                    // 每流 IV 计数器每包自动递增〔②-6〕（同拍同流写入时不递增）
+138                                    if (!(i_iv_wr && (i_iv_sid == i_sid))) begin
+                                       -6-  
+139                                        w_iv_ctr[i_sid] <= w_iv_ctr[i_sid] + IV_INC_ONE;
+                                           ==>
+140                                    end
+                                       MISSING_ELSE
+                                       ==>
+141                                end
+142                            end
+                               MISSING_ELSE
+                               ==>
+143                        end
+144        
+145                        // ---------------------------------------------------------
+146                        ST_CTR_J0: begin
+147                            // J0 登记拍（o_j0 已在包启动拍寄存）；载荷 CTR 块已装载
+148                            w_state <= ST_CTR_RUN;
+                               ==>
+149                        end
+150        
+151                        // ---------------------------------------------------------
+152                        ST_CTR_RUN: begin
+153                            if (i_blk_adv) begin
+                               -7-  
+154                                if (i_blk_last) begin
+                                   -8-  
+155                                    w_state   <= ST_CTR_IDLE;
+                                       ==>
+156                                    w_blk_rem <= '0;
+157                                end
+158                                else begin
+159                                    // 推进 4 块/拍：下一拍块号 = {IV, base+4..base+7}
+160                                    w_ctr_base <= w_ctr_base + CNT_STEP;
+161                                    w_blk_rem  <= (w_blk_rem > BLK_CNT_W'(4)) ?
+                                                                                 -9-  
+                                                                                 ==>  
+                                                                                 ==>  
+162                                                  (w_blk_rem - BLK_CNT_W'(4)) :
+163                                                  {BLK_CNT_W{1'b0}};
+164                                    o_ctr_blocks <= {w_pkt_iv, (w_ctr_base + 32'd7),
+165                                                     w_pkt_iv, (w_ctr_base + 32'd6),
+166                                                     w_pkt_iv, (w_ctr_base + 32'd5),
+167                                                     w_pkt_iv, (w_ctr_base + 32'd4)};
+168                                end
+169                            end
+                               MISSING_ELSE
+                               ==>
+170                        end
+171        
+172                        // ---------------------------------------------------------
+173                        ST_CTR_OVF: begin
+174                            // E1 脉冲 1 拍后回空闲（丢包由 M6 总控）
+175                            w_state <= ST_CTR_IDLE;
+                               ==>
+176                        end
+177        
+178                        // ---------------------------------------------------------
+179                        default: begin
+180                            // 非法态自恢复〔规则 §4.3〕
+181                            w_state <= ST_CTR_IDLE;
+                               ==>
+
+Branches:
+
+-1- -2- -3-          -4- -5- -6- -7- -8- -9- Status      
+1   -   -            -   -   -   -   -   -   Covered     
+0   1   -            -   -   -   -   -   -   Covered     
+0   0   -            -   -   -   -   -   -   Covered     
+0   -   ST_CTR_IDLE  1   1   -   -   -   -   Covered     
+0   -   ST_CTR_IDLE  1   0   1   -   -   -   Covered     
+0   -   ST_CTR_IDLE  1   0   0   -   -   -   Covered     
+0   -   ST_CTR_IDLE  0   -   -   -   -   -   Covered     
+0   -   ST_CTR_J0    -   -   -   -   -   -   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   1   -   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   0   1   Covered     
+0   -   ST_CTR_RUN   -   -   -   1   0   0   Not Covered 
+0   -   ST_CTR_RUN   -   -   -   0   -   -   Covered     
+0   -   ST_CTR_OVF   -   -   -   -   -   -   Covered     
+0   -   default      -   -   -   -   -   -   Not Covered 
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_ctr.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 86.99  97.37  97.37  71.18  83.33  85.71 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 86.99  97.37  97.37  71.18  83.33  85.71 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME              
+ 86.99  97.37  97.37  71.18  83.33  85.71 \LIB_RTL.gcm_ctr  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME            
+ 71.27  94.13  62.50  74.18 --      54.29 tb_unit_gcm_ctr 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

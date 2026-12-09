@@ -1,7 +1,7 @@
 Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_gcm_ctl -ucli -i vcs_work/dump_fsdb_tb_unit_gcm_ctl.tcl +fsdb+delta +ntb_random_seed=2 -l vcs_work/log/simv_tb_unit_gcm_ctl.log
 Chronologic VCS simulator copyright 1991-2023
 Contains Synopsys proprietary information.
-Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  8 19:27 2026
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  8 19:41 2026
 ucli% # ============================================================
 ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
 ucli% # å ä½ç¬¦ï¼waves/tb_unit_gcm_ctl.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_gcm_ctl = TB é¡¶å±å
@@ -42,23 +42,19 @@ TC-M6-8: PASS (e2=1)
 ---- TC-M6-9 start ----
 TC-M6-9: PASS (adv=3 res=8 tlast=2)
 ---- TC-M6-10 start (DEF-2026-12-08-3 expected defect, observe only) ----
-TC-M6-10: OBSERVED res=3/3 tlast=1 adv=1 payload_st=1 => res 完成(与预期不符，需复核 DEF-3 前提) [DEF-2026-12-08-3 预期缺陷，记录不判]
+TC-M6-10: OBSERVED res=3/3 tlast=1 adv=2 payload_st=1 => res 完成(与预期不符，需复核 DEF-3 前提) [DEF-2026-12-08-3 预期缺陷，记录不判]
 ---- TC-M6-11 start (bubbleless 2x2-beat, DEF-2026-12-08-4 baseline) ----
-[NB-CHK-FAIL] 3573000 TC11: res 4 拍/2 TLAST 收齐（res=1 res_tlast=0）
-TC-M6-11: FAIL [OBSERVED acc=4 gh=4 gh_tlast=2 res=1 res_tlast=0 fsm=001 | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001] [DEF-2026-12-08-4 基线现象，修复后复跑对照]
+TC-M6-11: PASS [OBSERVED acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001 | EXPECT acc=4 gh=4 gh_tlast=2 res=4 res_tlast=2 fsm=001]                                                        
 ---- TC-M6-12 start (bubbleless REJ multi-beat, DEF-2026-12-08-4 baseline) ----
-[NB-CHK-FAIL] 4138000 TC12: REJ 第 2/3 拍不写 BF（res=1/2 res_tlast=0/1，无孤儿拍）
-TC-M6-12: FAIL [OBSERVED acc=5 gh=2 gh_tlast=1 res=1 res_tlast=0 | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1] [DEF-2026-12-08-4 基线现象，修复后复跑对照]
+TC-M6-12: PASS [OBSERVED acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1 | EXPECT acc=5 gh=2 gh_tlast=1 res=2 res_tlast=1]                                                        
 ---- TC-M6-13 start (bubbleless mixed normal/REJ/bypass, DEF-2026-12-08-4 baseline) ----
-[NB-CHK-FAIL] 4778000 TC13: res=正常2+旁路2 共 4 拍/2 TLAST（res=1 res_tlast=0，REJ 0 拍）
-[NB-CHK-FAIL] 4778000 TC13: res 拍数 1 != 4（framing 被污染）
-TC-M6-13: FAIL [OBSERVED acc=6 gh=2 gh_tlast=1 res=1 res_tlast=0 | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2] [DEF-2026-12-08-4 基线现象，修复后复跑对照]
+TC-M6-13: PASS [OBSERVED acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2 | EXPECT acc=6 gh=2 gh_tlast=1 res=4 res_tlast=2]                                                        
 ALL TESTS PASSED
 TB_RESULT: PASS
-BUBBLELESS_RESULT: FAIL (nb_err=2) [TC-M6-11~13 DEF-2026-12-08-4 基线，RTL 修复后预期转 PASS]
+BUBBLELESS_RESULT: PASS
 $finish called from file "../tb/unit/tb_unit_gcm_ctl.sv", line 918.
 $finish at simulation time              4802500
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 4802500 ps
-CPU Time:      0.220 seconds;       Data structure size:   0.1Mb
-Tue Dec  8 19:27:33 2026
+CPU Time:      0.230 seconds;       Data structure size:   0.1Mb
+Tue Dec  8 19:41:13 2026

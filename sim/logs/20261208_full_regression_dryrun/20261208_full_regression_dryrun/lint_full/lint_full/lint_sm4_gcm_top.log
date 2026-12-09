@@ -1,0 +1,61 @@
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:493:8: Cell pin connected by name with empty reference: 'o_blk_valid'
+  493 |       .o_blk_valid     (),                  
+      |        ^~~~~~~~~~~
+                          ... Use "/* verilator lint_off PINCONNECTEMPTY */" and lint_on around source to disable this message.
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:521:8: Cell pin connected by name with empty reference: 'o_blk_valid'
+  521 |       .o_blk_valid     (),                  
+      |        ^~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:590:8: Cell pin connected by name with empty reference: 'o_y_acc'
+  590 |       .o_y_acc          (),                  
+      |        ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:617:8: Cell pin connected by name with empty reference: 'o_y_acc'
+  617 |       .o_y_acc          (),                  
+      |        ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:655:8: Cell pin connected by name with empty reference: 'o_exp_tag_ready'
+  655 |       .o_exp_tag_ready     (),               
+      |        ^~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:695:8: Cell pin connected by name with empty reference: 'o_tag_exp_sid'
+  695 |       .o_tag_exp_sid       (),               
+      |        ^~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:713:8: Cell pin connected by name with empty reference: 'o_verify_fail_sticky'
+  713 |       .o_verify_fail_sticky(),               
+      |        ^~~~~~~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:717:8: Cell pin connected by name with empty reference: 'o_ctx_sw'
+  717 |       .o_ctx_sw            (),               
+      |        ^~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:743:8: Cell pin connected by name with empty reference: 'o_res_tag'
+  743 |       .o_res_tag           (),               
+      |        ^~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:788:8: Cell pin connected by name with empty reference: 'o_tag_exp_sid'
+  788 |       .o_tag_exp_sid       (),               
+      |        ^~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:806:8: Cell pin connected by name with empty reference: 'o_verify_fail_sticky'
+  806 |       .o_verify_fail_sticky(),               
+      |        ^~~~~~~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:810:8: Cell pin connected by name with empty reference: 'o_ctx_sw'
+  810 |       .o_ctx_sw            (),               
+      |        ^~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:811:8: Cell pin connected by name with empty reference: 'o_dbg_fsm_state'
+  811 |       .o_dbg_fsm_state     ()                
+      |        ^~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:1027:8: Cell pin connected by name with empty reference: 'o_dbg_err_flag'
+ 1027 |       .o_dbg_err_flag  (),                   
+      |        ^~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:1028:8: Cell pin connected by name with empty reference: 'o_dbg_cnt_freeze'
+ 1028 |       .o_dbg_cnt_freeze(),                   
+      |        ^~~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:1029:8: Cell pin connected by name with empty reference: 'o_dbg_snap_valid'
+ 1029 |       .o_dbg_snap_valid(),                   
+      |        ^~~~~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:1030:8: Cell pin connected by name with empty reference: 'o_dbg_snap_cnt'
+ 1030 |       .o_dbg_snap_cnt  ()                    
+      |        ^~~~~~~~~~~~~~
+%Warning-UNOPTFLAT: /home/songwenlong/work/SM4_GCM/rtl/gcm_ctl/gcm_ctl.sv:235:10: Signal unoptimizable: Feedback to clock or circular logic: 'sm4_gcm_top.u_ctl_enc.w_gh_fire'
+  235 |     wire w_gh_fire   = w_hold_valid && w_sched_ok && i_gh_blk_ready;  
+      |          ^~~~~~~~~
+                    /home/songwenlong/work/SM4_GCM/rtl/gcm_ctl/gcm_ctl.sv:235:10:      Example path: sm4_gcm_top.u_ctl_enc.w_gh_fire
+                    /home/songwenlong/work/SM4_GCM/rtl/ghash_core/ghash_core.sv:220:5:      Example path: ALWAYS
+                    /home/songwenlong/work/SM4_GCM/rtl/sm4_gcm_top/sm4_gcm_top.sv:278:27:      Example path: sm4_gcm_top.w_enc_gh_ready
+                    /home/songwenlong/work/SM4_GCM/rtl/gcm_ctl/gcm_ctl.sv:235:22:      Example path: ASSIGNW
+                    /home/songwenlong/work/SM4_GCM/rtl/gcm_ctl/gcm_ctl.sv:235:10:      Example path: sm4_gcm_top.u_ctl_enc.w_gh_fire
+%Error: Exiting due to 18 warning(s)

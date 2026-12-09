@@ -1,0 +1,4302 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Author" content="<username>"> <meta name="GENERATOR" content="urg/version [en] (platform name) [urg]">
+<title>Unified Coverage Report :: Module :: \LIB_RTL.sm4_key_exp </title>
+<link type="text/css" rel="stylesheet" href="css/.urg.css">
+<link type="text/css" rel="stylesheet" href="css/.layout.css">
+<link type="text/css" rel="stylesheet" href="css/.breadcrumb.css">
+<script type="text/javascript" src="js/.jquery.js"></script>
+<script type="text/javascript" src="js/.jquery-ui.js"></script>
+<script type="text/javascript" src="js/.sortable.js"></script>
+<script type="text/javascript" src="js/.layout.js"></script>
+<script type="text/javascript" src="js/.breadcrumb.js"></script>
+<script type="text/javascript">
+var layout, westLayout, centerLayout;
+$(document).ready(function () {
+  if ($("#north-bread-crumb")) {
+    $("#north-bread-crumb").jBreadCrumb({easing:'swing'})
+  }
+  layout = $("body").layout({ 
+    resizable: true,
+    spacing_open: 4,
+    spacing_closed: 4,
+    north: {
+      size: 76
+    },
+    south: {
+      size: 45,
+      initClosed: true
+    },
+    west: {
+      size: 500,
+      resizable: true,
+      initClosed: false
+    }
+  });
+  centerLayout = $('div.ui-layout-center').layout({
+    north__paneSelector: ".ui-layout-center-inner-north",
+    center__paneSelector: ".ui-layout-center-inner-center", 
+    north__size: 50,
+    spacing_open: 4,
+    spacing_closed: 4
+  });
+});
+</script>
+</head>
+<body onLoad="initPage();"><div class="ui-layout-north">
+<div class="logo"></div>
+<center class="pagetitle">Module Definition</center>
+<div align="center"><a href="dashboard.html" ><b>dashboard</b></a> | <a href="hierarchy.html" ><b>hierarchy</b></a> | <a href="modlist.html" ><b>modlist</b></a> | groups | <a href="tests.html" ><b>tests</b></a> | asserts</div>
+
+</div>
+<div class="ui-layout-west">
+<div name='tag_\LIB_RTL.sm4_key_exp '>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module : <a href="#"  onclick="showContent('tag_\\LIB_RTL.sm4_key_exp ')">\LIB_RTL.sm4_key_exp </a></span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 85.20</td>
+<td class="s9 cl rt"><a href="mod4.html#Line" > 96.47</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Cond" > 85.45</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Toggle" > 86.52</a></td>
+<td class="s6 cl rt"><a href="mod4.html#FSM" > 62.50</a></td>
+<td class="s9 cl rt"><a href="mod4.html#Branch" > 95.07</a></td>
+</tr></table><br clear=all>
+<span class=repname>Source File(s) : </span>
+<br clear=all>
+<a href="javascript:void(0);"  onclick="openSrcFile('/home/songwenlong/work/SM4_GCM/sim/../rtl/sm4_key_exp/sm4_key_exp.sv')">/home/songwenlong/work/SM4_GCM/sim/../rtl/sm4_key_exp/sm4_key_exp.sv</a><br clear=all>
+<br clear=all>
+<span class=repname>Module self-instances :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod4.html#inst_tag_4"  onclick="showContent('inst_tag_4')">tb_unit_ghash_tag.u_key_exp</a></td>
+<td class="s8 cl rt"> 85.20</td>
+<td class="s9 cl rt"><a href="mod4.html#Line" > 96.47</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Cond" > 85.45</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Toggle" > 86.52</a></td>
+<td class="s6 cl rt"><a href="mod4.html#FSM" > 62.50</a></td>
+<td class="s9 cl rt"><a href="mod4.html#Branch" > 95.07</a></td>
+</tr></table></div>
+</div>
+<br clear=all>
+<div name='tag_\LIB_RTL.sm4_key_exp '>
+<hr>
+<a name="inst_tag_4"></a>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module Instance : <a href="hierarchy.html#tag_urg_inst_4" >tb_unit_ghash_tag.u_key_exp</a></span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Instance :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 85.20</td>
+<td class="s9 cl rt"><a href="mod4.html#Line" > 96.47</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Cond" > 85.45</a></td>
+<td class="s8 cl rt"><a href="mod4.html#Toggle" > 86.52</a></td>
+<td class="s6 cl rt"><a href="mod4.html#FSM" > 62.50</a></td>
+<td class="s9 cl rt"><a href="mod4.html#Branch" > 95.07</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Instance's subtree :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s8 cl rt"> 85.20</td>
+<td class="s9 cl rt"> 96.47</td>
+<td class="s8 cl rt"> 85.45</td>
+<td class="s8 cl rt"> 86.52</td>
+<td class="s6 cl rt"> 62.50</td>
+<td class="s9 cl rt"> 95.07</td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Parent : </span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td><td class="alfsrt">NAME</td></tr><tr>
+<td class="s6 cl rt"> 65.07</td>
+<td class="s8 cl rt"> 82.61</td>
+<td class="s5 cl rt"> 50.00</td>
+<td class="s7 cl rt"> 76.57</td>
+<td class="wht cl rt"></td>
+<td class="s5 cl rt"> 51.11</td>
+<td><a href="mod3.html#inst_tag_3" >tb_unit_ghash_tag</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Subtrees :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td colspan=7>no children</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<hr>
+Since this is the module's only instance, the coverage report is the same as for the module.</div>
+<div class="ui-layout-center">
+<div class="ui-layout-center-inner-center">
+<div name='tag_\LIB_RTL.sm4_key_exp '>
+<a name="Line"></a>
+Line Coverage for Module : <a href="mod4.html" >\LIB_RTL.sm4_key_exp </a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="4" width="82">
+<tr><th></th><th>Line No.</th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s9"><td class="lf">TOTAL</td><td></td><td>368</td><td>355</td><td>96.47</td></tr>
+<tr class="s9"><td class="lf">ROUTINE</td><td>116</td><td>258</td><td>246</td><td>95.35</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>380</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>387</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>398</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>471</td><td>19</td><td>19</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>510</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>519</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>528</td><td>17</td><td>17</td><td>100.00</td></tr>
+<tr class="s9"><td class="lf">ALWAYS</td><td>555</td><td>66</td><td>65</td><td>98.48</td></tr>
+</table>
+<pre class="code"><br clear=all>
+115                         function automatic logic [7:0] sm4_sbox(input logic [7:0] i_sbox_data);
+116        1/1                  case (i_sbox_data)
+117        1/1                  8'h00: sm4_sbox = 8'hD6;
+118        1/1                  8'h01: sm4_sbox = 8'h90;
+119        1/1                  8'h02: sm4_sbox = 8'hE9;
+120        1/1                  8'h03: sm4_sbox = 8'hFE;
+121        1/1                  8'h04: sm4_sbox = 8'hCC;
+122        1/1                  8'h05: sm4_sbox = 8'hE1;
+123        1/1                  8'h06: sm4_sbox = 8'h3D;
+124        1/1                  8'h07: sm4_sbox = 8'hB7;
+125        1/1                  8'h08: sm4_sbox = 8'h16;
+126        1/1                  8'h09: sm4_sbox = 8'hB6;
+127        1/1                  8'h0A: sm4_sbox = 8'h14;
+128        1/1                  8'h0B: sm4_sbox = 8'hC2;
+129        1/1                  8'h0C: sm4_sbox = 8'h28;
+130        1/1                  8'h0D: sm4_sbox = 8'hFB;
+131        1/1                  8'h0E: sm4_sbox = 8'h2C;
+132        1/1                  8'h0F: sm4_sbox = 8'h05;
+133        1/1                  8'h10: sm4_sbox = 8'h2B;
+134        1/1                  8'h11: sm4_sbox = 8'h67;
+135        1/1                  8'h12: sm4_sbox = 8'h9A;
+136        1/1                  8'h13: sm4_sbox = 8'h76;
+137        1/1                  8'h14: sm4_sbox = 8'h2A;
+138        1/1                  8'h15: sm4_sbox = 8'hBE;
+139        1/1                  8'h16: sm4_sbox = 8'h04;
+140        1/1                  8'h17: sm4_sbox = 8'hC3;
+141        1/1                  8'h18: sm4_sbox = 8'hAA;
+142        1/1                  8'h19: sm4_sbox = 8'h44;
+143        1/1                  8'h1A: sm4_sbox = 8'h13;
+144        1/1                  8'h1B: sm4_sbox = 8'h26;
+145        1/1                  8'h1C: sm4_sbox = 8'h49;
+146        1/1                  8'h1D: sm4_sbox = 8'h86;
+147        1/1                  8'h1E: sm4_sbox = 8'h06;
+148        1/1                  8'h1F: sm4_sbox = 8'h99;
+149        1/1                  8'h20: sm4_sbox = 8'h9C;
+150        1/1                  8'h21: sm4_sbox = 8'h42;
+151        1/1                  8'h22: sm4_sbox = 8'h50;
+152        1/1                  8'h23: sm4_sbox = 8'hF4;
+153        1/1                  8'h24: sm4_sbox = 8'h91;
+154        1/1                  8'h25: sm4_sbox = 8'hEF;
+155        1/1                  8'h26: sm4_sbox = 8'h98;
+156        1/1                  8'h27: sm4_sbox = 8'h7A;
+157        1/1                  8'h28: sm4_sbox = 8'h33;
+158        1/1                  8'h29: sm4_sbox = 8'h54;
+159        1/1                  8'h2A: sm4_sbox = 8'h0B;
+160        1/1                  8'h2B: sm4_sbox = 8'h43;
+161        1/1                  8'h2C: sm4_sbox = 8'hED;
+162        1/1                  8'h2D: sm4_sbox = 8'hCF;
+163        1/1                  8'h2E: sm4_sbox = 8'hAC;
+164        1/1                  8'h2F: sm4_sbox = 8'h62;
+165        1/1                  8'h30: sm4_sbox = 8'hE4;
+166        <font color = "red">0/1     ==>          8'h31: sm4_sbox = 8'hB3;</font>
+167        1/1                  8'h32: sm4_sbox = 8'h1C;
+168        1/1                  8'h33: sm4_sbox = 8'hA9;
+169        1/1                  8'h34: sm4_sbox = 8'hC9;
+170        1/1                  8'h35: sm4_sbox = 8'h08;
+171        1/1                  8'h36: sm4_sbox = 8'hE8;
+172        1/1                  8'h37: sm4_sbox = 8'h95;
+173        1/1                  8'h38: sm4_sbox = 8'h80;
+174        <font color = "red">0/1     ==>          8'h39: sm4_sbox = 8'hDF;</font>
+175        1/1                  8'h3A: sm4_sbox = 8'h94;
+176        1/1                  8'h3B: sm4_sbox = 8'hFA;
+177        1/1                  8'h3C: sm4_sbox = 8'h75;
+178        1/1                  8'h3D: sm4_sbox = 8'h8F;
+179        1/1                  8'h3E: sm4_sbox = 8'h3F;
+180        1/1                  8'h3F: sm4_sbox = 8'hA6;
+181        1/1                  8'h40: sm4_sbox = 8'h47;
+182        1/1                  8'h41: sm4_sbox = 8'h07;
+183        1/1                  8'h42: sm4_sbox = 8'hA7;
+184        1/1                  8'h43: sm4_sbox = 8'hFC;
+185        1/1                  8'h44: sm4_sbox = 8'hF3;
+186        1/1                  8'h45: sm4_sbox = 8'h73;
+187        1/1                  8'h46: sm4_sbox = 8'h17;
+188        1/1                  8'h47: sm4_sbox = 8'hBA;
+189        1/1                  8'h48: sm4_sbox = 8'h83;
+190        1/1                  8'h49: sm4_sbox = 8'h59;
+191        1/1                  8'h4A: sm4_sbox = 8'h3C;
+192        1/1                  8'h4B: sm4_sbox = 8'h19;
+193        1/1                  8'h4C: sm4_sbox = 8'hE6;
+194        1/1                  8'h4D: sm4_sbox = 8'h85;
+195        1/1                  8'h4E: sm4_sbox = 8'h4F;
+196        1/1                  8'h4F: sm4_sbox = 8'hA8;
+197        1/1                  8'h50: sm4_sbox = 8'h68;
+198        1/1                  8'h51: sm4_sbox = 8'h6B;
+199        1/1                  8'h52: sm4_sbox = 8'h81;
+200        1/1                  8'h53: sm4_sbox = 8'hB2;
+201        1/1                  8'h54: sm4_sbox = 8'h71;
+202        1/1                  8'h55: sm4_sbox = 8'h64;
+203        1/1                  8'h56: sm4_sbox = 8'hDA;
+204        1/1                  8'h57: sm4_sbox = 8'h8B;
+205        1/1                  8'h58: sm4_sbox = 8'hF8;
+206        1/1                  8'h59: sm4_sbox = 8'hEB;
+207        1/1                  8'h5A: sm4_sbox = 8'h0F;
+208        1/1                  8'h5B: sm4_sbox = 8'h4B;
+209        1/1                  8'h5C: sm4_sbox = 8'h70;
+210        1/1                  8'h5D: sm4_sbox = 8'h56;
+211        1/1                  8'h5E: sm4_sbox = 8'h9D;
+212        1/1                  8'h5F: sm4_sbox = 8'h35;
+213        1/1                  8'h60: sm4_sbox = 8'h1E;
+214        <font color = "red">0/1     ==>          8'h61: sm4_sbox = 8'h24;</font>
+215        1/1                  8'h62: sm4_sbox = 8'h0E;
+216        1/1                  8'h63: sm4_sbox = 8'h5E;
+217        1/1                  8'h64: sm4_sbox = 8'h63;
+218        1/1                  8'h65: sm4_sbox = 8'h58;
+219        1/1                  8'h66: sm4_sbox = 8'hD1;
+220        1/1                  8'h67: sm4_sbox = 8'hA2;
+221        <font color = "red">0/1     ==>          8'h68: sm4_sbox = 8'h25;</font>
+222        1/1                  8'h69: sm4_sbox = 8'h22;
+223        1/1                  8'h6A: sm4_sbox = 8'h7C;
+224        1/1                  8'h6B: sm4_sbox = 8'h3B;
+225        1/1                  8'h6C: sm4_sbox = 8'h01;
+226        <font color = "red">0/1     ==>          8'h6D: sm4_sbox = 8'h21;</font>
+227        1/1                  8'h6E: sm4_sbox = 8'h78;
+228        1/1                  8'h6F: sm4_sbox = 8'h87;
+229        1/1                  8'h70: sm4_sbox = 8'hD4;
+230        1/1                  8'h71: sm4_sbox = 8'h00;
+231        <font color = "red">0/1     ==>          8'h72: sm4_sbox = 8'h46;</font>
+232        1/1                  8'h73: sm4_sbox = 8'h57;
+233        1/1                  8'h74: sm4_sbox = 8'h9F;
+234        1/1                  8'h75: sm4_sbox = 8'hD3;
+235        1/1                  8'h76: sm4_sbox = 8'h27;
+236        1/1                  8'h77: sm4_sbox = 8'h52;
+237        1/1                  8'h78: sm4_sbox = 8'h4C;
+238        <font color = "red">0/1     ==>          8'h79: sm4_sbox = 8'h36;</font>
+239        1/1                  8'h7A: sm4_sbox = 8'h02;
+240        1/1                  8'h7B: sm4_sbox = 8'hE7;
+241        1/1                  8'h7C: sm4_sbox = 8'hA0;
+242        1/1                  8'h7D: sm4_sbox = 8'hC4;
+243        1/1                  8'h7E: sm4_sbox = 8'hC8;
+244        1/1                  8'h7F: sm4_sbox = 8'h9E;
+245        1/1                  8'h80: sm4_sbox = 8'hEA;
+246        1/1                  8'h81: sm4_sbox = 8'hBF;
+247        1/1                  8'h82: sm4_sbox = 8'h8A;
+248        1/1                  8'h83: sm4_sbox = 8'hD2;
+249        1/1                  8'h84: sm4_sbox = 8'h40;
+250        1/1                  8'h85: sm4_sbox = 8'hC7;
+251        1/1                  8'h86: sm4_sbox = 8'h38;
+252        1/1                  8'h87: sm4_sbox = 8'hB5;
+253        1/1                  8'h88: sm4_sbox = 8'hA3;
+254        1/1                  8'h89: sm4_sbox = 8'hF7;
+255        1/1                  8'h8A: sm4_sbox = 8'hF2;
+256        1/1                  8'h8B: sm4_sbox = 8'hCE;
+257        1/1                  8'h8C: sm4_sbox = 8'hF9;
+258        1/1                  8'h8D: sm4_sbox = 8'h61;
+259        1/1                  8'h8E: sm4_sbox = 8'h15;
+260        1/1                  8'h8F: sm4_sbox = 8'hA1;
+261        1/1                  8'h90: sm4_sbox = 8'hE0;
+262        1/1                  8'h91: sm4_sbox = 8'hAE;
+263        1/1                  8'h92: sm4_sbox = 8'h5D;
+264        1/1                  8'h93: sm4_sbox = 8'hA4;
+265        1/1                  8'h94: sm4_sbox = 8'h9B;
+266        1/1                  8'h95: sm4_sbox = 8'h34;
+267        1/1                  8'h96: sm4_sbox = 8'h1A;
+268        1/1                  8'h97: sm4_sbox = 8'h55;
+269        1/1                  8'h98: sm4_sbox = 8'hAD;
+270        1/1                  8'h99: sm4_sbox = 8'h93;
+271        1/1                  8'h9A: sm4_sbox = 8'h32;
+272        1/1                  8'h9B: sm4_sbox = 8'h30;
+273        1/1                  8'h9C: sm4_sbox = 8'hF5;
+274        <font color = "red">0/1     ==>          8'h9D: sm4_sbox = 8'h8C;</font>
+275        1/1                  8'h9E: sm4_sbox = 8'hB1;
+276        1/1                  8'h9F: sm4_sbox = 8'hE3;
+277        1/1                  8'hA0: sm4_sbox = 8'h1D;
+278        1/1                  8'hA1: sm4_sbox = 8'hF6;
+279        1/1                  8'hA2: sm4_sbox = 8'hE2;
+280        <font color = "red">0/1     ==>          8'hA3: sm4_sbox = 8'h2E;</font>
+281        1/1                  8'hA4: sm4_sbox = 8'h82;
+282        1/1                  8'hA5: sm4_sbox = 8'h66;
+283        1/1                  8'hA6: sm4_sbox = 8'hCA;
+284        1/1                  8'hA7: sm4_sbox = 8'h60;
+285        1/1                  8'hA8: sm4_sbox = 8'hC0;
+286        1/1                  8'hA9: sm4_sbox = 8'h29;
+287        1/1                  8'hAA: sm4_sbox = 8'h23;
+288        1/1                  8'hAB: sm4_sbox = 8'hAB;
+289        1/1                  8'hAC: sm4_sbox = 8'h0D;
+290        <font color = "red">0/1     ==>          8'hAD: sm4_sbox = 8'h53;</font>
+291        1/1                  8'hAE: sm4_sbox = 8'h4E;
+292        1/1                  8'hAF: sm4_sbox = 8'h6F;
+293        1/1                  8'hB0: sm4_sbox = 8'hD5;
+294        1/1                  8'hB1: sm4_sbox = 8'hDB;
+295        1/1                  8'hB2: sm4_sbox = 8'h37;
+296        1/1                  8'hB3: sm4_sbox = 8'h45;
+297        1/1                  8'hB4: sm4_sbox = 8'hDE;
+298        1/1                  8'hB5: sm4_sbox = 8'hFD;
+299        1/1                  8'hB6: sm4_sbox = 8'h8E;
+300        1/1                  8'hB7: sm4_sbox = 8'h2F;
+301        1/1                  8'hB8: sm4_sbox = 8'h03;
+302        1/1                  8'hB9: sm4_sbox = 8'hFF;
+303        1/1                  8'hBA: sm4_sbox = 8'h6A;
+304        1/1                  8'hBB: sm4_sbox = 8'h72;
+305        1/1                  8'hBC: sm4_sbox = 8'h6D;
+306        1/1                  8'hBD: sm4_sbox = 8'h6C;
+307        1/1                  8'hBE: sm4_sbox = 8'h5B;
+308        1/1                  8'hBF: sm4_sbox = 8'h51;
+309        1/1                  8'hC0: sm4_sbox = 8'h8D;
+310        1/1                  8'hC1: sm4_sbox = 8'h1B;
+311        1/1                  8'hC2: sm4_sbox = 8'hAF;
+312        1/1                  8'hC3: sm4_sbox = 8'h92;
+313        1/1                  8'hC4: sm4_sbox = 8'hBB;
+314        1/1                  8'hC5: sm4_sbox = 8'hDD;
+315        1/1                  8'hC6: sm4_sbox = 8'hBC;
+316        1/1                  8'hC7: sm4_sbox = 8'h7F;
+317        1/1                  8'hC8: sm4_sbox = 8'h11;
+318        1/1                  8'hC9: sm4_sbox = 8'hD9;
+319        1/1                  8'hCA: sm4_sbox = 8'h5C;
+320        1/1                  8'hCB: sm4_sbox = 8'h41;
+321        1/1                  8'hCC: sm4_sbox = 8'h1F;
+322        1/1                  8'hCD: sm4_sbox = 8'h10;
+323        1/1                  8'hCE: sm4_sbox = 8'h5A;
+324        1/1                  8'hCF: sm4_sbox = 8'hD8;
+325        1/1                  8'hD0: sm4_sbox = 8'h0A;
+326        1/1                  8'hD1: sm4_sbox = 8'hC1;
+327        1/1                  8'hD2: sm4_sbox = 8'h31;
+328        1/1                  8'hD3: sm4_sbox = 8'h88;
+329        1/1                  8'hD4: sm4_sbox = 8'hA5;
+330        1/1                  8'hD5: sm4_sbox = 8'hCD;
+331        1/1                  8'hD6: sm4_sbox = 8'h7B;
+332        1/1                  8'hD7: sm4_sbox = 8'hBD;
+333        1/1                  8'hD8: sm4_sbox = 8'h2D;
+334        <font color = "red">0/1     ==>          8'hD9: sm4_sbox = 8'h74;</font>
+335        1/1                  8'hDA: sm4_sbox = 8'hD0;
+336        1/1                  8'hDB: sm4_sbox = 8'h12;
+337        1/1                  8'hDC: sm4_sbox = 8'hB8;
+338        1/1                  8'hDD: sm4_sbox = 8'hE5;
+339        1/1                  8'hDE: sm4_sbox = 8'hB4;
+340        1/1                  8'hDF: sm4_sbox = 8'hB0;
+341        1/1                  8'hE0: sm4_sbox = 8'h89;
+342        1/1                  8'hE1: sm4_sbox = 8'h69;
+343        1/1                  8'hE2: sm4_sbox = 8'h97;
+344        1/1                  8'hE3: sm4_sbox = 8'h4A;
+345        1/1                  8'hE4: sm4_sbox = 8'h0C;
+346        1/1                  8'hE5: sm4_sbox = 8'h96;
+347        1/1                  8'hE6: sm4_sbox = 8'h77;
+348        1/1                  8'hE7: sm4_sbox = 8'h7E;
+349        1/1                  8'hE8: sm4_sbox = 8'h65;
+350        1/1                  8'hE9: sm4_sbox = 8'hB9;
+351        1/1                  8'hEA: sm4_sbox = 8'hF1;
+352        1/1                  8'hEB: sm4_sbox = 8'h09;
+353        1/1                  8'hEC: sm4_sbox = 8'hC5;
+354        1/1                  8'hED: sm4_sbox = 8'h6E;
+355        1/1                  8'hEE: sm4_sbox = 8'hC6;
+356        1/1                  8'hEF: sm4_sbox = 8'h84;
+357        1/1                  8'hF0: sm4_sbox = 8'h18;
+358        1/1                  8'hF1: sm4_sbox = 8'hF0;
+359        1/1                  8'hF2: sm4_sbox = 8'h7D;
+360        1/1                  8'hF3: sm4_sbox = 8'hEC;
+361        1/1                  8'hF4: sm4_sbox = 8'h3A;
+362        1/1                  8'hF5: sm4_sbox = 8'hDC;
+363        1/1                  8'hF6: sm4_sbox = 8'h4D;
+364        1/1                  8'hF7: sm4_sbox = 8'h20;
+365        1/1                  8'hF8: sm4_sbox = 8'h79;
+366        1/1                  8'hF9: sm4_sbox = 8'hEE;
+367        1/1                  8'hFA: sm4_sbox = 8'h5F;
+368        1/1                  8'hFB: sm4_sbox = 8'h3E;
+369        1/1                  8'hFC: sm4_sbox = 8'hD7;
+370        1/1                  8'hFD: sm4_sbox = 8'hCB;
+371        <font color = "red">0/1     ==>          8'hFE: sm4_sbox = 8'h39;</font>
+372        1/1                  8'hFF: sm4_sbox = 8'h48;
+373        1/1                  default: sm4_sbox = 8'h00;
+374                             endcase
+375                         endfunction : sm4_sbox
+376                     
+377                         // L′ 线性变换（密钥扩展用，GB/T 32907-2016）：B ^ (B&lt;&lt;&lt;13) ^ (B&lt;&lt;&lt;23)
+378                         // （与轮函数 L 的 4 项旋转 (2,10,18,24) 区分；基准=GmSSL 3.2.0 src/sm4.c L32_ 宏）
+379                         function automatic logic [31:0] sm4_lmat_key(input logic [31:0] i_lmat_key_data);
+380        1/1                  sm4_lmat_key = i_lmat_key_data
+381                                          ^ (i_lmat_key_data &lt;&lt; 13 | i_lmat_key_data &gt;&gt; 19)
+382                                          ^ (i_lmat_key_data &lt;&lt; 23 | i_lmat_key_data &gt;&gt;  9);
+383                         endfunction : sm4_lmat_key
+384                     
+385                         // 加密轮线性变换 L（GB/T 32907-2016；仅 ST_KEY_H_CALC 的 SM4(0) 用，与 L′ 不同）
+386                         function automatic logic [31:0] sm4_lmat_enc(input logic [31:0] i_lmat_enc_data);
+387        1/1                  sm4_lmat_enc = i_lmat_enc_data
+388                                          ^ (i_lmat_enc_data &lt;&lt;  2 | i_lmat_enc_data &gt;&gt; 30)
+389                                          ^ (i_lmat_enc_data &lt;&lt; 10 | i_lmat_enc_data &gt;&gt; 22)
+390                                          ^ (i_lmat_enc_data &lt;&lt; 18 | i_lmat_enc_data &gt;&gt; 14)
+391                                          ^ (i_lmat_enc_data &lt;&lt; 24 | i_lmat_enc_data &gt;&gt;  8);
+392                         endfunction : sm4_lmat_enc
+393                     
+394                         // CK 常数（GB/T 32907-2016）：CK[i] 字节 c_{i,j} = (4*i+j)*7 mod 256，j=0..3 为
+395                         // 高位字节→低位字节；如 CK[0]=00070e15、CK[31]=646b7279（自审附录 A 核对）
+396                         function automatic logic [31:0] sm4_ck(input logic [5:0] i_ck_idx);
+397                             int w_ck_idx;
+398        1/1                  w_ck_idx = int'(i_ck_idx);
+399        1/1                  sm4_ck = { 8'(7 * ((4 * w_ck_idx) + 0)),
+400                                        8'(7 * ((4 * w_ck_idx) + 1)),
+401                                        8'(7 * ((4 * w_ck_idx) + 2)),
+402                                        8'(7 * ((4 * w_ck_idx) + 3)) };
+403                         endfunction : sm4_ck
+404                     
+405                         // =========================================================================
+406                         // 内部寄存器/线网（w_ 前缀〔规则 §3〕）
+407                         // =========================================================================
+408                         logic [2:0]              w_state;
+409                         logic [SID_W-1:0]        w_sid;          // 本次换钥目标流
+410                         logic [RK_W-1:0]         w_key_w0;       // K[i]   迭代寄存器
+411                         logic [RK_W-1:0]         w_key_w1;       // K[i+1]
+412                         logic [RK_W-1:0]         w_key_w2;       // K[i+2]
+413                         logic [RK_W-1:0]         w_key_w3;       // K[i+3]
+414                         logic [4:0]              w_exp_cnt;      // 迭代轮号 0..31（cnt 词根〔词典〕）
+415                     
+416                         // 轮密钥存储：双缓冲 bank × 流 × 轮〔微架构 §2 M2；②-6 在途包按旧钥〕。
+417                         // **真 BRAM 行为级推断**〔U-C，D-2026-12-07-1/7 严格执行〕：简单双口 RAM（口 A 写=
+418                         // 密钥扩展、口 B 读=装载通道），ram_style=&quot;block&quot; 属性锁块 RAM 映射（属性非原语
+419                         // 〔②-13〕），写口/读口各独立 always_ff、无原语例化；地址 {bank, sid, rk_idx}
+420                         // （1+SID_W+5=8b，2×4×32=256 行 ×32b=8kb）；阵列内容不复位（复位后 o_rk_valid=0
+421                         // 无效〔微架构 异常路径〕）。
+422                         (* ram_style = &quot;block&quot; *) logic [RK_W-1:0] w_rk_ram [0:2*STREAM_NUM*RK_NUM-1];
+423                     
+424                         logic [STREAM_NUM-1:0]   w_bank_sel;              // 每流活跃 bank（0/1），直出 o_rk_bank_sel
+425                         logic [STREAM_NUM-1:0]   w_rk_valid_r;            // 每流 KEY_VALID
+426                     
+427                         // 密钥扩展写端口（微架构 §2 M2 I/O 行 w_rk_wdata/w_rk_waddr/w_rk_we 组织落实；
+428                         // 行宽取 RK_W=32b/行——M3 契约每流每轮 32b〔会签〕，见 R-M2-2 勘误口径）
+429                         logic [RK_W-1:0]         w_rk_wdata;
+430                         logic [4:0]              w_rk_waddr;
+431                         logic                    w_rk_we;
+432                         logic [SID_W-1:0]        w_rk_wsid;
+433                         logic                    w_rk_wbank;              // 非活跃 bank（预写侧）
+434                         logic [1+SID_W+5-1:0]    w_rk_wfull;              // BRAM 口 A 写地址 {bank,sid,addr}
+435                     
+436                         // 装载通道读端口（BRAM 口 B）+ 发射控制（valid/ready 源端模式〔T-L1/T-L7〕）
+437                         logic                    w_rk_ren;
+438                         logic [1+SID_W+5-1:0]    w_rk_raddr;              // {bank,sid,addr}
+439                         logic [RK_W-1:0]         w_rk_rdata;              // BRAM 读数据寄存（不复位=输出寄存推断）
+440                         logic [5:0]              w_ld_cnt;                // 读请求发射计数 0..RK_NUM
+441                         logic                    w_ld_valid_r;            // 读出寄存持有待发送字
+442                         logic                    w_ld_issue;              // 本拍发新读请求
+443                         logic                    w_ld_done;               // 批完成（计数到顶且无未发字）
+444                         logic [SID_W-1:0]        w_ld_sid_r;              // 与 rdata 对齐的自描述字段
+445                         logic                    w_ld_bank_r;
+446                         logic [4:0]              w_ld_addr_r;
+447                     
+448                         // 本轮轮密钥 RK[i] = K[i+4]（组合）
+449                         logic [RK_W-1:0]         w_key_x;                 // K[i+1]^K[i+2]^K[i+3]^CK[i]
+450                         logic [RK_W-1:0]         w_tau_out;               // τ(·)：4×S 盒
+451                         logic [RK_W-1:0]         w_rk_next;               // K[i] ^ L′(τ(·))
+452                     
+453                         // ---- H=SM4_K(0^128) 计算（R-M2-3 补实现）：SM4(0) 32 拍迭代，复用口 B 读通道 ----
+454                         logic [RK_W-1:0]         w_h_x0;                  // SM4(0) 轮变量 X[i]（32b 轮变量
+455                         logic [RK_W-1:0]         w_h_x1;                  //  命名沿 w_key_x 风格，见自审命名维）
+456                         logic [RK_W-1:0]         w_h_x2;
+457                         logic [RK_W-1:0]         w_h_x3;
+458                         logic [5:0]              w_h_cnt;                 // 轮号/读地址 0..33
+459                         logic [RK_W-1:0]         w_h_x;                   // X[i+1]^X[i+2]^X[i+3]^RK[i]
+460                         logic [RK_W-1:0]         w_h_tau;                 // τ(·)：4×S 盒
+461                         logic [RK_W-1:0]         w_h_t;                   // L(τ(·))
+462                         logic [RK_W-1:0]         w_h_xn;                  // X[i] ^ T(·) = X[i+4]
+463                         logic                    w_h_rd;                  // 口 B 读请求（H 计算侧）
+464                         logic                    w_h_run;                 // 本拍应用 1 轮
+465                         logic [9:0]              w_h_wait_cnt;            // COMMIT 前固定等待（M5 H 幂预计算）
+466                     
+467                         // =========================================================================
+468                         // 组合逻辑：T′ 迭代步（4×S 盒 + L′〔微架构 §2 M2〕）
+469                         // =========================================================================
+470                         always_comb begin
+471        1/1                  w_key_x   = w_key_w1 ^ w_key_w2 ^ w_key_w3 ^ sm4_ck({1'b0, w_exp_cnt});
+472        1/1                  w_tau_out = { sm4_sbox(w_key_x[31:24]),
+473                                           sm4_sbox(w_key_x[23:16]),
+474                                           sm4_sbox(w_key_x[15: 8]),
+475                                           sm4_sbox(w_key_x[ 7: 0]) };
+476        1/1                  w_rk_next = w_key_w0 ^ sm4_lmat_key(w_tau_out);
+477                     
+478        1/1                  w_rk_wdata = w_rk_next;
+479        1/1                  w_rk_waddr = w_exp_cnt;
+480        1/1                  w_rk_we    = (w_state == ST_KEY_EXPAND);
+481        1/1                  w_rk_wsid  = w_sid;
+482        1/1                  w_rk_wbank = ~w_bank_sel[w_sid];
+483        1/1                  w_rk_wfull = {w_rk_wbank, w_rk_wsid, w_rk_waddr};
+484                     
+485                             // 装载发射（valid/ready 源端模式〔T-L1〕）：读出寄存空闲或本拍被接收才发新读请求
+486        1/1                  w_ld_issue = (w_state == ST_KEY_LOAD) &amp;&amp; (w_ld_cnt != 6'(RK_NUM))
+487                                          &amp;&amp; (!w_ld_valid_r || i_rk_load_ready);
+488                             // H 计算侧读口（复用口 B 读通道，不动存储/装载结构〔R-M2-3 最小改动〕）
+489        1/1                  w_h_rd     = (w_state == ST_KEY_H_CALC) &amp;&amp; (w_h_cnt &lt; 6'(RK_NUM));
+490        1/1                  w_h_run    = (w_state == ST_KEY_H_CALC) &amp;&amp; (w_h_cnt != 6'd0) &amp;&amp; (w_h_cnt &lt;= 6'(RK_NUM));
+491        1/1                  w_h_x      = w_h_x1 ^ w_h_x2 ^ w_h_x3 ^ w_rk_rdata;
+492        1/1                  w_h_tau    = { sm4_sbox(w_h_x[31:24]),
+493                                            sm4_sbox(w_h_x[23:16]),
+494                                            sm4_sbox(w_h_x[15: 8]),
+495                                            sm4_sbox(w_h_x[ 7: 0]) };
+496        1/1                  w_h_t      = sm4_lmat_enc(w_h_tau);
+497        1/1                  w_h_xn     = w_h_x0 ^ w_h_t;
+498        1/1                  w_rk_ren   = w_ld_issue | w_h_rd;
+499        1/1                  w_rk_raddr = w_ld_issue ? {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]}
+500                                                     : {~w_bank_sel[w_sid], w_sid, w_h_cnt[4:0]};
+501                             // 批完成〔T-L2〕：32 字全部发完且无未接收字 → 方可进 COMMIT 翻转
+502        1/1                  w_ld_done  = (w_state == ST_KEY_LOAD) &amp;&amp; (w_ld_cnt == 6'(RK_NUM))
+503                                          &amp;&amp; (!w_ld_valid_r || i_rk_load_ready);
+504                         end
+505                     
+506                         // =========================================================================
+507                         // BRAM 口 A 写（密钥扩展）：行为级推断、无复位（BRAM 写口，内容由装载流程重建）
+508                         // =========================================================================
+509                         always_ff @(posedge clk_data) begin
+510        1/1                  if (w_rk_we) begin
+511        1/1                      w_rk_ram[w_rk_wfull] &lt;= w_rk_wdata;
+512                             end
+                        MISSING_ELSE
+513                         end
+514                     
+515                         // =========================================================================
+516                         // BRAM 口 B 读（装载通道）：读使能 + 读数据寄存（不复位=BRAM 输出寄存推断）
+517                         // =========================================================================
+518                         always_ff @(posedge clk_data) begin
+519        1/1                  if (w_rk_ren) begin
+520        1/1                      w_rk_rdata &lt;= w_rk_ram[w_rk_raddr];
+521                             end
+                        MISSING_ELSE
+522                         end
+523                     
+524                         // =========================================================================
+525                         // 装载通道发射寄存（与 w_rk_rdata 对齐；w_ld_valid_r 复位 0）
+526                         // =========================================================================
+527                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+528        1/1                  if (!rst_data_n) begin
+529        1/1                      w_ld_cnt     &lt;= '0;
+530        1/1                      w_ld_valid_r &lt;= 1'b0;
+531        1/1                      w_ld_sid_r   &lt;= '0;
+532        1/1                      w_ld_bank_r  &lt;= 1'b0;
+533        1/1                      w_ld_addr_r  &lt;= '0;
+534                             end
+535        1/1                  else if (w_state == ST_KEY_IDLE) begin
+536        1/1                      w_ld_cnt     &lt;= '0;      // 每换钥批清零（IDLE 期间保持 0，单一驱动〔规则 §4.7〕）
+537        1/1                      w_ld_valid_r &lt;= 1'b0;
+538                             end
+539        1/1                  else if (w_ld_issue) begin
+540        1/1                      w_ld_cnt     &lt;= w_ld_cnt + 6'd1;
+541        1/1                      w_ld_valid_r &lt;= 1'b1;
+542        1/1                      w_ld_sid_r   &lt;= w_sid;
+543        1/1                      w_ld_bank_r  &lt;= ~w_bank_sel[w_sid];
+544        1/1                      w_ld_addr_r  &lt;= w_ld_cnt[4:0];
+545                             end
+546        1/1                  else if (i_rk_load_ready) begin
+547        1/1                      w_ld_valid_r &lt;= 1'b0;
+548                             end
+                   <font color = "red">==>  MISSING_ELSE</font>
+549                         end
+550                     
+551                         // =========================================================================
+552                         // 时序逻辑：状态机 + 迭代寄存（异步低有效复位〔答 3.4〕；RAM 写口独立，见上）
+553                         // =========================================================================
+554                         always_ff @(posedge clk_data or negedge rst_data_n) begin
+555        1/1                  if (!rst_data_n) begin
+556        1/1                      w_state      &lt;= ST_KEY_IDLE;
+557        1/1                      w_sid        &lt;= '0;
+558        1/1                      w_key_w0     &lt;= '0;
+559        1/1                      w_key_w1     &lt;= '0;
+560        1/1                      w_key_w2     &lt;= '0;
+561        1/1                      w_key_w3     &lt;= '0;
+562        1/1                      w_exp_cnt    &lt;= '0;
+563        1/1                      w_rk_valid_r &lt;= '0;
+564        1/1                      o_key_ack    &lt;= 1'b0;
+565        1/1                      o_h_we       &lt;= 1'b0;
+566        1/1                      o_h_wdata    &lt;= '0;
+567        1/1                      o_h_sid      &lt;= '0;
+568        1/1                      w_h_x0       &lt;= '0;
+569        1/1                      w_h_x1       &lt;= '0;
+570        1/1                      w_h_x2       &lt;= '0;
+571        1/1                      w_h_x3       &lt;= '0;
+572        1/1                      w_h_cnt      &lt;= '0;
+573        1/1                      w_h_wait_cnt &lt;= '0;
+574        1/1                      w_bank_sel   &lt;= '0;
+575                             end
+576                             else begin
+577        1/1                      o_key_ack &lt;= 1'b0; // 默认：ack 为 1 拍脉冲
+578        1/1                      o_h_we    &lt;= 1'b0; // 默认：h_we 为 1 拍脉冲
+579        1/1                      if (w_h_wait_cnt != 10'd0)
+580        1/1                          w_h_wait_cnt &lt;= w_h_wait_cnt - 10'd1;
+                        MISSING_ELSE
+581                     
+582        1/1                      case (w_state)
+583                                     // ---------------------------------------------------------
+584                                     ST_KEY_IDLE: begin
+585                                         // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+586        1/1                              if (i_key_wr) begin
+587        1/1                                  w_key_w0  &lt;= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+588        1/1                                  w_key_w1  &lt;= i_key_data[ 95:64] ^ FK1;
+589        1/1                                  w_key_w2  &lt;= i_key_data[ 63:32] ^ FK2;
+590        1/1                                  w_key_w3  &lt;= i_key_data[ 31: 0] ^ FK3;
+591        1/1                                  w_sid     &lt;= i_key_sid;
+592        1/1                                  w_exp_cnt &lt;= '0;
+593        1/1                                  o_key_ack &lt;= 1'b1;
+594        1/1                                  w_state   &lt;= ST_KEY_EXPAND;
+595                                         end
+                        MISSING_ELSE
+596                                     end
+597                     
+598                                     // ---------------------------------------------------------
+599                                     ST_KEY_EXPAND: begin
+600                                         // 迭代步：RK[i] 经 BRAM 口 A 写非活跃 bank（独立 RAM 写块，见上），
+601                                         // K 寄存器推进（换钥时重算〔微架构〕）
+602        1/1                              w_key_w0 &lt;= w_key_w1;
+603        1/1                              w_key_w1 &lt;= w_key_w2;
+604        1/1                              w_key_w2 &lt;= w_key_w3;
+605        1/1                              w_key_w3 &lt;= w_rk_next;
+606        1/1                              if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+607        1/1                                  w_h_x0 &lt;= '0;             // SM4(0) 初化 X0..X3 = 0^128
+608        1/1                                  w_h_x1 &lt;= '0;
+609        1/1                                  w_h_x2 &lt;= '0;
+610        1/1                                  w_h_x3 &lt;= '0;
+611        1/1                                  w_h_cnt &lt;= '0;
+612        1/1                                  w_state &lt;= ST_KEY_H_CALC;
+613                                         end
+614                                         else begin
+615        1/1                                  w_exp_cnt &lt;= w_exp_cnt + 5'd1;
+616                                         end
+617                                     end
+618                     
+619                                     // ---------------------------------------------------------
+620                                     ST_KEY_H_CALC: begin
+621                                         // H=SM4_K(0^128)〔标准，R-M2-3〕：SM4(0) 32 轮迭代（口 B 读 RK[i]，
+622                                         // 读延迟 1 拍对齐：cnt=i 发读、cnt=i+1 应用第 i 轮）；
+623                                         // 输出变换 R=(X35,X34,X33,X32)；尾拍经 o_h_* 送 M5（H²~H⁴ 归 M5）
+624        1/1                              if (w_h_run) begin
+625        1/1                                  w_h_x0 &lt;= w_h_x1;
+626        1/1                                  w_h_x1 &lt;= w_h_x2;
+627        1/1                                  w_h_x2 &lt;= w_h_x3;
+628        1/1                                  w_h_x3 &lt;= w_h_xn;
+629                                         end
+                        MISSING_ELSE
+630        1/1                              if (w_h_cnt == 6'(RK_NUM + 1)) begin
+631        1/1                                  o_h_we       &lt;= 1'b1;
+632        1/1                                  o_h_wdata    &lt;= {w_h_x3, w_h_x2, w_h_x1, w_h_x0};
+633        1/1                                  o_h_sid      &lt;= w_sid;
+634        1/1                                  w_h_wait_cnt &lt;= 10'd512;   // M5 H 幂预计算 ~384 拍，留裕量
+635        1/1                                  w_h_cnt      &lt;= '0;
+636        1/1                                  w_state      &lt;= ST_KEY_LOAD;
+637                                         end
+638                                         else begin
+639        1/1                                  w_h_cnt &lt;= w_h_cnt + 6'd1;
+640                                         end
+641                                     end
+642                     
+643                                     // ---------------------------------------------------------
+644                                     ST_KEY_LOAD: begin
+645                                         // 轮密钥批量装载〔D-2026-12-07-7〕：BRAM 非活跃 bank → M3 读出缓存
+646                                         // （字自描述 + valid/ready 握手，支持分批〔T-L1〕）；
+647                                         // 32 字全部握手完成才进 COMMIT〔T-L2〕→ 翻转前 M3 预装载 bank 必然完整
+648        1/1                              if (w_ld_done) begin
+649        1/1                                  w_state &lt;= ST_KEY_COMMIT;
+650                                         end
+                        MISSING_ELSE
+651                                     end
+652                     
+653                                     // ---------------------------------------------------------
+654                                     ST_KEY_COMMIT: begin
+655                                         // 包边界生效〔②-6 答〕：仅在该流无在途包、且 M5 H 幂预计算完成
+656                                         // （w_h_wait_cnt 见底）的拍翻转 bank_sel；在途包继续读旧 bank（旧钥）
+657                                         // 完成，新包自下一拍起读新 bank
+658        1/1                              if (i_ctx_idle[w_sid] &amp;&amp; (w_h_wait_cnt == 10'd0)) begin
+659        1/1                                  w_bank_sel[w_sid]  &lt;= ~w_bank_sel[w_sid];
+660        1/1                                  w_rk_valid_r[w_sid] &lt;= 1'b1;
+661        1/1                                  w_state            &lt;= ST_KEY_IDLE;
+662                                         end
+                        MISSING_ELSE
+663                                     end
+664                     
+665                                     // ---------------------------------------------------------
+666                                     default: begin
+667        <font color = "red">0/1     ==>                      w_state &lt;= ST_KEY_IDLE;</font>
+</pre>
+<hr>
+<a name="Cond"></a>
+Cond Coverage for Module : <a href="mod4.html" >\LIB_RTL.sm4_key_exp </a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="3" width="82">
+<tr><th></th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s8"><td class="lf">Conditions</td><td>55</td><td>47</td><td>85.45</td></tr>
+<tr class="s8"><td class="lf">Logical</td><td>55</td><td>47</td><td>85.45</td></tr>
+<tr class="wht"><td class="lf">Non-Logical</td><td>0</td><td>0</td><td></td></tr>
+<tr class="wht"><td class="lf">Event</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       480
+ EXPRESSION (w_state == ST_KEY_EXPAND)
+            -------------1------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       486
+ EXPRESSION ((w_state == ST_KEY_LOAD) &amp;&amp; (w_ld_cnt != 6'(RK_NUM)) &amp;&amp; (((!w_ld_valid_r)) || i_rk_load_ready))
+             ------------1-----------    ------------2-----------    -------------------3------------------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       486
+ SUB-EXPRESSION (w_state == ST_KEY_LOAD)
+                ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       486
+ SUB-EXPRESSION (w_ld_cnt != 6'(RK_NUM))
+                ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       486
+ SUB-EXPRESSION (((!w_ld_valid_r)) || i_rk_load_ready)
+                 --------1--------    -------2-------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       489
+ EXPRESSION ((w_state == ST_KEY_H_CALC) &amp;&amp; (w_h_cnt &lt; 6'(RK_NUM)))
+             -------------1------------    -----------2----------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       489
+ SUB-EXPRESSION (w_state == ST_KEY_H_CALC)
+                -------------1------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       490
+ EXPRESSION ((w_state == ST_KEY_H_CALC) &amp;&amp; (w_h_cnt != 6'b0) &amp;&amp; (w_h_cnt &lt;= 6'(RK_NUM)))
+             -------------1------------    --------2--------    -----------3-----------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       490
+ SUB-EXPRESSION (w_state == ST_KEY_H_CALC)
+                -------------1------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       490
+ SUB-EXPRESSION (w_h_cnt != 6'b0)
+                --------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       498
+ EXPRESSION (w_ld_issue | w_h_rd)
+             -----1----   ---2--
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       499
+ EXPRESSION (w_ld_issue ? ({(~w_bank_sel[w_sid]), w_sid, w_ld_cnt[4:0]}) : ({(~w_bank_sel[w_sid]), w_sid, w_h_cnt[4:0]}))
+             -----1----
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       502
+ EXPRESSION ((w_state == ST_KEY_LOAD) &amp;&amp; (w_ld_cnt == 6'(RK_NUM)) &amp;&amp; (((!w_ld_valid_r)) || i_rk_load_ready))
+             ------------1-----------    ------------2-----------    -------------------3------------------
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       502
+ SUB-EXPRESSION (w_state == ST_KEY_LOAD)
+                ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       502
+ SUB-EXPRESSION (w_ld_cnt == 6'(RK_NUM))
+                ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       502
+ SUB-EXPRESSION (((!w_ld_valid_r)) || i_rk_load_ready)
+                 --------1--------    -------2-------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       535
+ EXPRESSION (w_state == ST_KEY_IDLE)
+            ------------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       579
+ EXPRESSION (w_h_wait_cnt != 10'b0)
+            -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       606
+ EXPRESSION (w_exp_cnt == 5'((RK_NUM - 1)))
+            ---------------1---------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       630
+ EXPRESSION (w_h_cnt == 6'((RK_NUM + 1)))
+            --------------1--------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       658
+ EXPRESSION (i_ctx_idle[w_sid] &amp;&amp; (w_h_wait_cnt == 10'b0))
+             --------1--------    -----------2-----------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       658
+ SUB-EXPRESSION (w_h_wait_cnt == 10'b0)
+                -----------1-----------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<hr>
+<a name="Toggle"></a>
+Toggle Coverage for Module : <a href="mod4.html" >\LIB_RTL.sm4_key_exp </a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s6">
+<td>Totals</td>
+<td class="rt">58</td>
+<td class="rt">39</td>
+<td class="rt">67.24 </td>
+</tr><tr class="s8">
+<td>Total Bits</td>
+<td class="rt">1884</td>
+<td class="rt">1630</td>
+<td class="rt">86.52 </td>
+</tr><tr class="s9">
+<td nowrap>Total Bits 0->1</td>
+<td class="rt">942</td>
+<td class="rt">855</td>
+<td class="rt">90.76 </td>
+</tr><tr class="s8">
+<td nowrap>Total Bits 1->0</td>
+<td class="rt">942</td>
+<td class="rt">775</td>
+<td class="rt">82.27 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s3">
+<td>Ports</td>
+<td class="rt">18</td>
+<td class="rt">7</td>
+<td class="rt">38.89 </td>
+</tr><tr class="s6">
+<td>Port Bits</td>
+<td class="rt">638</td>
+<td class="rt">398</td>
+<td class="rt">62.38 </td>
+</tr><tr class="s7">
+<td nowrap>Port Bits 0->1</td>
+<td class="rt">319</td>
+<td class="rt">232</td>
+<td class="rt">72.73 </td>
+</tr><tr class="s5">
+<td nowrap>Port Bits 1->0</td>
+<td class="rt">319</td>
+<td class="rt">166</td>
+<td class="rt">52.04 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s8">
+<td>Signals</td>
+<td class="rt">40</td>
+<td class="rt">32</td>
+<td class="rt">80.00 </td>
+</tr><tr class="s9">
+<td>Signal Bits</td>
+<td class="rt">1246</td>
+<td class="rt">1232</td>
+<td class="rt">98.88 </td>
+</tr><tr class="s10">
+<td nowrap>Signal Bits 0->1</td>
+<td class="rt">623</td>
+<td class="rt">623</td>
+<td class="rt">100.00</td>
+</tr><tr class="s9">
+<td nowrap>Signal Bits 1->0</td>
+<td class="rt">623</td>
+<td class="rt">609</td>
+<td class="rt">97.75 </td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Port Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td><td class="alfsrt">Direction</td></tr><tr>
+<td>clk_data</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>rst_data_n</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_sid[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_sid[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[8:5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[9]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[13:10]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[15:14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[16]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[17]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[18]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[20:19]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[21]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[22]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[24:23]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[25]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[26]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[30:27]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[31]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[33:32]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[34]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[35]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[36]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[38:37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[39]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[40]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[41]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[42]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[43]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[45:44]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[46]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[48:47]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[50]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[51]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[52]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[53]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[55:54]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[56]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[58:57]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[59]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[63:60]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[66:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[68]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[73:69]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[74]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[75]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[77:76]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[79:78]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[83:81]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[85]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[86]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[88:87]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[89]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[91:90]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[94:92]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[95]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[97:96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[98]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[100:99]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[102:101]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[103]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[106:104]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[109:107]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[110]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[111]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[112]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[113]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[116:114]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[117]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[119:118]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[120]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_data[127:121]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>i_key_wr</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_key_ack</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>i_ctx_idle[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_rk_load_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_load_sid[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_load_sid[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_load_bank</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_load_addr[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_load_data[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>i_rk_load_ready</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>INPUT</td>
+</tr><tr>
+<td>o_rk_bank_sel[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_rk_valid[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_we</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[3]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[9]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[12:10]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[13]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[15]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[17:16]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[18]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[19]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[20]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[21]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[22]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[25:23]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[26]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[28:27]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[29]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[30]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[31]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[33]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[34]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[35]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[36]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[38]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[39]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[41:40]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[46:42]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[47]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[48]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[50]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[51]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[52]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[54:53]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[55]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[56]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[61:57]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[62]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[63]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[66:65]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[67]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[70:68]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[71]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[72]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[73]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[75:74]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[76]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[77]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[78]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[79]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[82:81]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[85:83]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[87:86]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[88]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[90:89]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[94:91]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[95]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[97:96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[100:98]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[101]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[103:102]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[105:104]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[106]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[107]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[109:108]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[112:110]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[114:113]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[115]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[116]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[119:117]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[120]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[122:121]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[125:123]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_wdata[127:126]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_sid[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr><tr>
+<td>o_h_sid[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+<td>OUTPUT</td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Signal Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td></tr><tr>
+<td>w_state[2:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_sid[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_sid[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_key_w0[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_key_w1[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_key_w2[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_key_w3[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_exp_cnt[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_bank_sel[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_valid_r[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wdata[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_waddr[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_we</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wsid[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wsid[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wbank</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wfull[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wfull[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_wfull[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_ren</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_raddr[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_raddr[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_raddr[7]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_rdata[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_cnt[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_valid_r</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_issue</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_done</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_sid_r[0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_sid_r[1]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_bank_r</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_ld_addr_r[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_key_x[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_tau_out[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_next[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_x0[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_x1[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_x2[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_x3[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_cnt[5:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_x[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_tau[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_t[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_xn[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_rd</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_run</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_h_wait_cnt[9:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr></table><br clear=all>
+<hr>
+<a name="FSM"></a>
+FSM Coverage for Module : <a href="mod4.html" >\LIB_RTL.sm4_key_exp </a><br clear=all>
+<table align=left class="noborder">
+<caption><b>Summary for FSM :: w_state</b></caption>
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th><th nowrap width=200></th></tr><tr class="wht">
+<td>States</td>
+<td class="rt">5</td>
+<td class="rt">5</td>
+<td class="rt">100.00</td>
+<td>(Not included in score)</td>
+</tr><tr class="s6">
+<td>Transitions</td>
+<td class="rt">8</td>
+<td class="rt">5</td>
+<td class="rt">62.50 </td>
+<td></td>
+</tr><tr class="wht">
+<td>Sequences</td>
+<td class="rt">0</td>
+<td class="rt">0</td>
+<td></td>
+<td></td>
+</tr></table><br clear=all>
+<b>State, Transition and Sequence Details for FSM :: w_state</b><hr>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">states</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uGreen">
+<td nowrap>ST_KEY_COMMIT</td>
+<td class="rt">649</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_EXPAND</td>
+<td class="rt">594</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_H_CALC</td>
+<td class="rt">612</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_IDLE</td>
+<td class="rt">556</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_LOAD</td>
+<td class="rt">636</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<table align=left class="sortable noborder">
+<tr class="sortablehead">
+<td class="alfsrt">transitions</td><td>Line No.</td><td class="alfsrt">Covered</td></tr><tr class="uGreen">
+<td nowrap>ST_KEY_COMMIT->ST_KEY_IDLE</td>
+<td class="rt">556</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_EXPAND->ST_KEY_H_CALC</td>
+<td class="rt">612</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_KEY_EXPAND->ST_KEY_IDLE</td>
+<td class="rt">556</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_KEY_H_CALC->ST_KEY_IDLE</td>
+<td class="rt">556</td>
+<td>Not&nbsp;Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_H_CALC->ST_KEY_LOAD</td>
+<td class="rt">636</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_IDLE->ST_KEY_EXPAND</td>
+<td class="rt">594</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td nowrap>ST_KEY_LOAD->ST_KEY_COMMIT</td>
+<td class="rt">649</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td nowrap>ST_KEY_LOAD->ST_KEY_IDLE</td>
+<td class="rt">556</td>
+<td>Not&nbsp;Covered</td>
+</tr></table><br clear=all>
+<br clear=all>
+<hr>
+<a name="Branch"></a>
+Branch Coverage for Module : <a href="mod4.html" >\LIB_RTL.sm4_key_exp </a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Line No.</th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s9">
+<td>Branches</td>
+<td></td>
+<td class="rt">284</td>
+<td class="rt">270</td>
+<td class="rt">95.07 </td>
+</tr><tr class="s10">
+<td>TERNARY</td>
+<td class="rt">499</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">510</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">519</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s8">
+<td>IF</td>
+<td class="rt">528</td>
+<td class="rt">5</td>
+<td class="rt">4</td>
+<td class="rt">80.00 </td>
+</tr><tr class="s9">
+<td>IF</td>
+<td class="rt">555</td>
+<td class="rt">16</td>
+<td class="rt">15</td>
+<td class="rt">93.75 </td>
+</tr><tr class="s9">
+<td>CASE</td>
+<td class="rt">116</td>
+<td class="rt">257</td>
+<td class="rt">245</td>
+<td class="rt">95.33 </td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+499                w_rk_raddr = w_ld_issue ? {~w_bank_sel[w_sid], w_sid, w_ld_cnt[4:0]}
+                                           <font color = "green">-1-</font>  
+                                           <font color = "green">==></font>  
+                                           <font color = "green">==></font>  
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+510                if (w_rk_we) begin
+                   <font color = "green">-1-</font>  
+511                    w_rk_ram[w_rk_wfull] <= w_rk_wdata;
+           <font color = "green">            ==></font>
+512                end
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+519                if (w_rk_ren) begin
+                   <font color = "green">-1-</font>  
+520                    w_rk_rdata <= w_rk_ram[w_rk_raddr];
+           <font color = "green">            ==></font>
+521                end
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+528                if (!rst_data_n) begin
+                   <font color = "green">-1-</font>  
+529                    w_ld_cnt     <= '0;
+           <font color = "green">            ==></font>
+530                    w_ld_valid_r <= 1'b0;
+531                    w_ld_sid_r   <= '0;
+532                    w_ld_bank_r  <= 1'b0;
+533                    w_ld_addr_r  <= '0;
+534                end
+535                else if (w_state == ST_KEY_IDLE) begin
+                        <font color = "green">-2-</font>  
+536                    w_ld_cnt     <= '0;      // 每换钥批清零（IDLE 期间保持 0，单一驱动〔规则 §4.7〕）
+           <font color = "green">            ==></font>
+537                    w_ld_valid_r <= 1'b0;
+538                end
+539                else if (w_ld_issue) begin
+                        <font color = "green">-3-</font>  
+540                    w_ld_cnt     <= w_ld_cnt + 6'd1;
+           <font color = "green">            ==></font>
+541                    w_ld_valid_r <= 1'b1;
+542                    w_ld_sid_r   <= w_sid;
+543                    w_ld_bank_r  <= ~w_bank_sel[w_sid];
+544                    w_ld_addr_r  <= w_ld_cnt[4:0];
+545                end
+546                else if (i_rk_load_ready) begin
+                        <font color = "red">-4-</font>  
+547                    w_ld_valid_r <= 1'b0;
+           <font color = "green">            ==></font>
+548                end
+                   MISSING_ELSE
+           <font color = "red">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>-3-</th><th nowrap width=80>-4-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+555                if (!rst_data_n) begin
+                   <font color = "green">-1-</font>  
+556                    w_state      <= ST_KEY_IDLE;
+           <font color = "green">            ==></font>
+557                    w_sid        <= '0;
+558                    w_key_w0     <= '0;
+559                    w_key_w1     <= '0;
+560                    w_key_w2     <= '0;
+561                    w_key_w3     <= '0;
+562                    w_exp_cnt    <= '0;
+563                    w_rk_valid_r <= '0;
+564                    o_key_ack    <= 1'b0;
+565                    o_h_we       <= 1'b0;
+566                    o_h_wdata    <= '0;
+567                    o_h_sid      <= '0;
+568                    w_h_x0       <= '0;
+569                    w_h_x1       <= '0;
+570                    w_h_x2       <= '0;
+571                    w_h_x3       <= '0;
+572                    w_h_cnt      <= '0;
+573                    w_h_wait_cnt <= '0;
+574                    w_bank_sel   <= '0;
+575                end
+576                else begin
+577                    o_key_ack <= 1'b0; // 默认：ack 为 1 拍脉冲
+578                    o_h_we    <= 1'b0; // 默认：h_we 为 1 拍脉冲
+579                    if (w_h_wait_cnt != 10'd0)
+                       <font color = "green">-2-</font>  
+580                        w_h_wait_cnt <= w_h_wait_cnt - 10'd1;
+           <font color = "green">                ==></font>
+                           MISSING_ELSE
+           <font color = "green">                ==></font>
+581        
+582                    case (w_state)
+                       <font color = "red">-3-</font>  
+583                        // ---------------------------------------------------------
+584                        ST_KEY_IDLE: begin
+585                            // C1 握手：M9 保持 req 直至 ack；忙时无应答→排队不丢〔异常路径〕
+586                            if (i_key_wr) begin
+                               <font color = "green">-4-</font>  
+587                                w_key_w0  <= i_key_data[127:96] ^ FK0; // K[0]=MK0^FK0
+           <font color = "green">                        ==></font>
+588                                w_key_w1  <= i_key_data[ 95:64] ^ FK1;
+589                                w_key_w2  <= i_key_data[ 63:32] ^ FK2;
+590                                w_key_w3  <= i_key_data[ 31: 0] ^ FK3;
+591                                w_sid     <= i_key_sid;
+592                                w_exp_cnt <= '0;
+593                                o_key_ack <= 1'b1;
+594                                w_state   <= ST_KEY_EXPAND;
+595                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+596                        end
+597        
+598                        // ---------------------------------------------------------
+599                        ST_KEY_EXPAND: begin
+600                            // 迭代步：RK[i] 经 BRAM 口 A 写非活跃 bank（独立 RAM 写块，见上），
+601                            // K 寄存器推进（换钥时重算〔微架构〕）
+602                            w_key_w0 <= w_key_w1;
+603                            w_key_w1 <= w_key_w2;
+604                            w_key_w2 <= w_key_w3;
+605                            w_key_w3 <= w_rk_next;
+606                            if (w_exp_cnt == 5'(RK_NUM - 1)) begin
+                               <font color = "green">-5-</font>  
+607                                w_h_x0 <= '0;             // SM4(0) 初化 X0..X3 = 0^128
+           <font color = "green">                        ==></font>
+608                                w_h_x1 <= '0;
+609                                w_h_x2 <= '0;
+610                                w_h_x3 <= '0;
+611                                w_h_cnt <= '0;
+612                                w_state <= ST_KEY_H_CALC;
+613                            end
+614                            else begin
+615                                w_exp_cnt <= w_exp_cnt + 5'd1;
+           <font color = "green">                        ==></font>
+616                            end
+617                        end
+618        
+619                        // ---------------------------------------------------------
+620                        ST_KEY_H_CALC: begin
+621                            // H=SM4_K(0^128)〔标准，R-M2-3〕：SM4(0) 32 轮迭代（口 B 读 RK[i]，
+622                            // 读延迟 1 拍对齐：cnt=i 发读、cnt=i+1 应用第 i 轮）；
+623                            // 输出变换 R=(X35,X34,X33,X32)；尾拍经 o_h_* 送 M5（H²~H⁴ 归 M5）
+624                            if (w_h_run) begin
+                               <font color = "green">-6-</font>  
+625                                w_h_x0 <= w_h_x1;
+           <font color = "green">                        ==></font>
+626                                w_h_x1 <= w_h_x2;
+627                                w_h_x2 <= w_h_x3;
+628                                w_h_x3 <= w_h_xn;
+629                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+630                            if (w_h_cnt == 6'(RK_NUM + 1)) begin
+                               <font color = "green">-7-</font>  
+631                                o_h_we       <= 1'b1;
+           <font color = "green">                        ==></font>
+632                                o_h_wdata    <= {w_h_x3, w_h_x2, w_h_x1, w_h_x0};
+633                                o_h_sid      <= w_sid;
+634                                w_h_wait_cnt <= 10'd512;   // M5 H 幂预计算 ~384 拍，留裕量
+635                                w_h_cnt      <= '0;
+636                                w_state      <= ST_KEY_LOAD;
+637                            end
+638                            else begin
+639                                w_h_cnt <= w_h_cnt + 6'd1;
+           <font color = "green">                        ==></font>
+640                            end
+641                        end
+642        
+643                        // ---------------------------------------------------------
+644                        ST_KEY_LOAD: begin
+645                            // 轮密钥批量装载〔D-2026-12-07-7〕：BRAM 非活跃 bank → M3 读出缓存
+646                            // （字自描述 + valid/ready 握手，支持分批〔T-L1〕）；
+647                            // 32 字全部握手完成才进 COMMIT〔T-L2〕→ 翻转前 M3 预装载 bank 必然完整
+648                            if (w_ld_done) begin
+                               <font color = "green">-8-</font>  
+649                                w_state <= ST_KEY_COMMIT;
+           <font color = "green">                        ==></font>
+650                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+651                        end
+652        
+653                        // ---------------------------------------------------------
+654                        ST_KEY_COMMIT: begin
+655                            // 包边界生效〔②-6 答〕：仅在该流无在途包、且 M5 H 幂预计算完成
+656                            // （w_h_wait_cnt 见底）的拍翻转 bank_sel；在途包继续读旧 bank（旧钥）
+657                            // 完成，新包自下一拍起读新 bank
+658                            if (i_ctx_idle[w_sid] && (w_h_wait_cnt == 10'd0)) begin
+                               <font color = "green">-9-</font>  
+659                                w_bank_sel[w_sid]  <= ~w_bank_sel[w_sid];
+           <font color = "green">                        ==></font>
+660                                w_rk_valid_r[w_sid] <= 1'b1;
+661                                w_state            <= ST_KEY_IDLE;
+662                            end
+                               MISSING_ELSE
+           <font color = "green">                    ==></font>
+663                        end
+664        
+665                        // ---------------------------------------------------------
+666                        default: begin
+667                            w_state <= ST_KEY_IDLE;
+           <font color = "red">                    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>-3-</th><th nowrap width=80>-4-</th><th nowrap width=80>-5-</th><th nowrap width=80>-6-</th><th nowrap width=80>-7-</th><th nowrap width=80>-8-</th><th nowrap width=80>-9-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_IDLE </td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_IDLE </td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_EXPAND </td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_EXPAND </td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_H_CALC </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_H_CALC </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_H_CALC </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_H_CALC </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_LOAD </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_LOAD </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_COMMIT </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>ST_KEY_COMMIT </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>default</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+116                case (i_sbox_data)
+                   <font color = "red">-1-</font>  
+117                8'h00: sm4_sbox = 8'hD6;
+           <font color = "green">        ==></font>
+118                8'h01: sm4_sbox = 8'h90;
+           <font color = "green">        ==></font>
+119                8'h02: sm4_sbox = 8'hE9;
+           <font color = "green">        ==></font>
+120                8'h03: sm4_sbox = 8'hFE;
+           <font color = "green">        ==></font>
+121                8'h04: sm4_sbox = 8'hCC;
+           <font color = "green">        ==></font>
+122                8'h05: sm4_sbox = 8'hE1;
+           <font color = "green">        ==></font>
+123                8'h06: sm4_sbox = 8'h3D;
+           <font color = "green">        ==></font>
+124                8'h07: sm4_sbox = 8'hB7;
+           <font color = "green">        ==></font>
+125                8'h08: sm4_sbox = 8'h16;
+           <font color = "green">        ==></font>
+126                8'h09: sm4_sbox = 8'hB6;
+           <font color = "green">        ==></font>
+127                8'h0A: sm4_sbox = 8'h14;
+           <font color = "green">        ==></font>
+128                8'h0B: sm4_sbox = 8'hC2;
+           <font color = "green">        ==></font>
+129                8'h0C: sm4_sbox = 8'h28;
+           <font color = "green">        ==></font>
+130                8'h0D: sm4_sbox = 8'hFB;
+           <font color = "green">        ==></font>
+131                8'h0E: sm4_sbox = 8'h2C;
+           <font color = "green">        ==></font>
+132                8'h0F: sm4_sbox = 8'h05;
+           <font color = "green">        ==></font>
+133                8'h10: sm4_sbox = 8'h2B;
+           <font color = "green">        ==></font>
+134                8'h11: sm4_sbox = 8'h67;
+           <font color = "green">        ==></font>
+135                8'h12: sm4_sbox = 8'h9A;
+           <font color = "green">        ==></font>
+136                8'h13: sm4_sbox = 8'h76;
+           <font color = "green">        ==></font>
+137                8'h14: sm4_sbox = 8'h2A;
+           <font color = "green">        ==></font>
+138                8'h15: sm4_sbox = 8'hBE;
+           <font color = "green">        ==></font>
+139                8'h16: sm4_sbox = 8'h04;
+           <font color = "green">        ==></font>
+140                8'h17: sm4_sbox = 8'hC3;
+           <font color = "green">        ==></font>
+141                8'h18: sm4_sbox = 8'hAA;
+           <font color = "green">        ==></font>
+142                8'h19: sm4_sbox = 8'h44;
+           <font color = "green">        ==></font>
+143                8'h1A: sm4_sbox = 8'h13;
+           <font color = "green">        ==></font>
+144                8'h1B: sm4_sbox = 8'h26;
+           <font color = "green">        ==></font>
+145                8'h1C: sm4_sbox = 8'h49;
+           <font color = "green">        ==></font>
+146                8'h1D: sm4_sbox = 8'h86;
+           <font color = "green">        ==></font>
+147                8'h1E: sm4_sbox = 8'h06;
+           <font color = "green">        ==></font>
+148                8'h1F: sm4_sbox = 8'h99;
+           <font color = "green">        ==></font>
+149                8'h20: sm4_sbox = 8'h9C;
+           <font color = "green">        ==></font>
+150                8'h21: sm4_sbox = 8'h42;
+           <font color = "green">        ==></font>
+151                8'h22: sm4_sbox = 8'h50;
+           <font color = "green">        ==></font>
+152                8'h23: sm4_sbox = 8'hF4;
+           <font color = "green">        ==></font>
+153                8'h24: sm4_sbox = 8'h91;
+           <font color = "green">        ==></font>
+154                8'h25: sm4_sbox = 8'hEF;
+           <font color = "green">        ==></font>
+155                8'h26: sm4_sbox = 8'h98;
+           <font color = "green">        ==></font>
+156                8'h27: sm4_sbox = 8'h7A;
+           <font color = "green">        ==></font>
+157                8'h28: sm4_sbox = 8'h33;
+           <font color = "green">        ==></font>
+158                8'h29: sm4_sbox = 8'h54;
+           <font color = "green">        ==></font>
+159                8'h2A: sm4_sbox = 8'h0B;
+           <font color = "green">        ==></font>
+160                8'h2B: sm4_sbox = 8'h43;
+           <font color = "green">        ==></font>
+161                8'h2C: sm4_sbox = 8'hED;
+           <font color = "green">        ==></font>
+162                8'h2D: sm4_sbox = 8'hCF;
+           <font color = "green">        ==></font>
+163                8'h2E: sm4_sbox = 8'hAC;
+           <font color = "green">        ==></font>
+164                8'h2F: sm4_sbox = 8'h62;
+           <font color = "green">        ==></font>
+165                8'h30: sm4_sbox = 8'hE4;
+           <font color = "green">        ==></font>
+166                8'h31: sm4_sbox = 8'hB3;
+           <font color = "red">        ==></font>
+167                8'h32: sm4_sbox = 8'h1C;
+           <font color = "green">        ==></font>
+168                8'h33: sm4_sbox = 8'hA9;
+           <font color = "green">        ==></font>
+169                8'h34: sm4_sbox = 8'hC9;
+           <font color = "green">        ==></font>
+170                8'h35: sm4_sbox = 8'h08;
+           <font color = "green">        ==></font>
+171                8'h36: sm4_sbox = 8'hE8;
+           <font color = "green">        ==></font>
+172                8'h37: sm4_sbox = 8'h95;
+           <font color = "green">        ==></font>
+173                8'h38: sm4_sbox = 8'h80;
+           <font color = "green">        ==></font>
+174                8'h39: sm4_sbox = 8'hDF;
+           <font color = "red">        ==></font>
+175                8'h3A: sm4_sbox = 8'h94;
+           <font color = "green">        ==></font>
+176                8'h3B: sm4_sbox = 8'hFA;
+           <font color = "green">        ==></font>
+177                8'h3C: sm4_sbox = 8'h75;
+           <font color = "green">        ==></font>
+178                8'h3D: sm4_sbox = 8'h8F;
+           <font color = "green">        ==></font>
+179                8'h3E: sm4_sbox = 8'h3F;
+           <font color = "green">        ==></font>
+180                8'h3F: sm4_sbox = 8'hA6;
+           <font color = "green">        ==></font>
+181                8'h40: sm4_sbox = 8'h47;
+           <font color = "green">        ==></font>
+182                8'h41: sm4_sbox = 8'h07;
+           <font color = "green">        ==></font>
+183                8'h42: sm4_sbox = 8'hA7;
+           <font color = "green">        ==></font>
+184                8'h43: sm4_sbox = 8'hFC;
+           <font color = "green">        ==></font>
+185                8'h44: sm4_sbox = 8'hF3;
+           <font color = "green">        ==></font>
+186                8'h45: sm4_sbox = 8'h73;
+           <font color = "green">        ==></font>
+187                8'h46: sm4_sbox = 8'h17;
+           <font color = "green">        ==></font>
+188                8'h47: sm4_sbox = 8'hBA;
+           <font color = "green">        ==></font>
+189                8'h48: sm4_sbox = 8'h83;
+           <font color = "green">        ==></font>
+190                8'h49: sm4_sbox = 8'h59;
+           <font color = "green">        ==></font>
+191                8'h4A: sm4_sbox = 8'h3C;
+           <font color = "green">        ==></font>
+192                8'h4B: sm4_sbox = 8'h19;
+           <font color = "green">        ==></font>
+193                8'h4C: sm4_sbox = 8'hE6;
+           <font color = "green">        ==></font>
+194                8'h4D: sm4_sbox = 8'h85;
+           <font color = "green">        ==></font>
+195                8'h4E: sm4_sbox = 8'h4F;
+           <font color = "green">        ==></font>
+196                8'h4F: sm4_sbox = 8'hA8;
+           <font color = "green">        ==></font>
+197                8'h50: sm4_sbox = 8'h68;
+           <font color = "green">        ==></font>
+198                8'h51: sm4_sbox = 8'h6B;
+           <font color = "green">        ==></font>
+199                8'h52: sm4_sbox = 8'h81;
+           <font color = "green">        ==></font>
+200                8'h53: sm4_sbox = 8'hB2;
+           <font color = "green">        ==></font>
+201                8'h54: sm4_sbox = 8'h71;
+           <font color = "green">        ==></font>
+202                8'h55: sm4_sbox = 8'h64;
+           <font color = "green">        ==></font>
+203                8'h56: sm4_sbox = 8'hDA;
+           <font color = "green">        ==></font>
+204                8'h57: sm4_sbox = 8'h8B;
+           <font color = "green">        ==></font>
+205                8'h58: sm4_sbox = 8'hF8;
+           <font color = "green">        ==></font>
+206                8'h59: sm4_sbox = 8'hEB;
+           <font color = "green">        ==></font>
+207                8'h5A: sm4_sbox = 8'h0F;
+           <font color = "green">        ==></font>
+208                8'h5B: sm4_sbox = 8'h4B;
+           <font color = "green">        ==></font>
+209                8'h5C: sm4_sbox = 8'h70;
+           <font color = "green">        ==></font>
+210                8'h5D: sm4_sbox = 8'h56;
+           <font color = "green">        ==></font>
+211                8'h5E: sm4_sbox = 8'h9D;
+           <font color = "green">        ==></font>
+212                8'h5F: sm4_sbox = 8'h35;
+           <font color = "green">        ==></font>
+213                8'h60: sm4_sbox = 8'h1E;
+           <font color = "green">        ==></font>
+214                8'h61: sm4_sbox = 8'h24;
+           <font color = "red">        ==></font>
+215                8'h62: sm4_sbox = 8'h0E;
+           <font color = "green">        ==></font>
+216                8'h63: sm4_sbox = 8'h5E;
+           <font color = "green">        ==></font>
+217                8'h64: sm4_sbox = 8'h63;
+           <font color = "green">        ==></font>
+218                8'h65: sm4_sbox = 8'h58;
+           <font color = "green">        ==></font>
+219                8'h66: sm4_sbox = 8'hD1;
+           <font color = "green">        ==></font>
+220                8'h67: sm4_sbox = 8'hA2;
+           <font color = "green">        ==></font>
+221                8'h68: sm4_sbox = 8'h25;
+           <font color = "red">        ==></font>
+222                8'h69: sm4_sbox = 8'h22;
+           <font color = "green">        ==></font>
+223                8'h6A: sm4_sbox = 8'h7C;
+           <font color = "green">        ==></font>
+224                8'h6B: sm4_sbox = 8'h3B;
+           <font color = "green">        ==></font>
+225                8'h6C: sm4_sbox = 8'h01;
+           <font color = "green">        ==></font>
+226                8'h6D: sm4_sbox = 8'h21;
+           <font color = "red">        ==></font>
+227                8'h6E: sm4_sbox = 8'h78;
+           <font color = "green">        ==></font>
+228                8'h6F: sm4_sbox = 8'h87;
+           <font color = "green">        ==></font>
+229                8'h70: sm4_sbox = 8'hD4;
+           <font color = "green">        ==></font>
+230                8'h71: sm4_sbox = 8'h00;
+           <font color = "green">        ==></font>
+231                8'h72: sm4_sbox = 8'h46;
+           <font color = "red">        ==></font>
+232                8'h73: sm4_sbox = 8'h57;
+           <font color = "green">        ==></font>
+233                8'h74: sm4_sbox = 8'h9F;
+           <font color = "green">        ==></font>
+234                8'h75: sm4_sbox = 8'hD3;
+           <font color = "green">        ==></font>
+235                8'h76: sm4_sbox = 8'h27;
+           <font color = "green">        ==></font>
+236                8'h77: sm4_sbox = 8'h52;
+           <font color = "green">        ==></font>
+237                8'h78: sm4_sbox = 8'h4C;
+           <font color = "green">        ==></font>
+238                8'h79: sm4_sbox = 8'h36;
+           <font color = "red">        ==></font>
+239                8'h7A: sm4_sbox = 8'h02;
+           <font color = "green">        ==></font>
+240                8'h7B: sm4_sbox = 8'hE7;
+           <font color = "green">        ==></font>
+241                8'h7C: sm4_sbox = 8'hA0;
+           <font color = "green">        ==></font>
+242                8'h7D: sm4_sbox = 8'hC4;
+           <font color = "green">        ==></font>
+243                8'h7E: sm4_sbox = 8'hC8;
+           <font color = "green">        ==></font>
+244                8'h7F: sm4_sbox = 8'h9E;
+           <font color = "green">        ==></font>
+245                8'h80: sm4_sbox = 8'hEA;
+           <font color = "green">        ==></font>
+246                8'h81: sm4_sbox = 8'hBF;
+           <font color = "green">        ==></font>
+247                8'h82: sm4_sbox = 8'h8A;
+           <font color = "green">        ==></font>
+248                8'h83: sm4_sbox = 8'hD2;
+           <font color = "green">        ==></font>
+249                8'h84: sm4_sbox = 8'h40;
+           <font color = "green">        ==></font>
+250                8'h85: sm4_sbox = 8'hC7;
+           <font color = "green">        ==></font>
+251                8'h86: sm4_sbox = 8'h38;
+           <font color = "green">        ==></font>
+252                8'h87: sm4_sbox = 8'hB5;
+           <font color = "green">        ==></font>
+253                8'h88: sm4_sbox = 8'hA3;
+           <font color = "green">        ==></font>
+254                8'h89: sm4_sbox = 8'hF7;
+           <font color = "green">        ==></font>
+255                8'h8A: sm4_sbox = 8'hF2;
+           <font color = "green">        ==></font>
+256                8'h8B: sm4_sbox = 8'hCE;
+           <font color = "green">        ==></font>
+257                8'h8C: sm4_sbox = 8'hF9;
+           <font color = "green">        ==></font>
+258                8'h8D: sm4_sbox = 8'h61;
+           <font color = "green">        ==></font>
+259                8'h8E: sm4_sbox = 8'h15;
+           <font color = "green">        ==></font>
+260                8'h8F: sm4_sbox = 8'hA1;
+           <font color = "green">        ==></font>
+261                8'h90: sm4_sbox = 8'hE0;
+           <font color = "green">        ==></font>
+262                8'h91: sm4_sbox = 8'hAE;
+           <font color = "green">        ==></font>
+263                8'h92: sm4_sbox = 8'h5D;
+           <font color = "green">        ==></font>
+264                8'h93: sm4_sbox = 8'hA4;
+           <font color = "green">        ==></font>
+265                8'h94: sm4_sbox = 8'h9B;
+           <font color = "green">        ==></font>
+266                8'h95: sm4_sbox = 8'h34;
+           <font color = "green">        ==></font>
+267                8'h96: sm4_sbox = 8'h1A;
+           <font color = "green">        ==></font>
+268                8'h97: sm4_sbox = 8'h55;
+           <font color = "green">        ==></font>
+269                8'h98: sm4_sbox = 8'hAD;
+           <font color = "green">        ==></font>
+270                8'h99: sm4_sbox = 8'h93;
+           <font color = "green">        ==></font>
+271                8'h9A: sm4_sbox = 8'h32;
+           <font color = "green">        ==></font>
+272                8'h9B: sm4_sbox = 8'h30;
+           <font color = "green">        ==></font>
+273                8'h9C: sm4_sbox = 8'hF5;
+           <font color = "green">        ==></font>
+274                8'h9D: sm4_sbox = 8'h8C;
+           <font color = "red">        ==></font>
+275                8'h9E: sm4_sbox = 8'hB1;
+           <font color = "green">        ==></font>
+276                8'h9F: sm4_sbox = 8'hE3;
+           <font color = "green">        ==></font>
+277                8'hA0: sm4_sbox = 8'h1D;
+           <font color = "green">        ==></font>
+278                8'hA1: sm4_sbox = 8'hF6;
+           <font color = "green">        ==></font>
+279                8'hA2: sm4_sbox = 8'hE2;
+           <font color = "green">        ==></font>
+280                8'hA3: sm4_sbox = 8'h2E;
+           <font color = "red">        ==></font>
+281                8'hA4: sm4_sbox = 8'h82;
+           <font color = "green">        ==></font>
+282                8'hA5: sm4_sbox = 8'h66;
+           <font color = "green">        ==></font>
+283                8'hA6: sm4_sbox = 8'hCA;
+           <font color = "green">        ==></font>
+284                8'hA7: sm4_sbox = 8'h60;
+           <font color = "green">        ==></font>
+285                8'hA8: sm4_sbox = 8'hC0;
+           <font color = "green">        ==></font>
+286                8'hA9: sm4_sbox = 8'h29;
+           <font color = "green">        ==></font>
+287                8'hAA: sm4_sbox = 8'h23;
+           <font color = "green">        ==></font>
+288                8'hAB: sm4_sbox = 8'hAB;
+           <font color = "green">        ==></font>
+289                8'hAC: sm4_sbox = 8'h0D;
+           <font color = "green">        ==></font>
+290                8'hAD: sm4_sbox = 8'h53;
+           <font color = "red">        ==></font>
+291                8'hAE: sm4_sbox = 8'h4E;
+           <font color = "green">        ==></font>
+292                8'hAF: sm4_sbox = 8'h6F;
+           <font color = "green">        ==></font>
+293                8'hB0: sm4_sbox = 8'hD5;
+           <font color = "green">        ==></font>
+294                8'hB1: sm4_sbox = 8'hDB;
+           <font color = "green">        ==></font>
+295                8'hB2: sm4_sbox = 8'h37;
+           <font color = "green">        ==></font>
+296                8'hB3: sm4_sbox = 8'h45;
+           <font color = "green">        ==></font>
+297                8'hB4: sm4_sbox = 8'hDE;
+           <font color = "green">        ==></font>
+298                8'hB5: sm4_sbox = 8'hFD;
+           <font color = "green">        ==></font>
+299                8'hB6: sm4_sbox = 8'h8E;
+           <font color = "green">        ==></font>
+300                8'hB7: sm4_sbox = 8'h2F;
+           <font color = "green">        ==></font>
+301                8'hB8: sm4_sbox = 8'h03;
+           <font color = "green">        ==></font>
+302                8'hB9: sm4_sbox = 8'hFF;
+           <font color = "green">        ==></font>
+303                8'hBA: sm4_sbox = 8'h6A;
+           <font color = "green">        ==></font>
+304                8'hBB: sm4_sbox = 8'h72;
+           <font color = "green">        ==></font>
+305                8'hBC: sm4_sbox = 8'h6D;
+           <font color = "green">        ==></font>
+306                8'hBD: sm4_sbox = 8'h6C;
+           <font color = "green">        ==></font>
+307                8'hBE: sm4_sbox = 8'h5B;
+           <font color = "green">        ==></font>
+308                8'hBF: sm4_sbox = 8'h51;
+           <font color = "green">        ==></font>
+309                8'hC0: sm4_sbox = 8'h8D;
+           <font color = "green">        ==></font>
+310                8'hC1: sm4_sbox = 8'h1B;
+           <font color = "green">        ==></font>
+311                8'hC2: sm4_sbox = 8'hAF;
+           <font color = "green">        ==></font>
+312                8'hC3: sm4_sbox = 8'h92;
+           <font color = "green">        ==></font>
+313                8'hC4: sm4_sbox = 8'hBB;
+           <font color = "green">        ==></font>
+314                8'hC5: sm4_sbox = 8'hDD;
+           <font color = "green">        ==></font>
+315                8'hC6: sm4_sbox = 8'hBC;
+           <font color = "green">        ==></font>
+316                8'hC7: sm4_sbox = 8'h7F;
+           <font color = "green">        ==></font>
+317                8'hC8: sm4_sbox = 8'h11;
+           <font color = "green">        ==></font>
+318                8'hC9: sm4_sbox = 8'hD9;
+           <font color = "green">        ==></font>
+319                8'hCA: sm4_sbox = 8'h5C;
+           <font color = "green">        ==></font>
+320                8'hCB: sm4_sbox = 8'h41;
+           <font color = "green">        ==></font>
+321                8'hCC: sm4_sbox = 8'h1F;
+           <font color = "green">        ==></font>
+322                8'hCD: sm4_sbox = 8'h10;
+           <font color = "green">        ==></font>
+323                8'hCE: sm4_sbox = 8'h5A;
+           <font color = "green">        ==></font>
+324                8'hCF: sm4_sbox = 8'hD8;
+           <font color = "green">        ==></font>
+325                8'hD0: sm4_sbox = 8'h0A;
+           <font color = "green">        ==></font>
+326                8'hD1: sm4_sbox = 8'hC1;
+           <font color = "green">        ==></font>
+327                8'hD2: sm4_sbox = 8'h31;
+           <font color = "green">        ==></font>
+328                8'hD3: sm4_sbox = 8'h88;
+           <font color = "green">        ==></font>
+329                8'hD4: sm4_sbox = 8'hA5;
+           <font color = "green">        ==></font>
+330                8'hD5: sm4_sbox = 8'hCD;
+           <font color = "green">        ==></font>
+331                8'hD6: sm4_sbox = 8'h7B;
+           <font color = "green">        ==></font>
+332                8'hD7: sm4_sbox = 8'hBD;
+           <font color = "green">        ==></font>
+333                8'hD8: sm4_sbox = 8'h2D;
+           <font color = "green">        ==></font>
+334                8'hD9: sm4_sbox = 8'h74;
+           <font color = "red">        ==></font>
+335                8'hDA: sm4_sbox = 8'hD0;
+           <font color = "green">        ==></font>
+336                8'hDB: sm4_sbox = 8'h12;
+           <font color = "green">        ==></font>
+337                8'hDC: sm4_sbox = 8'hB8;
+           <font color = "green">        ==></font>
+338                8'hDD: sm4_sbox = 8'hE5;
+           <font color = "green">        ==></font>
+339                8'hDE: sm4_sbox = 8'hB4;
+           <font color = "green">        ==></font>
+340                8'hDF: sm4_sbox = 8'hB0;
+           <font color = "green">        ==></font>
+341                8'hE0: sm4_sbox = 8'h89;
+           <font color = "green">        ==></font>
+342                8'hE1: sm4_sbox = 8'h69;
+           <font color = "green">        ==></font>
+343                8'hE2: sm4_sbox = 8'h97;
+           <font color = "green">        ==></font>
+344                8'hE3: sm4_sbox = 8'h4A;
+           <font color = "green">        ==></font>
+345                8'hE4: sm4_sbox = 8'h0C;
+           <font color = "green">        ==></font>
+346                8'hE5: sm4_sbox = 8'h96;
+           <font color = "green">        ==></font>
+347                8'hE6: sm4_sbox = 8'h77;
+           <font color = "green">        ==></font>
+348                8'hE7: sm4_sbox = 8'h7E;
+           <font color = "green">        ==></font>
+349                8'hE8: sm4_sbox = 8'h65;
+           <font color = "green">        ==></font>
+350                8'hE9: sm4_sbox = 8'hB9;
+           <font color = "green">        ==></font>
+351                8'hEA: sm4_sbox = 8'hF1;
+           <font color = "green">        ==></font>
+352                8'hEB: sm4_sbox = 8'h09;
+           <font color = "green">        ==></font>
+353                8'hEC: sm4_sbox = 8'hC5;
+           <font color = "green">        ==></font>
+354                8'hED: sm4_sbox = 8'h6E;
+           <font color = "green">        ==></font>
+355                8'hEE: sm4_sbox = 8'hC6;
+           <font color = "green">        ==></font>
+356                8'hEF: sm4_sbox = 8'h84;
+           <font color = "green">        ==></font>
+357                8'hF0: sm4_sbox = 8'h18;
+           <font color = "green">        ==></font>
+358                8'hF1: sm4_sbox = 8'hF0;
+           <font color = "green">        ==></font>
+359                8'hF2: sm4_sbox = 8'h7D;
+           <font color = "green">        ==></font>
+360                8'hF3: sm4_sbox = 8'hEC;
+           <font color = "green">        ==></font>
+361                8'hF4: sm4_sbox = 8'h3A;
+           <font color = "green">        ==></font>
+362                8'hF5: sm4_sbox = 8'hDC;
+           <font color = "green">        ==></font>
+363                8'hF6: sm4_sbox = 8'h4D;
+           <font color = "green">        ==></font>
+364                8'hF7: sm4_sbox = 8'h20;
+           <font color = "green">        ==></font>
+365                8'hF8: sm4_sbox = 8'h79;
+           <font color = "green">        ==></font>
+366                8'hF9: sm4_sbox = 8'hEE;
+           <font color = "green">        ==></font>
+367                8'hFA: sm4_sbox = 8'h5F;
+           <font color = "green">        ==></font>
+368                8'hFB: sm4_sbox = 8'h3E;
+           <font color = "green">        ==></font>
+369                8'hFC: sm4_sbox = 8'hD7;
+           <font color = "green">        ==></font>
+370                8'hFD: sm4_sbox = 8'hCB;
+           <font color = "green">        ==></font>
+371                8'hFE: sm4_sbox = 8'h39;
+           <font color = "red">        ==></font>
+372                8'hFF: sm4_sbox = 8'h48;
+           <font color = "green">        ==></font>
+373                default: sm4_sbox = 8'h00;
+           <font color = "green">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>8'h00 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h01 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h02 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h03 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h04 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h05 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h06 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h07 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h08 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h09 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h0f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h10 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h11 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h12 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h13 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h14 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h15 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h16 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h17 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h18 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h19 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h1f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h20 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h21 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h22 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h23 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h24 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h25 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h26 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h27 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h28 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h29 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h2f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h30 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h31 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h32 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h33 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h34 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h35 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h36 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h37 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h38 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h39 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h3f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h40 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h41 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h42 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h43 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h44 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h45 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h46 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h47 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h48 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h49 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h4f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h50 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h51 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h52 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h53 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h54 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h55 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h56 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h57 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h58 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h59 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h5f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h60 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h61 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h62 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h63 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h64 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h65 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h66 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h67 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h68 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h69 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h6a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h6b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h6c </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h6d </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h6e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h6f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h70 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h71 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h72 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h73 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h74 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h75 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h76 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h77 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h78 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h79 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h7f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h80 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h81 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h82 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h83 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h84 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h85 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h86 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h87 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h88 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h89 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8c </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8d </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h8f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h90 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h91 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h92 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h93 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h94 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h95 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h96 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h97 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h98 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h99 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h9a </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h9b </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h9c </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'h9d </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h9e </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'h9f </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha2 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'ha3 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha8 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'ha9 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'haa </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hab </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hac </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'had </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hae </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'haf </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb2 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb3 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb8 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hb9 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hba </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hbb </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hbc </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hbd </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hbe </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hbf </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc2 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc3 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc8 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hc9 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hca </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hcb </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hcc </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hcd </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hce </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hcf </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd2 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd3 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hd8 </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'hd9 </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hda </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hdb </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hdc </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hdd </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hde </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hdf </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he2 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he3 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he8 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'he9 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hea </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'heb </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hec </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hed </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hee </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hef </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf0 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf1 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf2 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf3 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf4 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf5 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf6 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf7 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf8 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hf9 </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hfa </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hfb </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hfc </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hfd </td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>8'hfe </td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>8'hff </td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>default</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<div class="ui-layout-center-inner-north">
+<div id="center-bread-crumb" class="breadCrumb module urg-margin-bottom">
+  <ul name="inst_tag_4">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#FSM">FSM</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+  <ul name="tag_\LIB_RTL.sm4_key_exp ">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#FSM">FSM</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+</div>
+</div>
+</div>
+<div class="ui-layout-south">
+<table align=center><tr><td class="s0 cl">0%</td>
+<td class="s1 cl">10%</td>
+<td class="s2 cl">20%</td>
+<td class="s3 cl">30%</td>
+<td class="s4 cl">40%</td>
+<td class="s5 cl">50%</td>
+<td class="s6 cl">60%</td>
+<td class="s7 cl">70%</td>
+<td class="s8 cl">80%</td>
+<td class="s9 cl">90%</td>
+<td class="s10 cl">100%</td></tr></table></div>
+</body>
+</html>

@@ -469,6 +469,7 @@ module sm4_gcm_top #(
 
   // -- F2 M3 sm4_enc_core ×2（ENC/DEC 双方向；解密=同一流水，轮密钥逆序由集成侧地址倒序
   //      供给〔微架构 M3〕；轮密钥装载通道 M2 广播）--
+  /* verilator lint_off PINCONNECTEMPTY */ // 〔lint清零 D-2026-12-08-7〕ILA 预留观测口空接，豁免见 lint_waiver_D-2026-12-08-7
   sm4_enc_core #(
       .STREAM_NUM(STREAM_NUM), .SID_W(SID_W), .BLK_W(BLK_W), .RK_W(RK_W), .RK_NUM(RK_NUM)
   ) u_enc_core_enc (
@@ -496,7 +497,9 @@ module sm4_gcm_top #(
       .o_j0_valid      (w_enc_ks_j0_valid),
       .o_j0_sid        (w_enc_ks_j0_sid)
   );
+  /* verilator lint_on PINCONNECTEMPTY */
 
+  /* verilator lint_off PINCONNECTEMPTY */ // 〔lint清零 D-2026-12-08-7〕ILA 预留观测口空接
   sm4_enc_core #(
       .STREAM_NUM(STREAM_NUM), .SID_W(SID_W), .BLK_W(BLK_W), .RK_W(RK_W), .RK_NUM(RK_NUM)
   ) u_enc_core_dec (
@@ -524,7 +527,9 @@ module sm4_gcm_top #(
       .o_j0_valid      (w_dec_ks_j0_valid),
       .o_j0_sid        (w_dec_ks_j0_sid)
   );
+  /* verilator lint_on PINCONNECTEMPTY */
 
+  /* verilator lint_off PINCONNECTEMPTY */ // 〔lint清零 D-2026-12-08-7〕ILA 预留观测口空接（o_y_acc 双向）
   // -- F3 M4 gcm_ctr ×2（J0/计数器；IV 初值 M9 广播〔每流 IV 单寄存器口径，ICD §7.2〕）--
   gcm_ctr #(
       .STREAM_NUM(STREAM_NUM), .SID_W(SID_W), .IV_W(IV_W), .CNT_W(CNT_W),
@@ -623,7 +628,9 @@ module sm4_gcm_top #(
       .o_tag_match      (w_dec_tag_match),
       .o_tag_match_valid(w_dec_tag_match_valid)
   );
+  /* verilator lint_on PINCONNECTEMPTY */
 
+  /* verilator lint_off PINCONNECTEMPTY */ // 〔lint清零 D-2026-12-08-7〕ILA 预留观测口空接（o_exp_tag_ready/o_tag_exp_sid/o_verify_fail_sticky/o_ctx_sw/o_res_tag(dec)/o_dbg_fsm_state(dec)）
   // -- F5 M6 gcm_ctl ×2（DIR_DEC=0/1；每方向 1 个包控）--
   gcm_ctl #(
       .STREAM_NUM(STREAM_NUM), .MAX_PKT_BYTES(MAX_PKT_BYTES), .DIR_DEC(0),
@@ -810,6 +817,8 @@ module sm4_gcm_top #(
       .o_ctx_sw            (),              // ILA 预留观测口
       .o_dbg_fsm_state     ()               // ILA 预留（解密方向 FSM；0x48 回读以 ENC 为准）
   );
+  /* verilator lint_on PINCONNECTEMPTY */
+
   // -- F6 M7 gcm_axis_if（双工 S/M_AXIS、Tag 口、存转缓冲，1 实例管两方向）--
   //     Tag 出口〔D-22〕：o_tag_enc_* = IF-4 对外出口（M7 Tag FIFO 出口，U-3 契约源）；
   //     i_tag_enc_ready → Tag FIFO 出队门控，ready 反压链完整（反压不吞数据）。
@@ -1002,6 +1011,7 @@ module sm4_gcm_top #(
       .i_cnt_data       (w_cnt_data)
   );
 
+  /* verilator lint_off PINCONNECTEMPTY */ // 〔lint清零 D-2026-12-08-7〕ILA 预留观测口空接（o_dbg_err_flag/o_dbg_cnt_freeze/o_dbg_snap_valid/o_dbg_snap_cnt）
   // -- F9 M10 gcm_err_obs（错误观测/计数，C6 对接〔D-20〕）--
   gcm_err_obs #(.CNT_NUM(CNT_NUM)) u_err_obs (
       .clk_data        (i_clk_data),
@@ -1029,6 +1039,7 @@ module sm4_gcm_top #(
       .o_dbg_snap_valid(),                  // ILA 预留
       .o_dbg_snap_cnt  ()                   // ILA 预留
   );
+  /* verilator lint_on PINCONNECTEMPTY */
 
   // ===========================================================================
   // §G ILA 三源对拍观测（D-22：原 stub 改为对拍观测；R-M6-2/D-18 对拍验证价值保留；

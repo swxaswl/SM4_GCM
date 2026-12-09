@@ -10,9 +10,9 @@
 | 7 | tb_unit_gcm_ctl | 同上〔R4.4〕 | {{R7}} | simv_tb_unit_gcm_ctl.log |
 | 8 | bubbleless（TC-M6-11~13 并入 gcm_ctl TB，SEED=2） | BUBBLELESS_RESULT=PASS〔DEF-2026-12-08-4 收口〕 | {{R8}} | simv_bubbleless.log |
 | 覆盖率（urg 双 vdb 8 份合并） | 门禁〔③-10/R5.4〕 | 实测 | 判定 | 证据 |
-| 行 line | ≥90%，未达标书面风险放行 | {{C_LINE}} | {{J_LINE}} | urg_full_merge/ |
-| 分支 branch | ≥90%，未达标书面风险放行 | {{C_BRANCH}} | {{J_BRANCH}} | urg_full_merge/ |
-| 条件 cond | ≥90%，未达标书面风险放行 | {{C_COND}} | {{J_COND}} | urg_full_merge/ |
+| 行 line | ≥90%，未达标书面风险放行 | {{C_LINE}} | {{J_LINE}} | 逐项 urg_*__*/（8 份） |
+| 分支 branch | ≥90%，未达标书面风险放行 | {{C_BRANCH}} | {{J_BRANCH}} | 逐项 urg_*__*/（8 份） |
+| 条件 cond | ≥90%，未达标书面风险放行 | {{C_COND}} | {{J_COND}} | 逐项 urg_*__*/（8 份） |
 | lint 全模块 | WARN/UNDRIVEN/UNUSED=0〔R2.0/R4.4/TC-LINT-1〕 | {{LINT}} | {{J_LINT}} | lint_full/*.log |
 | 豁免表 W1~W4〔plan v0.3 §0.1〕 | 逐项登记在案、不判 FAIL | W1 {{W1}}/W2 {{W2}}/W3 {{W3}}/W4 {{W4}} | {{J_W}} | plan §0.1 |
 | 未覆盖项归属 | 逐条登记→责任人/豁免单/风险放行单 | {{UNCOV}} | {{J_UNCOV}} | — |

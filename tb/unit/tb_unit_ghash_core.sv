@@ -211,8 +211,12 @@ module tb_unit_ghash_core;
   endtask
 
   // 1 包：字节流 = AAD||CT（按 AAD_LEN/PKT_LEN 切分由 DUT 完成，PKT_LEN=AAD+载荷〔D-7〕）
+  // mode（TC-GCM-1-MX 组合矩阵用，缺省 0=原行为）：
+  //   [0] beat0 后插 1 拍 adv=0 气泡；[1] beat0 后插 1 拍 mask=0 空拍（adv=1 零块）
+  //   [2] 末拍先以 adv=0 呈现 1 拍（tlast 驻留）再消费；[3] 结尾不 bus_idle（背靠背）
   task automatic send_packet(input int sid, input bit err, input byte_q_t stream,
-                             input int aad_len, input int pt_len);
+                             input int aad_len, input int pt_len,
+                             input int unsigned mode = 0);
     int           n_blks, n_beats;
     logic [511:0] data;
     logic [3:0]   mask;
@@ -230,9 +234,50 @@ module tb_unit_ghash_core;
         tuser[39:4]  = 36'(aad_len + pt_len);   // PKT_LEN=AAD+载荷〔D-7〕
         tuser[47:40] = 8'(aad_len);
       end
+      if (i == 0 && mode[6]) begin
+        // 组合矩阵：SOP 拍先以 adv=0 呈现 1 拍（(adv,ready,SOP)=(0,1,1)，L565 IDLE 臂）
+        // 等 o_blk_ready=1 再驻留（h_ready 门控未就绪时 ready=0 会错采 (0,0,1)）
+        begin
+          int gw;
+          gw = 0;
+          while (o_blk_ready !== 1'b1 && gw < 600) begin
+            @(negedge clk_data);
+            gw++;
+          end
+        end
+        @(negedge clk_data);
+        i_blk_adv   = 1'b0;
+        i_blk_data  = data;
+        i_blk_valid = mask;
+        i_tuser     = tuser;
+        i_tlast     = 1'b0;
+        @(negedge clk_data);
+        i_tuser     = '0;
+      end
+      if (i == n_beats - 1 && mode[2] && n_beats > 1) begin
+        // 组合矩阵：末拍 tlast 先以 adv=0 呈现 1 拍（(adv,ready,tlast)=(0,1,1)）
+        @(negedge clk_data);
+        i_blk_adv   = 1'b0;
+        i_blk_data  = data;
+        i_blk_valid = mask;
+        i_tuser     = '0;
+        i_tlast     = 1'b1;
+        @(negedge clk_data);
+        i_tlast     = 1'b0;
+      end
       send_beat(data, mask, tuser, (i == n_beats - 1));
+      if (i == 0 && mode[0] && n_beats > 1) begin
+        // 组合矩阵：SOP 消费后插 1 拍 adv=0 气泡（ready 口不采样、输出保持）
+        @(negedge clk_data);
+        i_blk_adv = 1'b0;
+        @(negedge clk_data);
+      end
+      if (i == 0 && mode[1] && n_beats > 1) begin
+        // 组合矩阵：mask=0 空拍（adv=1 但零块，beat_use&&rep_n==0 边界）
+        send_beat(512'h0, 4'h0, '0, 1'b0);
+      end
     end
-    bus_idle();
+    if (!mode[3]) bus_idle();
   endtask
 
   task automatic h_write(input int sid, input logic [BLK_W-1:0] h);
@@ -290,7 +335,7 @@ module tb_unit_ghash_core;
   int unsigned g_y_mism;       // GHASH_Y 累计不一致
   int unsigned g_tag_mism;     // Tag 累计不一致
 
-  task automatic run_vector(input golden_vec v, input int sid);
+  task automatic run_vector(input golden_vec v, input int sid, input int unsigned mode = 0);
     byte_q_t      stream;
     int           n_aad_blk, n_ct_blk;
     int           ends[$];
@@ -317,7 +362,7 @@ module tb_unit_ghash_core;
     j0_write(sid, j0_stim);
     tag_pulse_cnt = 0;
 
-    send_packet(sid, 1'b0, stream, v.aad_len, v.pt_len);
+    send_packet(sid, 1'b0, stream, v.aad_len, v.pt_len, mode);
 
     // ---- 等流水排空（Tag 脉冲为末窗提交锚点），再做 ①/② 比对 ----
     wait_tag_pulse(200, okp);
@@ -581,6 +626,105 @@ module tb_unit_ghash_core;
     if (n_rej_mism == 0) n_tc_pass++;
     else begin n_tc_fail++; sb.report_first_fail(); end
     end
+    end
+
+    //----------------------------------------------------------------
+    // TC-GCM-1-MX（第二轮 B 类·握手组合矩阵）：期望值全部沿用 golden 字段
+    //（GHASH_Y/Tag 不因激励时序改变）；不新增自造期望。
+    //   MX-1 气泡拍（adv=0）/MX-2 mask=0 空拍/MX-3 tlast 驻留（adv=0,tlast=1）
+    //   MX-4 背靠背双包（首包尾不 bus_idle，第二包 SOP 紧随→ready 反压等待）
+    //----------------------------------------------------------------
+    if (vec_only != "") begin
+      $display("[TESTCASE] TC-GCM-1-MX : SKIP (VEC_ONLY 调试模式)");
+    end
+    else begin
+      int unsigned n_mx_mism, n0_m, n0_t, cmp0;
+      golden_vec   vmx;
+      n_mx_mism = 0;
+      vmx = find_vec(p, "GCM-D09");        // 12 块长链=3 拍（气泡/空拍注入需要 n_beats>1）
+      if (vmx == null) vmx = find_vec(p, "GCM-R001");
+      if (vmx == null) sb.fail("TC-GCM-1-MX", "GCM-D09/R001 均不在 golden 文件中");
+      else begin
+        int unsigned msel[4];
+        msel[0] = 1; msel[1] = 2; msel[2] = 4; msel[3] = 64;
+        for (int m = 0; m < 4; m++) begin
+          n0_m = g_y_mism; n0_t = g_tag_mism; cmp0 = g_y_cmp;
+          run_vector(vmx, 2, msel[m]);           // mode 1/2/4/64 逐一注入（8 仅用于 MX-4 背靠背）
+          if (g_y_mism != n0_m || g_tag_mism != n0_t || g_y_cmp == cmp0) begin
+            n_mx_mism++;
+            sb.fail($sformatf("TC-GCM-1-MX-%0d", m),
+                    $sformatf("mode=0x%0x 比对失败或无比对点（y_mism+%0d tag_mism+%0d）",
+                              msel[m], g_y_mism - n0_m, g_tag_mism - n0_t));
+          end
+          else
+            $display("[TESTCASE] TC-GCM-1-MX-%0d : PASS (mode=0x%0x, 比对点+%0d)",
+                     m, msel[m], g_y_cmp - cmp0);
+        end
+
+        // MX-5：多拍 err 包（进 ST_GH_REJ 吞至 TLAST）——单拍 err 走 BUG-M5-C 直回
+        //   IDLE 臂，REJ 态组合需多拍 err 流。期望（ICD §5 E6/微架构 异常路径）：
+        //   不出 Tag、o_y_acc 不变；err 数据内容不进 GHASH 无 golden 期望依赖。
+        begin
+          logic [BLK_W-1:0] yb5;
+          yb5 = o_y_acc;
+          tag_pulse_cnt = 0;
+          y_obs.delete();
+          // mode=34：err(32) + tlast 驻留(2)——REJ 态 tlast 拍 (0,1,1) 组合
+          send_packet(1, 1'b1, concat_q(vmx.aad, vmx.ct), vmx.aad_len, vmx.pt_len, 34);
+          repeat (20) @(negedge clk_data);
+          if (tag_pulse_cnt != 0 || y_obs.size() != 0 || o_y_acc !== yb5) begin
+            n_mx_mism++;
+            sb.fail("TC-GCM-1-MX-5",
+                    $sformatf("多拍 err 包：tag_pulse=%0d y_obs=%0d y 变化=%0b（期望 0/0/0）",
+                              tag_pulse_cnt, y_obs.size(), o_y_acc !== yb5));
+          end
+          else $display("[TESTCASE] TC-GCM-1-MX-5 : PASS (多拍 err→REJ 吞流，无 Tag/Y 污染)");
+        end
+
+        // MX-4：背靠背双包（同向量连发 2 包、首包尾零间隙）——SOP 等待 ready 反压、
+        //   tlast_r 残留拍；Tag 脉冲应为 2 且均=golden Tag；Y 观测应为 2 倍窗口序列
+        begin
+          byte_q_t     st;
+          int          na, nc, ends[$];
+          logic [BLK_W-1:0] j0s, yl, et;
+          int unsigned tp0;
+          st = concat_q(vmx.aad, vmx.ct);
+          na = (vmx.aad_len + 15) / 16;
+          nc = (vmx.pt_len + 15) / 16;
+          ghash_window_ends(na, nc, ends);
+          j0s = bytes_to_blk(vmx.ks, 0);
+          yl  = y_entry(vmx.ghash_y, vmx.ghash_y_n - 1);
+          et  = yl ^ j0s;
+          y_obs.delete();
+          h_write(2, bytes_to_blk(vmx.h, 0));
+          j0_write(2, j0s);
+          tag_pulse_cnt = 0;
+          tp0 = tag_pulse_cnt;
+          send_packet(2, 1'b0, st, vmx.aad_len, vmx.pt_len, 8);  // 尾不留隙
+          send_packet(2, 1'b0, st, vmx.aad_len, vmx.pt_len, 0);
+          // 等 2 个 Tag 脉冲（背靠背双包各出 1 个）
+          begin
+            int guard;
+            guard = 0;
+            while (tag_pulse_cnt < 2 && guard < 400) begin
+              @(negedge clk_data);
+              guard++;
+            end
+          end
+          repeat (2) @(negedge clk_data);
+          if (tag_pulse_cnt != 2 || tag_val_last !== et) begin
+            n_mx_mism++;
+            sb.fail("TC-GCM-1-MX-4",
+                    $sformatf("背靠背双包 tag_pulse=%0d(期望2) last=%032x(期望%032x)",
+                              tag_pulse_cnt - tp0, tag_val_last, et));
+          end
+          else $display("[TESTCASE] TC-GCM-1-MX-4 : PASS (背靠背双包 Tag=golden×2)");
+        end
+      end
+      $display("[TESTCASE] TC-GCM-1-MX : %s (mismatch=%0d)",
+               (n_mx_mism == 0) ? "PASS" : "FAIL", n_mx_mism);
+      if (n_mx_mism == 0) n_tc_pass++;
+      else begin n_tc_fail++; sb.report_first_fail(); end
     end
 
     //----------------------------------------------------------------

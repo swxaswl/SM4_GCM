@@ -1,0 +1,217 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_unit_ghash_core -ucli -i vcs_work/dump_fsdb_tb_unit_ghash_core.tcl +fsdb+delta +ntb_random_seed=1 -cm line+cond+branch+fsm+tgl -cm_dir vcs_work/cov_tb_unit_ghash_core -cm_name cov_tb_unit_ghash_core -l vcs_work/log/simv_tb_unit_ghash_core.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec  9 01:00 2026
+ucli% # ============================================================
+ucli% # FSDB è½¬å¨éææ¨¡æ¿ï¼PROJECT_RULES Â§6ï¼
+ucli% # å ä½ç¬¦ï¼waves/tb_unit_ghash_core.fsdb = FSDB è¾åºè·¯å¾ï¼waves/<TB>.fsdbï¼ï¼tb_unit_ghash_core = TB é¡¶å±å
+ucli% # ç± make gen_tcl ç¨ sed æ³¨å¥çæ vcs_work/dump_fsdb_<TB>.tcl
+ucli% # å»æä¸è®¾ +define+DUMP_FSDBï¼é¿å TB ä¾§å®ä¸ UCLI éå¤è½¬å¨åä¸æä»¶
+ucli% # ============================================================
+ucli% fsdbDumpfile "waves/tb_unit_ghash_core.fsdb"
+*Verdi* Loading libsscore_vcs202312.so
+*Verdi* : FSDB_GATE & FSDB_RTL is disabled because delta cycle dumping is set.
+FSDB Dumper for VCS, Release Verdi_V-2023.12-SP2, Linux x86_64/64bit, 05/26/2024
+(C) 1996 - 2024 by Synopsys, Inc.
+*Verdi* FSDB WARNING: The FSDB file already exists. Overwriting the FSDB file may crash the programs that are using this file.
+*Verdi* : Create FSDB file 'waves/tb_unit_ghash_core.fsdb'
+*Verdi* : Enable dumping region information.
+*Verdi* : Enable dumping glitch values.
+*Verdi* : Enable dumping value change sequence.
+ucli% fsdbDumpvars 0 tb_unit_ghash_core +all
+*Verdi* : Begin traversing the scope (tb_unit_ghash_core), layer (0).
+*Verdi* : Enable +all dumping.
+*Verdi* : End of traversing.
+ucli% run
+================================================================
+TB_UNIT_GHASH_CORE：M5 GHASH/GF(2^128) 单元（TC-GCM-1）
+  gcm_file  = ../tools/golden/vectors/gcm_vectors_v0.txt
+  lock_file = ../tools/golden/gmssl.version.lock
+  rev_pack  = 0（1=诊断模式反向 lane 打包，不参与判定）
+================================================================
+[0][INFO] golden_lib fingerprint OK: GmSSL 3.2.0 commit 7c9f02904ef33e59c87b4f16621cc8fd434e7579 (Apache-2.0) (lock: GmSSL 3.2.0 7c9f02904ef33e59c87b4f16621cc8fd434e7579)
+[GOLDEN] 向量总数=76（SM4-GCM）
+[VEC] GCM-D01 : sid=0 AAD_LEN=1 PT_LEN=1 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D01 blk=1 exp=act=670a4f7fcaa894e26206ad9b6465b1ee
+[YCHK] GCM-D01 blk=2 exp=act=4d4cd0303d3ad92bd3a8d9f00c2c44f2
+[YCHK] GCM-D01 blk=3 exp=act=2af0b60a98dcbf0d33f5981b513ce4dd
+[TAG] GCM-D01 : o_tag_calc=99e3da0ed649f7207c90b6721e1ba510 PASS
+[DEC+] GCM-D01 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D01 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D02 : sid=1 AAD_LEN=7 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D02 blk=1 exp=act=dea41add54d91aa1b74d6b95c4399784
+[YCHK] GCM-D02 blk=2 exp=act=78e814dcb72e2a2218e78b05d8e18950
+[YCHK] GCM-D02 blk=3 exp=act=f1ff00c7140f1ab014a77a24844c142b
+[TAG] GCM-D02 : o_tag_calc=a4de1856a5beb3af7027f98f5f10727e PASS
+[DEC+] GCM-D02 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D02 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D03 : sid=2 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[YCHK] GCM-D03 blk=1 exp=act=216ec5030c2379ab9fe6750a72669fac
+[YCHK] GCM-D03 blk=3 exp=act=402398fb554a843ae86f9d6f3098da11
+[YCHK] GCM-D03 blk=4 exp=act=8d24395cea6268c6b7833733a1c9daf7
+[TAG] GCM-D03 : o_tag_calc=4480aa331d2fa2dd51004109251f5902 PASS
+[DEC+] GCM-D03 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D03 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D04 : sid=3 AAD_LEN=16 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[YCHK] GCM-D04 blk=1 exp=act=b8f58347a3d852e1c9a99b8ceb9d1e3a
+[YCHK] GCM-D04 blk=5 exp=act=f21c218fe035f09ec1f37b28d934c3d3
+[YCHK] GCM-D04 blk=6 exp=act=a35f46eb9987455d9ebf7967d8490338
+[TAG] GCM-D04 : o_tag_calc=e5b4e68e7d6441d784d4c420adc364b5 PASS
+[DEC+] GCM-D04 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D04 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D05 : sid=0 AAD_LEN=21 PT_LEN=1 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-D05 blk=2 exp=act=4cb18991d23b43dacc5b934d7423e782
+[YCHK] GCM-D05 blk=3 exp=act=9151f0eb36569c81ae4bd0f2173ef7c1
+[YCHK] GCM-D05 blk=4 exp=act=fe24332c2672ec294259fdd888ec21d6
+[TAG] GCM-D05 : o_tag_calc=6962edd7ef186929bdc589955957d8b0 PASS
+[DEC+] GCM-D05 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D05 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D06 : sid=1 AAD_LEN=32 PT_LEN=33 blk_aad=2 blk_ct=3 观测点=3 '{1, 4, 5} 
+[YCHK] GCM-D06 blk=2 exp=act=39df6e7c2e36c42b7c43a4ea40cb6c40
+[YCHK] GCM-D06 blk=5 exp=act=70da0f2a065fa4adaf2003a132088c2b
+[YCHK] GCM-D06 blk=6 exp=act=fc5e4b90de51267f8879a1f69533cc7e
+[TAG] GCM-D06 : o_tag_calc=8f5a4b281db7e6b5cb2cc7e43a771f8f PASS
+[DEC+] GCM-D06 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D06 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D07 : sid=2 AAD_LEN=16 PT_LEN=16 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D07 blk=1 exp=act=cd13f8fb56099c0339e453151a4084cf
+[YCHK] GCM-D07 blk=2 exp=act=6d9db7604c55a4bc8f106568bdf2d74f
+[YCHK] GCM-D07 blk=3 exp=act=13c292bb1462fdb219ad7defde6c8660
+[TAG] GCM-D07 : o_tag_calc=25601be58190ede899e9d11b5076f4b4 PASS
+[DEC+] GCM-D07 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D07 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D08 : sid=3 AAD_LEN=17 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-D08 blk=2 exp=act=d7aa1a371afa2d4878600d208f57293b
+[YCHK] GCM-D08 blk=3 exp=act=100c1edb39b640c4c2eeed5d3482e3f8
+[YCHK] GCM-D08 blk=4 exp=act=bdb8a5fcd8cffdf2f86fee7fa952c63e
+[TAG] GCM-D08 : o_tag_calc=a0efb01183bfc6e81b18601913df5fcb PASS
+[DEC+] GCM-D08 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D08 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D09 : sid=0 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D10 : sid=1 AAD_LEN=3 PT_LEN=5 blk_aad=1 blk_ct=1 观测点=3 '{0, 1, 2} 
+[YCHK] GCM-D10 blk=1 exp=act=e13a34b7da5870b5b9183d95fc316400
+[YCHK] GCM-D10 blk=2 exp=act=50c4d2483012f2ee23bef8012f4155a8
+[YCHK] GCM-D10 blk=3 exp=act=03d494b471feb7f2c82c56b69541fe39
+[TAG] GCM-D10 : o_tag_calc=65c41f22aeb461a62bbfbfd24f3ca618 PASS
+[DEC+] GCM-D10 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D10 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D11 : sid=2 AAD_LEN=13 PT_LEN=64 blk_aad=1 blk_ct=4 观测点=3 '{0, 4, 5} 
+[YCHK] GCM-D11 blk=1 exp=act=c461348f90eb7eb9a140d661b817dc72
+[YCHK] GCM-D11 blk=5 exp=act=ed480534c3ab7ca8022e3df97cc9217c
+[YCHK] GCM-D11 blk=6 exp=act=9e09312c7a5b5c1bee7f0b3070c3c816
+[TAG] GCM-D11 : o_tag_calc=2d1a5d2834ce1436a11a25593fe489db PASS
+[DEC+] GCM-D11 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D11 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-D12 : sid=3 AAD_LEN=48 PT_LEN=24 blk_aad=3 blk_ct=2 观测点=3 '{2, 4, 5} 
+[YCHK] GCM-D12 blk=3 exp=act=baeb1f23b78d028aa65ff1fb5da5cf96
+[YCHK] GCM-D12 blk=5 exp=act=08f75b9ee0dd5dca0f8320b790d5b197
+[YCHK] GCM-D12 blk=6 exp=act=eb07e9151ba288f6745eae3e9fa35fa1
+[TAG] GCM-D12 : o_tag_calc=d50cde20ad1b864e63b5750171f4068f PASS
+[DEC+] GCM-D12 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D12 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R001 : sid=0 AAD_LEN=52 PT_LEN=73 blk_aad=4 blk_ct=5 观测点=4 '{3, 7, 8, 9} 
+[YCHK] GCM-R001 blk=4 exp=act=a5b96a55e736a17fa3e21552c41606ed
+[YCHK] GCM-R001 blk=8 exp=act=cfb702afe0422d1743dbe104b25cc654
+[YCHK] GCM-R001 blk=9 exp=act=e26c70e0b794cd96c257e3b678c372da
+[YCHK] GCM-R001 blk=10 exp=act=a90d0961b622399ec5e8a8d8f4efed12
+[TAG] GCM-R001 : o_tag_calc=5d8a5e1617b3a09901e5b87c99f075f5 PASS
+[DEC+] GCM-R001 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R001 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R002 : sid=1 AAD_LEN=8 PT_LEN=121 blk_aad=1 blk_ct=8 观测点=4 '{0, 4, 8, 9} 
+[YCHK] GCM-R002 blk=1 exp=act=f73c4e608bf8ba86cfbb8c10e965c6e9
+[YCHK] GCM-R002 blk=5 exp=act=5e8a8a681b79437f44b65678341d7446
+[YCHK] GCM-R002 blk=9 exp=act=c81e847be1a6158856614222797602a4
+[YCHK] GCM-R002 blk=10 exp=act=c2d2ad34755bf97462ee138b12720e00
+[TAG] GCM-R002 : o_tag_calc=99c8d2c962c5cc553d44236f0d187fda PASS
+[DEC+] GCM-R002 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R002 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R003 : sid=2 AAD_LEN=29 PT_LEN=16 blk_aad=2 blk_ct=1 观测点=3 '{1, 2, 3} 
+[YCHK] GCM-R003 blk=2 exp=act=27db071ed02e6f135debaabddb6c230d
+[YCHK] GCM-R003 blk=3 exp=act=14423767a080a16c61493fcc6ab1c4d5
+[YCHK] GCM-R003 blk=4 exp=act=03eb2adb9bd95f7a0634152e1f59be63
+[TAG] GCM-R003 : o_tag_calc=287b588c756f2b896fa4a7d175afdea4 PASS
+[DEC+] GCM-R003 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R003 : PASS (y_mism=0 tag_mism=0)
+[VEC] GCM-R004 : sid=3 AAD_LEN=28 PT_LEN=77 blk_aad=2 blk_ct=5 观测点=4 '{1, 5, 6, 7} 
+[YCHK] GCM-R004 blk=2 exp=act=590bf1521cc255a0d97dd853ebe74d22
+[YCHK] GCM-R004 blk=6 exp=act=9465b75d403da838b9aa0b13470a70c8
+[YCHK] GCM-R004 blk=7 exp=act=1b12dcb3a2b4f32dc8feff3139480ae7
+[YCHK] GCM-R004 blk=8 exp=act=396e0b2b7f9d942cb4f0212fef970c50
+[TAG] GCM-R004 : o_tag_calc=46e74ef6ac4548cdfae112d625741782 PASS
+[DEC+] GCM-R004 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-R004 : PASS (y_mism=0 tag_mism=0)
+[GCM1] TC-GCM-1 : GHASH_Y 比对点=68 不一致=0；Tag 不一致=0（判据=0，向量=16）
+[DEC+] EARLY : o_tag_match=1 PASS
+[DEC-] TAMPER : o_tag_match=0 PASS
+[DEC] NONE : 无比对脉冲 PASS
+[TESTCASE] TC-GCM-1-DEC : PASS (mismatch=0)
+[VEC] GCM-D03 : sid=1 AAD_LEN=13 PT_LEN=17 blk_aad=1 blk_ct=2 观测点=3 '{0, 2, 3} 
+[YCHK] GCM-D03 blk=1 exp=act=216ec5030c2379ab9fe6750a72669fac
+[YCHK] GCM-D03 blk=3 exp=act=402398fb554a843ae86f9d6f3098da11
+[YCHK] GCM-D03 blk=4 exp=act=8d24395cea6268c6b7833733a1c9daf7
+[TAG] GCM-D03 : o_tag_calc=4480aa331d2fa2dd51004109251f5902 PASS
+[DEC+] GCM-D03 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D03 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-REJ : PASS (mismatch=0)
+[VEC] GCM-D09 : sid=2 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-MX-0 : PASS (mode=0x1, 比对点+5)
+[VEC] GCM-D09 : sid=2 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-MX-1 : PASS (mode=0x2, 比对点+5)
+[VEC] GCM-D09 : sid=2 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-MX-2 : PASS (mode=0x4, 比对点+5)
+[VEC] GCM-D09 : sid=2 AAD_LEN=64 PT_LEN=128 blk_aad=4 blk_ct=8 观测点=4 '{3, 7, 11, 12} 
+[YCHK] GCM-D09 blk=4 exp=act=5d098eb08c42e321c899998e5829e586
+[YCHK] GCM-D09 blk=8 exp=act=03ac0b5716388070e2e5623cb3b9a0ce
+[YCHK] GCM-D09 blk=12 exp=act=38ff76a3bf841b44df09849561a60803
+[YCHK] GCM-D09 blk=13 exp=act=273f514c53d897e524951235b9f76e3f
+[TAG] GCM-D09 : o_tag_calc=721e49dde2693efa4015919e62ab086a PASS
+[DEC+] GCM-D09 : o_tag_match=1（迟到正用例）PASS
+[TESTCASE] TC-GCM-1-GCM-D09 : PASS (y_mism=0 tag_mism=0)
+[TESTCASE] TC-GCM-1-MX-3 : PASS (mode=0x40, 比对点+5)
+[TESTCASE] TC-GCM-1-MX-5 : PASS (多拍 err→REJ 吞流，无 Tag/Y 污染)
+[TESTCASE] TC-GCM-1-MX-4 : PASS (背靠背双包 Tag=golden×2)
+[TESTCASE] TC-GCM-1-MX : PASS (mismatch=0)
+================================================================
+用例汇总：total=4 PASS=4 FAIL=0
+[GCM1] TC-GCM-1 判据：GHASH_Y/Tag 不一致数=0（判据=0；比对点=92）
+ALL TESTS PASSED
+TB_RESULT: PASS
+================================================================
+$finish called from file "../tb/unit/tb_unit_ghash_core.sv", line 747.
+$finish at simulation time             53630000
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 53630000 ps
+CPU Time:      0.530 seconds;       Data structure size:   0.1Mb
+Wed Dec  9 01:00:39 2026

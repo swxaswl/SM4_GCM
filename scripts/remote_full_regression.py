@@ -99,7 +99,8 @@ TAG = ""
 LOGDIR = ""
 RESULTS = {}    # item_id -> {"ok": bool, "note": str}
 LINT_RES = {}   # mod -> {"warn": n, "undriven": n, "unused": n, "ok": bool}
-COV_RES = {}    # metric -> pct(float or None)
+COV_RES = {}    # metric -> pct(float or None)；= 8 份最小值
+COV_ITEMS = {}  # item_id -> {"line":..,"branch":..,"cond":..}（逐份 urg）
 
 
 def log(msg):
@@ -290,7 +291,10 @@ def phase_archive(ssh, items):
     try:
         sftp.get(f"{RROOT}/sim/logs/{TAG}.tgz", os.path.join(ldir, f"{TAG}.tgz"))
         with tarfile.open(os.path.join(ldir, f"{TAG}.tgz")) as t:
-            t.extractall(ldir)
+            try:
+                t.extractall(ldir, filter="data")
+            except TypeError:
+                t.extractall(ldir)
         log(f"[ARCHIVE] 远端+本地归档完成: sim/logs/{TAG}/（tgz 回传并解包）")
     except Exception as e:
         log(f"[ARCHIVE-FAIL] {e}")
@@ -320,16 +324,19 @@ def write_summary(items):
         rep["{{LINT}}"], rep["{{J_LINT}}"] = "未跑", "未跑"
     for key, tok in (("line", "{{C_LINE}}"), ("branch", "{{C_BRANCH}}"), ("cond", "{{C_COND}}")):
         v = COV_RES.get(key)
-        rep[tok] = f"{v}%" if v is not None else "未取得"
+        rep[tok] = f"{v}%（8 份 min）" if v is not None else "未取得"
         jtok = tok.replace("{{C_", "{{J_")
         rep[jtok] = ("PASS" if v is not None and v >= 90.0 else
                      "风险放行" if v is not None else "未判定")
     cov_ok = all(COV_RES.get(k) is not None and COV_RES[k] >= 90.0 for k in ("line", "branch", "cond"))
     items_ok = len(items) == len(ITEMS) and all(RESULTS.get(i["id"], {}).get("ok") for i in ITEMS)
     lint_ok = bool(LINT_RES) and all(v["ok"] for v in LINT_RES.values())
-    verdict = "PASS-可签核" if (items_ok and lint_ok and cov_ok) else "FAIL-阻断（转缺陷单或书面风险放行）"
     if TAG.endswith("_dryrun"):
-        verdict = "【DRYRUN】链路验证结论（不作签核证据）：" + verdict
+        ran = sum(1 for i in items if i["id"] in RESULTS)
+        verdict = (f"【DRYRUN】链路验证（{ran}/{len(ITEMS)} 条目已跑），不作签核证据；"
+                   f"正式回归须 8/8 全跑后按本表判据签核")
+    else:
+        verdict = "PASS-可签核" if (items_ok and lint_ok and cov_ok) else "FAIL-阻断（转缺陷单或书面风险放行）"
     rep["{{VERDICT}}"] = verdict
     for k, v in rep.items():
         txt = txt.replace(k, str(v))

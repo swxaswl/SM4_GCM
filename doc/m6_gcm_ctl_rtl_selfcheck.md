@@ -185,3 +185,35 @@
 - 既有 8 处修复零回退：git diff 仅含 1 行加法，DEF-1 五处（:261-263/:601 原文保留/:731/
   DEF-A/DEF-C）与 DEF-2 三处（:367-369/:726-728/:723）均在 diff 外，零触碰。
 - TB 零触碰；零气泡拍内用例由小孙并行补入复验（本记录随其结果更新）。
+
+## 18. 缺陷修复记录修正（DEF-2026-12-08-4 定位修正，2026-12-08，小刘）
+
+- 实测（小孙零气泡基线 def4_fail_baseline.md）修正 §17 预判：GHASH/FSM 侧全对（gh=4/
+  gh_tlast=2/fsm=001），断点在 **res 写出侧 keystream 推进域**——o_ctr_blk_adv/o_enc_blk_valid
+  仅 PAYLOAD 态发射，零气泡 alen=64 包的载荷拍落 AAD 态被收→0 推进→0 keystream→w_head_ok
+  恒 0→BF 队头永卡（res=1/res_tlast=0）。
+- 修复（最小 diff）：新增 w_beat_pay（含载荷字节拍=f_pay_mask 同口径），o_ctr_blk_adv/
+  o_enc_blk_valid 改按 w_beat_pay 发射（原 ST_CTL_PAYLOAD 限定删除）；:601 SOP 译码拍
+  不收拍（round-1）保留为纵深防御。
+- 零气泡推演：TC-11 res=4/2、TC-12 res=2/1、TC-13 res=4/2 各达成；混合段拍供需前缀恒等式
+  （每载荷拍推进 64B≥need≤64B）成立，keystream 欠推消除（兼收 DEF-3 根因）。
+- 双门绿：vlogan EXIT=0 Error=0；verilator lint EXIT=0 UNDRIVEN/UNUSED/WARN 全 0
+  （sim/vlogan_m6/）。8 处既有修复 diff 外零触碰；TC-M6-9 adv_cnt==3 判据语义不变。
+- DEF-3 复核：res 停等症状误报（TC-M6-10 res=3/3 反证），根因并入本单收口，建议关单；
+  TB payload XOR 比对缺口移交小孙。
+
+## 19. 缺陷修复记录（DEF-2026-12-08-5 三症状并入〔D-2026-12-08-12〕，2026-12-08，小刘）
+
+- 范围：keystream 收口/推进域，仅 rtl/gcm_ctl/gcm_ctl.sv 6 处最小 diff（M4/M3/TB 零改动）。
+  三症状：①多包流 KS 错位（w_beat_pay 电平停顿拍重复发射同一 CTR 组，b4 消费 b3 组）；
+  ②混合段 k=32..63 KS 缺失（adv 落 M4 J0 态被丢，组生成缺 4 块域）；③ADV-SOP 同拍契约
+  违例（SOP 含载荷拍 adv/last 与 pkt_start 同拍落 IDLE 被丢，单拍包 M4 滞留 RUN）。
+- 修复：adv/last 推迟 2 拍恒落 RUN 态（w_beat_pay 判据=DEF-4 口径保留）+ 发射与推迟 adv
+  同拍脉冲 + KS cnt 消费入账 + tlast 收口同拍 push 归零基址跟随写入址。逐条 diff+三症状
+  推演见 doc/defect_DEF-2026-12-08-5_m6_gcm_ctl_ks_domain_residual.md §2~§4。
+- 修正记账：此前"混合段根因已由 DEF-4 收口"结论被 TC-10 实测证伪，如实修正（DEF-4 只收
+  推进判据、未收发射时序）。
+- 双门：vlogan EXIT=0 Error=0；verilator lint EXIT=0 UNDRIVEN/UNUSED/WARN=0
+  （sim/vlogan_m6/）。12 处既有修复零回退：DEF-1 5 处+DEF-2 5 处 diff 外零触碰（12 点位
+  文本抽查 TOTAL_MISS=0），DEF-4 2 处判据保留、:548/:555 为同口径时序收口（延伸非回退）。
+- 待复验（小孙，判据零改动）：TC-M6-9/10 XOR 转零 + ③参数域（1≤alen<64/单拍包）观测点。

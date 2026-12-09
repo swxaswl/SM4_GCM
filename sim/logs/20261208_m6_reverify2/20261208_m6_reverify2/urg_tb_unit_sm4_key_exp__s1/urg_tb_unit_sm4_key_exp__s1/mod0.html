@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Author" content="<username>"> <meta name="GENERATOR" content="urg/version [en] (platform name) [urg]">
+<title>Unified Coverage Report :: Module :: tb_unit_sm4_key_exp</title>
+<link type="text/css" rel="stylesheet" href="css/.urg.css">
+<link type="text/css" rel="stylesheet" href="css/.layout.css">
+<link type="text/css" rel="stylesheet" href="css/.breadcrumb.css">
+<script type="text/javascript" src="js/.jquery.js"></script>
+<script type="text/javascript" src="js/.jquery-ui.js"></script>
+<script type="text/javascript" src="js/.sortable.js"></script>
+<script type="text/javascript" src="js/.layout.js"></script>
+<script type="text/javascript" src="js/.breadcrumb.js"></script>
+<script type="text/javascript">
+var layout, westLayout, centerLayout;
+$(document).ready(function () {
+  if ($("#north-bread-crumb")) {
+    $("#north-bread-crumb").jBreadCrumb({easing:'swing'})
+  }
+  layout = $("body").layout({ 
+    resizable: true,
+    spacing_open: 4,
+    spacing_closed: 4,
+    north: {
+      size: 76
+    },
+    south: {
+      size: 45,
+      initClosed: true
+    },
+    west: {
+      size: 500,
+      resizable: true,
+      initClosed: false
+    }
+  });
+  centerLayout = $('div.ui-layout-center').layout({
+    north__paneSelector: ".ui-layout-center-inner-north",
+    center__paneSelector: ".ui-layout-center-inner-center", 
+    north__size: 50,
+    spacing_open: 4,
+    spacing_closed: 4
+  });
+});
+</script>
+</head>
+<body onLoad="initPage();"><div class="ui-layout-north">
+<div class="logo"></div>
+<center class="pagetitle">Module Definition</center>
+<div align="center"><a href="dashboard.html" ><b>dashboard</b></a> | <a href="hierarchy.html" ><b>hierarchy</b></a> | <a href="modlist.html" ><b>modlist</b></a> | groups | <a href="tests.html" ><b>tests</b></a> | asserts</div>
+
+</div>
+<div class="ui-layout-west">
+<div name='tag_tb_unit_sm4_key_exp'>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module : <a href="#"  onclick="showContent('tag_tb_unit_sm4_key_exp')">tb_unit_sm4_key_exp</a></span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s6 cl rt"> 63.39</td>
+<td class="s8 cl rt"><a href="mod0.html#Line" > 82.60</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Cond" > 54.84</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Toggle" > 55.86</a></td>
+<td class="wht cl rt"></td>
+<td class="s6 cl rt"><a href="mod0.html#Branch" > 60.26</a></td>
+</tr></table><br clear=all>
+<span class=repname>Source File(s) : </span>
+<br clear=all>
+<a href="javascript:void(0);"  onclick="openSrcFile('/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_sm4_key_exp.sv')">/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_sm4_key_exp.sv</a><br clear=all>
+<br clear=all>
+<span class=repname>Module self-instances :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod0.html#inst_tag_0"  onclick="showContent('inst_tag_0')">tb_unit_sm4_key_exp</a></td>
+<td class="s6 cl rt"> 63.39</td>
+<td class="s8 cl rt"><a href="mod0.html#Line" > 82.60</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Cond" > 54.84</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Toggle" > 55.86</a></td>
+<td class="wht cl rt"></td>
+<td class="s6 cl rt"><a href="mod0.html#Branch" > 60.26</a></td>
+</tr></table></div>
+</div>
+<br clear=all>
+<div name='tag_tb_unit_sm4_key_exp'>
+<hr>
+<a name="inst_tag_0"></a>
+<div class=modhdr>
+<br clear=all>
+<span class=titlename>Module Instance : <a href="hierarchy.html#tag_urg_inst_0" >tb_unit_sm4_key_exp</a></span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Instance :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s6 cl rt"> 63.39</td>
+<td class="s8 cl rt"><a href="mod0.html#Line" > 82.60</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Cond" > 54.84</a></td>
+<td class="s5 cl rt"><a href="mod0.html#Toggle" > 55.86</a></td>
+<td class="wht cl rt"></td>
+<td class="s6 cl rt"><a href="mod0.html#Branch" > 60.26</a></td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Instance's subtree :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="s7 cl rt"> 79.96</td>
+<td class="s8 cl rt"> 89.59</td>
+<td class="s8 cl rt"> 82.56</td>
+<td class="s7 cl rt"> 77.29</td>
+<td class="s6 cl rt"> 62.50</td>
+<td class="s8 cl rt"> 87.85</td>
+</tr></table><br clear=all>
+<br clear=all>
+<span class=repname>Parent : </span>
+<br clear=all>
+<span class=inst>none</span>
+<br clear=all>
+<br clear=all>
+<span class=repname>Subtrees :</span>
+<br clear=all>
+<table align=left>
+<tr class="sortablehead">
+<td class="alfsrt">NAME</td><td>SCORE</td><td>LINE</td><td>COND</td><td>TOGGLE</td><td>FSM</td><td>BRANCH</td></tr><tr>
+<td class="wht cl wordwrap"><a href="mod2.html#inst_tag_2" id="tag_urg_inst_2">u_dut</a></td>
+<td class="s8 cl rt"> 87.45</td>
+<td class="s9 cl rt"> 96.47</td>
+<td class="s9 cl rt"> 98.18</td>
+<td class="s8 cl rt"> 84.66</td>
+<td class="s6 cl rt"> 62.50</td>
+<td class="s9 cl rt"> 95.42</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<hr>
+Since this is the module's only instance, the coverage report is the same as for the module.</div>
+<div class="ui-layout-center">
+<div class="ui-layout-center-inner-center">
+<div name='tag_tb_unit_sm4_key_exp'>
+<a name="Line"></a>
+Line Coverage for Module : <a href="mod0.html" >tb_unit_sm4_key_exp</a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="4" width="82">
+<tr><th></th><th>Line No.</th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s8"><td class="lf">TOTAL</td><td></td><td>362</td><td>299</td><td>82.60</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>100</td><td>5</td><td>5</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>110</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>111</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>114</td><td>4</td><td>4</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>134</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>159</td><td>6</td><td>6</td><td>100.00</td></tr>
+<tr class="s8"><td class="lf">ALWAYS</td><td>167</td><td>33</td><td>27</td><td>81.82</td></tr>
+<tr class="s10"><td class="lf">INITIAL</td><td>223</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s10"><td class="lf">ALWAYS</td><td>227</td><td>2</td><td>2</td><td>100.00</td></tr>
+<tr class="s8"><td class="lf">ROUTINE</td><td>246</td><td>66</td><td>55</td><td>83.33</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>304</td><td>4</td><td>4</td><td>100.00</td></tr>
+<tr class="s7"><td class="lf">ROUTINE</td><td>311</td><td>4</td><td>3</td><td>75.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>321</td><td>1</td><td>1</td><td>100.00</td></tr>
+<tr class="s6"><td class="lf">ROUTINE</td><td>329</td><td>5</td><td>3</td><td>60.00</td></tr>
+<tr class="s10"><td class="lf">ROUTINE</td><td>341</td><td>5</td><td>5</td><td>100.00</td></tr>
+<tr class="s5"><td class="lf">ROUTINE</td><td>354</td><td>10</td><td>5</td><td>50.00</td></tr>
+<tr class="s7"><td class="lf">ROUTINE</td><td>376</td><td>16</td><td>12</td><td>75.00</td></tr>
+<tr class="s7"><td class="lf">ROUTINE</td><td>396</td><td>8</td><td>6</td><td>75.00</td></tr>
+<tr class="s6"><td class="lf">ROUTINE</td><td>413</td><td>23</td><td>16</td><td>69.57</td></tr>
+<tr class="s8"><td class="lf">INITIAL</td><td>459</td><td>163</td><td>138</td><td>84.66</td></tr>
+</table>
+<pre class="code"><br clear=all>
+99                        initial begin
+100        1/1              i_key_sid      = '0;
+101        1/1              i_key_data     = '0;
+102        1/1              i_key_wr       = 1'b0;
+103        1/1              i_rk_load_ready = 1'b1;               // TB 模拟 M3 装载侧：本版恒 1〔T-L7〕
+104        1/1              i_ctx_idle     = {STREAM_NUM{1'b1}};  // 复位后默认全空闲
+105                       end
+106                     
+107                       //--------------------------------------------------------------------
+108                       // 时钟/复位（clk_data 200MHz；rst_data_n 异步低有效）
+109                       //--------------------------------------------------------------------
+110        1/1            initial clk_data = 1'b0;
+111        2/2            always #2.5 clk_data = ~clk_data;
+112                     
+113                       initial begin
+114        1/1              rst_data_n = 1'b0;
+115        2/2              #100;
+116        1/1              rst_data_n = 1'b1;
+117                       end
+118                     
+119                       //--------------------------------------------------------------------
+120                       // 自检记分板（§7.2：PASS/FAIL + 错误计数 + 首个不匹配位置）
+121                       //--------------------------------------------------------------------
+122                       tb_scoreboard sb;
+123                       int unsigned  n_tc_pass;
+124                       int unsigned  n_tc_fail;
+125                     
+126                       //--------------------------------------------------------------------
+127                       // TB 侧 M3 读出缓存替身〔D-2026-12-07-7〕：装载通道握手字→影子缓存（行为与
+128                       // M3 读出缓存 w_rk_cache 一致，只写非活跃 bank），读出口视图=o_rk_bank_sel
+129                       // 选通（组合直用、不打拍〔T-L3〕）。只观察输出端口，不读 DUT 内部信号。
+130                       //--------------------------------------------------------------------
+131                       logic [RK_W-1:0] rk_shadow [0:1][0:STREAM_NUM-1][0:RK_NUM-1];
+132                     
+133                       always @(posedge clk_data) begin
+134        1/1              if (rst_data_n === 1'b1 &amp;&amp; o_rk_load_valid === 1'b1 &amp;&amp; i_rk_load_ready === 1'b1) begin
+135        1/1                rk_shadow[o_rk_load_bank][o_rk_load_sid][o_rk_load_addr] &lt;= o_rk_load_data;
+136                         end
+                        MISSING_ELSE
+137                       end
+138                     
+139                       //--------------------------------------------------------------------
+140                       // 装载通道监视器（端口级 T-L1/T-L2/T-L4/T-L6 契约检查 + 传输记录队列）
+141                       // 观察输出端口 o_rk_load_*/o_rk_bank_sel 与 i_ctx_idle，不读 DUT 内部。
+142                       //--------------------------------------------------------------------
+143                       typedef struct {
+144                         logic [1:0]      sid;
+145                         logic            bank;
+146                         logic [4:0]      addr;
+147                         logic [RK_W-1:0] data;
+148                       } ld_rec_t;
+149                     
+150                       ld_rec_t     ld_q[$];               // 全部装载握手记录（批数据比对用）
+151                       int unsigned stall_cycles;          // 反压抽测占用拍数（T-L7 换钥全程拍数核算用）
+152                       int unsigned ld_addr_exp;           // 批内下一期望 addr（0..31 循环）〔T-L1〕
+153                       int unsigned ld_in_batch;           // 当前批已握手字数〔T-L1/T-L2〕
+154                       logic [1:0]  ld_batch_sid;          // 批内 sid 恒定〔T-L1〕
+155                       int unsigned ld_words_sid [0:STREAM_NUM-1]; // 自上次 bank 翻转/复位以来该流装载字数
+156                       logic [STREAM_NUM-1:0] bank_sel_q;
+157                     
+158                       initial begin
+159        1/1              ld_addr_exp = 0;
+160        1/1              ld_in_batch = 0;
+161        1/1              ld_batch_sid = '0;
+162        2/2              foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+163        1/1              bank_sel_q = '0;
+164                       end
+165                     
+166                       always @(posedge clk_data) begin
+167        1/1              if (rst_data_n !== 1'b1) begin
+168        1/1                ld_addr_exp = 0;
+169        1/1                ld_in_batch = 0;
+170        2/2                foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+171        1/1                bank_sel_q  = '0;
+172        1/1                if (o_rk_load_valid === 1'b1)                     // T-L6：复位期不得发射
+173        <font color = "red">0/1     ==>          sb.fail(&quot;T-L6&quot;, &quot;o_rk_load_valid=1 during reset&quot;);</font>
+                        MISSING_ELSE
+174                         end
+175                         else begin
+176                           // ---- T-L1：valid&amp;&amp;ready 完成 1 字握手；addr=0..31 顺序、批 32 字、批内 sid 恒定；
+177                           //      目标 bank=写侧非活跃 bank（T-L5：活跃 bank/旧钥不被写）----
+178        1/1                if (o_rk_load_valid === 1'b1 &amp;&amp; i_rk_load_ready === 1'b1) begin
+179                             ld_rec_t r;
+180        1/1                  r.sid  = o_rk_load_sid;
+181        1/1                  r.bank = o_rk_load_bank;
+182        1/1                  r.addr = o_rk_load_addr;
+183        1/1                  r.data = o_rk_load_data;
+184        1/1                  ld_q.push_back(r);
+185        1/1                  if (int'(o_rk_load_addr) != ld_addr_exp)
+186        <font color = "red">0/1     ==>            sb.fail(&quot;T-L1&quot;, $sformatf(&quot;load addr exp=%0d act=%0d (expect 0..31 sequential)&quot;,</font>
+                        MISSING_ELSE
+187                                                         ld_addr_exp, o_rk_load_addr));
+188        2/2                  if (ld_in_batch == 0)      ld_batch_sid = o_rk_load_sid;
+189        1/1                  else if (o_rk_load_sid !== ld_batch_sid)
+190        <font color = "red">0/1     ==>            sb.fail(&quot;T-L1&quot;, $sformatf(&quot;sid changed within batch: %0d -&gt; %0d&quot;,</font>
+                        MISSING_ELSE
+191                                                         ld_batch_sid, o_rk_load_sid));
+192        1/1                  if (o_rk_load_bank !== ~o_rk_bank_sel[o_rk_load_sid])
+193        <font color = "red">0/1     ==>            sb.fail(&quot;T-L1&quot;, $sformatf(&quot;sid%0d load bank=%b but active bank=%b (must write non-active [T-L5])&quot;,</font>
+                        MISSING_ELSE
+194                                                         o_rk_load_sid, o_rk_load_bank, o_rk_bank_sel[o_rk_load_sid]));
+195        1/1                  ld_words_sid[o_rk_load_sid] = ld_words_sid[o_rk_load_sid] + 1;
+196        1/1                  ld_addr_exp = (ld_addr_exp + 1) % RK_NUM;
+197        1/1                  ld_in_batch = (ld_in_batch + 1) % RK_NUM;
+198                           end
+                        MISSING_ELSE
+199                           // ---- T-L2/T-L4：bank 翻转仅在该流零在途（i_ctx_idle=1）拍发生，且翻转前该流
+200                           //      恰完成 32 字装载（预装载 bank 必然完整）----
+201        1/1                for (int s = 0; s &lt; STREAM_NUM; s++) begin
+202        1/1                  if (o_rk_bank_sel[s] !== bank_sel_q[s]) begin
+203        1/1                    if (i_ctx_idle[s] !== 1'b1)
+204        <font color = "red">0/1     ==>              sb.fail(&quot;T-L2&quot;, $sformatf(&quot;bank flip for sid%0d while i_ctx_idle=0 (在途包冲突)&quot;, s));</font>
+                        MISSING_ELSE
+205        1/1                    if (ld_words_sid[s] != RK_NUM)
+206        <font color = "red">0/1     ==>              sb.fail(&quot;T-L2&quot;, $sformatf(&quot;bank flip for sid%0d after %0d load words (exp 32)&quot;,</font>
+                        MISSING_ELSE
+207                                                           s, ld_words_sid[s]));
+208        1/1                    ld_words_sid[s] = 0;
+209                             end
+                        MISSING_ELSE
+210                           end
+211        1/1                bank_sel_q = o_rk_bank_sel;
+212                         end
+213                       end
+214                     
+215                       //--------------------------------------------------------------------
+216                       // 写钥接受后拍数计数（A 时延语义生效观察锚点〔D-2026-12-07-14〕：
+217                       // 写钥后约 579 拍〔换钥全程，T-L7〕内包边界不切换，之后首个包边界生效）
+218                       //--------------------------------------------------------------------
+219                       int unsigned c_ack;    // 自 o_key_ack 观察拍起的拍数
+220                       bit          ack_run;  // 计数使能（TC-KEY-1 装载返回后置 1）
+221                     
+222                       initial begin
+223        1/1              c_ack   = 0;
+224        1/1              ack_run = 1'b0;
+225                       end
+226                     
+227        2/2            always @(negedge clk_data) if (ack_run) c_ack++;
+                        MISSING_ELSE
+228                     
+229                       //--------------------------------------------------------------------
+230                       // golden 期望值装载（只读 golden 文件字段）
+231                       //--------------------------------------------------------------------
+232                       // KAT 记录扫描：golden_file_pkg.commit_kat 只校验不落库，本任务取出
+233                       // want_id 记录的 KEY/PT/CT/RK 字段（期望值来源=sm4_block_kat_v0.txt）
+234                       task automatic kat_scan(input string path, input string want_id,
+235                                               output logic [KEY_W-1:0] o_key,
+236                                               output logic [KEY_W-1:0] o_pt,
+237                                               output logic [KEY_W-1:0] o_ct,
+238                                               output logic [31:0]      o_rk[0:31]);
+239                         int           fd, ci;
+240                         string        line, nm, vl;
+241                         string        words[$];
+242                         string        cur_id;
+243                         logic [KEY_W-1:0] t_key, t_pt, t_ct;
+244                         logic [31:0]      t_rk[0:31];
+245                         bit           in_rec, got;
+246        3/3              o_key = '0; o_pt = '0; o_ct = '0;
+247        2/2              foreach (o_rk[i]) o_rk[i] = '0;
+248        3/3              t_key = '0; t_pt = '0; t_ct = '0;
+249        2/2              foreach (t_rk[i]) t_rk[i] = '0;
+250        3/3              in_rec = 0; got = 0; cur_id = &quot;&quot;;
+251        1/1              fd = $fopen(path, &quot;r&quot;);
+252        1/1              if (fd == 0) begin
+253        <font color = "red">0/1     ==>        sb.fail(&quot;kat_scan&quot;, {&quot;cannot open golden KAT file &quot;, path});</font>
+254        <font color = "red">0/1     ==>        return;</font>
+255                         end
+                        MISSING_ELSE
+256        1/1              while (fget_line(fd, line)) begin
+257        <font color = "red">1/2     ==>        if (line.len() == 0) continue;</font>
+                        MISSING_ELSE
+258        1/1                if (line == &quot;[VECTOR]&quot;) begin
+259        2/2                  in_rec = 1; cur_id = &quot;&quot;;
+260        3/3                  t_key = '0; t_pt = '0; t_ct = '0;
+261        2/2                  foreach (t_rk[i]) t_rk[i] = '0;
+262        1/1                  continue;
+263                           end
+                        MISSING_ELSE
+264        1/1                if (line == &quot;[END]&quot;) begin
+265        1/1                  if (in_rec &amp;&amp; cur_id == want_id &amp;&amp; !got) begin
+266        3/3                    o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+267        2/2                    foreach (t_rk[i]) o_rk[i] = t_rk[i];
+268        1/1                    got = 1;
+269                             end
+                        MISSING_ELSE
+270        1/1                  in_rec = 0;
+271        1/1                  continue;
+272                           end
+                        MISSING_ELSE
+273        2/2                if (!in_rec) continue;
+                        MISSING_ELSE
+274        <font color = "red">1/2     ==>        if (line.substr(0, 0) == &quot;#&quot;) continue;</font>
+                        MISSING_ELSE
+275        1/1                ci = str_find_byte(line, &quot;:&quot;);
+276        <font color = "red">1/2     ==>        if (ci &lt;= 0) continue;</font>
+                        MISSING_ELSE
+277        1/1                nm = strip(line.substr(0, ci - 1));
+278        1/1                vl = strip(line.substr(ci + 1, line.len() - 1));
+279        1/1                case (nm)
+280        1/1                  &quot;ID&quot;:  cur_id = vl;
+281        <font color = "red">1/2     ==>          &quot;KEY&quot;: if ($sscanf(vl, &quot;%h&quot;, t_key) != 1) sb.fail(&quot;kat_scan&quot;, {&quot;bad KEY hex: &quot;, vl});</font>
+                        MISSING_ELSE
+282        <font color = "red">1/2     ==>          &quot;PT&quot;:  if ($sscanf(vl, &quot;%h&quot;, t_pt)  != 1) sb.fail(&quot;kat_scan&quot;, {&quot;bad PT hex: &quot;, vl});</font>
+                        MISSING_ELSE
+283        <font color = "red">1/2     ==>          &quot;CT&quot;:  if ($sscanf(vl, &quot;%h&quot;, t_ct)  != 1) sb.fail(&quot;kat_scan&quot;, {&quot;bad CT hex: &quot;, vl});</font>
+                        MISSING_ELSE
+284                             &quot;RK&quot;: begin
+285        1/1                    split_ws(vl, words);
+286        1/1                    if (words.size() != 32)
+287        <font color = "red">0/1     ==>              sb.fail(&quot;kat_scan&quot;, $sformatf(&quot;%s.RK: expect 32 words, got %0d&quot;, cur_id, words.size()));</font>
+288                               else
+289        1/1                      foreach (words[i])
+290        1/1                        if ($sscanf(words[i], &quot;%h&quot;, t_rk[i]) != 1)
+291        <font color = "red">0/1     ==>                  sb.fail(&quot;kat_scan&quot;, {&quot;bad RK word: &quot;, words[i]});</font>
+                        MISSING_ELSE
+292                             end
+293        1/1                  default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+294                           endcase
+295                         end
+                   <font color = "red">==>  WHILE_FALSE</font>
+296        1/1              $fclose(fd);
+297        <font color = "red">1/2     ==>      if (!got) sb.fail(&quot;kat_scan&quot;, {&quot;KAT record not found: &quot;, want_id});</font>
+                        MISSING_ELSE
+298                       endtask
+299                     
+300                       // 16B 字节队列 → 128b（golden hex 大端：首字节在最高位）
+301                       function automatic logic [KEY_W-1:0] bytes2blk(byte_q_t q);
+302                         logic [KEY_W-1:0] r;
+303                         int i;
+304        1/1              r = '0;
+305        2/2              for (i = 0; i &lt; 16; i++) r = {r[119:0], q[i]};
+306        1/1              return r;
+307                       endfunction
+308                     
+309                       // 按 ID 查 GCM golden 记录
+310                       function automatic golden_vec find_vec(golden_parser p, string id);
+311        1/1              foreach (p.vecs[i])
+312        2/2                if (p.vecs[i].id == id) return p.vecs[i];
+                        MISSING_ELSE
+313        <font color = "red">0/1     ==>      return null;</font>
+314                       endfunction
+315                     
+316                       //--------------------------------------------------------------------
+317                       // 读出视图访问（M3 读出缓存读出口替身：影子缓存 + o_rk_bank_sel 读选通；
+318                       // 原 o_rk_data 切片判据的替身口径，布局/语义不变〔T-L3〕）
+319                       //--------------------------------------------------------------------
+320                       function automatic logic [RK_W-1:0] rk_view(input int sid, input int k);
+321        1/1              return rk_shadow[o_rk_bank_sel[sid]][sid][k];
+322                       endfunction
+323                     
+324                       // 整表逐项比对（TC-ALG-2 判据：不一致数=0；失败打 ID+RK 序号+期望/实际）
+325                       task automatic check_rk_table(input string tc, input int sid,
+326                                                     input logic [31:0] exp_rk[0:31],
+327                                                     ref int unsigned mism);
+328                         logic [RK_W-1:0] act;
+329        1/1              for (int k = 0; k &lt; RK_NUM; k++) begin
+330        1/1                act = rk_view(sid, k);
+331        1/1                if (act !== exp_rk[k]) begin
+332        <font color = "red">0/1     ==>          mism++;</font>
+333        <font color = "red">0/1     ==>          sb.fail(tc, $sformatf(&quot;sid=%0d RK[%0d] exp=%08x act=%08x&quot;, sid, k, exp_rk[k], act));</font>
+334                           end
+                        MISSING_ELSE
+335                         end
+336                       endtask
+337                     
+338                       // 匹配计数（包边界原子性判读用）
+339                       function automatic int count_match(input int sid, input logic [31:0] exp_rk[0:31]);
+340                         int n;
+341        1/1              n = 0;
+342        1/1              for (int k = 0; k &lt; RK_NUM; k++)
+343        2/2                if (rk_view(sid, k) === exp_rk[k]) n++;
+                        MISSING_ELSE
+344        1/1              return n;
+345                       endfunction
+346                     
+347                       //--------------------------------------------------------------------
+348                       // 装载批逐字比对（装载通道端口直采字 vs golden RK；批=32 字〔T-L1/T-L2〕）
+349                       //--------------------------------------------------------------------
+350                       task automatic check_load_batch(input string tc, input int mark, input int sid,
+351                                                       input logic [31:0] exp_rk[0:31],
+352                                                       ref int unsigned mism);
+353                         int unsigned n;
+354        1/1              n = ld_q.size() - mark;
+355        1/1              if (n != RK_NUM) begin
+356        <font color = "red">0/1     ==>        mism++;</font>
+357        <font color = "red">0/1     ==>        sb.fail(tc, $sformatf(&quot;sid=%0d load batch words=%0d (exp 32) [T-L2]&quot;, sid, n));</font>
+358        <font color = "red">0/1     ==>        return;</font>
+359                         end
+                        MISSING_ELSE
+360        1/1              for (int i = 0; i &lt; RK_NUM; i++) begin
+361                           ld_rec_t r;
+362        1/1                r = ld_q[mark + i];
+363        1/1                if (r.data !== exp_rk[int'(r.addr)]) begin
+364        <font color = "red">0/1     ==>          mism++;</font>
+365        <font color = "red">0/1     ==>          sb.fail(tc, $sformatf(&quot;sid=%0d LOAD RK[%0d] exp=%08x act=%08x&quot;,</font>
+366                                                   sid, r.addr, exp_rk[int'(r.addr)], r.data));
+367                           end
+                        MISSING_ELSE
+368                         end
+369                       endtask
+370                     
+371                       //--------------------------------------------------------------------
+372                       // M2 装载握手驱动（C1：req 保持至 ack；ack=1 拍脉冲；negedge 驱动/采样）
+373                       //--------------------------------------------------------------------
+374                       task automatic t_key_load(input logic [1:0] sid, input logic [KEY_W-1:0] key);
+375                         int guard;
+376        2/2              @(negedge clk_data);
+377        1/1              i_key_sid  = sid;
+378        1/1              i_key_data = key;
+379        1/1              i_key_wr   = 1'b1;
+380        1/1              guard = 0;
+381        1/1              forever begin
+382        2/2                @(negedge clk_data);
+383        2/2                if (o_key_ack === 1'b1) break;
+                   <font color = "red">==>  MISSING_ELSE</font>
+384        <font color = "red">0/1     ==>        guard++;</font>
+385        <font color = "red">0/1     ==>        if (guard &gt; 1024) begin  // 守卫 200→1024〔T-L7 换钥全程实测 579 拍+裕量；排队换钥时 ack 可等在途全程〕</font>
+386        <font color = "red">0/1     ==>          sb.fail(&quot;t_key_load&quot;, $sformatf(&quot;no o_key_ack for sid=%0d within 1024 cycles&quot;, sid));</font>
+387        <font color = "red">0/1     ==>          break;</font>
+388                           end
+                   <font color = "red">==>  MISSING_ELSE</font>
+389                         end
+390        1/1              i_key_wr = 1'b0;   // ack 后立即撤 req，防回 IDLE 后重复接受
+391                       endtask
+392                     
+393                       // 首次装载后等 KEY_VALID（复位后 0→1）
+394                       task automatic t_wait_rk_valid(input int sid);
+395                         int guard;
+396        1/1              guard = 0;
+397        1/1              while (w_rk_valid[sid] !== 1'b1) begin
+398        2/2                @(negedge clk_data);
+399        1/1                guard++;
+400        1/1                if (guard &gt; 1024) begin  // 守卫 200→1024〔T-L7 换钥全程=EXPAND→H_CALC→LOAD→COMMIT 含 512 拍固定等待，实测 579 拍+裕量〕
+401        <font color = "red">0/1     ==>          sb.fail(&quot;t_wait_rk_valid&quot;, $sformatf(&quot;o_rk_valid[%0d] not set within 1024 cycles&quot;, sid));</font>
+402        <font color = "red">0/1     ==>          return;</font>
+403                           end
+                        MISSING_ELSE
+404                         end
+405                       endtask
+406                     
+407                       // T-L7 反压暂停抽测：ready=0 期间源端暂停——待发字（valid&amp;&amp;载荷）须保持稳定、
+408                       // 握手不得完成（契约 T-L1「valid 可间断/分批」+ T-L7「若拉低则暂停发射并保持」）
+409                       task automatic t_rk_stall_hold(input string tc, input int n_cyc);
+410                         logic    armed;
+411                         ld_rec_t r0;
+412                         int unsigned q0;
+413        1/1              armed = (o_rk_load_valid === 1'b1);
+414        1/1              r0.sid  = o_rk_load_sid;
+415        1/1              r0.bank = o_rk_load_bank;
+416        1/1              r0.addr = o_rk_load_addr;
+417        1/1              r0.data = o_rk_load_data;
+418        1/1              q0 = ld_q.size();
+419        1/1              i_rk_load_ready = 1'b0;
+420        1/1              for (int c = 0; c &lt; n_cyc; c++) begin
+421        2/2                @(negedge clk_data);
+422        1/1                if (armed) begin
+423        1/1                  if (o_rk_load_valid !== 1'b1 || o_rk_load_sid !== r0.sid || o_rk_load_bank !== r0.bank
+424                                 || o_rk_load_addr !== r0.addr || o_rk_load_data !== r0.data)
+425        <font color = "red">0/1     ==>            sb.fail(tc, $sformatf(&quot;T-L7 stall: offered word not held stable (ready=0), cyc=%0d&quot;, c));</font>
+                        MISSING_ELSE
+426                           end
+427        1/1                else if (o_rk_load_valid === 1'b1) begin
+428        <font color = "red">0/1     ==>          armed   = 1'b1;</font>
+429        <font color = "red">0/1     ==>          r0.sid  = o_rk_load_sid;</font>
+430        <font color = "red">0/1     ==>          r0.bank = o_rk_load_bank;</font>
+431        <font color = "red">0/1     ==>          r0.addr = o_rk_load_addr;</font>
+432        <font color = "red">0/1     ==>          r0.data = o_rk_load_data;</font>
+433                           end
+                        MISSING_ELSE
+434                         end
+435        1/1              if (ld_q.size() != q0)
+436        <font color = "red">0/1     ==>        sb.fail(tc, &quot;T-L7 stall: handshake completed while ready=0&quot;);</font>
+                        MISSING_ELSE
+437        1/1              i_rk_load_ready = 1'b1;
+438        1/1              stall_cycles = stall_cycles + n_cyc;
+439                       endtask
+440                     
+441                       //--------------------------------------------------------------------
+442                       // 主流程
+443                       //--------------------------------------------------------------------
+444                       initial begin
+445                         golden_parser  p, pg;
+446                         golden_vec     vd5;
+447                         logic [KEY_W-1:0] kat_key, kat_pt, kat_ct;
+448                         logic [31:0]      kat_rk[0:31];
+449                         logic [KEY_W-1:0] d05_key;
+450                         logic [31:0]      d05_rk[0:31];
+451                         int unsigned mism_alg2, mism_key1;
+452                         int unsigned m_sid, m_batch;
+453                         int unsigned mark;                 // 装载记录队列批起点
+454                         int unsigned c_wait;               // 换钥全程拍数观测（T-L7）
+455                         bit          stall_b, stall_c;     // T-L7 反压抽测窗口一次性触发
+456                         int          n_old, n_new;
+457                         int          sid;
+458                     
+459        1/1              sb        = new();
+460        1/1              n_tc_pass = 0;
+461        1/1              n_tc_fail = 0;
+462                     
+463        1/1              if (!$value$plusargs(&quot;KAT_FILE=%s&quot;, kat_file))
+464        1/1                kat_file = &quot;../tools/golden/vectors/sm4_block_kat_v0.txt&quot;;
+                   <font color = "red">==>  MISSING_ELSE</font>
+465        1/1              if (!$value$plusargs(&quot;GCM_FILE=%s&quot;, gcm_file))
+466        1/1                gcm_file = &quot;../tools/golden/vectors/gcm_vectors_v0.txt&quot;;
+                   <font color = "red">==>  MISSING_ELSE</font>
+467        1/1              if (!$value$plusargs(&quot;LOCK_FILE=%s&quot;, lock_file))
+468        1/1                lock_file = &quot;../tools/golden/gmssl.version.lock&quot;;
+                   <font color = "red">==>  MISSING_ELSE</font>
+469                     
+470        1/1              $display(&quot;================================================================&quot;);
+471        1/1              $display(&quot;TB_UNIT_SM4_KEY_EXP：M2 密钥扩展 KAT（TC-ALG-2）+ 双缓冲包边界（TC-KEY-1 M2）&quot;);
+472        1/1              $display(&quot;  kat_file  = %s&quot;, kat_file);
+473        1/1              $display(&quot;  gcm_file  = %s&quot;, gcm_file);
+474        1/1              $display(&quot;  lock_file = %s&quot;, lock_file);
+475        1/1              $display(&quot;================================================================&quot;);
+476                     
+477                         //------------------------------------------------------------------
+478                         // 0) golden 文件格式自检 + 版本指纹对账（D4；对账不过禁止判 RTL 缺陷）
+479                         //------------------------------------------------------------------
+480        1/1              p = new(sb);
+481        1/1              p.parse_file(kat_file);
+482        1/1              p.check_fingerprint(lock_file);
+483        1/1              pg = new(sb);
+484        1/1              pg.parse_file(gcm_file);
+485        1/1              if (sb.err_cnt != 0) begin
+486        <font color = "red">0/1     ==>        $display(&quot;[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）&quot;, sb.err_cnt);</font>
+487        <font color = "red">0/1     ==>        sb.report_first_fail();</font>
+488        <font color = "red">0/1     ==>        $display(&quot;TB_RESULT: FAIL (err=%0d)&quot;, sb.err_cnt);</font>
+489        <font color = "red">0/1     ==>        $finish;</font>
+490                         end
+                        MISSING_ELSE
+491                     
+492                         // KAT GB32907-A1（KEY/PT/CT/RK 标准值，GB/T 32907-2016 附录 A.1）
+493        1/1              kat_scan(kat_file, &quot;GB32907-A1&quot;, kat_key, kat_pt, kat_ct, kat_rk);
+494                         // GCM-D05（第二把钥：换钥语义用；KEY/RK 均为 golden 字段）
+495        1/1              vd5 = find_vec(pg, &quot;GCM-D05&quot;);
+496        1/1              if (vd5 == null) begin
+497        <font color = "red">0/1     ==>        sb.fail(&quot;TC-KEY-1&quot;, &quot;GCM-D05 not found in gcm golden file&quot;);</font>
+498        <font color = "red">0/1     ==>        d05_key = '0;</font>
+499        <font color = "red">0/2     ==>        foreach (d05_rk[i]) d05_rk[i] = '0;</font>
+500                         end else begin
+501        1/1                d05_key = bytes2blk(vd5.key);
+502        2/2                foreach (d05_rk[i]) d05_rk[i] = vd5.rk[i];
+503                         end
+504        1/1              $display(&quot;[GOLDEN] GB32907-A1 : KEY=%032x CT=%032x RK[0]=%08x RK[31]=%08x&quot;,
+505                                  kat_key, kat_ct, kat_rk[0], kat_rk[31]);
+506        1/1              $display(&quot;[GOLDEN] GCM-D05   : KEY=%032x RK[0]=%08x RK[31]=%08x（换钥新钥期望）&quot;,
+507                                  d05_key, d05_rk[0], d05_rk[31]);
+508                     
+509                         //------------------------------------------------------------------
+510                         // 复位释放后开始
+511                         //------------------------------------------------------------------
+512        2/2              wait (rst_data_n === 1'b1);
+513        2/2              @(negedge clk_data);
+514                     
+515                         //------------------------------------------------------------------
+516                         // TC-ALG-2：KAT 密钥扩展 32 轮子密钥逐个比对（判据：不一致数=0）
+517                         // 4 流各装载一次 GB32907-A1 KEY；双口径比对：装载通道逐字 + 读出视图 vs 标准 RK
+518                         //------------------------------------------------------------------
+519        1/1              mism_alg2 = 0;
+520        1/1              sb.check(w_rk_valid === 4'b0, &quot;TC-ALG-2&quot;, &quot;o_rk_valid=0 after reset (KEY_VALID 语义 [T-L6])&quot;);
+521        1/1              for (sid = 0; sid &lt; STREAM_NUM; sid++) begin
+522        1/1                m_sid = 0;
+523        1/1                m_batch = 0;
+524        1/1                mark = ld_q.size();
+525        1/1                t_key_load(2'(sid), kat_key);
+526        1/1                t_wait_rk_valid(sid);                          // EXPAND→LOAD 32 字→COMMIT〔T-L7〕
+527        1/1                check_load_batch(&quot;TC-ALG-2&quot;, mark, sid, kat_rk, m_batch);
+528        1/1                check_rk_table(&quot;TC-ALG-2&quot;, sid, kat_rk, m_sid);
+529        1/1                $display(&quot;[KAT] sid=%0d: 装载字 match %0d/32、RK 视图 match %0d/32（期望各 32/32）&quot;,
+530                                    sid, 32 - m_batch, 32 - m_sid);
+531        1/1                mism_alg2 += m_sid + m_batch;
+532                         end
+533        1/1              $display(&quot;[TESTCASE] TC-ALG-2 : %s (mismatch=%0d / 128 处比对)&quot;,
+534                                  (mism_alg2 == 0) ? &quot;PASS&quot; : &quot;FAIL&quot;, mism_alg2);
+535        2/2              if (mism_alg2 == 0) n_tc_pass++;
+536        <font color = "red">0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end</font>
+537                     
+538                         //------------------------------------------------------------------
+539                         // TC-KEY-1（M2 语义部分）：双缓冲 bank 包边界生效〔②-6〕，按 T-L1~T-L7 +
+540                         // A 时延语义〔D-2026-12-07-14 裁决〕重锚定
+541                         // 场景：sid1 在途包（i_ctx_idle[1]=0）→ 换 GCM-D05 密钥 →
+542                         //   换钥全程=EXPAND(32 拍)→LOAD(32 字)→COMMIT 等待〔T-L7〕，全程视图[sid1] 保持
+543                         //   旧钥（装载只写非活跃 bank〔T-L1/T-L5〕、在途包按旧钥〔②-6〕）→
+544                         //   写钥后约 579 拍内包边界不切换（观测 A1~A3=旧钥），时延过后首个包边界生效
+545                         //   （观测 B1 原子、B2/B3 新钥）→ 其余流切片不变
+546                         //------------------------------------------------------------------
+547        1/1              mism_key1 = 0;
+548        1/1              sid       = 1;
+549        1/1              $display(&quot;[KEY1] 阶段1：sid1 在途包（i_ctx_idle[1]=0），换钥 GCM-D05 ...&quot;);
+550        1/1              i_ctx_idle = 4'b1101;                 // bit1=0：sid1 无包边界
+551                         // 反压窗口 A〔T-L7〕：无待发字时 ready=0（valid_r=0 组合；源端暂停保持 FSM）
+552        1/1              stall_cycles = 0;
+553        1/1              t_rk_stall_hold(&quot;TC-KEY-1&quot;, 3);
+554        1/1              stall_cycles = 0;                    // 窗口 A 在换钥全程之外，不计入 EXPAND+LOAD 核算
+555        1/1              mark = ld_q.size();
+556        1/1              t_key_load(2'(sid), d05_key);
+557        1/1              c_ack   = 0;                       // 生效观察锚点=写钥接受拍〔A 时延语义〕
+558        1/1              ack_run = 1'b1;
+559                         // EXPAND 32 拍 → LOAD：等装载批 32 字全部握手完成〔T-L1/T-L2〕，期间逐拍比对旧钥；
+560                         // 反压窗口 B〔T-L1 分批/T-L7〕：中批 ready=0（待发字持有、暂停发射）
+561        1/1              c_wait  = 0;
+562        1/1              stall_b = 0;
+563        1/1              stall_c = 0;
+564        1/1              while (((ld_q.size() - mark) &lt; RK_NUM) &amp;&amp; (c_wait &lt; 120)) begin
+565        2/2                @(negedge clk_data);
+566        1/1                check_rk_table(&quot;TC-KEY-1&quot;, sid, kat_rk, mism_key1);   // 在途包按旧钥〔T-L5〕
+567        1/1                c_wait++;
+568        1/1                if (!stall_b &amp;&amp; ((ld_q.size() - mark) &gt;= 10)) begin
+569        1/1                  stall_b = 1;
+570        1/1                  t_rk_stall_hold(&quot;TC-KEY-1&quot;, 3);
+571                           end
+                        MISSING_ELSE
+572                           // 反压窗口 C〔T-L7〕：addr=31 末字已发射待接收时 ready=0（w_ld_done 组合 + 末字保持）
+573        1/1                if (!stall_c &amp;&amp; o_rk_load_valid === 1'b1 &amp;&amp; o_rk_load_addr === 5'd31) begin
+574        1/1                  stall_c = 1;
+575        1/1                  t_rk_stall_hold(&quot;TC-KEY-1&quot;, 3);
+576                           end
+                        MISSING_ELSE
+577                         end
+                   <font color = "red">==>  WHILE_FALSE</font>
+578        1/1              sb.check((ld_q.size() - mark) == RK_NUM, &quot;TC-KEY-1&quot;,
+579                                  &quot;装载批 32 字未在 120 拍内完成（T-L2）&quot;);
+580                         // T-L7：换钥 EXPAND+LOAD ≥64 拍（EXPAND 32 + LOAD ≥32）；全程含 COMMIT ≥65 拍
+581        1/1              sb.check((c_wait + stall_cycles) &gt;= 64, &quot;TC-KEY-1&quot;,
+582                                  $sformatf(&quot;EXPAND+LOAD 仅 %0d 拍（契约 ≥64，T-L7）&quot;, c_wait + stall_cycles));
+583        1/1              $display(&quot;[KEY1] 装载批 %0d 字完成，EXPAND+LOAD=%0d 拍（含反压抽测 %0d 拍；T-L7 契约：EXPAND 32+LOAD≥32）&quot;,
+584                                  ld_q.size() - mark, c_wait + stall_cycles, stall_cycles);
+585                         // ---- 生效观察（D-2026-12-07-14 裁决=A 时延语义，判据按裁决定稿重锚定）----
+586                         // 裁决口径：写钥后约 579 拍（换钥全程〔T-L7〕）内包边界不切换（按旧钥完成），
+587                         // 时延过后的首个包边界生效。观测点重锚定：
+588                         //   A1~A3（窗口内包边界后 +1/+2/+3）：必须整表旧钥——「内包边界不切换」；
+589                         //   B1（时延过后首边界 +1）：整表全旧或全新（生效 T+1 窗口，允许）；
+590                         //   B2/B3（生效后稳定观测）：必须整表新钥——「之后首个包边界生效」；
+591                         // 全程原子性：任一观测整表必须全旧或全新（32/0 或 0/32），禁止混合。
+592                         // ① COMMIT 等待期（i_ctx_idle[1]=0 不得翻转）：持续比对旧钥 + 其余流抽样
+593        1/1              for (int c = 0; c &lt; 20; c++) begin
+594        2/2                @(negedge clk_data);
+595        1/1                check_rk_table(&quot;TC-KEY-1&quot;, sid, kat_rk, mism_key1);   // 在途包按旧钥
+596        1/1                if (c == 10) begin                                    // 其余流不受影响（抽样）
+597        1/1                  check_rk_table(&quot;TC-KEY-1&quot;, 0, kat_rk, mism_key1);
+598        1/1                  check_rk_table(&quot;TC-KEY-1&quot;, 2, kat_rk, mism_key1);
+599        1/1                  check_rk_table(&quot;TC-KEY-1&quot;, 3, kat_rk, mism_key1);
+600                           end
+                        MISSING_ELSE
+601                         end
+602                         // ② 阶段2a：窗口内包边界（写钥后 %0d 拍 &lt;&lt; 579）——不切换，观测 A1~A3=旧钥
+603        1/1              $display(&quot;[KEY1] 阶段2a：窗口内包边界释放（写钥后 %0d 拍 &lt;&lt; 约 579〔T-L7〕），期望不切换 ...&quot;, c_ack);
+604        2/2              @(negedge clk_data);
+605        1/1              i_ctx_idle = 4'b1111;                 // 窗口内包边界（非「时延过后首个包边界」）
+606        1/1              for (int c = 0; c &lt; 3; c++) begin     // 观测点 A1/A2/A3（+1/+2/+3）：必须旧钥
+607        2/2                @(negedge clk_data);
+608        1/1                check_rk_table(&quot;TC-KEY-1&quot;, sid, kat_rk, mism_key1);
+609                         end
+610                         // 时延窗内逐拍监测：&lt;约 579 拍内不得切换（提前切换=A 时延语义违例）
+611        1/1              while (c_ack &lt; 560) begin
+612        2/2                @(negedge clk_data);
+613        1/1                check_rk_table(&quot;TC-KEY-1&quot;, sid, kat_rk, mism_key1);
+614        2/2                if ((c_ack % 64) == 0) check_rk_table(&quot;TC-KEY-1&quot;, 0, kat_rk, mism_key1);  // 其余流抽样
+                        MISSING_ELSE
+615                         end
+                   <font color = "red">==>  WHILE_FALSE</font>
+616                         // ③ 阶段2b：置在途包（写钥后 %0d 拍）——时延到期亦不得中途切换〔②-6〕
+617        1/1              $display(&quot;[KEY1] 阶段2b：置在途包（写钥后 %0d 拍），旧钥延续至时延过后 ...&quot;, c_ack);
+618        1/1              i_ctx_idle = 4'b1101;
+619        1/1              while (c_ack &lt; 590) begin
+620        2/2                @(negedge clk_data);
+621        1/1                check_rk_table(&quot;TC-KEY-1&quot;, sid, kat_rk, mism_key1);   // 在途包按旧钥
+622                         end
+                   <font color = "red">==>  WHILE_FALSE</font>
+623                         // ④ 阶段3：时延过后首个包边界（写钥后 %0d 拍 &gt; 约 579〔T-L7〕）→ 生效切换
+624        1/1              $display(&quot;[KEY1] 阶段3：时延过后首个包边界（写钥后 %0d 拍），生效切换 ...&quot;, c_ack);
+625        2/2              @(negedge clk_data);
+626        1/1              i_ctx_idle = 4'b1111;
+627                         // 观测点 B1（+1）：原子性——整表必须全旧或全新，禁止混合
+628        2/2              @(negedge clk_data);
+629        1/1              n_old = count_match(sid, kat_rk);
+630        1/1              n_new = count_match(sid, d05_rk);
+631        1/1              if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+632        <font color = "red">0/1     ==>        mism_key1++;</font>
+633        <font color = "red">0/1     ==>        sb.fail(&quot;TC-KEY-1&quot;, $sformatf(&quot;bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)&quot;,</font>
+634                                                          n_old, n_new));
+635                         end
+636        1/1              else if (n_old == RK_NUM) begin
+637        <font color = "red">0/1     ==>        $display(&quot;[KEY1] 观测点B1 仍为旧钥（生效 T+1 窗口内，允许）；B2 起须为新钥&quot;);</font>
+638                         end
+                        MISSING_ELSE
+639                         // 观测点 B2/B3：等待式生效观测（参照 t_wait_bank_flip）+ 新钥稳定 2 拍
+640                         begin
+641                           int guard;
+642        1/1                guard = 0;
+643        1/1                while (count_match(sid, d05_rk) != RK_NUM) begin
+644        <font color = "red">0/2     ==>          @(negedge clk_data);</font>
+645        <font color = "red">0/1     ==>          guard++;</font>
+646        <font color = "red">0/1     ==>          if (guard &gt; 1024) begin</font>
+647        <font color = "red">0/1     ==>            mism_key1++;</font>
+648        <font color = "red">0/1     ==>            sb.fail(&quot;TC-KEY-1&quot;, $sformatf(&quot;时延过后首边界 1024 拍内未切换新钥（写钥后 %0d 拍，A 时延语义违例）&quot;, c_ack));</font>
+649        <font color = "red">0/1     ==>            break;</font>
+650                             end
+                   <font color = "red">==>  MISSING_ELSE</font>
+651                           end
+                   <font color = "red">==>  WHILE_FALSE</font>
+652        1/1                $display(&quot;[KEY1] 生效翻转：写钥后 %0d 拍（A 时延语义：&gt;约 579 拍且在包边界生效）&quot;, c_ack);
+653        1/1                for (int c = 0; c &lt; 2; c++) begin     // 观测点 B2/B3：新钥稳定
+654        2/2                  @(negedge clk_data);
+655        1/1                  check_rk_table(&quot;TC-KEY-1&quot;, sid, d05_rk, mism_key1);
+656                           end
+657                         end
+658                         // 其余流保持旧钥（换钥只翻转目标流）
+659        1/1              check_rk_table(&quot;TC-KEY-1&quot;, 0, kat_rk, mism_key1);
+660        1/1              check_rk_table(&quot;TC-KEY-1&quot;, 2, kat_rk, mism_key1);
+661        1/1              check_rk_table(&quot;TC-KEY-1&quot;, 3, kat_rk, mism_key1);
+662                         // 装载批逐字=新钥 32/32（端口直采 vs GCM-D05 golden RK）
+663        1/1              check_load_batch(&quot;TC-KEY-1&quot;, mark, sid, d05_rk, mism_key1);
+664        1/1              sb.check(w_rk_valid === 4'b1111, &quot;TC-KEY-1&quot;, &quot;o_rk_valid all set after re-key&quot;);
+665        1/1              $display(&quot;[TESTCASE] TC-KEY-1 : %s (mismatch=%0d)&quot;,
+666                                  (mism_key1 == 0) ? &quot;PASS&quot; : &quot;FAIL&quot;, mism_key1);
+667        2/2              if (mism_key1 == 0) n_tc_pass++;
+668        <font color = "red">0/2     ==>      else begin n_tc_fail++; sb.report_first_fail(); end</font>
+669                     
+670                         //------------------------------------------------------------------
+671                         // 汇总（§7.2 + §6 PASS 标记）
+672                         //------------------------------------------------------------------
+673        1/1              $display(&quot;================================================================&quot;);
+674        1/1              $display(&quot;用例汇总：total=%0d PASS=%0d FAIL=%0d&quot;, n_tc_pass + n_tc_fail, n_tc_pass, n_tc_fail);
+675        1/1              $display(&quot;[KAT] TC-ALG-2  : RK 不一致数=%0d（判据=0）&quot;, mism_alg2);
+676        1/1              $display(&quot;[KEY1] TC-KEY-1 : 不一致数=%0d（判据=0）&quot;, mism_key1);
+677        1/1              if (sb.err_cnt == 0) begin
+678        1/1                $display(&quot;ALL TESTS PASSED&quot;);
+679        1/1                $display(&quot;TB_RESULT: PASS&quot;);
+680                         end else begin
+681        <font color = "red">0/1     ==>        sb.report_first_fail();</font>
+682        <font color = "red">0/1     ==>        $display(&quot;TB_RESULT: FAIL (err=%0d)&quot;, sb.err_cnt);</font>
+683        <font color = "red">0/1     ==>        $display(&quot;  hint: 比对失败先过 golden 版本指纹对账再判 RTL 缺陷（§2.3/§2.4）&quot;);</font>
+684                         end
+685        1/1              $display(&quot;================================================================&quot;);
+686        1/1              $finish;
+</pre>
+<hr>
+<a name="Cond"></a>
+Cond Coverage for Module : <a href="mod0.html" >tb_unit_sm4_key_exp</a><br clear=all>
+<table class="noborder">
+<col width="122">
+<col span="3" width="82">
+<tr><th></th><th>Total</th><th>Covered</th><th>Percent</th></tr>
+<tr class="s5"><td class="lf">Conditions</td><td>31</td><td>17</td><td>54.84</td></tr>
+<tr class="s5"><td class="lf">Logical</td><td>31</td><td>17</td><td>54.84</td></tr>
+<tr class="wht"><td class="lf">Non-Logical</td><td>0</td><td>0</td><td></td></tr>
+<tr class="wht"><td class="lf">Event</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       185
+ EXPRESSION (int'(o_rk_load_addr) != ld_addr_exp)
+            ------------------1------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       188
+ EXPRESSION (ld_in_batch == 0)
+            ---------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       252
+ EXPRESSION (fd == 0)
+            ----1----
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       265
+ EXPRESSION (in_rec &amp;&amp; (cur_id == want_id) &amp;&amp; ((!got)))
+             ---1--    ---------2---------    ----3---
+</pre>
+<table class="noborder">
+<col span="3" width="40">
+<tr><th>-1-</th><th>-2-</th><th>-3-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>1</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td>1</td><td class="lf">Not Covered</td></tr>
+<tr class="uRed"><td>1</td><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td>1</td><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       265
+ SUB-EXPRESSION (cur_id == want_id)
+                ---------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       355
+ EXPRESSION (n != RK_NUM)
+            ------1------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       535
+ EXPRESSION (mism_alg2 == 0)
+            --------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       614
+ EXPRESSION ((c_ack % 64) == 0)
+            ---------1---------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       631
+ EXPRESSION ( ! ((n_old == RK_NUM) || (n_new == RK_NUM)) )
+                --------------------1-------------------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       631
+ SUB-EXPRESSION ((n_old == RK_NUM) || (n_new == RK_NUM))
+                 --------1--------    --------2--------
+</pre>
+<table class="noborder">
+<col span="2" width="40">
+<tr><th>-1-</th><th>-2-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>0</td><td>1</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td>0</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       631
+ SUB-EXPRESSION (n_old == RK_NUM)
+                --------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       631
+ SUB-EXPRESSION (n_new == RK_NUM)
+                --------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       636
+ EXPRESSION (n_old == RK_NUM)
+            --------1--------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uGreen"><td>0</td><td class="lf">Covered</td></tr>
+<tr class="uRed"><td>1</td><td class="lf">Not Covered</td></tr>
+</table>
+<br clear=all>
+<pre class="code"> LINE       667
+ EXPRESSION (mism_key1 == 0)
+            --------1-------
+</pre>
+<table class="noborder">
+<col width="40">
+<tr><th>-1-</th><th>Status</th></tr>
+<tr class="uRed"><td>0</td><td class="lf">Not Covered</td></tr>
+<tr class="uGreen"><td>1</td><td class="lf">Covered</td></tr>
+</table>
+<hr>
+<a name="Toggle"></a>
+Toggle Coverage for Module : <a href="mod0.html" >tb_unit_sm4_key_exp</a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s6">
+<td>Totals</td>
+<td class="rt">20</td>
+<td class="rt">12</td>
+<td class="rt">60.00 </td>
+</tr><tr class="s5">
+<td>Total Bits</td>
+<td class="rt">648</td>
+<td class="rt">362</td>
+<td class="rt">55.86 </td>
+</tr><tr class="s7">
+<td nowrap>Total Bits 0->1</td>
+<td class="rt">324</td>
+<td class="rt">239</td>
+<td class="rt">73.77 </td>
+</tr><tr class="s3">
+<td nowrap>Total Bits 1->0</td>
+<td class="rt">324</td>
+<td class="rt">123</td>
+<td class="rt">37.96 </td>
+</tr></table><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80></th><th nowrap width=80></th><th nowrap width=80></th></tr><tr class="s6">
+<td>Signals</td>
+<td class="rt">20</td>
+<td class="rt">12</td>
+<td class="rt">60.00 </td>
+</tr><tr class="s5">
+<td>Signal Bits</td>
+<td class="rt">648</td>
+<td class="rt">362</td>
+<td class="rt">55.86 </td>
+</tr><tr class="s7">
+<td nowrap>Signal Bits 0->1</td>
+<td class="rt">324</td>
+<td class="rt">239</td>
+<td class="rt">73.77 </td>
+</tr><tr class="s3">
+<td nowrap>Signal Bits 1->0</td>
+<td class="rt">324</td>
+<td class="rt">123</td>
+<td class="rt">37.96 </td>
+</tr></table><br clear=all>
+<table align=left class="sortable noborder">
+<caption><b>Signal Details</b></caption>
+<tr class="sortablehead">
+<td class="alfsrt">Name</td><td class="alfsrt">Toggle</td><td class="alfsrt">Toggle 1->0</td><td class="alfsrt">Toggle 0->1</td></tr><tr>
+<td>clk_data</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>rst_data_n</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[4]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[8:5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[11:9]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[13:12]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[15:14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[16]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[17]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[19:18]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[20]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[21]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[22]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[24:23]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[25]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[27:26]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[30:28]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[31]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[33:32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[34]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[35]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[36]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[38:37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[39]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[40]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[41]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[42]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[43]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[45:44]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[46]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[47]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[48]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[50]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[51]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[52]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[53]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[55:54]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[56]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[58:57]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[59]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[63:60]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[66:64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[67]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[68]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[72:69]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[74:73]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[75]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[77:76]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[79:78]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[80]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[81]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[82]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[83]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[84]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[85]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[86]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[88:87]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[89]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[90]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[91]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[94:92]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[95]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[97:96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[98]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[100:99]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[102:101]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[103]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[104]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[105]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[106]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[109:107]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[110]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[111]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[112]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[113]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[116:114]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[117]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[119:118]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_data[120]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_key_data[127:121]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_key_wr</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_key_ack</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_ctx_idle[0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>i_ctx_idle[1]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_ctx_idle[3:2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_rk_load_valid</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_load_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_load_bank</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_load_addr[4:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_load_data[31:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>i_rk_load_ready</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_bank_sel[0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_bank_sel[1]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_rk_bank_sel[3:2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>w_rk_valid[3:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_we</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[1:0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[3]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[4]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[5]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[6]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[7]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[8]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[9]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[12:10]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[13]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[14]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[20:15]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[21]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[22]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[31:23]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[32]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[33]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[34]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[36:35]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[37]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[38]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[39]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[43:40]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[45:44]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[46]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[47]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[48]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[49]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[50]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[51]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[53:52]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[54]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[55]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[56]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[58:57]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[59]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[60]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[61]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[62]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[63]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[64]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[65]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[66]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[69:67]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[70]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[71]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[72]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[75:73]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[76]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[77]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[78]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[80:79]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[82:81]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[87:83]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[88]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[90:89]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[91]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[94:92]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[95]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[98:96]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[99]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[101:100]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[102]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[103]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[105:104]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[106]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[107]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[109:108]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[112:110]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[114:113]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[115]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[116]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[118:117]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[119]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[120]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>o_h_wdata[124:121]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[125]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>o_h_wdata[127:126]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+</tr><tr>
+<td>ld_batch_sid[1:0]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>bank_sel_q[0]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>bank_sel_q[1]</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>bank_sel_q[3:2]</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr><tr>
+<td>ack_run</td>
+<td class="s3 cl">No</td>
+<td class="s3 cl">No</td>
+<td class="s9 cl">Yes</td>
+</tr></table><br clear=all>
+<hr>
+<a name="Branch"></a>
+Branch Coverage for Module : <a href="mod0.html" >tb_unit_sm4_key_exp</a><br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=120></th><th nowrap width=80>Line No.</th><th nowrap width=80>Total</th><th nowrap width=80>Covered</th><th nowrap width=80>Percent</th></tr><tr class="s6">
+<td>Branches</td>
+<td></td>
+<td class="rt">78</td>
+<td class="rt">47</td>
+<td class="rt">60.26 </td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">134</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s6">
+<td>IF</td>
+<td class="rt">167</td>
+<td class="rt">10</td>
+<td class="rt">6</td>
+<td class="rt">60.00 </td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">227</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">463</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">465</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">467</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">485</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">496</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">535</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">568</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">573</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">614</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s3">
+<td>IF</td>
+<td class="rt">631</td>
+<td class="rt">3</td>
+<td class="rt">1</td>
+<td class="rt">33.33 </td>
+</tr><tr class="s0">
+<td>IF</td>
+<td class="rt">646</td>
+<td class="rt">2</td>
+<td class="rt">0</td>
+<td class="rt">0.00  </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">667</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">677</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">252</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">257</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">258</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">264</td>
+<td class="rt">3</td>
+<td class="rt">3</td>
+<td class="rt">100.00</td>
+</tr><tr class="s10">
+<td>IF</td>
+<td class="rt">273</td>
+<td class="rt">2</td>
+<td class="rt">2</td>
+<td class="rt">100.00</td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">274</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">276</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s6">
+<td>CASE</td>
+<td class="rt">279</td>
+<td class="rt">10</td>
+<td class="rt">6</td>
+<td class="rt">60.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">297</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">355</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">383</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s0">
+<td>IF</td>
+<td class="rt">385</td>
+<td class="rt">2</td>
+<td class="rt">0</td>
+<td class="rt">0.00  </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">400</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr><tr class="s5">
+<td>IF</td>
+<td class="rt">435</td>
+<td class="rt">2</td>
+<td class="rt">1</td>
+<td class="rt">50.00 </td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+134            if (rst_data_n === 1'b1 && o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+               <font color = "green">-1-</font>  
+135              rk_shadow[o_rk_load_bank][o_rk_load_sid][o_rk_load_addr] <= o_rk_load_data;
+           <font color = "green">      ==></font>
+136            end
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+167            if (rst_data_n !== 1'b1) begin
+               <font color = "green">-1-</font>  
+168              ld_addr_exp = 0;
+169              ld_in_batch = 0;
+170              foreach (ld_words_sid[i]) ld_words_sid[i] = 0;
+171              bank_sel_q  = '0;
+172              if (o_rk_load_valid === 1'b1)                     // T-L6：复位期不得发射
+                 <font color = "red">-2-</font>  
+173                sb.fail("T-L6", "o_rk_load_valid=1 during reset");
+           <font color = "red">        ==></font>
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+174            end
+175            else begin
+176              // ---- T-L1：valid&&ready 完成 1 字握手；addr=0..31 顺序、批 32 字、批内 sid 恒定；
+177              //      目标 bank=写侧非活跃 bank（T-L5：活跃 bank/旧钥不被写）----
+178              if (o_rk_load_valid === 1'b1 && i_rk_load_ready === 1'b1) begin
+                 <font color = "green">-3-</font>  
+179                ld_rec_t r;
+180                r.sid  = o_rk_load_sid;
+181                r.bank = o_rk_load_bank;
+182                r.addr = o_rk_load_addr;
+183                r.data = o_rk_load_data;
+184                ld_q.push_back(r);
+185                if (int'(o_rk_load_addr) != ld_addr_exp)
+                   <font color = "red">-4-</font>  
+186                  sb.fail("T-L1", $sformatf("load addr exp=%0d act=%0d (expect 0..31 sequential)",
+           <font color = "red">          ==></font>
+                     MISSING_ELSE
+           <font color = "green">          ==></font>
+187                                            ld_addr_exp, o_rk_load_addr));
+188                if (ld_in_batch == 0)      ld_batch_sid = o_rk_load_sid;
+                   <font color = "green">-5-</font>  
+           <font color = "green">        ==></font>
+189                else if (o_rk_load_sid !== ld_batch_sid)
+                        <font color = "red">-6-</font>  
+190                  sb.fail("T-L1", $sformatf("sid changed within batch: %0d -> %0d",
+           <font color = "red">          ==></font>
+                     MISSING_ELSE
+           <font color = "green">          ==></font>
+191                                            ld_batch_sid, o_rk_load_sid));
+192                if (o_rk_load_bank !== ~o_rk_bank_sel[o_rk_load_sid])
+                   <font color = "red">-7-</font>  
+193                  sb.fail("T-L1", $sformatf("sid%0d load bank=%b but active bank=%b (must write non-active [T-L5])",
+           <font color = "red">          ==></font>
+                     MISSING_ELSE
+           <font color = "green">          ==></font>
+194                                            o_rk_load_sid, o_rk_load_bank, o_rk_bank_sel[o_rk_load_sid]));
+195                ld_words_sid[o_rk_load_sid] = ld_words_sid[o_rk_load_sid] + 1;
+196                ld_addr_exp = (ld_addr_exp + 1) % RK_NUM;
+197                ld_in_batch = (ld_in_batch + 1) % RK_NUM;
+198              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>-3-</th><th nowrap width=80>-4-</th><th nowrap width=80>-5-</th><th nowrap width=80>-6-</th><th nowrap width=80>-7-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+227          always @(negedge clk_data) if (ack_run) c_ack++;
+                                        <font color = "green">-1-</font>  
+           <font color = "green">  ==></font>
+             MISSING_ELSE
+           <font color = "green">  ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+463            if (!$value$plusargs("KAT_FILE=%s", kat_file))
+               <font color = "red">-1-</font>  
+464              kat_file = "../tools/golden/vectors/sm4_block_kat_v0.txt";
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+465            if (!$value$plusargs("GCM_FILE=%s", gcm_file))
+               <font color = "red">-1-</font>  
+466              gcm_file = "../tools/golden/vectors/gcm_vectors_v0.txt";
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+467            if (!$value$plusargs("LOCK_FILE=%s", lock_file))
+               <font color = "red">-1-</font>  
+468              lock_file = "../tools/golden/gmssl.version.lock";
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+485            if (sb.err_cnt != 0) begin
+               <font color = "red">-1-</font>  
+486              $display("[GOLDEN] golden 文件自检失败（err=%0d），期望值不可信，终止比对（§2.3）", sb.err_cnt);
+           <font color = "red">      ==></font>
+487              sb.report_first_fail();
+488              $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+489              $finish;
+490            end
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+496            if (vd5 == null) begin
+               <font color = "red">-1-</font>  
+497              sb.fail("TC-KEY-1", "GCM-D05 not found in gcm golden file");
+           <font color = "red">      ==></font>
+498              d05_key = '0;
+499              foreach (d05_rk[i]) d05_rk[i] = '0;
+500            end else begin
+501              d05_key = bytes2blk(vd5.key);
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+535            if (mism_alg2 == 0) n_tc_pass++;
+               <font color = "red">-1-</font>  
+           <font color = "green">    ==></font>
+536            else begin n_tc_fail++; sb.report_first_fail(); end
+           <font color = "red">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+568              if (!stall_b && ((ld_q.size() - mark) >= 10)) begin
+                 <font color = "green">-1-</font>  
+569                stall_b = 1;
+           <font color = "green">        ==></font>
+570                t_rk_stall_hold("TC-KEY-1", 3);
+571              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+573              if (!stall_c && o_rk_load_valid === 1'b1 && o_rk_load_addr === 5'd31) begin
+                 <font color = "green">-1-</font>  
+574                stall_c = 1;
+           <font color = "green">        ==></font>
+575                t_rk_stall_hold("TC-KEY-1", 3);
+576              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+614              if ((c_ack % 64) == 0) check_rk_table("TC-KEY-1", 0, kat_rk, mism_key1);  // 其余流抽样
+                 <font color = "green">-1-</font>  
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+631            if (!((n_old == RK_NUM) || (n_new == RK_NUM))) begin
+               <font color = "red">-1-</font>  
+632              mism_key1++;
+           <font color = "red">      ==></font>
+633              sb.fail("TC-KEY-1", $sformatf("bank flip not atomic: old-match=%0d new-match=%0d (expect 32/0 or 0/32)",
+634                                             n_old, n_new));
+635            end
+636            else if (n_old == RK_NUM) begin
+                    <font color = "red">-2-</font>  
+637              $display("[KEY1] 观测点B1 仍为旧钥（生效 T+1 窗口内，允许）；B2 起须为新钥");
+           <font color = "red">      ==></font>
+638            end
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+646                if (guard > 1024) begin
+                   <font color = "red">-1-</font>  
+647                  mism_key1++;
+           <font color = "red">          ==></font>
+648                  sb.fail("TC-KEY-1", $sformatf("时延过后首边界 1024 拍内未切换新钥（写钥后 %0d 拍，A 时延语义违例）", c_ack));
+649                  break;
+650                end
+                   MISSING_ELSE
+           <font color = "red">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+667            if (mism_key1 == 0) n_tc_pass++;
+               <font color = "red">-1-</font>  
+           <font color = "green">    ==></font>
+668            else begin n_tc_fail++; sb.report_first_fail(); end
+           <font color = "red">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+677            if (sb.err_cnt == 0) begin
+               <font color = "red">-1-</font>  
+678              $display("ALL TESTS PASSED");
+           <font color = "green">      ==></font>
+679              $display("TB_RESULT: PASS");
+680            end else begin
+681              sb.report_first_fail();
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+252            if (fd == 0) begin
+               <font color = "red">-1-</font>  
+253              sb.fail("kat_scan", {"cannot open golden KAT file ", path});
+           <font color = "red">      ==></font>
+254              return;
+255            end
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+257              if (line.len() == 0) continue;
+                 <font color = "red">-1-</font>  
+           <font color = "red">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+258              if (line == "[VECTOR]") begin
+                 <font color = "green">-1-</font>  
+259                in_rec = 1; cur_id = "";
+           <font color = "green">        ==></font>
+260                t_key = '0; t_pt = '0; t_ct = '0;
+261                foreach (t_rk[i]) t_rk[i] = '0;
+262                continue;
+263              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+264              if (line == "[END]") begin
+                 <font color = "green">-1-</font>  
+265                if (in_rec && cur_id == want_id && !got) begin
+                   <font color = "green">-2-</font>  
+266                  o_key = t_key; o_pt = t_pt; o_ct = t_ct;
+           <font color = "green">          ==></font>
+267                  foreach (t_rk[i]) o_rk[i] = t_rk[i];
+268                  got = 1;
+269                end
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+270                in_rec = 0;
+271                continue;
+272              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>1</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+273              if (!in_rec) continue;
+                 <font color = "green">-1-</font>  
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+274              if (line.substr(0, 0) == "#") continue;
+                 <font color = "red">-1-</font>  
+           <font color = "red">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+276              if (ci <= 0) continue;
+                 <font color = "red">-1-</font>  
+           <font color = "red">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+279              case (nm)
+                 <font color = "green">-1-</font>  
+280                "ID":  cur_id = vl;
+           <font color = "green">        ==></font>
+281                "KEY": if ($sscanf(vl, "%h", t_key) != 1) sb.fail("kat_scan", {"bad KEY hex: ", vl});
+                          <font color = "red">-2-</font>  
+           <font color = "red">        ==></font>
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+282                "PT":  if ($sscanf(vl, "%h", t_pt)  != 1) sb.fail("kat_scan", {"bad PT hex: ", vl});
+                          <font color = "red">-3-</font>  
+           <font color = "red">        ==></font>
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+283                "CT":  if ($sscanf(vl, "%h", t_ct)  != 1) sb.fail("kat_scan", {"bad CT hex: ", vl});
+                          <font color = "red">-4-</font>  
+           <font color = "red">        ==></font>
+                   MISSING_ELSE
+           <font color = "green">        ==></font>
+284                "RK": begin
+285                  split_ws(vl, words);
+286                  if (words.size() != 32)
+                     <font color = "red">-5-</font>  
+287                    sb.fail("kat_scan", $sformatf("%s.RK: expect 32 words, got %0d", cur_id, words.size()));
+           <font color = "red">            ==></font>
+288                  else
+289                    foreach (words[i])
+           <font color = "green">            ==></font>
+290                      if ($sscanf(words[i], "%h", t_rk[i]) != 1)
+291                        sb.fail("kat_scan", {"bad RK word: ", words[i]});
+292                end
+293                default: ;   // TYPE/SOURCE/STREAM/ITER 非本 TB 字段
+           <font color = "green">        ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>-2-</th><th nowrap width=80>-3-</th><th nowrap width=80>-4-</th><th nowrap width=80>-5-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>"ID" </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>"KEY" </td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>"KEY" </td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>"PT" </td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>"PT" </td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>"CT" </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td align=center nowrap>-</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>"CT" </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>"RK" </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>"RK" </td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center>0</td>
+<td>Covered</td>
+</tr><tr class="uGreen">
+<td align=center>default</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td align=center nowrap>-</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+297            if (!got) sb.fail("kat_scan", {"KAT record not found: ", want_id});
+               <font color = "red">-1-</font>  
+           <font color = "red">    ==></font>
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+355            if (n != RK_NUM) begin
+               <font color = "red">-1-</font>  
+356              mism++;
+           <font color = "red">      ==></font>
+357              sb.fail(tc, $sformatf("sid=%0d load batch words=%0d (exp 32) [T-L2]", sid, n));
+358              return;
+359            end
+               MISSING_ELSE
+           <font color = "green">    ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+383              if (o_key_ack === 1'b1) break;
+                 <font color = "red">-1-</font>  
+           <font color = "green">      ==></font>
+                 MISSING_ELSE
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uGreen">
+<td align=center>1</td>
+<td>Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+385              if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程实测 579 拍+裕量；排队换钥时 ack 可等在途全程〕
+                 <font color = "red">-1-</font>  
+386                sb.fail("t_key_load", $sformatf("no o_key_ack for sid=%0d within 1024 cycles", sid));
+           <font color = "red">        ==></font>
+387                break;
+388              end
+                 MISSING_ELSE
+           <font color = "red">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uRed">
+<td align=center>0</td>
+<td>Not Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+400              if (guard > 1024) begin  // 守卫 200→1024〔T-L7 换钥全程=EXPAND→H_CALC→LOAD→COMMIT 含 512 拍固定等待，实测 579 拍+裕量〕
+                 <font color = "red">-1-</font>  
+401                sb.fail("t_wait_rk_valid", $sformatf("o_rk_valid[%0d] not set within 1024 cycles", sid));
+           <font color = "red">        ==></font>
+402                return;
+403              end
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+<pre class="code"><br clear=all>
+435            if (ld_q.size() != q0)
+               <font color = "red">-1-</font>  
+436              sb.fail(tc, "T-L7 stall: handshake completed while ready=0");
+           <font color = "red">      ==></font>
+                 MISSING_ELSE
+           <font color = "green">      ==></font>
+</pre>
+<br clear=all>
+<span class=repname>Branches:</span>
+<br clear=all>
+<table align=left class="noborder">
+<tr>
+<th nowrap width=80>-1-</th><th nowrap width=80>Status</th></tr><tr class="uRed">
+<td align=center>1</td>
+<td>Not Covered</td>
+</tr><tr class="uGreen">
+<td align=center>0</td>
+<td>Covered</td>
+</tr></table><br clear=all>
+</div>
+</div>
+<div class="ui-layout-center-inner-north">
+<div id="center-bread-crumb" class="breadCrumb module urg-margin-bottom">
+  <ul name="inst_tag_0">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+  <ul name="tag_tb_unit_sm4_key_exp">
+    <li>
+      <a href="#Line">Line</a>    </li>
+    <li>
+      <a href="#Cond">Cond</a>    </li>
+    <li>
+      <a href="#Toggle">Toggle</a>    </li>
+    <li>
+      <a href="#Branch">Branch</a>    </li>
+  </ul>
+</div>
+</div>
+</div>
+<div class="ui-layout-south">
+<table align=center><tr><td class="s0 cl">0%</td>
+<td class="s1 cl">10%</td>
+<td class="s2 cl">20%</td>
+<td class="s3 cl">30%</td>
+<td class="s4 cl">40%</td>
+<td class="s5 cl">50%</td>
+<td class="s6 cl">60%</td>
+<td class="s7 cl">70%</td>
+<td class="s8 cl">80%</td>
+<td class="s9 cl">90%</td>
+<td class="s10 cl">100%</td></tr></table></div>
+</body>
+</html>

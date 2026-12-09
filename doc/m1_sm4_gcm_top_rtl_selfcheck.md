@@ -95,5 +95,17 @@ DATA_W=512（ICD 冻结；子模块取 pkg 同源）｜STREAM_NUM=4→M2/M3/M4/M
 1. **[已关闭 D-22①] IF-4 ready 反压链路**：裁决 Tag 口源改 M7 Tag FIFO 出口——valid+ready 同源 FIFO 出队握手，U-3「反压不得吞数据」天然满足；ready 链路见 §2.1。M6 o_tag_* 转 ILA 三源对拍观测（§G1），R-M6-2 对拍验证价值保留（替代原「备选改型待评审」，R-M6-6 相关项随关闭）。
 2. **[P2] P-1~P-4 接线提案**（§5）待经理裁定/子模块补口后回收胶合。
 3. **[P2] M7 E1/E6 双向注入**口径需联调核对（不重复计数已论证，实测待小孙 TC-OBS 激励）。
-4. **[P3] lint 非门禁告警**：VARHIDDEN×2/UNOPTFLAT×1 均在 M5/M6 子模块（零触碰不改），报小涛/接口评审归档。
+4. ~~**[P3] lint 非门禁告警**：VARHIDDEN×2/UNOPTFLAT×1 均在 M5/M6 子模块（零触碰不改），报小涛/接口评审归档。~~ **已清零（2026-12-08，D-2026-12-08-7）**，见 §10。
 5. **[P3] DBG_FSM_STATE 8b 编码**为 M1 提案映射，ICD 0x48 编码未冻结，需 ICD 终签包会签。
+
+## 10. lint 清零记录（2026-12-08，D-2026-12-08-7/8）
+
+全量回归预热实测 sm4_gcm_top lint WARN=18（明细 log 20 条：PINCONNECTEMPTY×17+VARHIDDEN×2+UNOPTFLAT×1），③-10「0 告警」门禁 FAIL。处置：
+
+| 类别 | 条数 | 处置 | 改动 |
+|------|------|------|------|
+| VARHIDDEN（gcm_ctl 参数遮蔽 pkg） | 2 | 修复清零 | gcm_ctl.sv：`import sm4_gcm_pkg::*` 改显式导入列表（排除 STREAM_NUM/MAX_PKT_BYTES），参数语义不变 |
+| UNOPTFLAT（w_gh_fire 假环） | 1 | 修复清零 | ghash_core.sv：w_beat_use 拆独立 always_comb；结构确认=o_blk_ready 不依赖 i_blk_adv，合并块误判环，逻辑不变 |
+| PINCONNECTEMPTY（ILA 预留观测口） | 17 | 豁免入表 | sm4_gcm_top.sv：4 组 `/* verilator lint_off/lint_on PINCONNECTEMPTY */` 注释对（ILA stub 保留〔R-M6-2〕）；逐条豁免表 doc/lint_waiver_D-2026-12-08-7.md |
+
+复跑（scripts/remote_vlogan_check_m1.py，10.10.30.100）：verilator lint %Warning=0（0 未豁免告警）、UNDRIVEN=0、UNUSED=0、VERILATOR_EXIT=0；vlogan VLOGAN_EXIT=0、Error=0。M1 无功能改动（仅 lint 相关注释/import/块拆分），DEF-4 w_beat_pay 修复无触碰。

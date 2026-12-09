@@ -1,0 +1,3294 @@
+===============================================================================
+Module : tb_unit_gcm_regs
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 58.42  96.46  40.00  42.67 --      54.55 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../tb/unit/tb_unit_gcm_regs.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME             
+ 58.42  96.46  40.00  42.67 --      54.55 tb_unit_gcm_regs 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : tb_unit_gcm_regs
+
+             Line No.   Total   Covered  Percent
+TOTAL                      594      573    96.46
+ROUTINE            58        1        1   100.00
+INITIAL           155        1        1   100.00
+ALWAYS            156        2        2   100.00
+INITIAL           159        4        4   100.00
+INITIAL           166       21       21   100.00
+ROUTINE           191        3        3   100.00
+ROUTINE           197        6        3    50.00
+ROUTINE           209        4        3    75.00
+ROUTINE           218        4        3    75.00
+ROUTINE           235        2        1    50.00
+ROUTINE           241       22       22   100.00
+ROUTINE           260       30       30   100.00
+ROUTINE           282       30       30   100.00
+ROUTINE           305       24       24   100.00
+ROUTINE           326       20       20   100.00
+ROUTINE           344        2        2   100.00
+ROUTINE           352        6        6   100.00
+ROUTINE           357        8        8   100.00
+ROUTINE           362        6        6   100.00
+ROUTINE           370        7        7   100.00
+ROUTINE           376        7        7   100.00
+ROUTINE           382        6        6   100.00
+INITIAL           401      373      362    97.05
+INITIAL           827        5        1    20.00
+
+57                        function automatic logic [11:0] ctx_a(input int n, input logic [11:0] off);
+58         1/1              return 12'h100 + (n * 12'h040) + off;
+59                        endfunction
+60                      
+61                        //--------------------------------------------------------------------
+62                        // DUT 接口信号（gcm_regs，clk_cfg 单域）
+63                        //--------------------------------------------------------------------
+64                        logic clk_cfg;
+65                        logic rst_cfg_n;
+66                      
+67                        logic [11:0]  s_axi_awaddr;
+68                        logic         s_axi_awvalid;
+69                        logic         s_axi_awready;
+70                        logic [31:0]  s_axi_wdata;
+71                        logic [3:0]   s_axi_wstrb;
+72                        logic         s_axi_wvalid;
+73                        logic         s_axi_wready;
+74                        logic [1:0]   s_axi_bresp;
+75                        logic         s_axi_bvalid;
+76                        logic         s_axi_bready;
+77                        logic [11:0]  s_axi_araddr;
+78                        logic         s_axi_arvalid;
+79                        logic         s_axi_arready;
+80                        logic [31:0]  s_axi_rdata;
+81                        logic [1:0]   s_axi_rresp;
+82                        logic         s_axi_rvalid;
+83                        logic         s_axi_rready;
+84                      
+85                        logic         o_ctrl_mode;
+86                        logic         o_ctrl_core_en;
+87                        logic         o_soft_rst_req;
+88                        logic [5:0]   o_err_mask;
+89                        logic         o_snap_trig;
+90                      
+91                        logic [NSTRM-1:0]     o_key_valid;
+92                        logic [NSTRM*128-1:0] o_key_data;
+93                        logic [NSTRM-1:0]     o_iv_init_valid;
+94                        logic [NSTRM*96-1:0]  o_iv_init;
+95                      
+96                        logic           i_busy;
+97                        logic           i_enc_active;
+98                        logic           i_dec_active;
+99                        logic [NSTRM-1:0]   i_ctx_busy;
+100                       logic [NSTRM*4-1:0] i_cur_iv_low;
+101                       logic [1:0]     i_dbg_last_sid;
+102                       logic [31:0]    i_dbg_last_len;
+103                       logic [7:0]     i_dbg_fsm_state;
+104                       logic           i_enc_pkt_inc;
+105                       logic           i_dec_pkt_inc;
+106                       logic [5:0]     i_err_pulse;
+107                       logic [7:0]     i_perf_byte_add;
+108                     
+109                       gcm_regs u_dut (
+110                         .clk_cfg          (clk_cfg),
+111                         .rst_cfg_n        (rst_cfg_n),
+112                         .s_axi_awaddr     (s_axi_awaddr),
+113                         .s_axi_awvalid    (s_axi_awvalid),
+114                         .s_axi_awready    (s_axi_awready),
+115                         .s_axi_wdata      (s_axi_wdata),
+116                         .s_axi_wstrb      (s_axi_wstrb),
+117                         .s_axi_wvalid     (s_axi_wvalid),
+118                         .s_axi_wready     (s_axi_wready),
+119                         .s_axi_bresp      (s_axi_bresp),
+120                         .s_axi_bvalid     (s_axi_bvalid),
+121                         .s_axi_bready     (s_axi_bready),
+122                         .s_axi_araddr     (s_axi_araddr),
+123                         .s_axi_arvalid    (s_axi_arvalid),
+124                         .s_axi_arready    (s_axi_arready),
+125                         .s_axi_rdata      (s_axi_rdata),
+126                         .s_axi_rresp      (s_axi_rresp),
+127                         .s_axi_rvalid     (s_axi_rvalid),
+128                         .s_axi_rready     (s_axi_rready),
+129                         .o_ctrl_mode      (o_ctrl_mode),
+130                         .o_ctrl_core_en   (o_ctrl_core_en),
+131                         .o_soft_rst_req   (o_soft_rst_req),
+132                         .o_err_mask       (o_err_mask),
+133                         .o_snap_trig      (o_snap_trig),
+134                         .o_key_valid      (o_key_valid),
+135                         .o_key_data       (o_key_data),
+136                         .o_iv_init_valid  (o_iv_init_valid),
+137                         .o_iv_init        (o_iv_init),
+138                         .i_busy           (i_busy),
+139                         .i_enc_active     (i_enc_active),
+140                         .i_dec_active     (i_dec_active),
+141                         .i_ctx_busy       (i_ctx_busy),
+142                         .i_cur_iv_low     (i_cur_iv_low),
+143                         .i_dbg_last_sid   (i_dbg_last_sid),
+144                         .i_dbg_last_len   (i_dbg_last_len),
+145                         .i_dbg_fsm_state  (i_dbg_fsm_state),
+146                         .i_enc_pkt_inc    (i_enc_pkt_inc),
+147                         .i_dec_pkt_inc    (i_dec_pkt_inc),
+148                         .i_err_pulse      (i_err_pulse),
+149                         .i_perf_byte_add  (i_perf_byte_add)
+150                       );
+151                     
+152                       //--------------------------------------------------------------------
+153                       // 时钟/复位（clk_cfg 100MHz；rst_cfg_n 异步低有效）
+154                       //--------------------------------------------------------------------
+155        1/1            initial clk_cfg = 1'b0;
+156        2/2            always #5.0 clk_cfg = ~clk_cfg;
+157                     
+158                       initial begin
+159        1/1              rst_cfg_n = 1'b0;
+160        2/2              #100;
+161        1/1              rst_cfg_n = 1'b1;
+162                       end
+163                     
+164                       // 驱动信号初始化（防 X 传播进激励口）
+165                       initial begin
+166        2/2              s_axi_awaddr = '0; s_axi_awvalid = 1'b0;
+167        3/3              s_axi_wdata  = '0; s_axi_wstrb = '0; s_axi_wvalid = 1'b0;
+168        1/1              s_axi_bready = 1'b0;
+169        3/3              s_axi_araddr = '0; s_axi_arvalid = 1'b0; s_axi_rready = 1'b0;
+170        3/3              i_busy = 1'b0; i_enc_active = 1'b0; i_dec_active = 1'b0;
+171        2/2              i_ctx_busy = '0; i_cur_iv_low = '0;
+172        3/3              i_dbg_last_sid = '0; i_dbg_last_len = '0; i_dbg_fsm_state = '0;
+173        2/2              i_enc_pkt_inc = 1'b0; i_dec_pkt_inc = 1'b0;
+174        2/2              i_err_pulse = '0; i_perf_byte_add = '0;
+175                       end
+176                     
+177                       //--------------------------------------------------------------------
+178                       // 自检记分板 + 用例判定（§7.2）
+179                       //--------------------------------------------------------------------
+180                       tb_scoreboard sb = new();   // 声明即建（防与 main 初值竞争）
+181                       string        cur_tc;
+182                       int           tc_err_base;
+183                       int unsigned  n_tc_pass;
+184                       int unsigned  n_tc_fail;
+185                       int unsigned  rw_total;   // 写读一致率统计（TC-LITE-1 验收指标）
+186                       int unsigned  rw_match;
+187                     
+188                     
+189                     
+190                       task automatic tc_begin(input string tc);
+191        1/1              cur_tc      = tc;
+192        1/1              tc_err_base = sb.err_cnt;
+193        1/1              $display("==== [TC-Begin] %s ====", tc);
+194                       endtask
+195                     
+196                       task automatic tc_end();
+197        1/1              if (sb.err_cnt == tc_err_base) begin
+198        1/1                n_tc_pass++;
+199        1/1                $display("[TESTCASE] %s : PASS (err=0)", cur_tc);
+200                         end else begin
+201        0/1     ==>        n_tc_fail++;
+202        0/1     ==>        $display("[TESTCASE] %s : FAIL (err=%0d)", cur_tc, sb.err_cnt - tc_err_base);
+203        0/1     ==>        sb.report_first_fail();
+204                         end
+205                       endtask
+206                     
+207                       // 32b 读值比对（写读一致性计数）
+208                       task automatic chk32(input string msg, input logic [31:0] got, input logic [31:0] exp);
+209        1/1              rw_total++;
+210        1/1              if (got !== exp) begin
+211        0/1     ==>        sb.fail(cur_tc, $sformatf("%s: got=0x%08h exp=0x%08h", msg, got, exp));
+212                         end else begin
+213        1/1                rw_match++;
+214                         end
+215                       endtask
+216                     
+217                       task automatic chk_bit(input string msg, input logic got, input logic exp);
+218        1/1              rw_total++;
+219        1/1              if (got !== exp) begin
+220        0/1     ==>        sb.fail(cur_tc, $sformatf("%s: got=%0b exp=%0b", msg, got, exp));
+221                         end else begin
+222        1/1                rw_match++;
+223                         end
+224                       endtask
+225                     
+226                       //--------------------------------------------------------------------
+227                       // AXI-Lite BFM（negedge 驱动 / posedge 采样；响应恒判 OKAY〔ICD §7.3〕）
+228                       //   axi_wr         ：AW+W 同拍
+229                       //   axi_wr_aw_first：AW 先、W 后
+230                       //   axi_wr_w_first ：W 先、AW 后
+231                       //   axi_wr_pulse   ：写提交沿同拍给 i_err_pulse（W1C 同拍置位优先语义用）
+232                       //   axi_rd         ：读并返回数据
+233                       //--------------------------------------------------------------------
+234                       task automatic b_resp_check(input logic [1:0] resp, input string kind);
+235        1/1              if (resp !== RESP_OKAY)
+236        0/1     ==>        sb.fail(cur_tc, $sformatf("%s: 响应非 OKAY（ICD §7.3 恒 OKAY）got=0x%0b", kind, resp));
+                        MISSING_ELSE
+237                       endtask
+238                     
+239                       task automatic axi_wr(input logic [11:0] addr, input logic [31:0] data,
+240                                             input logic [3:0] strb = 4'hF);
+241        2/2              @(negedge clk_cfg);
+242        1/1              s_axi_awaddr  = addr;
+243        1/1              s_axi_awvalid = 1'b1;
+244        1/1              s_axi_wdata   = data;
+245        1/1              s_axi_wstrb   = strb;
+246        1/1              s_axi_wvalid  = 1'b1;
+247        1/1              s_axi_bready  = 1'b1;
+248        3/3              do @(posedge clk_cfg); while (!(s_axi_awready && s_axi_wready));
+                   ==>  WHILE_FALSE
+249        2/2              @(negedge clk_cfg);
+250        1/1              s_axi_awvalid = 1'b0;
+251        1/1              s_axi_wvalid  = 1'b0;
+252        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   ==>  WHILE_FALSE
+253        1/1              b_resp_check(s_axi_bresp, "WR");
+254        2/2              @(negedge clk_cfg);
+255        1/1              s_axi_bready = 1'b0;
+256                       endtask
+257                     
+258                       task automatic axi_wr_aw_first(input logic [11:0] addr, input logic [31:0] data,
+259                                                      input logic [3:0] strb = 4'hF);
+260        2/2              @(negedge clk_cfg);
+261        1/1              s_axi_awaddr  = addr;
+262        1/1              s_axi_awvalid = 1'b1;
+263        1/1              s_axi_bready  = 1'b1;
+264        3/3              do @(posedge clk_cfg); while (!s_axi_awready);
+                   ==>  WHILE_FALSE
+265        2/2              @(negedge clk_cfg);
+266        1/1              s_axi_awvalid = 1'b0;
+267        3/3              repeat (2) @(negedge clk_cfg);          // W 半部滞后 2 拍
+                        REPEAT_FALSE
+268        1/1              s_axi_wdata  = data;
+269        1/1              s_axi_wstrb  = strb;
+270        1/1              s_axi_wvalid = 1'b1;
+271        3/3              do @(posedge clk_cfg); while (!s_axi_wready);
+                   ==>  WHILE_FALSE
+272        2/2              @(negedge clk_cfg);
+273        1/1              s_axi_wvalid = 1'b0;
+274        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   ==>  WHILE_FALSE
+275        1/1              b_resp_check(s_axi_bresp, "WR(AW-first)");
+276        2/2              @(negedge clk_cfg);
+277        1/1              s_axi_bready = 1'b0;
+278                       endtask
+279                     
+280                       task automatic axi_wr_w_first(input logic [11:0] addr, input logic [31:0] data,
+281                                                     input logic [3:0] strb = 4'hF);
+282        2/2              @(negedge clk_cfg);
+283        1/1              s_axi_wdata  = data;
+284        1/1              s_axi_wstrb  = strb;
+285        1/1              s_axi_wvalid = 1'b1;
+286        1/1              s_axi_bready = 1'b1;
+287        3/3              do @(posedge clk_cfg); while (!s_axi_wready);
+                   ==>  WHILE_FALSE
+288        2/2              @(negedge clk_cfg);
+289        1/1              s_axi_wvalid = 1'b0;
+290        3/3              repeat (2) @(negedge clk_cfg);          // AW 半部滞后 2 拍
+                        REPEAT_FALSE
+291        1/1              s_axi_awaddr  = addr;
+292        1/1              s_axi_awvalid = 1'b1;
+293        3/3              do @(posedge clk_cfg); while (!s_axi_awready);
+                   ==>  WHILE_FALSE
+294        2/2              @(negedge clk_cfg);
+295        1/1              s_axi_awvalid = 1'b0;
+296        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   ==>  WHILE_FALSE
+297        1/1              b_resp_check(s_axi_bresp, "WR(W-first)");
+298        2/2              @(negedge clk_cfg);
+299        1/1              s_axi_bready = 1'b0;
+300                       endtask
+301                     
+302                       // 写提交沿与 i_err_pulse 同拍（同拍置位优先语义专用）
+303                       task automatic axi_wr_pulse(input logic [11:0] addr, input logic [31:0] data,
+304                                                   input logic [3:0] strb, input logic [5:0] pulse);
+305        2/2              @(negedge clk_cfg);
+306        1/1              s_axi_awaddr  = addr;
+307        1/1              s_axi_awvalid = 1'b1;
+308        1/1              s_axi_wdata   = data;
+309        1/1              s_axi_wstrb   = strb;
+310        1/1              s_axi_wvalid  = 1'b1;
+311        1/1              s_axi_bready  = 1'b1;
+312        1/1              i_err_pulse   = pulse;
+313        3/3              do @(posedge clk_cfg); while (!(s_axi_awready && s_axi_wready));
+                   ==>  WHILE_FALSE
+314        2/2              @(negedge clk_cfg);
+315        1/1              s_axi_awvalid = 1'b0;
+316        1/1              s_axi_wvalid  = 1'b0;
+317        1/1              i_err_pulse   = 6'h0;
+318        3/3              do @(posedge clk_cfg); while (!s_axi_bvalid);
+                   ==>  WHILE_FALSE
+319        1/1              b_resp_check(s_axi_bresp, "WR(pulse)");
+320        2/2              @(negedge clk_cfg);
+321        1/1              s_axi_bready = 1'b0;
+322                       endtask
+323                     
+324                       task automatic axi_rd(input logic [11:0] addr, output logic [31:0] data);
+325                         logic [1:0] resp;
+326        2/2              @(negedge clk_cfg);
+327        1/1              s_axi_araddr  = addr;
+328        1/1              s_axi_arvalid = 1'b1;
+329        1/1              s_axi_rready  = 1'b1;
+330        3/3              do @(posedge clk_cfg); while (!s_axi_arready);
+                   ==>  WHILE_FALSE
+331        2/2              @(negedge clk_cfg);
+332        1/1              s_axi_arvalid = 1'b0;
+333        3/3              do @(posedge clk_cfg); while (!s_axi_rvalid);
+                   ==>  WHILE_FALSE
+334        1/1              data = s_axi_rdata;
+335        1/1              resp = s_axi_rresp;
+336        1/1              b_resp_check(resp, "RD");
+337        2/2              @(negedge clk_cfg);
+338        1/1              s_axi_rready = 1'b0;
+339                       endtask
+340                     
+341                       // 读并比对（回读检查主入口）
+342                       task automatic rd_chk(input logic [11:0] addr, input logic [31:0] exp, input string msg);
+343                         logic [31:0] d;
+344        1/1              axi_rd(addr, d);
+345        1/1              chk32(msg, d, exp);
+346                       endtask
+347                     
+348                       //--------------------------------------------------------------------
+349                       // 事件激励（单拍脉冲：negedge 置位、跨 1 个 posedge、negedge 撤销）
+350                       //--------------------------------------------------------------------
+351                       task automatic pulse_err(input logic [5:0] bits);
+352        3/3              @(negedge clk_cfg); i_err_pulse = bits;
+353        3/3              @(negedge clk_cfg); i_err_pulse = 6'h0;
+354                       endtask
+355                     
+356                       task automatic pulse_inc(input bit enc, input bit dec);
+357        4/4              @(negedge clk_cfg); i_enc_pkt_inc = enc; i_dec_pkt_inc = dec;
+358        4/4              @(negedge clk_cfg); i_enc_pkt_inc = 1'b0; i_dec_pkt_inc = 1'b0;
+359                       endtask
+360                     
+361                       task automatic pulse_perf(input logic [7:0] add);
+362        3/3              @(negedge clk_cfg); i_perf_byte_add = add;
+363        3/3              @(negedge clk_cfg); i_perf_byte_add = 8'h0;
+364                       endtask
+365                     
+366                       //--------------------------------------------------------------------
+367                       // 观测输入驱动
+368                       //--------------------------------------------------------------------
+369                       task automatic drive_status(input bit busy, input bit enc, input bit dec);
+370        2/2              @(negedge clk_cfg);
+371        3/3              i_busy = busy; i_enc_active = enc; i_dec_active = dec;
+372        2/2              @(negedge clk_cfg);
+373                       endtask
+374                     
+375                       task automatic drive_dbg(input logic [1:0] sid, input logic [31:0] len, input logic [7:0] fsm);
+376        2/2              @(negedge clk_cfg);
+377        3/3              i_dbg_last_sid = sid; i_dbg_last_len = len; i_dbg_fsm_state = fsm;
+378        2/2              @(negedge clk_cfg);
+379                       endtask
+380                     
+381                       task automatic drive_ctx(input int n, input bit busy, input logic [3:0] ivlow);
+382        2/2              @(negedge clk_cfg);
+383        1/1              i_ctx_busy[n]          = busy;
+384        1/1              i_cur_iv_low[n*4 +: 4] = ivlow;
+385        2/2              @(negedge clk_cfg);
+386                       endtask
+387                     
+388                       //--------------------------------------------------------------------
+389                       // 主激励序列
+390                       //--------------------------------------------------------------------
+391                       logic [31:0] rd0, rd1;
+392                       logic [31:0] cnt_b [8];
+393                       int          n, k;
+394                     
+395                       initial begin : main
+396                         logic [31:0] pat_k0, pat_k1, pat_k2, pat_k3, pat_i0, pat_i1, pat_i2;
+397                     
+398                         //------------------------------------------------------------------
+399                         // TC-RST-1R-A：复位值（ICD §7 复位列）
+400                         //------------------------------------------------------------------
+401        1/1              tc_begin("TC-RST-1R-A-RESET-VAL");
+402        2/2              @(posedge rst_cfg_n);
+403        3/3              repeat (4) @(negedge clk_cfg);
+                        REPEAT_FALSE
+404        1/1              rd_chk(A_CTRL,          32'h0000_0000, "CTRL reset=0");
+405        1/1              rd_chk(A_ERR_FLAG,      32'h0000_0000, "ERR_FLAG reset=0");
+406        1/1              rd_chk(A_ERR_MASK,      32'h0000_0000, "ERR_MASK reset=0");
+407        1/1              rd_chk(A_ENC_PKT_CNT,   32'h0000_0000, "ENC_PKT_CNT reset=0");
+408        1/1              rd_chk(A_DEC_PKT_CNT,   32'h0000_0000, "DEC_PKT_CNT reset=0");
+409        1/1              rd_chk(A_TAG_FAIL_CNT,  32'h0000_0000, "TAG_FAIL_CNT reset=0");
+410        1/1              rd_chk(A_ERR_OVF_CNT,   32'h0000_0000, "ERR_OVF_CNT reset=0");
+411        1/1              rd_chk(A_ERR_MIS_CNT,   32'h0000_0000, "ERR_MIS_CNT reset=0");
+412        1/1              rd_chk(A_ERR_AAD0_CNT,  32'h0000_0000, "ERR_AAD0_CNT reset=0");
+413        1/1              rd_chk(A_ERR_SID_CNT,   32'h0000_0000, "ERR_SID_CNT reset=0");
+414        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0000_0000, "PERF_BYTE_CNT reset=0");
+415        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0000, "DBG_SNAP_TRIG reset=0");
+416        1/1              for (n = 0; n < NSTRM; n++) begin
+417        1/1                rd_chk(ctx_a(n, O_KEY_W0),   32'h0, $sformatf("S%0d KEY_W0 reset=0", n));
+418        1/1                rd_chk(ctx_a(n, O_KEY_W3),   32'h0, $sformatf("S%0d KEY_W3 reset=0", n));
+419        1/1                rd_chk(ctx_a(n, O_IV_W0),    32'h0, $sformatf("S%0d IV_W0 reset=0", n));
+420        1/1                rd_chk(ctx_a(n, O_IV_W2),    32'h0, $sformatf("S%0d IV_W2 reset=0", n));
+421        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0, $sformatf("S%0d CTX_CTRL reset=0", n));
+422                         end
+423                         // VERSION：RO + 稳定（数值编码 ICD 未冻结，记录实测值为观察项）
+424        1/1              axi_rd(A_VERSION, rd0);
+425        1/1              axi_rd(A_VERSION, rd1);
+426        1/2     ==>      if (rd0 !== rd1) sb.fail(cur_tc, $sformatf("VERSION 不稳定: 0x%08h vs 0x%08h", rd0, rd1));
+                        MISSING_ELSE
+427        1/1              $display("[INFO] VERSION 实测值=0x%08h（ICD §7 仅冻结'版本编码'RO 语义，数值为 M8 自定【AI 提案】，观察项）", rd0);
+428        1/1              chk_bit("o_ctrl_mode reset=0",  o_ctrl_mode,  1'b0);
+429        1/1              chk_bit("o_ctrl_core_en reset=0", o_ctrl_core_en, 1'b0);
+430        1/1              chk_bit("o_snap_trig reset=0",  o_snap_trig,  1'b0);
+431        1/2     ==>      if (o_key_valid !== 4'h0)     sb.fail(cur_tc, "o_key_valid 复位非 0");
+                        MISSING_ELSE
+432        1/2     ==>      if (o_iv_init_valid !== 4'h0) sb.fail(cur_tc, "o_iv_init_valid 复位非 0");
+                        MISSING_ELSE
+433        1/1              tc_end();
+434                     
+435                         //------------------------------------------------------------------
+436                         // TC-LITE-1A：逐寄存器写后读回全遍历（ICD §7 冻结映射，含 4 流上下文）
+437                         //------------------------------------------------------------------
+438        1/1              tc_begin("TC-LITE-1A-WR-RD-SWEEP");
+439                         // --- CTRL：[0]MODE [2]CORE_EN RW；[1]SOFT_RST 写 1 读 0（自清零）---
+440        1/1              axi_wr(A_CTRL, 32'h0000_0005);
+441        1/1              rd_chk(A_CTRL, 32'h0000_0005, "CTRL wr 0x5");
+442        1/1              chk_bit("o_ctrl_mode=1",    o_ctrl_mode,    1'b1);
+443        1/1              chk_bit("o_ctrl_core_en=1", o_ctrl_core_en, 1'b1);
+444        1/1              axi_wr(A_CTRL, 32'h0000_0003);
+445        1/1              rd_chk(A_CTRL, 32'h0000_0001, "CTRL wr 0x3（[1]SOFT_RST 读 0）");
+446        1/1              axi_wr(A_CTRL, 32'h0000_0002);
+447        1/1              rd_chk(A_CTRL, 32'h0000_0000, "CTRL wr 0x2（SOFT_RST 自清零，MODE/CORE_EN 跟写 0）");
+448                         // --- ERR_MASK：6b RW（写全 1 读 0x3F，高位未实现读 0）---
+449        1/1              axi_wr(A_ERR_MASK, 32'h0000_003F);
+450        1/1              rd_chk(A_ERR_MASK, 32'h0000_003F, "ERR_MASK wr 0x3F");
+451        1/2     ==>      if (o_err_mask !== 6'h3F) sb.fail(cur_tc, "o_err_mask 输出与 ERR_MASK 写入不一致");
+                        MISSING_ELSE
+452        1/1              axi_wr(A_ERR_MASK, 32'h0000_0015);
+453        1/1              rd_chk(A_ERR_MASK, 32'h0000_0015, "ERR_MASK wr 0x15");
+454        1/1              axi_wr(A_ERR_MASK, 32'hFFFF_FFFF);
+455        1/1              rd_chk(A_ERR_MASK, 32'h0000_003F, "ERR_MASK wr 全 1 → 高位读 0");
+456        1/1              axi_wr(A_ERR_MASK, 32'h0000_0000);
+457        1/1              rd_chk(A_ERR_MASK, 32'h0000_0000, "ERR_MASK wr 0");
+458        1/2     ==>      if (o_err_mask !== 6'h00) sb.fail(cur_tc, "o_err_mask 输出清 0 不一致");
+                        MISSING_ELSE
+459                         // --- DBG_SNAP_TRIG：1b RW ---
+460        1/1              axi_wr(A_DBG_SNAP_TRIG, 32'h0000_0001);
+461        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0001, "DBG_SNAP_TRIG wr 1");
+462        1/1              chk_bit("o_snap_trig=1", o_snap_trig, 1'b1);
+463        1/1              axi_wr(A_DBG_SNAP_TRIG, 32'h0000_0000);
+464        1/1              rd_chk(A_DBG_SNAP_TRIG, 32'h0000_0000, "DBG_SNAP_TRIG wr 0");
+465        1/1              chk_bit("o_snap_trig=0", o_snap_trig, 1'b0);
+466                         // --- STATUS RO 直通：[0]BUSY [1]ENC_ACTIVE [2]DEC_ACTIVE ---
+467        1/1              drive_status(1'b1, 1'b0, 1'b1);
+468        1/1              rd_chk(A_STATUS, 32'h0000_0005, "STATUS busy=1,enc=0,dec=1");
+469        1/1              drive_status(1'b0, 1'b1, 1'b0);
+470        1/1              rd_chk(A_STATUS, 32'h0000_0002, "STATUS busy=0,enc=1,dec=0");
+471        1/1              drive_status(1'b0, 1'b0, 1'b0);
+472        1/1              rd_chk(A_STATUS, 32'h0000_0000, "STATUS 全 0");
+473                         // --- DBG 观测 RO 直通 ---
+474        1/1              drive_dbg(2'b10, 32'hDEAD_BEEF, 8'hA5);
+475        1/1              rd_chk(A_DBG_LAST_SID,  32'h0000_0002, "DBG_LAST_SID=2（零扩展）");
+476        1/1              rd_chk(A_DBG_LAST_LEN,  32'hDEAD_BEEF, "DBG_LAST_LEN 直通");
+477        1/1              rd_chk(A_DBG_FSM_STATE, 32'h0000_00A5, "DBG_FSM_STATE=0xA5（零扩展）");
+478        1/1              drive_dbg(2'b11, 32'h1234_5678, 8'h5A);
+479        1/1              rd_chk(A_DBG_LAST_SID,  32'h0000_0003, "DBG_LAST_SID=3");
+480        1/1              rd_chk(A_DBG_LAST_LEN,  32'h1234_5678, "DBG_LAST_LEN 直通 2");
+481        1/1              rd_chk(A_DBG_FSM_STATE, 32'h0000_005A, "DBG_FSM_STATE=0x5A");
+482                         // --- ERR_FLAG W1C：写 0x3F 无置位事件 → 读 0（详测在 TC-OBS-1C）---
+483        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);
+484        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, "ERR_FLAG 无事件时 W1C 读 0");
+485                         // --- 计数器 RO（复位值 0，本阶段无事件）---
+486        1/1              rd_chk(A_ENC_PKT_CNT,   32'h0, "ENC_PKT_CNT=0");
+487        1/1              rd_chk(A_DEC_PKT_CNT,   32'h0, "DEC_PKT_CNT=0");
+488        1/1              rd_chk(A_TAG_FAIL_CNT,  32'h0, "TAG_FAIL_CNT=0");
+489        1/1              rd_chk(A_ERR_OVF_CNT,   32'h0, "ERR_OVF_CNT=0");
+490        1/1              rd_chk(A_ERR_MIS_CNT,   32'h0, "ERR_MIS_CNT=0");
+491        1/1              rd_chk(A_ERR_AAD0_CNT,  32'h0, "ERR_AAD0_CNT=0");
+492        1/1              rd_chk(A_ERR_SID_CNT,   32'h0, "ERR_SID_CNT=0");
+493        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, "PERF_BYTE_CNT=0");
+494                         // --- 每流上下文 0x100+n*0x40：KEY/IV/CTX_CTRL/CTX_STATUS ---
+495        1/1              for (n = 0; n < NSTRM; n++) begin
+496        1/1                pat_k0 = 32'hC0DE_0000 | (n << 12) | 32'h0001;
+497        1/1                pat_k1 = 32'hC0DE_0000 | (n << 12) | 32'h0002;
+498        1/1                pat_k2 = 32'hC0DE_0000 | (n << 12) | 32'h0003;
+499        1/1                pat_k3 = 32'hC0DE_0000 | (n << 12) | 32'h0004;
+500        1/1                pat_i0 = 32'h1000_0000 | (n << 8) | 32'h10;
+501        1/1                pat_i1 = 32'h1000_0000 | (n << 8) | 32'h20;
+502        1/1                pat_i2 = 32'h1000_0000 | (n << 8) | 32'h30;
+503        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+504        1/1                axi_wr(ctx_a(n, O_KEY_W1), pat_k1);
+505        1/1                axi_wr(ctx_a(n, O_KEY_W2), pat_k2);
+506        1/1                axi_wr(ctx_a(n, O_KEY_W3), pat_k3);
+507        1/1                axi_wr(ctx_a(n, O_IV_W0),  pat_i0);
+508        1/1                axi_wr(ctx_a(n, O_IV_W1),  pat_i1);
+509        1/1                axi_wr(ctx_a(n, O_IV_W2),  pat_i2);
+510        1/1                rd_chk(ctx_a(n, O_KEY_W0), pat_k0, $sformatf("S%0d KEY_W0 写读", n));
+511        1/1                rd_chk(ctx_a(n, O_KEY_W1), pat_k1, $sformatf("S%0d KEY_W1 写读", n));
+512        1/1                rd_chk(ctx_a(n, O_KEY_W2), pat_k2, $sformatf("S%0d KEY_W2 写读", n));
+513        1/1                rd_chk(ctx_a(n, O_KEY_W3), pat_k3, $sformatf("S%0d KEY_W3 写读", n));
+514        1/1                rd_chk(ctx_a(n, O_IV_W0),  pat_i0, $sformatf("S%0d IV_W0 写读", n));
+515        1/1                rd_chk(ctx_a(n, O_IV_W1),  pat_i1, $sformatf("S%0d IV_W1 写读", n));
+516        1/1                rd_chk(ctx_a(n, O_IV_W2),  pat_i2, $sformatf("S%0d IV_W2 写读", n));
+517                           // CTX_CTRL：[0]KEY_VALID [1]IV_RELOAD，[31:2] 读 0
+518        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'hFFFF_FFFF);
+519        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0003, $sformatf("S%0d CTX_CTRL wr 全 1 → 读 0x3", n));
+520        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0002);
+521        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0002, $sformatf("S%0d CTX_CTRL wr 0x2", n));
+522        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0000);
+523        1/1                rd_chk(ctx_a(n, O_CTX_CTRL), 32'h0000_0000, $sformatf("S%0d CTX_CTRL wr 0", n));
+524                           // CTX_STATUS RO 直通：[0]CTX_BUSY [7:4]CUR_IV_LOW
+525        1/1                drive_ctx(n, 1'b1, 4'hA);
+526        1/1                rd_chk(ctx_a(n, O_CTX_STATUS), 32'h0000_00A1, $sformatf("S%0d CTX_STATUS busy=1,ivlow=0xA", n));
+527        1/1                drive_ctx(n, 1'b0, 4'h5);
+528        1/1                rd_chk(ctx_a(n, O_CTX_STATUS), 32'h0000_0050, $sformatf("S%0d CTX_STATUS busy=0,ivlow=0x5", n));
+529                         end
+530        1/1              tc_end();
+531                     
+532                         //------------------------------------------------------------------
+533                         // TC-LITE-1B：保留地址写忽略/读 0/恒 OKAY + RO 写忽略
+534                         //------------------------------------------------------------------
+535        1/1              tc_begin("TC-LITE-1B-RESERVED-RO");
+536                         // 保留地址（全局空洞 / 流上下文空洞 / 0x200 以上）：写忽略、读 0、恒 OKAY
+537                         // （bresp/rresp 由 BFM 全程判 OKAY）
+538        2/2              axi_wr(12'h014, 32'hFFFF_FFFF);   rd_chk(12'h014, 32'h0, "保留 0x014 读 0");
+539        2/2              axi_wr(12'h018, 32'hFFFF_FFFF);   rd_chk(12'h018, 32'h0, "保留 0x018 读 0");
+540        2/2              axi_wr(12'h01C, 32'hFFFF_FFFF);   rd_chk(12'h01C, 32'h0, "保留 0x01C 读 0");
+541        2/2              axi_wr(12'h050, 32'hFFFF_FFFF);   rd_chk(12'h050, 32'h0, "保留 0x050 读 0");
+542        2/2              axi_wr(12'h080, 32'hFFFF_FFFF);   rd_chk(12'h080, 32'h0, "保留 0x080 读 0");
+543        2/2              axi_wr(12'h0FC, 32'hFFFF_FFFF);   rd_chk(12'h0FC, 32'h0, "保留 0x0FC 读 0");
+544        1/1              axi_wr(ctx_a(0, 12'h024), 32'hFFFF_FFFF);
+545        1/1              rd_chk(ctx_a(0, 12'h024), 32'h0, "S0 +0x24 保留读 0");
+546        1/1              axi_wr(ctx_a(1, 12'h028), 32'hFFFF_FFFF);
+547        1/1              rd_chk(ctx_a(1, 12'h028), 32'h0, "S1 +0x28 保留读 0");
+548        1/1              axi_wr(ctx_a(3, 12'h03C), 32'hFFFF_FFFF);
+549        1/1              rd_chk(ctx_a(3, 12'h03C), 32'h0, "S3 +0x3C 保留读 0");
+550        2/2              axi_wr(12'h200, 32'hFFFF_FFFF);   rd_chk(12'h200, 32'h0, "0x200 读 0");
+551        2/2              axi_wr(12'h7FC, 32'hFFFF_FFFF);   rd_chk(12'h7FC, 32'h0, "0x7FC 读 0");
+552        2/2              axi_wr(12'hFFC, 32'hFFFF_FFFF);   rd_chk(12'hFFC, 32'h0, "0xFFC 读 0");
+553                         // 保留写无副作用：邻近真实寄存器保持
+554        1/1              rd_chk(A_ERR_MASK, 32'h0, "保留写后 ERR_MASK 不受影响");
+555        1/1              rd_chk(A_CTRL, 32'h0, "保留写后 CTRL 不受影响");
+556                         // RO 写忽略：VERSION / 计数器 / 观测寄存器
+557        1/1              axi_rd(A_VERSION, rd0);
+558        1/1              axi_wr(A_VERSION, 32'hFFFF_FFFF);
+559        1/1              rd_chk(A_VERSION, rd0, "VERSION RO 写忽略");
+560        1/1              axi_wr(A_ENC_PKT_CNT, 32'hFFFF_FFFF);
+561        1/1              rd_chk(A_ENC_PKT_CNT, 32'h0, "ENC_PKT_CNT RO 写忽略");
+562        1/1              axi_wr(A_PERF_BYTE_CNT, 32'hFFFF_FFFF);
+563        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, "PERF_BYTE_CNT RO 写忽略");
+564        1/1              axi_wr(A_DBG_LAST_LEN, 32'hFFFF_FFFF);
+565        1/1              rd_chk(A_DBG_LAST_LEN, 32'h1234_5678, "DBG_LAST_LEN RO 写忽略（直通保持）");
+566        1/1              axi_wr(ctx_a(2, O_CTX_STATUS), 32'hFFFF_FFFF);
+567        1/1              rd_chk(ctx_a(2, O_CTX_STATUS), 32'h0000_0050, "S2 CTX_STATUS RO 写忽略");
+568        1/1              tc_end();
+569                     
+570                         //------------------------------------------------------------------
+571                         // TC-LITE-1C：AXI-Lite 握手序（AW 先/W 先/同拍）+ WSTRB 字节生效
+572                         //------------------------------------------------------------------
+573        1/1              tc_begin("TC-LITE-1C-HANDSHAKE-WSTRB");
+574        1/1              axi_wr_aw_first(A_ERR_MASK, 32'h0000_002A);
+575        1/1              rd_chk(A_ERR_MASK, 32'h0000_002A, "AW 先 W 后写读一致");
+576        1/1              axi_wr_w_first(A_ERR_MASK, 32'h0000_0031);
+577        1/1              rd_chk(A_ERR_MASK, 32'h0000_0031, "W 先 AW 后写读一致");
+578        1/1              axi_wr(A_ERR_MASK, 32'h0000_0000);
+579                         // WSTRB 按字节生效于 RW 寄存器（KEY 字）
+580        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'h1122_3344);
+581        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b0010);
+582        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'h1122_CC44, "WSTRB=0010 仅 byte1 生效");
+583        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b1010);
+584        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'hAA22_CC44, "WSTRB=1010 仅 byte2/0 生效");
+585        1/1              axi_wr(ctx_a(0, O_KEY_W0), 32'hAABB_CCDD, 4'b0000);
+586        1/1              rd_chk(ctx_a(0, O_KEY_W0), 32'hAA22_CC44, "WSTRB=0000 全不生效");
+587                         // 控制/W1C 位仅 STRB[0] 生效：STRB[0]=0 写 CTRL 不改 MODE/CORE_EN
+588        1/1              axi_wr(A_CTRL, 32'h0000_0005);
+589        1/1              axi_wr(A_CTRL, 32'h0000_0000, 4'b1110);
+590        1/1              rd_chk(A_CTRL, 32'h0000_0005, "CTRL STRB[0]=0 写被忽略");
+591        1/1              axi_wr(A_CTRL, 32'h0000_0000);
+592        1/1              tc_end();
+593                     
+594                         //------------------------------------------------------------------
+595                         // TC-OBS-1B：32b 自然回绕〔②-5〕（PERF 字节计数造回绕激励）
+596                         //   口径：模 2^32 自然回绕、无饱和。+1 计数器完整回绕需 2^32 次事件
+597                         //   （仿真不可行），以同构累加器 PERF_BYTE_CNT（+add/拍）强制跨
+598                         //   0xFFFF_FFFF 验证回绕语义（残余风险见报告）。
+599                         //------------------------------------------------------------------
+600        1/1              tc_begin("TC-OBS-1B-CNT-WRAP");
+601        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0, "回绕前置：PERF=0");
+602                         // 255*16843009 = 2^32-1：回绕前边界值
+603        2/2              @(negedge clk_cfg);
+604        1/1              i_perf_byte_add = 8'hFF;
+605        3/3              repeat (16843009) @(posedge clk_cfg);
+                        REPEAT_FALSE
+606        2/2              @(negedge clk_cfg);
+607        1/1              i_perf_byte_add = 8'h0;
+608        1/1              rd_chk(A_PERF_BYTE_CNT, 32'hFFFF_FFFF, "PERF 边界值 0xFFFF_FFFF");
+609                         // 再 +255：越过 2^32 → 254（自然回绕，无饱和）
+610        1/1              pulse_perf(8'hFF);
+611        1/1              rd_chk(A_PERF_BYTE_CNT, 32'h0000_00FE, "PERF 回绕后=254（模 2^32）");
+612        1/1              tc_end();
+613                     
+614                         //------------------------------------------------------------------
+615                         // TC-OBS-1A：已知事件数读回计数器（M8 部分；E1/E6 合并脉冲 1:1 口径）
+616                         //------------------------------------------------------------------
+617        1/1              tc_begin("TC-OBS-1A-CNT-EXACT");
+618        1/1              axi_rd(A_ENC_PKT_CNT,   cnt_b[0]);
+619        1/1              axi_rd(A_DEC_PKT_CNT,   cnt_b[1]);
+620        1/1              axi_rd(A_TAG_FAIL_CNT,  cnt_b[2]);
+621        1/1              axi_rd(A_ERR_OVF_CNT,   cnt_b[3]);
+622        1/1              axi_rd(A_ERR_MIS_CNT,   cnt_b[4]);
+623        1/1              axi_rd(A_ERR_AAD0_CNT,  cnt_b[5]);
+624        1/1              axi_rd(A_ERR_SID_CNT,   cnt_b[6]);
+625        1/1              axi_rd(A_PERF_BYTE_CNT, cnt_b[7]);
+626        2/2              for (k = 0; k < 1000; k++) pulse_inc(1'b1, 1'b0);
+627        2/2              for (k = 0; k < 500;  k++) pulse_inc(1'b0, 1'b1);
+628        2/2              for (k = 0; k < 3; k++) pulse_err(6'b00_0001);  // E1×3
+629        2/2              for (k = 0; k < 4; k++) pulse_err(6'b00_0010);  // E2×4
+630        2/2              for (k = 0; k < 5; k++) pulse_err(6'b00_0100);  // E3×5
+631        2/2              for (k = 0; k < 6; k++) pulse_err(6'b00_1000);  // E4×6（TAG_FAIL）
+632        2/2              for (k = 0; k < 7; k++) pulse_err(6'b01_0000);  // E5×7
+633        2/2              for (k = 0; k < 2; k++) pulse_err(6'b10_0000);  // E6×2（仅置标志，无计数器）
+634        2/2              for (k = 0; k < 10; k++) pulse_perf(8'd100);    // PERF +100×10
+635        2/2              axi_rd(A_ENC_PKT_CNT,   rd0); chk32("ENC_PKT_CNT=+1000",   rd0 - cnt_b[0], 32'd1000);
+636        2/2              axi_rd(A_DEC_PKT_CNT,   rd0); chk32("DEC_PKT_CNT=+500",    rd0 - cnt_b[1], 32'd500);
+637        2/2              axi_rd(A_TAG_FAIL_CNT,  rd0); chk32("TAG_FAIL_CNT=+6",     rd0 - cnt_b[2], 32'd6);
+638        2/2              axi_rd(A_ERR_OVF_CNT,   rd0); chk32("ERR_OVF_CNT=+3",      rd0 - cnt_b[3], 32'd3);
+639        2/2              axi_rd(A_ERR_MIS_CNT,   rd0); chk32("ERR_MIS_CNT=+4",      rd0 - cnt_b[4], 32'd4);
+640        2/2              axi_rd(A_ERR_AAD0_CNT,  rd0); chk32("ERR_AAD0_CNT=+5",     rd0 - cnt_b[5], 32'd5);
+641        2/2              axi_rd(A_ERR_SID_CNT,   rd0); chk32("ERR_SID_CNT=+7",      rd0 - cnt_b[6], 32'd7);
+642        2/2              axi_rd(A_PERF_BYTE_CNT, rd0); chk32("PERF_BYTE_CNT=+1000", rd0 - cnt_b[7], 32'd1000);
+643                         // ERR_FLAG 粘滞位（E1~E6 全置位）
+644        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, "ERR_FLAG E1~E6 全置位");
+645                         // E6（bit5）无对应计数器〔ICD §7/自审 §8 注〕：再注 E6×3，全部计数器不动
+646        1/1              axi_rd(A_ENC_PKT_CNT,   cnt_b[0]);
+647        1/1              axi_rd(A_TAG_FAIL_CNT,  cnt_b[1]);
+648        1/1              axi_rd(A_ERR_OVF_CNT,   cnt_b[2]);
+649        1/1              axi_rd(A_ERR_MIS_CNT,   cnt_b[3]);
+650        1/1              axi_rd(A_ERR_AAD0_CNT,  cnt_b[4]);
+651        1/1              axi_rd(A_ERR_SID_CNT,   cnt_b[5]);
+652        1/1              axi_rd(A_DEC_PKT_CNT,   cnt_b[6]);
+653        1/1              axi_rd(A_PERF_BYTE_CNT, cnt_b[7]);
+654        2/2              for (k = 0; k < 3; k++) pulse_err(6'b10_0000);
+655        2/2              axi_rd(A_ENC_PKT_CNT,   rd0); chk32("E6 不计 ENC_PKT",   rd0 - cnt_b[0], 32'd0);
+656        2/2              axi_rd(A_TAG_FAIL_CNT,  rd0); chk32("E6 不计 TAG_FAIL",  rd0 - cnt_b[1], 32'd0);
+657        2/2              axi_rd(A_ERR_OVF_CNT,   rd0); chk32("E6 不计 ERR_OVF",   rd0 - cnt_b[2], 32'd0);
+658        2/2              axi_rd(A_ERR_MIS_CNT,   rd0); chk32("E6 不计 ERR_MIS",   rd0 - cnt_b[3], 32'd0);
+659        2/2              axi_rd(A_ERR_AAD0_CNT,  rd0); chk32("E6 不计 ERR_AAD0",  rd0 - cnt_b[4], 32'd0);
+660        2/2              axi_rd(A_ERR_SID_CNT,   rd0); chk32("E6 不计 ERR_SID",   rd0 - cnt_b[5], 32'd0);
+661        2/2              axi_rd(A_DEC_PKT_CNT,   rd0); chk32("E6 不计 DEC_PKT",   rd0 - cnt_b[6], 32'd0);
+662        2/2              axi_rd(A_PERF_BYTE_CNT, rd0); chk32("E6 不计 PERF",      rd0 - cnt_b[7], 32'd0);
+663        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, "E6 脉冲不改其他 flag 位");
+664        1/1              tc_end();
+665                     
+666                         //------------------------------------------------------------------
+667                         // TC-OBS-1C：ERR_FLAG W1C 逐位 + 同拍置位优先〔②-4/自审 §7.1〕
+668                         //------------------------------------------------------------------
+669        1/1              tc_begin("TC-OBS-1C-W1C");
+670                         // 逐位 W1C：置全 6 位后逐位清，其余位不受影响
+671        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);            // 清干净（当前全置位）
+672        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, "W1C 全清");
+673        1/1              for (k = 0; k < 6; k++) begin
+674        1/1                pulse_err(6'h1 << k);
+675        1/1                rd_chk(A_ERR_FLAG, 32'h1 << k, $sformatf("E%0d 脉冲置位 bit%0d", k+1, k));
+676        1/1                axi_wr(A_ERR_FLAG, 32'h1 << k);            // 逐位 W1C
+677        1/1                rd_chk(A_ERR_FLAG, 32'h0, $sformatf("bit%0d W1C 清零", k));
+678                         end
+679                         // 写 0 无效果
+680        1/1              pulse_err(6'h3F);
+681        1/1              axi_wr(A_ERR_FLAG, 32'h0000_0000);
+682        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, "W1C 写 0 无效果");
+683                         // STRB[0]=0 不清（W1C 仅 STRB[0] 生效）
+684        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F, 4'b1110);
+685        1/1              rd_chk(A_ERR_FLAG, 32'h0000_003F, "W1C STRB[0]=0 不清");
+686        1/1              axi_wr(A_ERR_FLAG, 32'h0000_003F);
+687        1/1              rd_chk(A_ERR_FLAG, 32'h0000_0000, "W1C 清干净");
+688                         // 同拍置位优先（新错误不丢），逐位双向：
+689                         //   a) flag[k]=0：同拍 W1C(1<<k)+脉冲(1<<k) → 置位优先 → flag[k]=1
+690                         //   b) flag[k]=1（粘滞）：同拍 W1C+新脉冲 → 保持 1
+691                         //   计数器：同拍事件各计一次（两方向共 +2；一次事件计一次）；E6 无计数器
+692        1/1              for (k = 0; k < 6; k++) begin
+693        1/1                axi_rd(A_ERR_OVF_CNT,  cnt_b[0]);
+694        1/1                axi_rd(A_ERR_MIS_CNT,  cnt_b[1]);
+695        1/1                axi_rd(A_ERR_AAD0_CNT, cnt_b[2]);
+696        1/1                axi_rd(A_TAG_FAIL_CNT, cnt_b[3]);
+697        1/1                axi_rd(A_ERR_SID_CNT,  cnt_b[4]);
+698                           // 方向 a（flag[k]=0）
+699        1/1                axi_wr_pulse(A_ERR_FLAG, 32'h1 << k, 4'hF, 6'h1 << k);
+700        1/1                rd_chk(A_ERR_FLAG, 32'h1 << k, $sformatf("bit%0d 同拍 W1C+脉冲（flag=0）→ 置位优先", k));
+701                           // 方向 b（flag[k]=1 粘滞）
+702        1/1                axi_wr_pulse(A_ERR_FLAG, 32'h1 << k, 4'hF, 6'h1 << k);
+703        1/1                rd_chk(A_ERR_FLAG, 32'h1 << k, $sformatf("bit%0d 同拍 W1C+脉冲（flag=1）→ 保持 1", k));
+704        1/1                axi_rd(A_ERR_OVF_CNT,  rd0);
+705        1/1                chk32($sformatf("bit%0d 同拍 ERR_OVF 计数", k), rd0 - cnt_b[0], (k == 0) ? 32'd2 : 32'd0);
+706        1/1                axi_rd(A_ERR_MIS_CNT,  rd0);
+707        1/1                chk32($sformatf("bit%0d 同拍 ERR_MIS 计数", k), rd0 - cnt_b[1], (k == 1) ? 32'd2 : 32'd0);
+708        1/1                axi_rd(A_ERR_AAD0_CNT, rd0);
+709        1/1                chk32($sformatf("bit%0d 同拍 ERR_AAD0 计数", k), rd0 - cnt_b[2], (k == 2) ? 32'd2 : 32'd0);
+710        1/1                axi_rd(A_TAG_FAIL_CNT, rd0);
+711        1/1                chk32($sformatf("bit%0d 同拍 TAG_FAIL 计数", k), rd0 - cnt_b[3], (k == 3) ? 32'd2 : 32'd0);
+712        1/1                axi_rd(A_ERR_SID_CNT,  rd0);
+713        1/1                chk32($sformatf("bit%0d 同拍 ERR_SID 计数", k), rd0 - cnt_b[4], (k == 4) ? 32'd2 : 32'd0);
+714        1/1                axi_wr(A_ERR_FLAG, 32'h0000_003F);        // 清干净供下一位
+715                         end
+716        1/1              tc_end();
+717                     
+718                         //------------------------------------------------------------------
+719                         // TC-RST-1R-B：软复位 SOFT_RST 自清零 + o_soft_rst_req 单拍脉冲〔②-12〕
+720                         //------------------------------------------------------------------
+721        1/1              tc_begin("TC-RST-1R-B-SOFT-RST");
+722                         fork
+723                           begin : mon_pulse
+724                             int unsigned n_high;
+725        1/1                  n_high = 0;
+726        1/1                  repeat (12) begin
+727        2/2                    @(posedge clk_cfg);
+728        2/2                    if (o_soft_rst_req === 1'b1) n_high++;
+                        MISSING_ELSE
+729                             end
+                        REPEAT_FALSE
+730        1/1                  chk32("o_soft_rst_req 高电平拍数=1", n_high, 32'd1);
+731                           end
+732                           begin : drive_wr
+733        1/1                  axi_wr(A_CTRL, 32'h0000_0002);
+734        1/1                  rd_chk(A_CTRL, 32'h0000_0000, "SOFT_RST 写 1 读 0（自清零）");
+735                           end
+736                         join
+737                         // 连续写 1×3：每次单拍脉冲、寄存器无粘滞
+738        2/2              for (k = 0; k < 3; k++) axi_wr(A_CTRL, 32'h0000_0002);
+739        1/1              rd_chk(A_CTRL, 32'h0000_0000, "SOFT_RST 连写 3 次后读 0");
+740        1/1              tc_end();
+741                     
+742                         //------------------------------------------------------------------
+743                         // TC-SIDEBAND-1：KEY/IV 装载侧带（cfg 域 valid+数据）〔自审 §1/§7.4〕
+744                         //   寄存器写触发：CTX_CTRL 写提交沿更新寄存器 → o_*_valid 为寄存器输出；
+745                         //   o_key_data/o_iv_init 恒为该流 KEY/IV 寄存器当前值（{W3,W2,W1,W0} /
+746                         //   {W2,W1,W0} 字序，高位字在前）。
+747                         //------------------------------------------------------------------
+748        1/1              tc_begin("TC-SIDEBAND-1-KEY-IV");
+749        1/1              for (n = 0; n < NSTRM; n++) begin
+750        1/1                pat_k0 = 32'h1111_0000 | (n << 16) | 32'h0001;
+751        1/1                pat_k1 = 32'h2222_0000 | (n << 16) | 32'h0002;
+752        1/1                pat_k2 = 32'h3333_0000 | (n << 16) | 32'h0003;
+753        1/1                pat_k3 = 32'h4444_0000 | (n << 16) | 32'h0004;
+754        1/1                pat_i0 = 32'h5555_0000 | (n << 16) | 32'h0005;
+755        1/1                pat_i1 = 32'h6666_0000 | (n << 16) | 32'h0006;
+756        1/1                pat_i2 = 32'h7777_0000 | (n << 16) | 32'h0007;
+757        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+758        1/1                axi_wr(ctx_a(n, O_KEY_W1), pat_k1);
+759        1/1                axi_wr(ctx_a(n, O_KEY_W2), pat_k2);
+760        1/1                axi_wr(ctx_a(n, O_KEY_W3), pat_k3);
+761        1/1                axi_wr(ctx_a(n, O_IV_W0),  pat_i0);
+762        1/1                axi_wr(ctx_a(n, O_IV_W1),  pat_i1);
+763        1/1                axi_wr(ctx_a(n, O_IV_W2),  pat_i2);
+764                           // 数据侧带 = 寄存器当前值（写后供数），字序 {W3,W2,W1,W0} / {W2,W1,W0}
+765        1/1                chk32($sformatf("S%0d o_key_data W0", n), o_key_data[n*128 + 0*32 +: 32], pat_k0);
+766        1/1                chk32($sformatf("S%0d o_key_data W1", n), o_key_data[n*128 + 1*32 +: 32], pat_k1);
+767        1/1                chk32($sformatf("S%0d o_key_data W2", n), o_key_data[n*128 + 2*32 +: 32], pat_k2);
+768        1/1                chk32($sformatf("S%0d o_key_data W3", n), o_key_data[n*128 + 3*32 +: 32], pat_k3);
+769        1/1                chk32($sformatf("S%0d o_iv_init W0", n),  o_iv_init[n*96 + 0*32 +: 32],  pat_i0);
+770        1/1                chk32($sformatf("S%0d o_iv_init W1", n),  o_iv_init[n*96 + 1*32 +: 32],  pat_i1);
+771        1/1                chk32($sformatf("S%0d o_iv_init W2", n),  o_iv_init[n*96 + 2*32 +: 32],  pat_i2);
+772        1/2     ==>        if (o_key_valid[n] !== 1'b0)     sb.fail(cur_tc, $sformatf("S%0d KEY_VALID 写前非 0", n));
+                        MISSING_ELSE
+773        1/2     ==>        if (o_iv_init_valid[n] !== 1'b0) sb.fail(cur_tc, $sformatf("S%0d IV_RELOAD 写前非 0", n));
+                        MISSING_ELSE
+774                           // CTX_CTRL[0] KEY_VALID=1 → o_key_valid[n]（写提交沿寄存器输出生效）
+775        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0001);
+776        1/1                chk_bit($sformatf("S%0d o_key_valid=1", n),     o_key_valid[n],     1'b1);
+777        1/1                chk_bit($sformatf("S%0d o_iv_init_valid=0", n), o_iv_init_valid[n], 1'b0);
+778                           // CTX_CTRL=0x3：双 valid
+779        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0003);
+780        1/1                chk_bit($sformatf("S%0d KEY_VALID=1 (0x3)", n), o_key_valid[n],     1'b1);
+781        1/1                chk_bit($sformatf("S%0d IV_RELOAD=1 (0x3)", n), o_iv_init_valid[n], 1'b1);
+782                           // 更新 KEY_W0：数据侧带跟踪寄存器当前值（换钥供数即时更新，包边界
+783                           // 生效由 M2/M6 侧保证〔②-6〕，M8 只供数）
+784        1/1                pat_k0 = pat_k0 ^ 32'h00FF_00FF;
+785        1/1                axi_wr(ctx_a(n, O_KEY_W0), pat_k0);
+786        1/1                chk32($sformatf("S%0d o_key_data 跟踪更新", n), o_key_data[n*128 +: 32], pat_k0);
+787                           // CTX_CTRL=0x2：仅 IV_RELOAD
+788        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0002);
+789        1/1                chk_bit($sformatf("S%0d KEY_VALID=0 (0x2)", n), o_key_valid[n],     1'b0);
+790        1/1                chk_bit($sformatf("S%0d IV_RELOAD=1 (0x2)", n), o_iv_init_valid[n], 1'b1);
+791                           // CTX_CTRL=0x0：撤 valid
+792        1/1                axi_wr(ctx_a(n, O_CTX_CTRL), 32'h0000_0000);
+793        1/1                chk_bit($sformatf("S%0d KEY_VALID=0", n), o_key_valid[n],     1'b0);
+794        1/1                chk_bit($sformatf("S%0d IV_RELOAD=0", n), o_iv_init_valid[n], 1'b0);
+795                           // 流间独立性：其他流 valid 保持 0
+796        1/1                for (k = 0; k < NSTRM; k++) begin
+797        1/1                  if (k != n) begin
+798        1/1                    if (o_key_valid[k] !== 1'b0)
+799        0/1     ==>              sb.fail(cur_tc, $sformatf("S%0d 操作影响 S%0d o_key_valid", n, k));
+                        MISSING_ELSE
+800        1/1                    if (o_iv_init_valid[k] !== 1'b0)
+801        0/1     ==>              sb.fail(cur_tc, $sformatf("S%0d 操作影响 S%0d o_iv_init_valid", n, k));
+                        MISSING_ELSE
+802                             end
+                        MISSING_ELSE
+803                           end
+804                         end
+805        1/1              tc_end();
+806                     
+807                         //------------------------------------------------------------------
+808                         // 汇总
+809                         //------------------------------------------------------------------
+810        1/1              $display("==== [SUMMARY] tc_pass=%0d tc_fail=%0d err=%0d ====", n_tc_pass, n_tc_fail, sb.err_cnt);
+811        1/1              $display("==== [CONSISTENCY] 写读一致率 %0d/%0d = %0d%% ====",
+812                                  rw_match, rw_total, (rw_total == 0) ? 0 : (rw_match * 100) / rw_total);
+813        1/1              if (sb.err_cnt == 0) begin
+814        1/1                $display("ALL TESTS PASSED");
+815        1/1                $display("TB_RESULT: PASS");
+816                         end else begin
+817        0/1     ==>        sb.report_first_fail();
+818        0/1     ==>        $display("TB_RESULT: FAIL (err=%0d)", sb.err_cnt);
+819                         end
+820        1/1              $finish;
+821                       end
+822                     
+823                       //--------------------------------------------------------------------
+824                       // 看门狗
+825                       //--------------------------------------------------------------------
+826                       initial begin
+827        1/2     ==>      #400ms;
+828        0/1     ==>      $display("[FAIL] TB watchdog timeout (400ms)");
+829        0/1     ==>      $display("TB_RESULT: FAIL (timeout)");
+830        0/1     ==>      $fatal(1);
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : tb_unit_gcm_regs
+
+               Total   Covered  Percent
+Conditions         10        4    40.00
+Logical            10        4    40.00
+Non-Logical         0        0
+Event               0        0
+
+ LINE       248
+ EXPRESSION ( ! (s_axi_awready && s_axi_wready) )
+                ---------------1---------------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       248
+ SUB-EXPRESSION (s_axi_awready && s_axi_wready)
+                 ------1------    ------2-----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       313
+ EXPRESSION ( ! (s_axi_awready && s_axi_wready) )
+                ---------------1---------------
+
+-1- Status
+ 0  Not Covered
+ 1  Covered
+
+ LINE       313
+ SUB-EXPRESSION (s_axi_awready && s_axi_wready)
+                 ------1------    ------2-----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : tb_unit_gcm_regs
+                Total Covered Percent 
+Totals          42    29      69.05   
+Total Bits      2334  996     42.67   
+Total Bits 0->1 1167  644     55.18   
+Total Bits 1->0 1167  352     30.16   
+
+                                 
+Signals          42   29  69.05  
+Signal Bits      2334 996 42.67  
+Signal Bits 0->1 1167 644 55.18  
+Signal Bits 1->0 1167 352 30.16  
+
+Signal Details
+                      Toggle Toggle 1->0 Toggle 0->1 
+clk_cfg               Yes    Yes         Yes         
+rst_cfg_n             No     No          Yes         
+s_axi_awaddr[1:0]     No     No          No          
+s_axi_awaddr[11:2]    Yes    Yes         Yes         
+s_axi_awvalid         Yes    Yes         Yes         
+s_axi_awready         Yes    Yes         Yes         
+s_axi_wdata[31:0]     Yes    Yes         Yes         
+s_axi_wstrb[3:0]      Yes    Yes         Yes         
+s_axi_wvalid          Yes    Yes         Yes         
+s_axi_wready          Yes    Yes         Yes         
+s_axi_bresp[1:0]      No     No          No          
+s_axi_bvalid          Yes    Yes         Yes         
+s_axi_bready          Yes    Yes         Yes         
+s_axi_araddr[1:0]     No     No          No          
+s_axi_araddr[11:2]    Yes    Yes         Yes         
+s_axi_arvalid         Yes    Yes         Yes         
+s_axi_arready         Yes    Yes         Yes         
+s_axi_rdata[31:0]     Yes    Yes         Yes         
+s_axi_rresp[1:0]      No     No          No          
+s_axi_rvalid          Yes    Yes         Yes         
+s_axi_rready          Yes    Yes         Yes         
+o_ctrl_mode           Yes    Yes         Yes         
+o_ctrl_core_en        Yes    Yes         Yes         
+o_soft_rst_req        Yes    Yes         Yes         
+o_err_mask[5:0]       Yes    Yes         Yes         
+o_snap_trig           Yes    Yes         Yes         
+o_key_valid[3:0]      Yes    Yes         Yes         
+o_key_data[0]         Yes    Yes         Yes         
+o_key_data[1]         No     No          Yes         
+o_key_data[2]         Yes    Yes         Yes         
+o_key_data[5:3]       No     No          Yes         
+o_key_data[6]         Yes    Yes         Yes         
+o_key_data[7]         No     No          Yes         
+o_key_data[25:8]      Yes    Yes         Yes         
+o_key_data[26]        No     No          No          
+o_key_data[31:27]     Yes    Yes         Yes         
+o_key_data[32]        No     No          No          
+o_key_data[33]        No     No          Yes         
+o_key_data[48:34]     No     No          No          
+o_key_data[49]        No     No          Yes         
+o_key_data[52:50]     Yes    Yes         Yes         
+o_key_data[53]        No     No          Yes         
+o_key_data[55:54]     Yes    Yes         Yes         
+o_key_data[56]        No     No          No          
+o_key_data[57]        No     No          Yes         
+o_key_data[60:58]     No     No          No          
+o_key_data[61]        No     No          Yes         
+o_key_data[63:62]     Yes    Yes         Yes         
+o_key_data[65:64]     No     No          Yes         
+o_key_data[79:66]     No     No          No          
+o_key_data[81:80]     No     No          Yes         
+o_key_data[83:82]     Yes    Yes         Yes         
+o_key_data[85:84]     No     No          Yes         
+o_key_data[87:86]     Yes    Yes         Yes         
+o_key_data[89:88]     No     No          Yes         
+o_key_data[91:90]     No     No          No          
+o_key_data[93:92]     No     No          Yes         
+o_key_data[95:94]     Yes    Yes         Yes         
+o_key_data[97:96]     No     No          No          
+o_key_data[98]        No     No          Yes         
+o_key_data[112:99]    No     No          No          
+o_key_data[113]       Yes    Yes         Yes         
+o_key_data[114]       No     No          Yes         
+o_key_data[116:115]   Yes    Yes         Yes         
+o_key_data[117]       No     No          No          
+o_key_data[118]       No     No          Yes         
+o_key_data[119]       Yes    Yes         Yes         
+o_key_data[121:120]   No     No          No          
+o_key_data[122]       No     No          Yes         
+o_key_data[125:123]   No     No          No          
+o_key_data[126]       No     No          Yes         
+o_key_data[128:127]   Yes    Yes         Yes         
+o_key_data[135:129]   No     No          Yes         
+o_key_data[139:136]   No     No          No          
+o_key_data[140]       Yes    Yes         Yes         
+o_key_data[143:141]   No     No          No          
+o_key_data[148:144]   Yes    Yes         Yes         
+o_key_data[149]       No     No          Yes         
+o_key_data[151:150]   Yes    Yes         Yes         
+o_key_data[152]       No     No          Yes         
+o_key_data[155:153]   No     No          No          
+o_key_data[156]       No     No          Yes         
+o_key_data[157]       No     No          No          
+o_key_data[159:158]   Yes    Yes         Yes         
+o_key_data[160]       No     No          No          
+o_key_data[161]       No     No          Yes         
+o_key_data[171:162]   No     No          No          
+o_key_data[172]       Yes    Yes         Yes         
+o_key_data[175:173]   No     No          No          
+o_key_data[177:176]   No     No          Yes         
+o_key_data[180:178]   Yes    Yes         Yes         
+o_key_data[181]       No     No          Yes         
+o_key_data[183:182]   Yes    Yes         Yes         
+o_key_data[184]       No     No          No          
+o_key_data[185]       No     No          Yes         
+o_key_data[188:186]   No     No          No          
+o_key_data[189]       No     No          Yes         
+o_key_data[191:190]   Yes    Yes         Yes         
+o_key_data[193:192]   No     No          Yes         
+o_key_data[203:194]   No     No          No          
+o_key_data[204]       Yes    Yes         Yes         
+o_key_data[207:205]   No     No          No          
+o_key_data[209:208]   No     No          Yes         
+o_key_data[211:210]   Yes    Yes         Yes         
+o_key_data[213:212]   No     No          Yes         
+o_key_data[215:214]   Yes    Yes         Yes         
+o_key_data[217:216]   No     No          Yes         
+o_key_data[219:218]   No     No          No          
+o_key_data[221:220]   No     No          Yes         
+o_key_data[223:222]   Yes    Yes         Yes         
+o_key_data[225:224]   No     No          No          
+o_key_data[226]       No     No          Yes         
+o_key_data[235:227]   No     No          No          
+o_key_data[236]       Yes    Yes         Yes         
+o_key_data[239:237]   No     No          No          
+o_key_data[240]       No     No          Yes         
+o_key_data[241]       Yes    Yes         Yes         
+o_key_data[242]       No     No          Yes         
+o_key_data[244:243]   Yes    Yes         Yes         
+o_key_data[245]       No     No          No          
+o_key_data[246]       No     No          Yes         
+o_key_data[247]       Yes    Yes         Yes         
+o_key_data[249:248]   No     No          No          
+o_key_data[250]       No     No          Yes         
+o_key_data[253:251]   No     No          No          
+o_key_data[254]       No     No          Yes         
+o_key_data[256:255]   Yes    Yes         Yes         
+o_key_data[263:257]   No     No          Yes         
+o_key_data[268:264]   No     No          No          
+o_key_data[269]       Yes    Yes         Yes         
+o_key_data[271:270]   No     No          No          
+o_key_data[276:272]   Yes    Yes         Yes         
+o_key_data[277]       No     No          Yes         
+o_key_data[279:278]   Yes    Yes         Yes         
+o_key_data[280]       No     No          Yes         
+o_key_data[283:281]   No     No          No          
+o_key_data[284]       No     No          Yes         
+o_key_data[285]       No     No          No          
+o_key_data[287:286]   Yes    Yes         Yes         
+o_key_data[288]       No     No          No          
+o_key_data[289]       No     No          Yes         
+o_key_data[300:290]   No     No          No          
+o_key_data[301]       Yes    Yes         Yes         
+o_key_data[304:302]   No     No          No          
+o_key_data[305]       No     No          Yes         
+o_key_data[308:306]   Yes    Yes         Yes         
+o_key_data[309]       No     No          Yes         
+o_key_data[311:310]   Yes    Yes         Yes         
+o_key_data[312]       No     No          No          
+o_key_data[313]       No     No          Yes         
+o_key_data[316:314]   No     No          No          
+o_key_data[317]       No     No          Yes         
+o_key_data[319:318]   Yes    Yes         Yes         
+o_key_data[321:320]   No     No          Yes         
+o_key_data[332:322]   No     No          No          
+o_key_data[333]       Yes    Yes         Yes         
+o_key_data[335:334]   No     No          No          
+o_key_data[337:336]   No     No          Yes         
+o_key_data[339:338]   Yes    Yes         Yes         
+o_key_data[341:340]   No     No          Yes         
+o_key_data[343:342]   Yes    Yes         Yes         
+o_key_data[345:344]   No     No          Yes         
+o_key_data[347:346]   No     No          No          
+o_key_data[349:348]   No     No          Yes         
+o_key_data[351:350]   Yes    Yes         Yes         
+o_key_data[353:352]   No     No          No          
+o_key_data[354]       No     No          Yes         
+o_key_data[364:355]   No     No          No          
+o_key_data[365]       Yes    Yes         Yes         
+o_key_data[368:366]   No     No          No          
+o_key_data[370:369]   No     No          Yes         
+o_key_data[372:371]   Yes    Yes         Yes         
+o_key_data[373]       No     No          No          
+o_key_data[374]       No     No          Yes         
+o_key_data[375]       Yes    Yes         Yes         
+o_key_data[377:376]   No     No          No          
+o_key_data[378]       No     No          Yes         
+o_key_data[381:379]   No     No          No          
+o_key_data[382]       No     No          Yes         
+o_key_data[384:383]   Yes    Yes         Yes         
+o_key_data[391:385]   No     No          Yes         
+o_key_data[395:392]   No     No          No          
+o_key_data[397:396]   Yes    Yes         Yes         
+o_key_data[399:398]   No     No          No          
+o_key_data[404:400]   Yes    Yes         Yes         
+o_key_data[405]       No     No          Yes         
+o_key_data[407:406]   Yes    Yes         Yes         
+o_key_data[408]       No     No          Yes         
+o_key_data[411:409]   No     No          No          
+o_key_data[412]       No     No          Yes         
+o_key_data[413]       No     No          No          
+o_key_data[415:414]   Yes    Yes         Yes         
+o_key_data[416]       No     No          No          
+o_key_data[417]       No     No          Yes         
+o_key_data[427:418]   No     No          No          
+o_key_data[429:428]   Yes    Yes         Yes         
+o_key_data[431:430]   No     No          No          
+o_key_data[433:432]   No     No          Yes         
+o_key_data[436:434]   Yes    Yes         Yes         
+o_key_data[437]       No     No          Yes         
+o_key_data[439:438]   Yes    Yes         Yes         
+o_key_data[440]       No     No          No          
+o_key_data[441]       No     No          Yes         
+o_key_data[444:442]   No     No          No          
+o_key_data[445]       No     No          Yes         
+o_key_data[447:446]   Yes    Yes         Yes         
+o_key_data[449:448]   No     No          Yes         
+o_key_data[459:450]   No     No          No          
+o_key_data[461:460]   Yes    Yes         Yes         
+o_key_data[463:462]   No     No          No          
+o_key_data[465:464]   No     No          Yes         
+o_key_data[467:466]   Yes    Yes         Yes         
+o_key_data[469:468]   No     No          Yes         
+o_key_data[471:470]   Yes    Yes         Yes         
+o_key_data[473:472]   No     No          Yes         
+o_key_data[475:474]   No     No          No          
+o_key_data[477:476]   No     No          Yes         
+o_key_data[479:478]   Yes    Yes         Yes         
+o_key_data[481:480]   No     No          No          
+o_key_data[482]       No     No          Yes         
+o_key_data[491:483]   No     No          No          
+o_key_data[493:492]   Yes    Yes         Yes         
+o_key_data[495:494]   No     No          No          
+o_key_data[498:496]   No     No          Yes         
+o_key_data[500:499]   Yes    Yes         Yes         
+o_key_data[501]       No     No          No          
+o_key_data[502]       No     No          Yes         
+o_key_data[503]       Yes    Yes         Yes         
+o_key_data[505:504]   No     No          No          
+o_key_data[506]       No     No          Yes         
+o_key_data[509:507]   No     No          No          
+o_key_data[510]       No     No          Yes         
+o_key_data[511]       Yes    Yes         Yes         
+o_iv_init_valid[3:0]  Yes    Yes         Yes         
+o_iv_init[0]          No     No          Yes         
+o_iv_init[1]          No     No          No          
+o_iv_init[2]          No     No          Yes         
+o_iv_init[3]          No     No          No          
+o_iv_init[4]          Yes    Yes         Yes         
+o_iv_init[15:5]       No     No          No          
+o_iv_init[16]         No     No          Yes         
+o_iv_init[17]         No     No          No          
+o_iv_init[18]         No     No          Yes         
+o_iv_init[19]         No     No          No          
+o_iv_init[20]         No     No          Yes         
+o_iv_init[21]         No     No          No          
+o_iv_init[22]         No     No          Yes         
+o_iv_init[23]         No     No          No          
+o_iv_init[24]         No     No          Yes         
+o_iv_init[25]         No     No          No          
+o_iv_init[26]         No     No          Yes         
+o_iv_init[27]         No     No          No          
+o_iv_init[28]         No     No          Yes         
+o_iv_init[29]         No     No          No          
+o_iv_init[30]         No     No          Yes         
+o_iv_init[32:31]      No     No          No          
+o_iv_init[34:33]      No     No          Yes         
+o_iv_init[36:35]      No     No          No          
+o_iv_init[37]         Yes    Yes         Yes         
+o_iv_init[48:38]      No     No          No          
+o_iv_init[50:49]      No     No          Yes         
+o_iv_init[52:51]      No     No          No          
+o_iv_init[54:53]      No     No          Yes         
+o_iv_init[56:55]      No     No          No          
+o_iv_init[58:57]      No     No          Yes         
+o_iv_init[59]         No     No          No          
+o_iv_init[60]         Yes    Yes         Yes         
+o_iv_init[62:61]      No     No          Yes         
+o_iv_init[63]         No     No          No          
+o_iv_init[66:64]      No     No          Yes         
+o_iv_init[67]         No     No          No          
+o_iv_init[69:68]      Yes    Yes         Yes         
+o_iv_init[79:70]      No     No          No          
+o_iv_init[82:80]      No     No          Yes         
+o_iv_init[83]         No     No          No          
+o_iv_init[86:84]      No     No          Yes         
+o_iv_init[87]         No     No          No          
+o_iv_init[90:88]      No     No          Yes         
+o_iv_init[91]         No     No          No          
+o_iv_init[94:92]      No     No          Yes         
+o_iv_init[95]         No     No          No          
+o_iv_init[96]         No     No          Yes         
+o_iv_init[97]         No     No          No          
+o_iv_init[98]         No     No          Yes         
+o_iv_init[99]         No     No          No          
+o_iv_init[100]        Yes    Yes         Yes         
+o_iv_init[103:101]    No     No          No          
+o_iv_init[104]        Yes    Yes         Yes         
+o_iv_init[111:105]    No     No          No          
+o_iv_init[112]        No     No          Yes         
+o_iv_init[113]        No     No          No          
+o_iv_init[114]        No     No          Yes         
+o_iv_init[115]        No     No          No          
+o_iv_init[116]        No     No          Yes         
+o_iv_init[117]        No     No          No          
+o_iv_init[118]        No     No          Yes         
+o_iv_init[119]        No     No          No          
+o_iv_init[120]        No     No          Yes         
+o_iv_init[121]        No     No          No          
+o_iv_init[122]        No     No          Yes         
+o_iv_init[123]        No     No          No          
+o_iv_init[124]        No     No          Yes         
+o_iv_init[125]        No     No          No          
+o_iv_init[126]        No     No          Yes         
+o_iv_init[128:127]    No     No          No          
+o_iv_init[130:129]    No     No          Yes         
+o_iv_init[132:131]    No     No          No          
+o_iv_init[133]        Yes    Yes         Yes         
+o_iv_init[135:134]    No     No          No          
+o_iv_init[136]        Yes    Yes         Yes         
+o_iv_init[143:137]    No     No          No          
+o_iv_init[146:144]    No     No          Yes         
+o_iv_init[148:147]    No     No          No          
+o_iv_init[150:149]    No     No          Yes         
+o_iv_init[152:151]    No     No          No          
+o_iv_init[154:153]    No     No          Yes         
+o_iv_init[155]        No     No          No          
+o_iv_init[156]        Yes    Yes         Yes         
+o_iv_init[158:157]    No     No          Yes         
+o_iv_init[159]        No     No          No          
+o_iv_init[162:160]    No     No          Yes         
+o_iv_init[163]        No     No          No          
+o_iv_init[165:164]    Yes    Yes         Yes         
+o_iv_init[167:166]    No     No          No          
+o_iv_init[168]        Yes    Yes         Yes         
+o_iv_init[175:169]    No     No          No          
+o_iv_init[178:176]    No     No          Yes         
+o_iv_init[179]        No     No          No          
+o_iv_init[182:180]    No     No          Yes         
+o_iv_init[183]        No     No          No          
+o_iv_init[186:184]    No     No          Yes         
+o_iv_init[187]        No     No          No          
+o_iv_init[190:188]    No     No          Yes         
+o_iv_init[191]        No     No          No          
+o_iv_init[192]        No     No          Yes         
+o_iv_init[193]        No     No          No          
+o_iv_init[194]        No     No          Yes         
+o_iv_init[195]        No     No          No          
+o_iv_init[196]        Yes    Yes         Yes         
+o_iv_init[200:197]    No     No          No          
+o_iv_init[201]        Yes    Yes         Yes         
+o_iv_init[207:202]    No     No          No          
+o_iv_init[210:208]    No     No          Yes         
+o_iv_init[211]        No     No          No          
+o_iv_init[212]        No     No          Yes         
+o_iv_init[213]        No     No          No          
+o_iv_init[214]        No     No          Yes         
+o_iv_init[215]        No     No          No          
+o_iv_init[216]        No     No          Yes         
+o_iv_init[217]        No     No          No          
+o_iv_init[218]        No     No          Yes         
+o_iv_init[219]        No     No          No          
+o_iv_init[220]        No     No          Yes         
+o_iv_init[221]        No     No          No          
+o_iv_init[222]        No     No          Yes         
+o_iv_init[224:223]    No     No          No          
+o_iv_init[226:225]    No     No          Yes         
+o_iv_init[228:227]    No     No          No          
+o_iv_init[229]        Yes    Yes         Yes         
+o_iv_init[232:230]    No     No          No          
+o_iv_init[233]        Yes    Yes         Yes         
+o_iv_init[240:234]    No     No          No          
+o_iv_init[242:241]    No     No          Yes         
+o_iv_init[244:243]    No     No          No          
+o_iv_init[246:245]    No     No          Yes         
+o_iv_init[248:247]    No     No          No          
+o_iv_init[250:249]    No     No          Yes         
+o_iv_init[251]        No     No          No          
+o_iv_init[252]        Yes    Yes         Yes         
+o_iv_init[254:253]    No     No          Yes         
+o_iv_init[255]        No     No          No          
+o_iv_init[258:256]    No     No          Yes         
+o_iv_init[259]        No     No          No          
+o_iv_init[261:260]    Yes    Yes         Yes         
+o_iv_init[264:262]    No     No          No          
+o_iv_init[265]        Yes    Yes         Yes         
+o_iv_init[271:266]    No     No          No          
+o_iv_init[274:272]    No     No          Yes         
+o_iv_init[275]        No     No          No          
+o_iv_init[278:276]    No     No          Yes         
+o_iv_init[279]        No     No          No          
+o_iv_init[282:280]    No     No          Yes         
+o_iv_init[283]        No     No          No          
+o_iv_init[286:284]    No     No          Yes         
+o_iv_init[287]        No     No          No          
+o_iv_init[288]        No     No          Yes         
+o_iv_init[289]        No     No          No          
+o_iv_init[290]        No     No          Yes         
+o_iv_init[291]        No     No          No          
+o_iv_init[292]        Yes    Yes         Yes         
+o_iv_init[295:293]    No     No          No          
+o_iv_init[297:296]    Yes    Yes         Yes         
+o_iv_init[303:298]    No     No          No          
+o_iv_init[306:304]    No     No          Yes         
+o_iv_init[307]        No     No          No          
+o_iv_init[308]        No     No          Yes         
+o_iv_init[309]        No     No          No          
+o_iv_init[310]        No     No          Yes         
+o_iv_init[311]        No     No          No          
+o_iv_init[312]        No     No          Yes         
+o_iv_init[313]        No     No          No          
+o_iv_init[314]        No     No          Yes         
+o_iv_init[315]        No     No          No          
+o_iv_init[316]        No     No          Yes         
+o_iv_init[317]        No     No          No          
+o_iv_init[318]        No     No          Yes         
+o_iv_init[320:319]    No     No          No          
+o_iv_init[322:321]    No     No          Yes         
+o_iv_init[324:323]    No     No          No          
+o_iv_init[325]        Yes    Yes         Yes         
+o_iv_init[327:326]    No     No          No          
+o_iv_init[329:328]    Yes    Yes         Yes         
+o_iv_init[335:330]    No     No          No          
+o_iv_init[338:336]    No     No          Yes         
+o_iv_init[340:339]    No     No          No          
+o_iv_init[342:341]    No     No          Yes         
+o_iv_init[344:343]    No     No          No          
+o_iv_init[346:345]    No     No          Yes         
+o_iv_init[347]        No     No          No          
+o_iv_init[348]        Yes    Yes         Yes         
+o_iv_init[350:349]    No     No          Yes         
+o_iv_init[351]        No     No          No          
+o_iv_init[354:352]    No     No          Yes         
+o_iv_init[355]        No     No          No          
+o_iv_init[357:356]    Yes    Yes         Yes         
+o_iv_init[359:358]    No     No          No          
+o_iv_init[361:360]    Yes    Yes         Yes         
+o_iv_init[367:362]    No     No          No          
+o_iv_init[370:368]    No     No          Yes         
+o_iv_init[371]        No     No          No          
+o_iv_init[374:372]    No     No          Yes         
+o_iv_init[375]        No     No          No          
+o_iv_init[378:376]    No     No          Yes         
+o_iv_init[379]        No     No          No          
+o_iv_init[382:380]    No     No          Yes         
+o_iv_init[383]        No     No          No          
+i_busy                Yes    Yes         Yes         
+i_enc_active          Yes    Yes         Yes         
+i_dec_active          Yes    Yes         Yes         
+i_ctx_busy[3:0]       Yes    Yes         Yes         
+i_cur_iv_low[0]       No     No          Yes         
+i_cur_iv_low[1]       Yes    Yes         Yes         
+i_cur_iv_low[2]       No     No          Yes         
+i_cur_iv_low[3]       Yes    Yes         Yes         
+i_cur_iv_low[4]       No     No          Yes         
+i_cur_iv_low[5]       Yes    Yes         Yes         
+i_cur_iv_low[6]       No     No          Yes         
+i_cur_iv_low[7]       Yes    Yes         Yes         
+i_cur_iv_low[8]       No     No          Yes         
+i_cur_iv_low[9]       Yes    Yes         Yes         
+i_cur_iv_low[10]      No     No          Yes         
+i_cur_iv_low[11]      Yes    Yes         Yes         
+i_cur_iv_low[12]      No     No          Yes         
+i_cur_iv_low[13]      Yes    Yes         Yes         
+i_cur_iv_low[14]      No     No          Yes         
+i_cur_iv_low[15]      Yes    Yes         Yes         
+i_dbg_last_sid[1:0]   No     No          Yes         
+i_dbg_last_len[2:0]   Yes    Yes         Yes         
+i_dbg_last_len[6:3]   No     No          Yes         
+i_dbg_last_len[7]     Yes    Yes         Yes         
+i_dbg_last_len[8]     No     No          No          
+i_dbg_last_len[10:9]  No     No          Yes         
+i_dbg_last_len[11]    Yes    Yes         Yes         
+i_dbg_last_len[12]    No     No          Yes         
+i_dbg_last_len[13]    Yes    Yes         Yes         
+i_dbg_last_len[14]    No     No          Yes         
+i_dbg_last_len[16:15] Yes    Yes         Yes         
+i_dbg_last_len[17]    No     No          No          
+i_dbg_last_len[18]    No     No          Yes         
+i_dbg_last_len[19]    Yes    Yes         Yes         
+i_dbg_last_len[21:20] No     No          Yes         
+i_dbg_last_len[22]    No     No          No          
+i_dbg_last_len[23]    Yes    Yes         Yes         
+i_dbg_last_len[24]    No     No          No          
+i_dbg_last_len[25]    No     No          Yes         
+i_dbg_last_len[27:26] Yes    Yes         Yes         
+i_dbg_last_len[28]    No     No          Yes         
+i_dbg_last_len[29]    No     No          No          
+i_dbg_last_len[31:30] Yes    Yes         Yes         
+i_dbg_fsm_state[0]    Yes    Yes         Yes         
+i_dbg_fsm_state[1]    No     No          Yes         
+i_dbg_fsm_state[2]    Yes    Yes         Yes         
+i_dbg_fsm_state[4:3]  No     No          Yes         
+i_dbg_fsm_state[5]    Yes    Yes         Yes         
+i_dbg_fsm_state[6]    No     No          Yes         
+i_dbg_fsm_state[7]    Yes    Yes         Yes         
+i_enc_pkt_inc         Yes    Yes         Yes         
+i_dec_pkt_inc         Yes    Yes         Yes         
+i_err_pulse[5:0]      Yes    Yes         Yes         
+i_perf_byte_add[7:0]  Yes    Yes         Yes         
+rd0[10:0]             Yes    Yes         Yes         
+rd0[15:11]            No     No          No          
+rd0[16]               No     Yes         No          
+rd0[31:17]            No     No          No          
+rd1[31:0]             No     No          No          
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : tb_unit_gcm_regs
+         Line No. Total Covered Percent 
+Branches          22    12      54.55   
+IF       426      2     1       50.00   
+IF       431      2     1       50.00   
+IF       432      2     1       50.00   
+IF       451      2     1       50.00   
+IF       458      2     1       50.00   
+IF       728      2     2       100.00  
+IF       813      2     1       50.00   
+IF       197      2     1       50.00   
+IF       210      2     1       50.00   
+IF       219      2     1       50.00   
+IF       235      2     1       50.00   
+
+
+426            if (rd0 !== rd1) sb.fail(cur_tc, $sformatf("VERSION 不稳定: 0x%08h vs 0x%08h", rd0, rd1));
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+431            if (o_key_valid !== 4'h0)     sb.fail(cur_tc, "o_key_valid 复位非 0");
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+432            if (o_iv_init_valid !== 4'h0) sb.fail(cur_tc, "o_iv_init_valid 复位非 0");
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+451            if (o_err_mask !== 6'h3F) sb.fail(cur_tc, "o_err_mask 输出与 ERR_MASK 写入不一致");
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+458            if (o_err_mask !== 6'h00) sb.fail(cur_tc, "o_err_mask 输出清 0 不一致");
+               -1-  
+               ==>
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+728                  if (o_soft_rst_req === 1'b1) n_high++;
+                     -1-  
+                     ==>
+                     MISSING_ELSE
+                     ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+813            if (sb.err_cnt == 0) begin
+               -1-  
+814              $display("ALL TESTS PASSED");
+                 ==>
+815              $display("TB_RESULT: PASS");
+816            end else begin
+817              sb.report_first_fail();
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+197            if (sb.err_cnt == tc_err_base) begin
+               -1-  
+198              n_tc_pass++;
+                 ==>
+199              $display("[TESTCASE] %s : PASS (err=0)", cur_tc);
+200            end else begin
+201              n_tc_fail++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Covered     
+0   Not Covered 
+
+
+210            if (got !== exp) begin
+               -1-  
+211              sb.fail(cur_tc, $sformatf("%s: got=0x%08h exp=0x%08h", msg, got, exp));
+                 ==>
+212            end else begin
+213              rw_match++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+219            if (got !== exp) begin
+               -1-  
+220              sb.fail(cur_tc, $sformatf("%s: got=%0b exp=%0b", msg, got, exp));
+                 ==>
+221            end else begin
+222              rw_match++;
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+235            if (resp !== RESP_OKAY)
+               -1-  
+236              sb.fail(cur_tc, $sformatf("%s: 响应非 OKAY（ICD §7.3 恒 OKAY）got=0x%0b", kind, resp));
+                 ==>
+                 MISSING_ELSE
+                 ==>
+
+Branches:
+
+-1- Status      
+1   Not Covered 
+0   Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_regs
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 58.42  96.46  40.00  42.67 --      54.55 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 77.79  97.01  86.81  43.73  75.00  86.41 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME             
+ 58.42  96.46  40.00  42.67 --      54.55 tb_unit_gcm_regs 
+
+
+Parent : 
+
+none
+----------------
+
+
+Subtrees :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME  
+ 81.30  99.30  92.59  44.53  75.00  95.06 u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.
+===============================================================================
+Module : \LIB_RTL.gcm_regs 
+===============================================================================
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 81.30  99.30  92.59  44.53  75.00  95.06 
+
+Source File(s) : 
+
+/home/songwenlong/work/SM4_GCM/sim/../rtl/gcm_regs/gcm_regs.sv
+
+Module self-instances :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME                   
+ 81.30  99.30  92.59  44.53  75.00  95.06 tb_unit_gcm_regs.u_dut 
+
+
+
+-------------------------------------------------------------------------------
+Line Coverage for Module : \LIB_RTL.gcm_regs 
+
+             Line No.   Total   Covered  Percent
+TOTAL                      142      141    99.30
+ROUTINE           149        3        3   100.00
+ALWAYS            178       27       27   100.00
+ALWAYS            230       51       50    98.04
+ALWAYS            310       61       61   100.00
+
+148                             logic [31:0] res_v;
+149        1/1                  for (int b = 0; b < 4; b++) begin
+150        1/1                      res_v[b*8 +: 8] = strb[b] ? new_v[b*8 +: 8] : old_v[b*8 +: 8];
+151                             end
+152        1/1                  return res_v;
+153                         endfunction
+154                     
+155                         // ---- AXI-Lite 通道 ready/commit（valid 不依赖 ready〔规则 §4.5〕）----
+156                         assign s_axi_awready = (w_state_q == ST_LITE_IDLE) ||
+157                                                ((w_state_q == ST_LITE_WR) && !w_aw_got_q);
+158                         assign s_axi_wready  = (w_state_q == ST_LITE_IDLE) ||
+159                                                ((w_state_q == ST_LITE_WR) && !w_w_got_q);
+160                         // 写优先：IDLE 拍有 AW/W 活动时不收 AR（单 outstanding）
+161                         assign s_axi_arready = (w_state_q == ST_LITE_IDLE) &&
+162                                                !s_axi_awvalid && !s_axi_wvalid;
+163                     
+164                         assign w_aw_have = w_aw_got_q || (s_axi_awvalid && s_axi_awready);
+165                         assign w_w_have  = w_w_got_q  || (s_axi_wvalid  && s_axi_wready);
+166                         assign w_wr_commit = ((w_state_q == ST_LITE_IDLE) || (w_state_q == ST_LITE_WR)) &&
+167                                              w_aw_have && w_w_have;
+168                     
+169                         assign w_wr_addr = w_aw_got_q ? w_awaddr_q : s_axi_awaddr;
+170                         assign w_wr_data = w_w_got_q  ? w_wdata_q  : s_axi_wdata;
+171                         assign w_wr_strb = w_w_got_q  ? w_wstrb_q  : s_axi_wstrb;
+172                     
+173                         assign s_axi_bresp = RESP_OKAY;
+174                         assign s_axi_rresp = RESP_OKAY;
+175                     
+176                         // ---- 读数据多路（组合；默认 0 = 保留地址读 0〔ICD §7.3〕）----
+177                         always_comb begin
+178        1/1                  w_rdata_mux = 32'h0;
+179        1/1                  if (w_araddr_q[11:8] == 4'h1) begin
+180                                 // 流上下文区 0x100+n*0x40〔②-22〕：n = addr[7:6]，字 = addr[5:2]
+181        1/1                      case (w_araddr_q[5:2])
+182                                     4'h0, 4'h1, 4'h2, 4'h3:
+183        1/1                              w_rdata_mux = w_key_w_q[w_araddr_q[7:6]][w_araddr_q[3:2]];
+184                                     4'h4, 4'h5, 4'h6:
+185        1/1                              w_rdata_mux = w_iv_w_q[w_araddr_q[7:6]][w_araddr_q[3:2]];
+186                                     4'h7: // CTX_CTRL：[0] KEY_VALID，[1] IV_RELOAD
+187        1/1                              w_rdata_mux = {30'h0,
+188                                                        w_iv_reload_q[w_araddr_q[7:6]],
+189                                                        w_key_valid_q[w_araddr_q[7:6]]};
+190                                     4'h8: // CTX_STATUS：[0] CTX_BUSY，[7:4] CUR_IV_LOW
+191        1/1                              w_rdata_mux = {24'h0,
+192                                                        i_cur_iv_low[w_araddr_q[7:6]*4 +: 4],
+193                                                        3'h0,
+194                                                        i_ctx_busy[w_araddr_q[7:6]]};
+195        1/1                          default: w_rdata_mux = 32'h0; // +0x24..+0x3C 保留：读 0
+196                                 endcase
+197                             end
+198                             else begin
+199        1/1                      case (w_araddr_q)
+200        1/1                          ADDR_VERSION:       w_rdata_mux = VERSION_VAL;
+201        1/1                          ADDR_CTRL:          w_rdata_mux = {29'h0, w_ctrl_core_en_q,
+202                                                                        1'b0, w_ctrl_mode_q}; // [1] 读 0（自清零）
+203        1/1                          ADDR_STATUS:        w_rdata_mux = {29'h0, i_dec_active,
+204                                                                        i_enc_active, i_busy};
+205        1/1                          ADDR_ERR_FLAG:      w_rdata_mux = {26'h0, w_err_flag_q};
+206        1/1                          ADDR_ERR_MASK:      w_rdata_mux = {26'h0, w_err_mask_q};
+207        1/1                          ADDR_ENC_PKT_CNT:   w_rdata_mux = w_enc_pkt_cnt_q;
+208        1/1                          ADDR_DEC_PKT_CNT:   w_rdata_mux = w_dec_pkt_cnt_q;
+209        1/1                          ADDR_TAG_FAIL_CNT:  w_rdata_mux = w_tag_fail_cnt_q;
+210        1/1                          ADDR_ERR_OVF_CNT:   w_rdata_mux = w_err_ovf_cnt_q;
+211        1/1                          ADDR_ERR_MIS_CNT:   w_rdata_mux = w_err_mis_cnt_q;
+212        1/1                          ADDR_ERR_AAD0_CNT:  w_rdata_mux = w_err_aad0_cnt_q;
+213        1/1                          ADDR_ERR_SID_CNT:   w_rdata_mux = w_err_sid_cnt_q;
+214        1/1                          ADDR_PERF_BYTE_CNT: w_rdata_mux = w_perf_byte_cnt_q;
+215        1/1                          ADDR_DBG_LAST_SID:  w_rdata_mux = {30'h0, i_dbg_last_sid};
+216        1/1                          ADDR_DBG_LAST_LEN:  w_rdata_mux = i_dbg_last_len;
+217        1/1                          ADDR_DBG_FSM_STATE: w_rdata_mux = {24'h0, i_dbg_fsm_state};
+218        1/1                          ADDR_DBG_SNAP_TRIG: w_rdata_mux = {31'h0, w_snap_trig_q};
+219        1/1                          default:            w_rdata_mux = 32'h0; // 保留地址读 0
+220                                 endcase
+221                             end
+222                         end
+223                     
+224                         // ---- W1C 掩码（ERR_FLAG 写 1 清零，仅 STRB[0] 生效）----
+225                         assign w_err_w1c = (w_wr_commit && (w_wr_addr == ADDR_ERR_FLAG) && w_wr_strb[0])
+226                                            ? w_wr_data[5:0] : 6'h0;
+227                     
+228                         // ---- AXI-Lite 状态机 + 读数据登记 ----
+229                         always_ff @(posedge clk_cfg or negedge rst_cfg_n) begin
+230        1/1                  if (!rst_cfg_n) begin
+231        1/1                      w_state_q    <= ST_LITE_IDLE;
+232        1/1                      w_aw_got_q   <= 1'b0;
+233        1/1                      w_w_got_q    <= 1'b0;
+234        1/1                      w_awaddr_q   <= '0;
+235        1/1                      w_wdata_q    <= '0;
+236        1/1                      w_wstrb_q    <= '0;
+237        1/1                      w_araddr_q   <= '0;
+238        1/1                      s_axi_bvalid <= 1'b0;
+239        1/1                      s_axi_rvalid <= 1'b0;
+240        1/1                      s_axi_rdata  <= '0;
+241                             end
+242                             else begin
+243        1/1                      case (w_state_q)
+244                                     ST_LITE_IDLE: begin
+245        1/1                              if (w_wr_commit) begin          // AW+W 同拍齐备：直接提交
+246        1/1                                  w_aw_got_q   <= 1'b0;
+247        1/1                                  w_w_got_q    <= 1'b0;
+248        1/1                                  s_axi_bvalid <= 1'b1;
+249        1/1                                  w_state_q    <= ST_LITE_RESP;
+250                                         end
+251        1/1                              else if (s_axi_awvalid) begin    // 仅 AW 先到
+252        1/1                                  w_awaddr_q <= s_axi_awaddr;
+253        1/1                                  w_aw_got_q <= 1'b1;
+254        1/1                                  w_state_q  <= ST_LITE_WR;
+255                                         end
+256        1/1                              else if (s_axi_wvalid) begin     // 仅 W 先到
+257        1/1                                  w_wdata_q <= s_axi_wdata;
+258        1/1                                  w_wstrb_q <= s_axi_wstrb;
+259        1/1                                  w_w_got_q <= 1'b1;
+260        1/1                                  w_state_q <= ST_LITE_WR;
+261                                         end
+262        1/1                              else if (s_axi_arvalid) begin    // 读请求（写优先，无写活动）
+263        1/1                                  w_araddr_q <= s_axi_araddr;
+264        1/1                                  w_state_q  <= ST_LITE_RD;
+265                                         end
+                        MISSING_ELSE
+266                                     end
+267                     
+268                                     ST_LITE_WR: begin                    // 补齐缺失半部并提交
+269        1/1                              if (!w_aw_got_q && s_axi_awvalid) begin
+270        1/1                                  w_awaddr_q <= s_axi_awaddr;
+271        1/1                                  w_aw_got_q <= 1'b1;
+272                                         end
+                        MISSING_ELSE
+273        1/1                              if (!w_w_got_q && s_axi_wvalid) begin
+274        1/1                                  w_wdata_q <= s_axi_wdata;
+275        1/1                                  w_wstrb_q <= s_axi_wstrb;
+276        1/1                                  w_w_got_q <= 1'b1;
+277                                         end
+                        MISSING_ELSE
+278        1/1                              if (w_wr_commit) begin
+279        1/1                                  w_aw_got_q   <= 1'b0;
+280        1/1                                  w_w_got_q    <= 1'b0;
+281        1/1                                  s_axi_bvalid <= 1'b1;
+282        1/1                                  w_state_q    <= ST_LITE_RESP;
+283                                         end
+                        MISSING_ELSE
+284                                     end
+285                     
+286                                     ST_LITE_RD: begin                    // 读数据登记（1 拍）
+287        1/1                              s_axi_rdata  <= w_rdata_mux;
+288        1/1                              s_axi_rvalid <= 1'b1;
+289        1/1                              w_state_q    <= ST_LITE_RESP;
+290                                     end
+291                     
+292                                     ST_LITE_RESP: begin                  // 等待 bready/rready
+293        1/1                              if (s_axi_bvalid && s_axi_bready) begin
+294        1/1                                  s_axi_bvalid <= 1'b0;
+295        1/1                                  w_state_q    <= ST_LITE_IDLE;
+296                                         end
+                        MISSING_ELSE
+297        1/1                              if (s_axi_rvalid && s_axi_rready) begin
+298        1/1                                  s_axi_rvalid <= 1'b0;
+299        1/1                                  w_state_q    <= ST_LITE_IDLE;
+300                                         end
+                        MISSING_ELSE
+301                                     end
+302                     
+303        0/1     ==>                  default: w_state_q <= ST_LITE_IDLE;
+304                                 endcase
+305                             end
+306                         end
+307                     
+308                         // ---- 寄存器阵列（写提交 + 事件置位/计数）----
+309                         always_ff @(posedge clk_cfg or negedge rst_cfg_n) begin
+310        1/1                  if (!rst_cfg_n) begin
+311        1/1                      w_ctrl_mode_q    <= 1'b0;
+312        1/1                      w_ctrl_core_en_q <= 1'b0;
+313        1/1                      w_soft_rst_q     <= 1'b0;
+314        1/1                      w_err_mask_q     <= 6'h0;
+315        1/1                      w_err_flag_q     <= 6'h0;
+316        1/1                      w_snap_trig_q    <= 1'b0;
+317        1/1                      w_enc_pkt_cnt_q    <= 32'h0;
+318        1/1                      w_dec_pkt_cnt_q    <= 32'h0;
+319        1/1                      w_tag_fail_cnt_q   <= 32'h0;
+320        1/1                      w_err_ovf_cnt_q    <= 32'h0;
+321        1/1                      w_err_mis_cnt_q    <= 32'h0;
+322        1/1                      w_err_aad0_cnt_q   <= 32'h0;
+323        1/1                      w_err_sid_cnt_q    <= 32'h0;
+324        1/1                      w_perf_byte_cnt_q  <= 32'h0;
+325        1/1                      w_key_valid_q    <= '0;
+326        1/1                      w_iv_reload_q    <= '0;
+327        1/1                      for (int s = 0; s < STREAM_NUM; s++) begin
+328        2/2                          for (int w = 0; w < 4; w++) w_key_w_q[s][w] <= 32'h0;
+329        2/2                          for (int w = 0; w < 3; w++) w_iv_w_q[s][w]  <= 32'h0;
+330                                 end
+331                             end
+332                             else begin
+333        1/1                      w_soft_rst_q <= 1'b0;                    // SOFT_RST 自清零：默认单拍
+334                     
+335                                 // ERR_FLAG W1C 粘滞：同拍置位优先于 W1C 清零（新错误不丢）〔②-4〕
+336        1/1                      w_err_flag_q <= (w_err_flag_q & ~w_err_w1c) | i_err_pulse;
+337                     
+338                                 // ---- 计数器：32b 自然回绕〔②-5〕，无饱和/无清零口 ----
+339        2/2                      if (i_enc_pkt_inc)                    w_enc_pkt_cnt_q <= w_enc_pkt_cnt_q + 32'd1;
+                        MISSING_ELSE
+340        2/2                      if (i_dec_pkt_inc)                    w_dec_pkt_cnt_q <= w_dec_pkt_cnt_q + 32'd1;
+                        MISSING_ELSE
+341        2/2                      if (i_err_pulse[0])                   w_err_ovf_cnt_q <= w_err_ovf_cnt_q + 32'd1;   // E1
+                        MISSING_ELSE
+342        2/2                      if (i_err_pulse[1])                   w_err_mis_cnt_q <= w_err_mis_cnt_q + 32'd1;   // E2
+                        MISSING_ELSE
+343        2/2                      if (i_err_pulse[2])                   w_err_aad0_cnt_q <= w_err_aad0_cnt_q + 32'd1; // E3
+                        MISSING_ELSE
+344        2/2                      if (i_err_pulse[3])                   w_tag_fail_cnt_q <= w_tag_fail_cnt_q + 32'd1; // E4〔①-1〕
+                        MISSING_ELSE
+345        2/2                      if (i_err_pulse[4])                   w_err_sid_cnt_q <= w_err_sid_cnt_q + 32'd1;   // E5
+                        MISSING_ELSE
+346                                 // E6（i_err_pulse[5]）：§7 无 ERR_UP_CNT 寄存器，不计数（见文件头契约）
+347        1/1                      if (i_perf_byte_add != 8'h0)
+348        1/1                          w_perf_byte_cnt_q <= w_perf_byte_cnt_q + {24'h0, i_perf_byte_add};
+                        MISSING_ELSE
+349                     
+350                                 // ---- AXI 写提交 ----
+351        1/1                      if (w_wr_commit) begin
+352        1/1                          if (w_wr_addr[11:8] == 4'h1) begin   // 流上下文区 0x100+n*0x40
+353        1/1                              case (w_wr_addr[5:2])
+354                                             4'h0, 4'h1, 4'h2, 4'h3:      // KEYn_W0..W3（+0x00..+0x0C）
+355        1/1                                      w_key_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]] <=
+356                                                     f_strb_merge(w_key_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]],
+357                                                                  w_wr_data, w_wr_strb);
+358                                             4'h4, 4'h5, 4'h6:            // IV_INITn_W0..W2（+0x10..+0x18）
+359        1/1                                      w_iv_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]] <=
+360                                                     f_strb_merge(w_iv_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]],
+361                                                                  w_wr_data, w_wr_strb);
+362                                             4'h7: begin                  // CTX_CTRL（+0x1C）
+363        1/1                                      if (w_wr_strb[0]) begin
+364        1/1                                          w_key_valid_q[w_wr_addr[7:6]] <= w_wr_data[0];
+365        1/1                                          w_iv_reload_q[w_wr_addr[7:6]] <= w_wr_data[1];
+366                                                 end
+                   ==>  MISSING_ELSE
+367                                             end
+368        1/1                                  default: ;                   // 保留：写忽略
+369                                         endcase
+370                                     end
+371                                     else begin                           // 全局区 0x000-0x0FF
+372        1/1                              case (w_wr_addr)
+373                                             ADDR_CTRL: begin             // [0] MODE [1] SOFT_RST [2] CORE_EN
+374        1/1                                      if (w_wr_strb[0]) begin
+375        1/1                                          w_ctrl_mode_q    <= w_wr_data[0];
+376        1/1                                          w_ctrl_core_en_q <= w_wr_data[2];
+377        2/2                                          if (w_wr_data[1])  w_soft_rst_q <= 1'b1;
+                        MISSING_ELSE
+378                                                 end
+                        MISSING_ELSE
+379                                             end
+380        1/1                                  ADDR_ERR_FLAG: ;             // W1C 经 w_err_w1c（上方统一处理）
+381                                             ADDR_ERR_MASK: begin
+382        2/2                                      if (w_wr_strb[0]) w_err_mask_q <= w_wr_data[5:0];
+                   ==>  MISSING_ELSE
+383                                             end
+384                                             ADDR_DBG_SNAP_TRIG: begin
+385        2/2                                      if (w_wr_strb[0]) w_snap_trig_q <= w_wr_data[0];
+                   ==>  MISSING_ELSE
+386                                             end
+387        1/1                                  default: ;                   // RO/保留：写忽略
+388                                         endcase
+389                                     end
+390                                 end
+                        MISSING_ELSE
+
+-------------------------------------------------------------------------------
+Cond Coverage for Module : \LIB_RTL.gcm_regs 
+
+               Total   Covered  Percent
+Conditions         81       75    92.59
+Logical            81       75    92.59
+Non-Logical         0        0
+Event               0        0
+
+ LINE       179
+ EXPRESSION (w_araddr_q[11:8] == 4'b1)
+            -------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       269
+ EXPRESSION (((!w_aw_got_q)) && s_axi_awvalid)
+             -------1-------    ------2------
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       273
+ EXPRESSION (((!w_w_got_q)) && s_axi_wvalid)
+             -------1------    ------2-----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       293
+ EXPRESSION (s_axi_bvalid && s_axi_bready)
+             ------1-----    ------2-----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       297
+ EXPRESSION (s_axi_rvalid && s_axi_rready)
+             ------1-----    ------2-----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Not Covered
+ 1   1  Covered
+
+ LINE       347
+ EXPRESSION (i_perf_byte_add != 8'b0)
+            ------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       352
+ EXPRESSION (w_wr_addr[11:8] == 4'b1)
+            ------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       156
+ EXPRESSION ((w_state_q == ST_LITE_IDLE) || ((w_state_q == ST_LITE_WR) && ((!w_aw_got_q))))
+             -------------1-------------    -----------------------2----------------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       156
+ SUB-EXPRESSION (w_state_q == ST_LITE_IDLE)
+                -------------1-------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       156
+ SUB-EXPRESSION ((w_state_q == ST_LITE_WR) && ((!w_aw_got_q)))
+                 ------------1------------    -------2-------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       156
+ SUB-EXPRESSION (w_state_q == ST_LITE_WR)
+                ------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       158
+ EXPRESSION ((w_state_q == ST_LITE_IDLE) || ((w_state_q == ST_LITE_WR) && ((!w_w_got_q))))
+             -------------1-------------    ----------------------2----------------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       158
+ SUB-EXPRESSION (w_state_q == ST_LITE_IDLE)
+                -------------1-------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       158
+ SUB-EXPRESSION ((w_state_q == ST_LITE_WR) && ((!w_w_got_q)))
+                 ------------1------------    -------2------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       158
+ SUB-EXPRESSION (w_state_q == ST_LITE_WR)
+                ------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       161
+ EXPRESSION ((w_state_q == ST_LITE_IDLE) && ((!s_axi_awvalid)) && ((!s_axi_wvalid)))
+             -------------1-------------    ---------2--------    --------3--------
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Covered
+ 1   1   1  Covered
+
+ LINE       161
+ SUB-EXPRESSION (w_state_q == ST_LITE_IDLE)
+                -------------1-------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       164
+ EXPRESSION (w_aw_got_q || (s_axi_awvalid && s_axi_awready))
+             -----1----    ----------------2---------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       164
+ SUB-EXPRESSION (s_axi_awvalid && s_axi_awready)
+                 ------1------    ------2------
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       165
+ EXPRESSION (w_w_got_q || (s_axi_wvalid && s_axi_wready))
+             ----1----    ---------------2--------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       165
+ SUB-EXPRESSION (s_axi_wvalid && s_axi_wready)
+                 ------1-----    ------2-----
+
+-1- -2- Status
+ 0   1  Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       166
+ EXPRESSION (((w_state_q == ST_LITE_IDLE) || (w_state_q == ST_LITE_WR)) && w_aw_have && w_w_have)
+             -----------------------------1----------------------------    ----2----    ----3---
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Covered
+ 1   1   1  Covered
+
+ LINE       166
+ SUB-EXPRESSION ((w_state_q == ST_LITE_IDLE) || (w_state_q == ST_LITE_WR))
+                 -------------1-------------    ------------2------------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
+ LINE       166
+ SUB-EXPRESSION (w_state_q == ST_LITE_IDLE)
+                -------------1-------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       166
+ SUB-EXPRESSION (w_state_q == ST_LITE_WR)
+                ------------1------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       169
+ EXPRESSION (w_aw_got_q ? w_awaddr_q : s_axi_awaddr)
+             -----1----
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       170
+ EXPRESSION (w_w_got_q ? w_wdata_q : s_axi_wdata)
+             ----1----
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       171
+ EXPRESSION (w_w_got_q ? w_wstrb_q : s_axi_wstrb)
+             ----1----
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       225
+ EXPRESSION ((w_wr_commit && (w_wr_addr == sm4_gcm_pkg::ADDR_ERR_FLAG) && w_wr_strb[0]) ? w_wr_data[5:0] : 6'b0)
+             -------------------------------------1------------------------------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+ LINE       225
+ SUB-EXPRESSION (w_wr_commit && (w_wr_addr == sm4_gcm_pkg::ADDR_ERR_FLAG) && w_wr_strb[0])
+                 -----1-----    --------------------2--------------------    ------3-----
+
+-1- -2- -3- Status
+ 0   1   1  Covered
+ 1   0   1  Covered
+ 1   1   0  Covered
+ 1   1   1  Covered
+
+ LINE       225
+ SUB-EXPRESSION (w_wr_addr == sm4_gcm_pkg::ADDR_ERR_FLAG)
+                --------------------1--------------------
+
+-1- Status
+ 0  Covered
+ 1  Covered
+
+-------------------------------------------------------------------------------
+Toggle Coverage for Module : \LIB_RTL.gcm_regs 
+                Total Covered Percent 
+Totals          71    48      67.61   
+Total Bits      3072  1368    44.53   
+Total Bits 0->1 1536  838     54.56   
+Total Bits 1->0 1536  530     34.51   
+
+                               
+Ports          40   29  72.50  
+Port Bits      2206 973 44.11  
+Port Bits 0->1 1103 633 57.39  
+Port Bits 1->0 1103 340 30.83  
+
+                                
+Signals          31  19  61.29  
+Signal Bits      866 395 45.61  
+Signal Bits 0->1 433 205 47.34  
+Signal Bits 1->0 433 190 43.88  
+
+Port Details
+                      Toggle Toggle 1->0 Toggle 0->1 Direction 
+clk_cfg               Yes    Yes         Yes         INPUT     
+rst_cfg_n             No     No          Yes         INPUT     
+s_axi_awaddr[1:0]     No     No          No          INPUT     
+s_axi_awaddr[11:2]    Yes    Yes         Yes         INPUT     
+s_axi_awvalid         Yes    Yes         Yes         INPUT     
+s_axi_awready         Yes    Yes         Yes         OUTPUT    
+s_axi_wdata[31:0]     Yes    Yes         Yes         INPUT     
+s_axi_wstrb[3:0]      Yes    Yes         Yes         INPUT     
+s_axi_wvalid          Yes    Yes         Yes         INPUT     
+s_axi_wready          Yes    Yes         Yes         OUTPUT    
+s_axi_bresp[1:0]      No     No          No          OUTPUT    
+s_axi_bvalid          Yes    Yes         Yes         OUTPUT    
+s_axi_bready          Yes    Yes         Yes         INPUT     
+s_axi_araddr[1:0]     No     No          No          INPUT     
+s_axi_araddr[11:2]    Yes    Yes         Yes         INPUT     
+s_axi_arvalid         Yes    Yes         Yes         INPUT     
+s_axi_arready         Yes    Yes         Yes         OUTPUT    
+s_axi_rdata[31:0]     Yes    Yes         Yes         OUTPUT    
+s_axi_rresp[1:0]      No     No          No          OUTPUT    
+s_axi_rvalid          Yes    Yes         Yes         OUTPUT    
+s_axi_rready          Yes    Yes         Yes         INPUT     
+o_ctrl_mode           Yes    Yes         Yes         OUTPUT    
+o_ctrl_core_en        Yes    Yes         Yes         OUTPUT    
+o_soft_rst_req        Yes    Yes         Yes         OUTPUT    
+o_err_mask[5:0]       Yes    Yes         Yes         OUTPUT    
+o_snap_trig           Yes    Yes         Yes         OUTPUT    
+o_key_valid[3:0]      Yes    Yes         Yes         OUTPUT    
+o_key_data[0]         Yes    Yes         Yes         OUTPUT    
+o_key_data[1]         No     No          Yes         OUTPUT    
+o_key_data[2]         Yes    Yes         Yes         OUTPUT    
+o_key_data[5:3]       No     No          Yes         OUTPUT    
+o_key_data[6]         Yes    Yes         Yes         OUTPUT    
+o_key_data[7]         No     No          Yes         OUTPUT    
+o_key_data[25:8]      Yes    Yes         Yes         OUTPUT    
+o_key_data[26]        No     No          No          OUTPUT    
+o_key_data[31:27]     Yes    Yes         Yes         OUTPUT    
+o_key_data[32]        No     No          No          OUTPUT    
+o_key_data[33]        No     No          Yes         OUTPUT    
+o_key_data[48:34]     No     No          No          OUTPUT    
+o_key_data[49]        No     No          Yes         OUTPUT    
+o_key_data[52:50]     Yes    Yes         Yes         OUTPUT    
+o_key_data[53]        No     No          Yes         OUTPUT    
+o_key_data[55:54]     Yes    Yes         Yes         OUTPUT    
+o_key_data[56]        No     No          No          OUTPUT    
+o_key_data[57]        No     No          Yes         OUTPUT    
+o_key_data[60:58]     No     No          No          OUTPUT    
+o_key_data[61]        No     No          Yes         OUTPUT    
+o_key_data[63:62]     Yes    Yes         Yes         OUTPUT    
+o_key_data[65:64]     No     No          Yes         OUTPUT    
+o_key_data[79:66]     No     No          No          OUTPUT    
+o_key_data[81:80]     No     No          Yes         OUTPUT    
+o_key_data[83:82]     Yes    Yes         Yes         OUTPUT    
+o_key_data[85:84]     No     No          Yes         OUTPUT    
+o_key_data[87:86]     Yes    Yes         Yes         OUTPUT    
+o_key_data[89:88]     No     No          Yes         OUTPUT    
+o_key_data[91:90]     No     No          No          OUTPUT    
+o_key_data[93:92]     No     No          Yes         OUTPUT    
+o_key_data[95:94]     Yes    Yes         Yes         OUTPUT    
+o_key_data[97:96]     No     No          No          OUTPUT    
+o_key_data[98]        No     No          Yes         OUTPUT    
+o_key_data[112:99]    No     No          No          OUTPUT    
+o_key_data[113]       Yes    Yes         Yes         OUTPUT    
+o_key_data[114]       No     No          Yes         OUTPUT    
+o_key_data[116:115]   Yes    Yes         Yes         OUTPUT    
+o_key_data[117]       No     No          No          OUTPUT    
+o_key_data[118]       No     No          Yes         OUTPUT    
+o_key_data[119]       Yes    Yes         Yes         OUTPUT    
+o_key_data[121:120]   No     No          No          OUTPUT    
+o_key_data[122]       No     No          Yes         OUTPUT    
+o_key_data[125:123]   No     No          No          OUTPUT    
+o_key_data[126]       No     No          Yes         OUTPUT    
+o_key_data[128:127]   Yes    Yes         Yes         OUTPUT    
+o_key_data[135:129]   No     No          Yes         OUTPUT    
+o_key_data[139:136]   No     No          No          OUTPUT    
+o_key_data[140]       Yes    Yes         Yes         OUTPUT    
+o_key_data[143:141]   No     No          No          OUTPUT    
+o_key_data[148:144]   Yes    Yes         Yes         OUTPUT    
+o_key_data[149]       No     No          Yes         OUTPUT    
+o_key_data[151:150]   Yes    Yes         Yes         OUTPUT    
+o_key_data[152]       No     No          Yes         OUTPUT    
+o_key_data[155:153]   No     No          No          OUTPUT    
+o_key_data[156]       No     No          Yes         OUTPUT    
+o_key_data[157]       No     No          No          OUTPUT    
+o_key_data[159:158]   Yes    Yes         Yes         OUTPUT    
+o_key_data[160]       No     No          No          OUTPUT    
+o_key_data[161]       No     No          Yes         OUTPUT    
+o_key_data[171:162]   No     No          No          OUTPUT    
+o_key_data[172]       Yes    Yes         Yes         OUTPUT    
+o_key_data[175:173]   No     No          No          OUTPUT    
+o_key_data[177:176]   No     No          Yes         OUTPUT    
+o_key_data[180:178]   Yes    Yes         Yes         OUTPUT    
+o_key_data[181]       No     No          Yes         OUTPUT    
+o_key_data[183:182]   Yes    Yes         Yes         OUTPUT    
+o_key_data[184]       No     No          No          OUTPUT    
+o_key_data[185]       No     No          Yes         OUTPUT    
+o_key_data[188:186]   No     No          No          OUTPUT    
+o_key_data[189]       No     No          Yes         OUTPUT    
+o_key_data[191:190]   Yes    Yes         Yes         OUTPUT    
+o_key_data[193:192]   No     No          Yes         OUTPUT    
+o_key_data[203:194]   No     No          No          OUTPUT    
+o_key_data[204]       Yes    Yes         Yes         OUTPUT    
+o_key_data[207:205]   No     No          No          OUTPUT    
+o_key_data[209:208]   No     No          Yes         OUTPUT    
+o_key_data[211:210]   Yes    Yes         Yes         OUTPUT    
+o_key_data[213:212]   No     No          Yes         OUTPUT    
+o_key_data[215:214]   Yes    Yes         Yes         OUTPUT    
+o_key_data[217:216]   No     No          Yes         OUTPUT    
+o_key_data[219:218]   No     No          No          OUTPUT    
+o_key_data[221:220]   No     No          Yes         OUTPUT    
+o_key_data[223:222]   Yes    Yes         Yes         OUTPUT    
+o_key_data[225:224]   No     No          No          OUTPUT    
+o_key_data[226]       No     No          Yes         OUTPUT    
+o_key_data[235:227]   No     No          No          OUTPUT    
+o_key_data[236]       Yes    Yes         Yes         OUTPUT    
+o_key_data[239:237]   No     No          No          OUTPUT    
+o_key_data[240]       No     No          Yes         OUTPUT    
+o_key_data[241]       Yes    Yes         Yes         OUTPUT    
+o_key_data[242]       No     No          Yes         OUTPUT    
+o_key_data[244:243]   Yes    Yes         Yes         OUTPUT    
+o_key_data[245]       No     No          No          OUTPUT    
+o_key_data[246]       No     No          Yes         OUTPUT    
+o_key_data[247]       Yes    Yes         Yes         OUTPUT    
+o_key_data[249:248]   No     No          No          OUTPUT    
+o_key_data[250]       No     No          Yes         OUTPUT    
+o_key_data[253:251]   No     No          No          OUTPUT    
+o_key_data[254]       No     No          Yes         OUTPUT    
+o_key_data[256:255]   Yes    Yes         Yes         OUTPUT    
+o_key_data[263:257]   No     No          Yes         OUTPUT    
+o_key_data[268:264]   No     No          No          OUTPUT    
+o_key_data[269]       Yes    Yes         Yes         OUTPUT    
+o_key_data[271:270]   No     No          No          OUTPUT    
+o_key_data[276:272]   Yes    Yes         Yes         OUTPUT    
+o_key_data[277]       No     No          Yes         OUTPUT    
+o_key_data[279:278]   Yes    Yes         Yes         OUTPUT    
+o_key_data[280]       No     No          Yes         OUTPUT    
+o_key_data[283:281]   No     No          No          OUTPUT    
+o_key_data[284]       No     No          Yes         OUTPUT    
+o_key_data[285]       No     No          No          OUTPUT    
+o_key_data[287:286]   Yes    Yes         Yes         OUTPUT    
+o_key_data[288]       No     No          No          OUTPUT    
+o_key_data[289]       No     No          Yes         OUTPUT    
+o_key_data[300:290]   No     No          No          OUTPUT    
+o_key_data[301]       Yes    Yes         Yes         OUTPUT    
+o_key_data[304:302]   No     No          No          OUTPUT    
+o_key_data[305]       No     No          Yes         OUTPUT    
+o_key_data[308:306]   Yes    Yes         Yes         OUTPUT    
+o_key_data[309]       No     No          Yes         OUTPUT    
+o_key_data[311:310]   Yes    Yes         Yes         OUTPUT    
+o_key_data[312]       No     No          No          OUTPUT    
+o_key_data[313]       No     No          Yes         OUTPUT    
+o_key_data[316:314]   No     No          No          OUTPUT    
+o_key_data[317]       No     No          Yes         OUTPUT    
+o_key_data[319:318]   Yes    Yes         Yes         OUTPUT    
+o_key_data[321:320]   No     No          Yes         OUTPUT    
+o_key_data[332:322]   No     No          No          OUTPUT    
+o_key_data[333]       Yes    Yes         Yes         OUTPUT    
+o_key_data[335:334]   No     No          No          OUTPUT    
+o_key_data[337:336]   No     No          Yes         OUTPUT    
+o_key_data[339:338]   Yes    Yes         Yes         OUTPUT    
+o_key_data[341:340]   No     No          Yes         OUTPUT    
+o_key_data[343:342]   Yes    Yes         Yes         OUTPUT    
+o_key_data[345:344]   No     No          Yes         OUTPUT    
+o_key_data[347:346]   No     No          No          OUTPUT    
+o_key_data[349:348]   No     No          Yes         OUTPUT    
+o_key_data[351:350]   Yes    Yes         Yes         OUTPUT    
+o_key_data[353:352]   No     No          No          OUTPUT    
+o_key_data[354]       No     No          Yes         OUTPUT    
+o_key_data[364:355]   No     No          No          OUTPUT    
+o_key_data[365]       Yes    Yes         Yes         OUTPUT    
+o_key_data[368:366]   No     No          No          OUTPUT    
+o_key_data[370:369]   No     No          Yes         OUTPUT    
+o_key_data[372:371]   Yes    Yes         Yes         OUTPUT    
+o_key_data[373]       No     No          No          OUTPUT    
+o_key_data[374]       No     No          Yes         OUTPUT    
+o_key_data[375]       Yes    Yes         Yes         OUTPUT    
+o_key_data[377:376]   No     No          No          OUTPUT    
+o_key_data[378]       No     No          Yes         OUTPUT    
+o_key_data[381:379]   No     No          No          OUTPUT    
+o_key_data[382]       No     No          Yes         OUTPUT    
+o_key_data[384:383]   Yes    Yes         Yes         OUTPUT    
+o_key_data[391:385]   No     No          Yes         OUTPUT    
+o_key_data[395:392]   No     No          No          OUTPUT    
+o_key_data[397:396]   Yes    Yes         Yes         OUTPUT    
+o_key_data[399:398]   No     No          No          OUTPUT    
+o_key_data[404:400]   Yes    Yes         Yes         OUTPUT    
+o_key_data[405]       No     No          Yes         OUTPUT    
+o_key_data[407:406]   Yes    Yes         Yes         OUTPUT    
+o_key_data[408]       No     No          Yes         OUTPUT    
+o_key_data[411:409]   No     No          No          OUTPUT    
+o_key_data[412]       No     No          Yes         OUTPUT    
+o_key_data[413]       No     No          No          OUTPUT    
+o_key_data[415:414]   Yes    Yes         Yes         OUTPUT    
+o_key_data[416]       No     No          No          OUTPUT    
+o_key_data[417]       No     No          Yes         OUTPUT    
+o_key_data[427:418]   No     No          No          OUTPUT    
+o_key_data[429:428]   Yes    Yes         Yes         OUTPUT    
+o_key_data[431:430]   No     No          No          OUTPUT    
+o_key_data[433:432]   No     No          Yes         OUTPUT    
+o_key_data[436:434]   Yes    Yes         Yes         OUTPUT    
+o_key_data[437]       No     No          Yes         OUTPUT    
+o_key_data[439:438]   Yes    Yes         Yes         OUTPUT    
+o_key_data[440]       No     No          No          OUTPUT    
+o_key_data[441]       No     No          Yes         OUTPUT    
+o_key_data[444:442]   No     No          No          OUTPUT    
+o_key_data[445]       No     No          Yes         OUTPUT    
+o_key_data[447:446]   Yes    Yes         Yes         OUTPUT    
+o_key_data[449:448]   No     No          Yes         OUTPUT    
+o_key_data[459:450]   No     No          No          OUTPUT    
+o_key_data[461:460]   Yes    Yes         Yes         OUTPUT    
+o_key_data[463:462]   No     No          No          OUTPUT    
+o_key_data[465:464]   No     No          Yes         OUTPUT    
+o_key_data[467:466]   Yes    Yes         Yes         OUTPUT    
+o_key_data[469:468]   No     No          Yes         OUTPUT    
+o_key_data[471:470]   Yes    Yes         Yes         OUTPUT    
+o_key_data[473:472]   No     No          Yes         OUTPUT    
+o_key_data[475:474]   No     No          No          OUTPUT    
+o_key_data[477:476]   No     No          Yes         OUTPUT    
+o_key_data[479:478]   Yes    Yes         Yes         OUTPUT    
+o_key_data[481:480]   No     No          No          OUTPUT    
+o_key_data[482]       No     No          Yes         OUTPUT    
+o_key_data[491:483]   No     No          No          OUTPUT    
+o_key_data[493:492]   Yes    Yes         Yes         OUTPUT    
+o_key_data[495:494]   No     No          No          OUTPUT    
+o_key_data[498:496]   No     No          Yes         OUTPUT    
+o_key_data[500:499]   Yes    Yes         Yes         OUTPUT    
+o_key_data[501]       No     No          No          OUTPUT    
+o_key_data[502]       No     No          Yes         OUTPUT    
+o_key_data[503]       Yes    Yes         Yes         OUTPUT    
+o_key_data[505:504]   No     No          No          OUTPUT    
+o_key_data[506]       No     No          Yes         OUTPUT    
+o_key_data[509:507]   No     No          No          OUTPUT    
+o_key_data[510]       No     No          Yes         OUTPUT    
+o_key_data[511]       Yes    Yes         Yes         OUTPUT    
+o_iv_init_valid[3:0]  Yes    Yes         Yes         OUTPUT    
+o_iv_init[0]          No     No          Yes         OUTPUT    
+o_iv_init[1]          No     No          No          OUTPUT    
+o_iv_init[2]          No     No          Yes         OUTPUT    
+o_iv_init[3]          No     No          No          OUTPUT    
+o_iv_init[4]          Yes    Yes         Yes         OUTPUT    
+o_iv_init[15:5]       No     No          No          OUTPUT    
+o_iv_init[16]         No     No          Yes         OUTPUT    
+o_iv_init[17]         No     No          No          OUTPUT    
+o_iv_init[18]         No     No          Yes         OUTPUT    
+o_iv_init[19]         No     No          No          OUTPUT    
+o_iv_init[20]         No     No          Yes         OUTPUT    
+o_iv_init[21]         No     No          No          OUTPUT    
+o_iv_init[22]         No     No          Yes         OUTPUT    
+o_iv_init[23]         No     No          No          OUTPUT    
+o_iv_init[24]         No     No          Yes         OUTPUT    
+o_iv_init[25]         No     No          No          OUTPUT    
+o_iv_init[26]         No     No          Yes         OUTPUT    
+o_iv_init[27]         No     No          No          OUTPUT    
+o_iv_init[28]         No     No          Yes         OUTPUT    
+o_iv_init[29]         No     No          No          OUTPUT    
+o_iv_init[30]         No     No          Yes         OUTPUT    
+o_iv_init[32:31]      No     No          No          OUTPUT    
+o_iv_init[34:33]      No     No          Yes         OUTPUT    
+o_iv_init[36:35]      No     No          No          OUTPUT    
+o_iv_init[37]         Yes    Yes         Yes         OUTPUT    
+o_iv_init[48:38]      No     No          No          OUTPUT    
+o_iv_init[50:49]      No     No          Yes         OUTPUT    
+o_iv_init[52:51]      No     No          No          OUTPUT    
+o_iv_init[54:53]      No     No          Yes         OUTPUT    
+o_iv_init[56:55]      No     No          No          OUTPUT    
+o_iv_init[58:57]      No     No          Yes         OUTPUT    
+o_iv_init[59]         No     No          No          OUTPUT    
+o_iv_init[60]         Yes    Yes         Yes         OUTPUT    
+o_iv_init[62:61]      No     No          Yes         OUTPUT    
+o_iv_init[63]         No     No          No          OUTPUT    
+o_iv_init[66:64]      No     No          Yes         OUTPUT    
+o_iv_init[67]         No     No          No          OUTPUT    
+o_iv_init[69:68]      Yes    Yes         Yes         OUTPUT    
+o_iv_init[79:70]      No     No          No          OUTPUT    
+o_iv_init[82:80]      No     No          Yes         OUTPUT    
+o_iv_init[83]         No     No          No          OUTPUT    
+o_iv_init[86:84]      No     No          Yes         OUTPUT    
+o_iv_init[87]         No     No          No          OUTPUT    
+o_iv_init[90:88]      No     No          Yes         OUTPUT    
+o_iv_init[91]         No     No          No          OUTPUT    
+o_iv_init[94:92]      No     No          Yes         OUTPUT    
+o_iv_init[95]         No     No          No          OUTPUT    
+o_iv_init[96]         No     No          Yes         OUTPUT    
+o_iv_init[97]         No     No          No          OUTPUT    
+o_iv_init[98]         No     No          Yes         OUTPUT    
+o_iv_init[99]         No     No          No          OUTPUT    
+o_iv_init[100]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[103:101]    No     No          No          OUTPUT    
+o_iv_init[104]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[111:105]    No     No          No          OUTPUT    
+o_iv_init[112]        No     No          Yes         OUTPUT    
+o_iv_init[113]        No     No          No          OUTPUT    
+o_iv_init[114]        No     No          Yes         OUTPUT    
+o_iv_init[115]        No     No          No          OUTPUT    
+o_iv_init[116]        No     No          Yes         OUTPUT    
+o_iv_init[117]        No     No          No          OUTPUT    
+o_iv_init[118]        No     No          Yes         OUTPUT    
+o_iv_init[119]        No     No          No          OUTPUT    
+o_iv_init[120]        No     No          Yes         OUTPUT    
+o_iv_init[121]        No     No          No          OUTPUT    
+o_iv_init[122]        No     No          Yes         OUTPUT    
+o_iv_init[123]        No     No          No          OUTPUT    
+o_iv_init[124]        No     No          Yes         OUTPUT    
+o_iv_init[125]        No     No          No          OUTPUT    
+o_iv_init[126]        No     No          Yes         OUTPUT    
+o_iv_init[128:127]    No     No          No          OUTPUT    
+o_iv_init[130:129]    No     No          Yes         OUTPUT    
+o_iv_init[132:131]    No     No          No          OUTPUT    
+o_iv_init[133]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[135:134]    No     No          No          OUTPUT    
+o_iv_init[136]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[143:137]    No     No          No          OUTPUT    
+o_iv_init[146:144]    No     No          Yes         OUTPUT    
+o_iv_init[148:147]    No     No          No          OUTPUT    
+o_iv_init[150:149]    No     No          Yes         OUTPUT    
+o_iv_init[152:151]    No     No          No          OUTPUT    
+o_iv_init[154:153]    No     No          Yes         OUTPUT    
+o_iv_init[155]        No     No          No          OUTPUT    
+o_iv_init[156]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[158:157]    No     No          Yes         OUTPUT    
+o_iv_init[159]        No     No          No          OUTPUT    
+o_iv_init[162:160]    No     No          Yes         OUTPUT    
+o_iv_init[163]        No     No          No          OUTPUT    
+o_iv_init[165:164]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[167:166]    No     No          No          OUTPUT    
+o_iv_init[168]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[175:169]    No     No          No          OUTPUT    
+o_iv_init[178:176]    No     No          Yes         OUTPUT    
+o_iv_init[179]        No     No          No          OUTPUT    
+o_iv_init[182:180]    No     No          Yes         OUTPUT    
+o_iv_init[183]        No     No          No          OUTPUT    
+o_iv_init[186:184]    No     No          Yes         OUTPUT    
+o_iv_init[187]        No     No          No          OUTPUT    
+o_iv_init[190:188]    No     No          Yes         OUTPUT    
+o_iv_init[191]        No     No          No          OUTPUT    
+o_iv_init[192]        No     No          Yes         OUTPUT    
+o_iv_init[193]        No     No          No          OUTPUT    
+o_iv_init[194]        No     No          Yes         OUTPUT    
+o_iv_init[195]        No     No          No          OUTPUT    
+o_iv_init[196]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[200:197]    No     No          No          OUTPUT    
+o_iv_init[201]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[207:202]    No     No          No          OUTPUT    
+o_iv_init[210:208]    No     No          Yes         OUTPUT    
+o_iv_init[211]        No     No          No          OUTPUT    
+o_iv_init[212]        No     No          Yes         OUTPUT    
+o_iv_init[213]        No     No          No          OUTPUT    
+o_iv_init[214]        No     No          Yes         OUTPUT    
+o_iv_init[215]        No     No          No          OUTPUT    
+o_iv_init[216]        No     No          Yes         OUTPUT    
+o_iv_init[217]        No     No          No          OUTPUT    
+o_iv_init[218]        No     No          Yes         OUTPUT    
+o_iv_init[219]        No     No          No          OUTPUT    
+o_iv_init[220]        No     No          Yes         OUTPUT    
+o_iv_init[221]        No     No          No          OUTPUT    
+o_iv_init[222]        No     No          Yes         OUTPUT    
+o_iv_init[224:223]    No     No          No          OUTPUT    
+o_iv_init[226:225]    No     No          Yes         OUTPUT    
+o_iv_init[228:227]    No     No          No          OUTPUT    
+o_iv_init[229]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[232:230]    No     No          No          OUTPUT    
+o_iv_init[233]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[240:234]    No     No          No          OUTPUT    
+o_iv_init[242:241]    No     No          Yes         OUTPUT    
+o_iv_init[244:243]    No     No          No          OUTPUT    
+o_iv_init[246:245]    No     No          Yes         OUTPUT    
+o_iv_init[248:247]    No     No          No          OUTPUT    
+o_iv_init[250:249]    No     No          Yes         OUTPUT    
+o_iv_init[251]        No     No          No          OUTPUT    
+o_iv_init[252]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[254:253]    No     No          Yes         OUTPUT    
+o_iv_init[255]        No     No          No          OUTPUT    
+o_iv_init[258:256]    No     No          Yes         OUTPUT    
+o_iv_init[259]        No     No          No          OUTPUT    
+o_iv_init[261:260]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[264:262]    No     No          No          OUTPUT    
+o_iv_init[265]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[271:266]    No     No          No          OUTPUT    
+o_iv_init[274:272]    No     No          Yes         OUTPUT    
+o_iv_init[275]        No     No          No          OUTPUT    
+o_iv_init[278:276]    No     No          Yes         OUTPUT    
+o_iv_init[279]        No     No          No          OUTPUT    
+o_iv_init[282:280]    No     No          Yes         OUTPUT    
+o_iv_init[283]        No     No          No          OUTPUT    
+o_iv_init[286:284]    No     No          Yes         OUTPUT    
+o_iv_init[287]        No     No          No          OUTPUT    
+o_iv_init[288]        No     No          Yes         OUTPUT    
+o_iv_init[289]        No     No          No          OUTPUT    
+o_iv_init[290]        No     No          Yes         OUTPUT    
+o_iv_init[291]        No     No          No          OUTPUT    
+o_iv_init[292]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[295:293]    No     No          No          OUTPUT    
+o_iv_init[297:296]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[303:298]    No     No          No          OUTPUT    
+o_iv_init[306:304]    No     No          Yes         OUTPUT    
+o_iv_init[307]        No     No          No          OUTPUT    
+o_iv_init[308]        No     No          Yes         OUTPUT    
+o_iv_init[309]        No     No          No          OUTPUT    
+o_iv_init[310]        No     No          Yes         OUTPUT    
+o_iv_init[311]        No     No          No          OUTPUT    
+o_iv_init[312]        No     No          Yes         OUTPUT    
+o_iv_init[313]        No     No          No          OUTPUT    
+o_iv_init[314]        No     No          Yes         OUTPUT    
+o_iv_init[315]        No     No          No          OUTPUT    
+o_iv_init[316]        No     No          Yes         OUTPUT    
+o_iv_init[317]        No     No          No          OUTPUT    
+o_iv_init[318]        No     No          Yes         OUTPUT    
+o_iv_init[320:319]    No     No          No          OUTPUT    
+o_iv_init[322:321]    No     No          Yes         OUTPUT    
+o_iv_init[324:323]    No     No          No          OUTPUT    
+o_iv_init[325]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[327:326]    No     No          No          OUTPUT    
+o_iv_init[329:328]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[335:330]    No     No          No          OUTPUT    
+o_iv_init[338:336]    No     No          Yes         OUTPUT    
+o_iv_init[340:339]    No     No          No          OUTPUT    
+o_iv_init[342:341]    No     No          Yes         OUTPUT    
+o_iv_init[344:343]    No     No          No          OUTPUT    
+o_iv_init[346:345]    No     No          Yes         OUTPUT    
+o_iv_init[347]        No     No          No          OUTPUT    
+o_iv_init[348]        Yes    Yes         Yes         OUTPUT    
+o_iv_init[350:349]    No     No          Yes         OUTPUT    
+o_iv_init[351]        No     No          No          OUTPUT    
+o_iv_init[354:352]    No     No          Yes         OUTPUT    
+o_iv_init[355]        No     No          No          OUTPUT    
+o_iv_init[357:356]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[359:358]    No     No          No          OUTPUT    
+o_iv_init[361:360]    Yes    Yes         Yes         OUTPUT    
+o_iv_init[367:362]    No     No          No          OUTPUT    
+o_iv_init[370:368]    No     No          Yes         OUTPUT    
+o_iv_init[371]        No     No          No          OUTPUT    
+o_iv_init[374:372]    No     No          Yes         OUTPUT    
+o_iv_init[375]        No     No          No          OUTPUT    
+o_iv_init[378:376]    No     No          Yes         OUTPUT    
+o_iv_init[379]        No     No          No          OUTPUT    
+o_iv_init[382:380]    No     No          Yes         OUTPUT    
+o_iv_init[383]        No     No          No          OUTPUT    
+i_busy                Yes    Yes         Yes         INPUT     
+i_enc_active          Yes    Yes         Yes         INPUT     
+i_dec_active          Yes    Yes         Yes         INPUT     
+i_ctx_busy[3:0]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[0]       No     No          Yes         INPUT     
+i_cur_iv_low[1]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[2]       No     No          Yes         INPUT     
+i_cur_iv_low[3]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[4]       No     No          Yes         INPUT     
+i_cur_iv_low[5]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[6]       No     No          Yes         INPUT     
+i_cur_iv_low[7]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[8]       No     No          Yes         INPUT     
+i_cur_iv_low[9]       Yes    Yes         Yes         INPUT     
+i_cur_iv_low[10]      No     No          Yes         INPUT     
+i_cur_iv_low[11]      Yes    Yes         Yes         INPUT     
+i_cur_iv_low[12]      No     No          Yes         INPUT     
+i_cur_iv_low[13]      Yes    Yes         Yes         INPUT     
+i_cur_iv_low[14]      No     No          Yes         INPUT     
+i_cur_iv_low[15]      Yes    Yes         Yes         INPUT     
+i_dbg_last_sid[1:0]   No     No          Yes         INPUT     
+i_dbg_last_len[2:0]   Yes    Yes         Yes         INPUT     
+i_dbg_last_len[6:3]   No     No          Yes         INPUT     
+i_dbg_last_len[7]     Yes    Yes         Yes         INPUT     
+i_dbg_last_len[8]     No     No          No          INPUT     
+i_dbg_last_len[10:9]  No     No          Yes         INPUT     
+i_dbg_last_len[11]    Yes    Yes         Yes         INPUT     
+i_dbg_last_len[12]    No     No          Yes         INPUT     
+i_dbg_last_len[13]    Yes    Yes         Yes         INPUT     
+i_dbg_last_len[14]    No     No          Yes         INPUT     
+i_dbg_last_len[16:15] Yes    Yes         Yes         INPUT     
+i_dbg_last_len[17]    No     No          No          INPUT     
+i_dbg_last_len[18]    No     No          Yes         INPUT     
+i_dbg_last_len[19]    Yes    Yes         Yes         INPUT     
+i_dbg_last_len[21:20] No     No          Yes         INPUT     
+i_dbg_last_len[22]    No     No          No          INPUT     
+i_dbg_last_len[23]    Yes    Yes         Yes         INPUT     
+i_dbg_last_len[24]    No     No          No          INPUT     
+i_dbg_last_len[25]    No     No          Yes         INPUT     
+i_dbg_last_len[27:26] Yes    Yes         Yes         INPUT     
+i_dbg_last_len[28]    No     No          Yes         INPUT     
+i_dbg_last_len[29]    No     No          No          INPUT     
+i_dbg_last_len[31:30] Yes    Yes         Yes         INPUT     
+i_dbg_fsm_state[0]    Yes    Yes         Yes         INPUT     
+i_dbg_fsm_state[1]    No     No          Yes         INPUT     
+i_dbg_fsm_state[2]    Yes    Yes         Yes         INPUT     
+i_dbg_fsm_state[4:3]  No     No          Yes         INPUT     
+i_dbg_fsm_state[5]    Yes    Yes         Yes         INPUT     
+i_dbg_fsm_state[6]    No     No          Yes         INPUT     
+i_dbg_fsm_state[7]    Yes    Yes         Yes         INPUT     
+i_enc_pkt_inc         Yes    Yes         Yes         INPUT     
+i_dec_pkt_inc         Yes    Yes         Yes         INPUT     
+i_err_pulse[5:0]      Yes    Yes         Yes         INPUT     
+i_perf_byte_add[7:0]  Yes    Yes         Yes         INPUT     
+
+Signal Details
+                        Toggle Toggle 1->0 Toggle 0->1 
+w_state_q[1:0]          Yes    Yes         Yes         
+w_aw_got_q              Yes    Yes         Yes         
+w_w_got_q               Yes    Yes         Yes         
+w_awaddr_q[3:0]         No     No          No          
+w_awaddr_q[4]           No     No          Yes         
+w_awaddr_q[11:5]        No     No          No          
+w_wdata_q[0]            No     No          Yes         
+w_wdata_q[1]            Yes    Yes         Yes         
+w_wdata_q[2]            No     No          No          
+w_wdata_q[3]            Yes    Yes         Yes         
+w_wdata_q[5:4]          No     No          Yes         
+w_wdata_q[31:6]         No     No          No          
+w_wstrb_q[3:0]          No     No          Yes         
+w_araddr_q[1:0]         No     No          No          
+w_araddr_q[11:2]        Yes    Yes         Yes         
+w_aw_have               Yes    Yes         Yes         
+w_w_have                Yes    Yes         Yes         
+w_wr_commit             Yes    Yes         Yes         
+w_wr_addr[1:0]          No     No          No          
+w_wr_addr[11:2]         Yes    Yes         Yes         
+w_wr_data[31:0]         Yes    Yes         Yes         
+w_wr_strb[3:0]          Yes    Yes         Yes         
+w_ctrl_mode_q           Yes    Yes         Yes         
+w_ctrl_core_en_q        Yes    Yes         Yes         
+w_soft_rst_q            Yes    Yes         Yes         
+w_err_mask_q[5:0]       Yes    Yes         Yes         
+w_err_flag_q[5:0]       Yes    Yes         Yes         
+w_err_w1c[5:0]          Yes    Yes         Yes         
+w_snap_trig_q           Yes    Yes         Yes         
+w_enc_pkt_cnt_q[8:0]    Yes    Yes         Yes         
+w_enc_pkt_cnt_q[9]      No     No          Yes         
+w_enc_pkt_cnt_q[31:10]  No     No          No          
+w_dec_pkt_cnt_q[7:0]    Yes    Yes         Yes         
+w_dec_pkt_cnt_q[8]      No     No          Yes         
+w_dec_pkt_cnt_q[31:9]   No     No          No          
+w_tag_fail_cnt_q[2:0]   Yes    Yes         Yes         
+w_tag_fail_cnt_q[3]     No     No          Yes         
+w_tag_fail_cnt_q[31:4]  No     No          No          
+w_err_ovf_cnt_q[1:0]    Yes    Yes         Yes         
+w_err_ovf_cnt_q[2]      No     No          Yes         
+w_err_ovf_cnt_q[31:3]   No     No          No          
+w_err_mis_cnt_q[2:0]    Yes    Yes         Yes         
+w_err_mis_cnt_q[3]      No     No          Yes         
+w_err_mis_cnt_q[31:4]   No     No          No          
+w_err_aad0_cnt_q[2:0]   Yes    Yes         Yes         
+w_err_aad0_cnt_q[3]     No     No          Yes         
+w_err_aad0_cnt_q[31:4]  No     No          No          
+w_err_sid_cnt_q[2:0]    Yes    Yes         Yes         
+w_err_sid_cnt_q[3]      No     No          Yes         
+w_err_sid_cnt_q[31:4]   No     No          No          
+w_perf_byte_cnt_q[31:0] Yes    Yes         Yes         
+w_key_valid_q[3:0]      Yes    Yes         Yes         
+w_iv_reload_q[3:0]      Yes    Yes         Yes         
+w_rdata_mux[31:0]       Yes    Yes         Yes         
+
+
+-------------------------------------------------------------------------------
+FSM Coverage for Module : \LIB_RTL.gcm_regs 
+Summary for FSM :: w_state_q
+            Total Covered Percent                         
+States      4     4       100.00  (Not included in score) 
+Transitions 8     6       75.00                           
+Sequences   0     0                                       
+
+State, Transition and Sequence Details for FSM :: w_state_q
+-------------------------------------------------------------------------------
+states       Line No. Covered 
+ST_LITE_IDLE 231      Covered 
+ST_LITE_RD   264      Covered 
+ST_LITE_RESP 249      Covered 
+ST_LITE_WR   254      Covered 
+
+transitions                Line No. Covered     
+ST_LITE_IDLE->ST_LITE_RD   264      Covered     
+ST_LITE_IDLE->ST_LITE_RESP 249      Covered     
+ST_LITE_IDLE->ST_LITE_WR   254      Covered     
+ST_LITE_RD->ST_LITE_IDLE   231      Not Covered 
+ST_LITE_RD->ST_LITE_RESP   289      Covered     
+ST_LITE_RESP->ST_LITE_IDLE 231      Covered     
+ST_LITE_WR->ST_LITE_IDLE   231      Not Covered 
+ST_LITE_WR->ST_LITE_RESP   282      Covered     
+
+
+-------------------------------------------------------------------------------
+Branch Coverage for Module : \LIB_RTL.gcm_regs 
+         Line No. Total Covered Percent 
+Branches          81    77      95.06   
+TERNARY  169      2     2       100.00  
+TERNARY  170      2     2       100.00  
+TERNARY  171      2     2       100.00  
+TERNARY  225      2     2       100.00  
+IF       179      23    23      100.00  
+IF       230      18    17      94.44   
+IF       310      32    29      90.62   
+
+
+169            assign w_wr_addr = w_aw_got_q ? w_awaddr_q : s_axi_awaddr;
+                                             -1-  
+                                             ==>  
+                                             ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+170            assign w_wr_data = w_w_got_q  ? w_wdata_q  : s_axi_wdata;
+                                             -1-  
+                                             ==>  
+                                             ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+171            assign w_wr_strb = w_w_got_q  ? w_wstrb_q  : s_axi_wstrb;
+                                             -1-  
+                                             ==>  
+                                             ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+225            assign w_err_w1c = (w_wr_commit && (w_wr_addr == ADDR_ERR_FLAG) && w_wr_strb[0])
+                                                                                               
+226                               ? w_wr_data[5:0] : 6'h0;
+                                  -1-  
+                                  ==>  
+                                  ==>  
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
+179                if (w_araddr_q[11:8] == 4'h1) begin
+                   -1-  
+180                    // 流上下文区 0x100+n*0x40〔②-22〕：n = addr[7:6]，字 = addr[5:2]
+181                    case (w_araddr_q[5:2])
+                       -2-  
+182                        4'h0, 4'h1, 4'h2, 4'h3:
+183                            w_rdata_mux = w_key_w_q[w_araddr_q[7:6]][w_araddr_q[3:2]];
+                               ==>
+184                        4'h4, 4'h5, 4'h6:
+185                            w_rdata_mux = w_iv_w_q[w_araddr_q[7:6]][w_araddr_q[3:2]];
+                               ==>
+186                        4'h7: // CTX_CTRL：[0] KEY_VALID，[1] IV_RELOAD
+187                            w_rdata_mux = {30'h0,
+                               ==>
+188                                           w_iv_reload_q[w_araddr_q[7:6]],
+189                                           w_key_valid_q[w_araddr_q[7:6]]};
+190                        4'h8: // CTX_STATUS：[0] CTX_BUSY，[7:4] CUR_IV_LOW
+191                            w_rdata_mux = {24'h0,
+                               ==>
+192                                           i_cur_iv_low[w_araddr_q[7:6]*4 +: 4],
+193                                           3'h0,
+194                                           i_ctx_busy[w_araddr_q[7:6]]};
+195                        default: w_rdata_mux = 32'h0; // +0x24..+0x3C 保留：读 0
+                           ==>
+196                    endcase
+197                end
+198                else begin
+199                    case (w_araddr_q)
+                       -3-  
+200                        ADDR_VERSION:       w_rdata_mux = VERSION_VAL;
+                           ==>
+201                        ADDR_CTRL:          w_rdata_mux = {29'h0, w_ctrl_core_en_q,
+                           ==>
+202                                                           1'b0, w_ctrl_mode_q}; // [1] 读 0（自清零）
+203                        ADDR_STATUS:        w_rdata_mux = {29'h0, i_dec_active,
+                           ==>
+204                                                           i_enc_active, i_busy};
+205                        ADDR_ERR_FLAG:      w_rdata_mux = {26'h0, w_err_flag_q};
+                           ==>
+206                        ADDR_ERR_MASK:      w_rdata_mux = {26'h0, w_err_mask_q};
+                           ==>
+207                        ADDR_ENC_PKT_CNT:   w_rdata_mux = w_enc_pkt_cnt_q;
+                           ==>
+208                        ADDR_DEC_PKT_CNT:   w_rdata_mux = w_dec_pkt_cnt_q;
+                           ==>
+209                        ADDR_TAG_FAIL_CNT:  w_rdata_mux = w_tag_fail_cnt_q;
+                           ==>
+210                        ADDR_ERR_OVF_CNT:   w_rdata_mux = w_err_ovf_cnt_q;
+                           ==>
+211                        ADDR_ERR_MIS_CNT:   w_rdata_mux = w_err_mis_cnt_q;
+                           ==>
+212                        ADDR_ERR_AAD0_CNT:  w_rdata_mux = w_err_aad0_cnt_q;
+                           ==>
+213                        ADDR_ERR_SID_CNT:   w_rdata_mux = w_err_sid_cnt_q;
+                           ==>
+214                        ADDR_PERF_BYTE_CNT: w_rdata_mux = w_perf_byte_cnt_q;
+                           ==>
+215                        ADDR_DBG_LAST_SID:  w_rdata_mux = {30'h0, i_dbg_last_sid};
+                           ==>
+216                        ADDR_DBG_LAST_LEN:  w_rdata_mux = i_dbg_last_len;
+                           ==>
+217                        ADDR_DBG_FSM_STATE: w_rdata_mux = {24'h0, i_dbg_fsm_state};
+                           ==>
+218                        ADDR_DBG_SNAP_TRIG: w_rdata_mux = {31'h0, w_snap_trig_q};
+                           ==>
+219                        default:            w_rdata_mux = 32'h0; // 保留地址读 0
+                           ==>
+
+Branches:
+
+-1- -2-                  -3-                              Status  
+1   4'b0 4'b1 4'h2 4'h3  -                                Covered 
+1   4'h4 4'h5 4'h6       -                                Covered 
+1   4'h7                 -                                Covered 
+1   4'h8                 -                                Covered 
+1   default              -                                Covered 
+0   -                    sm4_gcm_pkg::ADDR_VERSION        Covered 
+0   -                    sm4_gcm_pkg::ADDR_CTRL           Covered 
+0   -                    sm4_gcm_pkg::ADDR_STATUS         Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_FLAG       Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_MASK       Covered 
+0   -                    sm4_gcm_pkg::ADDR_ENC_PKT_CNT    Covered 
+0   -                    sm4_gcm_pkg::ADDR_DEC_PKT_CNT    Covered 
+0   -                    sm4_gcm_pkg::ADDR_TAG_FAIL_CNT   Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_OVF_CNT    Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_MIS_CNT    Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_AAD0_CNT   Covered 
+0   -                    sm4_gcm_pkg::ADDR_ERR_SID_CNT    Covered 
+0   -                    sm4_gcm_pkg::ADDR_PERF_BYTE_CNT  Covered 
+0   -                    sm4_gcm_pkg::ADDR_DBG_LAST_SID   Covered 
+0   -                    sm4_gcm_pkg::ADDR_DBG_LAST_LEN   Covered 
+0   -                    sm4_gcm_pkg::ADDR_DBG_FSM_STATE  Covered 
+0   -                    sm4_gcm_pkg::ADDR_DBG_SNAP_TRIG  Covered 
+0   -                    default                          Covered 
+
+
+230                if (!rst_cfg_n) begin
+                   -1-  
+231                    w_state_q    <= ST_LITE_IDLE;
+                       ==>
+232                    w_aw_got_q   <= 1'b0;
+233                    w_w_got_q    <= 1'b0;
+234                    w_awaddr_q   <= '0;
+235                    w_wdata_q    <= '0;
+236                    w_wstrb_q    <= '0;
+237                    w_araddr_q   <= '0;
+238                    s_axi_bvalid <= 1'b0;
+239                    s_axi_rvalid <= 1'b0;
+240                    s_axi_rdata  <= '0;
+241                end
+242                else begin
+243                    case (w_state_q)
+                       -2-  
+244                        ST_LITE_IDLE: begin
+245                            if (w_wr_commit) begin          // AW+W 同拍齐备：直接提交
+                               -3-  
+246                                w_aw_got_q   <= 1'b0;
+                                   ==>
+247                                w_w_got_q    <= 1'b0;
+248                                s_axi_bvalid <= 1'b1;
+249                                w_state_q    <= ST_LITE_RESP;
+250                            end
+251                            else if (s_axi_awvalid) begin    // 仅 AW 先到
+                                    -4-  
+252                                w_awaddr_q <= s_axi_awaddr;
+                                   ==>
+253                                w_aw_got_q <= 1'b1;
+254                                w_state_q  <= ST_LITE_WR;
+255                            end
+256                            else if (s_axi_wvalid) begin     // 仅 W 先到
+                                    -5-  
+257                                w_wdata_q <= s_axi_wdata;
+                                   ==>
+258                                w_wstrb_q <= s_axi_wstrb;
+259                                w_w_got_q <= 1'b1;
+260                                w_state_q <= ST_LITE_WR;
+261                            end
+262                            else if (s_axi_arvalid) begin    // 读请求（写优先，无写活动）
+                                    -6-  
+263                                w_araddr_q <= s_axi_araddr;
+                                   ==>
+264                                w_state_q  <= ST_LITE_RD;
+265                            end
+                               MISSING_ELSE
+                               ==>
+266                        end
+267        
+268                        ST_LITE_WR: begin                    // 补齐缺失半部并提交
+269                            if (!w_aw_got_q && s_axi_awvalid) begin
+                               -7-  
+270                                w_awaddr_q <= s_axi_awaddr;
+                                   ==>
+271                                w_aw_got_q <= 1'b1;
+272                            end
+                               MISSING_ELSE
+                               ==>
+273                            if (!w_w_got_q && s_axi_wvalid) begin
+                               -8-  
+274                                w_wdata_q <= s_axi_wdata;
+                                   ==>
+275                                w_wstrb_q <= s_axi_wstrb;
+276                                w_w_got_q <= 1'b1;
+277                            end
+                               MISSING_ELSE
+                               ==>
+278                            if (w_wr_commit) begin
+                               -9-  
+279                                w_aw_got_q   <= 1'b0;
+                                   ==>
+280                                w_w_got_q    <= 1'b0;
+281                                s_axi_bvalid <= 1'b1;
+282                                w_state_q    <= ST_LITE_RESP;
+283                            end
+                               MISSING_ELSE
+                               ==>
+284                        end
+285        
+286                        ST_LITE_RD: begin                    // 读数据登记（1 拍）
+287                            s_axi_rdata  <= w_rdata_mux;
+                               ==>
+288                            s_axi_rvalid <= 1'b1;
+289                            w_state_q    <= ST_LITE_RESP;
+290                        end
+291        
+292                        ST_LITE_RESP: begin                  // 等待 bready/rready
+293                            if (s_axi_bvalid && s_axi_bready) begin
+                               -10-  
+294                                s_axi_bvalid <= 1'b0;
+                                   ==>
+295                                w_state_q    <= ST_LITE_IDLE;
+296                            end
+                               MISSING_ELSE
+                               ==>
+297                            if (s_axi_rvalid && s_axi_rready) begin
+                               -11-  
+298                                s_axi_rvalid <= 1'b0;
+                                   ==>
+299                                w_state_q    <= ST_LITE_IDLE;
+300                            end
+                               MISSING_ELSE
+                               ==>
+301                        end
+302        
+303                        default: w_state_q <= ST_LITE_IDLE;
+                           ==>
+
+Branches:
+
+-1- -2-           -3- -4- -5- -6- -7- -8- -9- -10- -11- Status      
+1   -             -   -   -   -   -   -   -   -    -    Covered     
+0   ST_LITE_IDLE  1   -   -   -   -   -   -   -    -    Covered     
+0   ST_LITE_IDLE  0   1   -   -   -   -   -   -    -    Covered     
+0   ST_LITE_IDLE  0   0   1   -   -   -   -   -    -    Covered     
+0   ST_LITE_IDLE  0   0   0   1   -   -   -   -    -    Covered     
+0   ST_LITE_IDLE  0   0   0   0   -   -   -   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   1   -   -   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   0   -   -   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   -   1   -   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   -   0   -   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   -   -   1   -    -    Covered     
+0   ST_LITE_WR    -   -   -   -   -   -   0   -    -    Covered     
+0   ST_LITE_RD    -   -   -   -   -   -   -   -    -    Covered     
+0   ST_LITE_RESP  -   -   -   -   -   -   -   1    -    Covered     
+0   ST_LITE_RESP  -   -   -   -   -   -   -   0    -    Covered     
+0   ST_LITE_RESP  -   -   -   -   -   -   -   -    1    Covered     
+0   ST_LITE_RESP  -   -   -   -   -   -   -   -    0    Covered     
+0   default       -   -   -   -   -   -   -   -    -    Not Covered 
+
+
+310                if (!rst_cfg_n) begin
+                   -1-  
+311                    w_ctrl_mode_q    <= 1'b0;
+                       ==>
+312                    w_ctrl_core_en_q <= 1'b0;
+313                    w_soft_rst_q     <= 1'b0;
+314                    w_err_mask_q     <= 6'h0;
+315                    w_err_flag_q     <= 6'h0;
+316                    w_snap_trig_q    <= 1'b0;
+317                    w_enc_pkt_cnt_q    <= 32'h0;
+318                    w_dec_pkt_cnt_q    <= 32'h0;
+319                    w_tag_fail_cnt_q   <= 32'h0;
+320                    w_err_ovf_cnt_q    <= 32'h0;
+321                    w_err_mis_cnt_q    <= 32'h0;
+322                    w_err_aad0_cnt_q   <= 32'h0;
+323                    w_err_sid_cnt_q    <= 32'h0;
+324                    w_perf_byte_cnt_q  <= 32'h0;
+325                    w_key_valid_q    <= '0;
+326                    w_iv_reload_q    <= '0;
+327                    for (int s = 0; s < STREAM_NUM; s++) begin
+328                        for (int w = 0; w < 4; w++) w_key_w_q[s][w] <= 32'h0;
+329                        for (int w = 0; w < 3; w++) w_iv_w_q[s][w]  <= 32'h0;
+330                    end
+331                end
+332                else begin
+333                    w_soft_rst_q <= 1'b0;                    // SOFT_RST 自清零：默认单拍
+334        
+335                    // ERR_FLAG W1C 粘滞：同拍置位优先于 W1C 清零（新错误不丢）〔②-4〕
+336                    w_err_flag_q <= (w_err_flag_q & ~w_err_w1c) | i_err_pulse;
+337        
+338                    // ---- 计数器：32b 自然回绕〔②-5〕，无饱和/无清零口 ----
+339                    if (i_enc_pkt_inc)                    w_enc_pkt_cnt_q <= w_enc_pkt_cnt_q + 32'd1;
+                       -2-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+340                    if (i_dec_pkt_inc)                    w_dec_pkt_cnt_q <= w_dec_pkt_cnt_q + 32'd1;
+                       -3-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+341                    if (i_err_pulse[0])                   w_err_ovf_cnt_q <= w_err_ovf_cnt_q + 32'd1;   // E1
+                       -4-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+342                    if (i_err_pulse[1])                   w_err_mis_cnt_q <= w_err_mis_cnt_q + 32'd1;   // E2
+                       -5-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+343                    if (i_err_pulse[2])                   w_err_aad0_cnt_q <= w_err_aad0_cnt_q + 32'd1; // E3
+                       -6-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+344                    if (i_err_pulse[3])                   w_tag_fail_cnt_q <= w_tag_fail_cnt_q + 32'd1; // E4〔①-1〕
+                       -7-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+345                    if (i_err_pulse[4])                   w_err_sid_cnt_q <= w_err_sid_cnt_q + 32'd1;   // E5
+                       -8-  
+                       ==>
+                       MISSING_ELSE
+                       ==>
+346                    // E6（i_err_pulse[5]）：§7 无 ERR_UP_CNT 寄存器，不计数（见文件头契约）
+347                    if (i_perf_byte_add != 8'h0)
+                       -9-  
+348                        w_perf_byte_cnt_q <= w_perf_byte_cnt_q + {24'h0, i_perf_byte_add};
+                           ==>
+                           MISSING_ELSE
+                           ==>
+349        
+350                    // ---- AXI 写提交 ----
+351                    if (w_wr_commit) begin
+                       -10-  
+352                        if (w_wr_addr[11:8] == 4'h1) begin   // 流上下文区 0x100+n*0x40
+                           -11-  
+353                            case (w_wr_addr[5:2])
+                               -12-  
+354                                4'h0, 4'h1, 4'h2, 4'h3:      // KEYn_W0..W3（+0x00..+0x0C）
+355                                    w_key_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]] <=
+                                       ==>
+356                                        f_strb_merge(w_key_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]],
+357                                                     w_wr_data, w_wr_strb);
+358                                4'h4, 4'h5, 4'h6:            // IV_INITn_W0..W2（+0x10..+0x18）
+359                                    w_iv_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]] <=
+                                       ==>
+360                                        f_strb_merge(w_iv_w_q[w_wr_addr[7:6]][w_wr_addr[3:2]],
+361                                                     w_wr_data, w_wr_strb);
+362                                4'h7: begin                  // CTX_CTRL（+0x1C）
+363                                    if (w_wr_strb[0]) begin
+                                       -13-  
+364                                        w_key_valid_q[w_wr_addr[7:6]] <= w_wr_data[0];
+                                           ==>
+365                                        w_iv_reload_q[w_wr_addr[7:6]] <= w_wr_data[1];
+366                                    end
+                                       MISSING_ELSE
+                                       ==>
+367                                end
+368                                default: ;                   // 保留：写忽略
+                                   ==>
+369                            endcase
+370                        end
+371                        else begin                           // 全局区 0x000-0x0FF
+372                            case (w_wr_addr)
+                               -14-  
+373                                ADDR_CTRL: begin             // [0] MODE [1] SOFT_RST [2] CORE_EN
+374                                    if (w_wr_strb[0]) begin
+                                       -15-  
+375                                        w_ctrl_mode_q    <= w_wr_data[0];
+376                                        w_ctrl_core_en_q <= w_wr_data[2];
+377                                        if (w_wr_data[1])  w_soft_rst_q <= 1'b1;
+                                           -16-  
+                                           ==>
+                                           MISSING_ELSE
+                                           ==>
+378                                    end
+                                       MISSING_ELSE
+                                       ==>
+379                                end
+380                                ADDR_ERR_FLAG: ;             // W1C 经 w_err_w1c（上方统一处理）
+                                   ==>
+381                                ADDR_ERR_MASK: begin
+382                                    if (w_wr_strb[0]) w_err_mask_q <= w_wr_data[5:0];
+                                       -17-  
+                                       ==>
+                                       MISSING_ELSE
+                                       ==>
+383                                end
+384                                ADDR_DBG_SNAP_TRIG: begin
+385                                    if (w_wr_strb[0]) w_snap_trig_q <= w_wr_data[0];
+                                       -18-  
+                                       ==>
+                                       MISSING_ELSE
+                                       ==>
+386                                end
+387                                default: ;                   // RO/保留：写忽略
+                                   ==>
+388                            endcase
+389                        end
+390                    end
+                       MISSING_ELSE
+                       ==>
+
+Branches:
+
+-1- -2- -3- -4- -5- -6- -7- -8- -9- -10- -11- -12-                 -13- -14-                             -15- -16- -17- -18- Status      
+1   -   -   -   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   1   -   -   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   0   -   -   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   1   -   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   0   -   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   1   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   0   -   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   1   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   0   -   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   1   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   0   -   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   1   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   0   -   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   1   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   0   -   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   1   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   0   -    -    -                    -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    1    4'b0 4'b1 4'h2 4'h3  -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    1    4'h4 4'h5 4'h6       -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    1    4'h7                 1    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    1    4'h7                 0    -                                -    -    -    -    Not Covered 
+0   -   -   -   -   -   -   -   -   1    1    default              -    -                                -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_CTRL           1    1    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_CTRL           1    0    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_CTRL           0    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_ERR_FLAG       -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_ERR_MASK       -    -    1    -    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_ERR_MASK       -    -    0    -    Not Covered 
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_DBG_SNAP_TRIG  -    -    -    1    Covered     
+0   -   -   -   -   -   -   -   -   1    0    -                    -    sm4_gcm_pkg::ADDR_DBG_SNAP_TRIG  -    -    -    0    Not Covered 
+0   -   -   -   -   -   -   -   -   1    0    -                    -    default                          -    -    -    -    Covered     
+0   -   -   -   -   -   -   -   -   0    -    -                    -    -                                -    -    -    -    Covered     
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Module Instance : tb_unit_gcm_regs.u_dut
+===============================================================================
+
+Instance :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 81.30  99.30  92.59  44.53  75.00  95.06 
+
+
+Instance's subtree :
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH 
+ 81.30  99.30  92.59  44.53  75.00  95.06 
+
+
+Module : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME               
+ 81.30  99.30  92.59  44.53  75.00  95.06 \LIB_RTL.gcm_regs  
+
+
+Parent : 
+
+SCORE  LINE   COND   TOGGLE FSM    BRANCH NAME             
+ 58.42  96.46  40.00  42.67 --      54.55 tb_unit_gcm_regs 
+
+
+Subtrees :
+
+
+no children
+----------------
+
+
+-------------------------------------------------------------------------------
+Since this is the module's only instance, the coverage report is the same as for the module.

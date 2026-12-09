@@ -1,6 +1,6 @@
 # 缺陷单 DEF-2026-12-08-2：M6 gcm_ctl 遗留观察三项——AAD 递减缺失 / SOP 掩码基址 / REJ 首拍写 BF
 
-- 提交人：小豪（发现人修复）｜日期：2026-12-08｜状态：OPEN→FIXED（小刘交叉验证 2026-12-08：**PARTIAL，维持 FIXED 不关单**，见 §7）
+- 提交人：小豪（发现人修复）｜日期：2026-12-08｜状态：OPEN→FIXED→**CLOSED（关账复审 CONFIRMED_FIXED〔掩码/FRAMING 范围〕，见 §8，裁决人：小豪 2026-12-08）**
 - 来源：DEF-2026-12-08-1 修复过程中报出的 3 项遗留观察（决策 D-2026-12-08-2 立单派修）
 - 范围：rtl/gcm_ctl/gcm_ctl.sv 最小 diff 共 5 处；TB 零触碰
 - 证据归档：sim/vlogan_m6/vlogan_m6.log、sim/vlogan_m6/lint_gcm_ctl.log（双门）
@@ -120,3 +120,22 @@
   非回退；但 DEF-③ "防孤儿拍破坏 res framing" 与 DEF-A "回收后再接下一包" 的目标在
   零气泡域未完全收口。修复方向（供参考）：w_eff_rej 非 SOP 项补 `w_br_rej`，SOP 译码拍
   tready 排除非 SOP 拍或 SOP 态补 TLAST 检查。零气泡拍内用例补入 TB 后再关单。
+
+## 8. 关账复审（裁决人：小豪，2026-12-08，只裁决不改码）
+
+**裁决：CONFIRMED_FIXED → CLOSED（掩码/FRAMING 修复域关账）**
+
+1. TC-M6-9 双轮 PASS（reverify/reverify2 归档）：adv=3 res=8 tlast=2——独立复算
+   包1 alen=128/plen=192（载荷 1 拍）+包2 alen=192/plen=320（载荷 2 拍）=adv 3、
+   res 8 拍、2 包尾，掩码基址=0/原文直通语义随 res 拍数+tlast framing 双确认。
+2. 三处修复现场核对（RTL MD5=880C66E3…，无混版）：DEF-① 递减/阈值 :273、DEF-② 基址
+   :498-499 `w_eff_base`（SOP&&IDLE→0）与 w_pkt_pos 推进同口径、DEF-③ :723 区域
+   `w_acc && !w_eff_rej` BF 写排除，均与缺陷单 diff 一致。
+3. §7.4 零气泡残余已由 DEF-2026-12-08-4 收口：TC-M6-11~13 全 PASS，其中 TC-12/13
+   REJ 零泄漏+旁路原文直通（mask=0 直出）复证本单 DEF-③/掩码域在零气泡下同样成立。
+4. 范围限定（明示）：TC-M6-9 XOR mismatch=71B（第 2 包 KS 错位）属 keystream 收口域
+   DEF-2026-12-08-5，非掩码/FRAMING 域；按任务口径不阻本单关账，数据正确性以 DEF-5
+   关账为准。
+5. DEF-3 处置确认（任务附带）：症状误报关单维持（TC-M6-10 res=3/3 反证「alen<128 停等」）；
+   根因（混合段 keystream 欠推→载荷 XOR 静默错）实证真实——reverify2 XOR 计数
+   TC-10 mismatch=35（累计 106-71=35）——归并 DEF-5 收口，同意 D-2026-12-08-11 处置。

@@ -19,7 +19,11 @@
 
 
 module gcm_ctl
-  import sm4_gcm_pkg::*;
+  // 〔lint清零 D-2026-12-08-7〕显式导入（排除 STREAM_NUM/MAX_PKT_BYTES）：
+  //   避免与本模块同名 parameter 形成 VARHIDDEN；模块参数语义不变（顶层透传覆盖）
+  import sm4_gcm_pkg::AAD_LEN_W, sm4_gcm_pkg::BLK_W, sm4_gcm_pkg::DATA_W,
+         sm4_gcm_pkg::PKT_LEN_W, sm4_gcm_pkg::SID_W, sm4_gcm_pkg::TAG_W,
+         sm4_gcm_pkg::TUSER_W;
 #(
     parameter int STREAM_NUM    = 4,     // 流数 N=4〔②-22〕
     parameter int MAX_PKT_BYTES = 65536, // 最大包长 64KB〔D-2026-12-04-8〕
@@ -499,6 +503,16 @@ module gcm_ctl
                       && (w_eff_base < w_eff_plen)
                       && ((w_eff_base + PKT_LEN_W'(64))
                           > {{(PKT_LEN_W-AAD_LEN_W){1'b0}}, w_eff_alen});
+    // DEF-2026-12-08-5 ③（ADV-SOP 同拍契约）：adv 推迟 2 拍再发 M4——SOP 接纳拍含载荷
+    // （1≤alen<64/单拍包）时 adv 与 pkt_start 同拍落 M4 IDLE 态被丢、last 同丢（单拍包
+    // M4 滞留 RUN）；M4 契约 pkt_start@T→J0@T+1→RUN@T+2（gcm_ctr.sv :18），推迟 2 拍后
+    // adv 恒落 RUN 态。②混合拍（alen%64≠0）adv 原落 J0 态被丢→KS 组生成缺 4 块域同修。
+    // ①发射与推迟 adv 同拍脉冲（M3 接收拍=adv&&valid〔sm4_enc_core:501〕），消除
+    // w_beat_pay 电平在停顿/气泡拍重复发射同一 CTR 组（b_j 消费 b_{j-1} 组错位）。
+    logic w_adv_q1, w_adv_q2;            // adv 推迟 +1/+2 拍
+    logic w_adv_last_q1, w_adv_last_q2;  // 随 adv 推迟的 tlast 标记
+    wire  w_adv_in  = w_acc && w_beat_pay;
+    wire  w_adv_out = w_adv_q2;
 
     always_ff @(posedge clk_data or negedge rst_data_n) begin
         if (!rst_data_n) begin
@@ -531,13 +545,15 @@ module gcm_ctl
                                  && i_rk_valid[w_tu_sid];
     assign o_pkt_sid           = w_cur_sid;
     assign o_pkt_payload_blocks= w_pl_blkcnt;
-    assign o_ctr_blk_adv       = w_acc && (w_state == ST_CTL_PAYLOAD) && !w_cur_byp;
-    assign o_ctr_blk_last      = o_ctr_blk_adv && i_blk_tlast;
+    assign o_ctr_blk_adv       = w_adv_out;  // DEF-2026-12-08-5 ③：w_beat_pay 判据保留（DEF-4 口径），
+                                             // 发射推迟 2 拍恒落 M4 RUN 态（原同拍 accept 发射落 IDLE/J0 被丢）
+    assign o_ctr_blk_last      = o_ctr_blk_adv && w_adv_last_q2;  // last 随 adv 同拍推迟（单拍包不丢）
 
     // ---- M3 sm4_enc_core：CTR 块转发（M4→M3）+ J0 插槽 + sid ----
     assign o_enc_blk_adv   = o_ctr_blk_adv;
     assign o_enc_blk_data  = i_ctr_blocks;
-    assign o_enc_blk_valid = (w_state == ST_CTL_PAYLOAD) ? i_ctr_valid : 4'b0;
+    assign o_enc_blk_valid = w_adv_out ? i_ctr_valid : 4'b0;  // DEF-2026-12-08-5 ①：与推迟 adv 同拍脉冲
+                                             // （原 w_beat_pay 电平：停顿/气泡拍重复发射同一 CTR 组→KS 流多 64B 错位）
     assign o_enc_sid       = i_ctr_sid;
     assign o_j0_data       = w_j0_r;
     assign o_j0_valid      = w_j0_pend;   // 电平保持直至注入〔R-6①〕
@@ -703,6 +719,8 @@ module gcm_ctl
             w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
             w_pkt_pos <= '0;
+            w_adv_q1 <= 1'b0; w_adv_q2 <= 1'b0;
+            w_adv_last_q1 <= 1'b0; w_adv_last_q2 <= 1'b0;
             w_slot <= 2'd0;
             w_hold_valid <= 1'b0;
             w_hold_data <= '0; w_hold_keep <= '0;
@@ -713,10 +731,18 @@ module gcm_ctl
             w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
             w_pkt_pos <= '0;
+            w_adv_q1 <= 1'b0; w_adv_q2 <= 1'b0;
+            w_adv_last_q1 <= 1'b0; w_adv_last_q2 <= 1'b0;
             w_hold_valid <= 1'b0;
         end
         else begin
             w_slot   <= (w_slot == 2'd2) ? 2'd0 : (w_slot + 2'd1); // 相位槽轮转
+
+            // DEF-2026-12-08-5 ③：adv/tlast 推迟 2 拍（≥pkt_start+2=RUN 态，M4 恒可收）
+            w_adv_q1 <= w_adv_in;
+            w_adv_q2 <= w_adv_q1;
+            w_adv_last_q1 <= w_adv_in && i_blk_tlast;
+            w_adv_last_q2 <= w_adv_last_q1;
 
             // ---- GHASH 保持寄存器（整改①②）：装载/发射，sid 随拍锁存 ----
             if (w_hold_load) begin
@@ -772,7 +798,6 @@ module gcm_ctl
                     end
                 end
                 w_ks_wp   <= w_ks_wp + KS_AW'(64);
-                w_ks_cnt  <= w_ks_cnt + (KS_AW+1)'(64);
             end
 
             // ---- BF 弹出（结果流被 M7 收走）----
@@ -782,10 +807,22 @@ module gcm_ctl
                 if (w_bf_cnt != '0) w_bf_cnt <= w_bf_cnt - 1;
                 if (o_res_tlast) begin
                     // 包尾收口：残留 keystream（尾块填充）清零〔按序流契约〕
+                    // DEF-2026-12-08-5 ①（同拍 push 归零域）：同拍 push 的新包首组写在
+                    // 旧 wp（上方写口），收口基址改跟随写入址——原固定 wp=64/cnt=64 假定
+                    // 写在 0..63，读侧归零后从 0 读到旧包残留（新包首组错位）；非同拍全零
                     w_ks_cnt <= w_ks_push ? (KS_AW+1)'(64) : '0;
-                    w_ks_rp  <= '0;
-                    w_ks_wp  <= w_ks_push ? KS_AW'(64) : '0;
+                    w_ks_rp  <= w_ks_push ? w_ks_wp : '0;
+                    w_ks_wp  <= w_ks_push ? (w_ks_wp + KS_AW'(64)) : '0;
                 end
+                else begin
+                    // DEF-2026-12-08-5 ①：KS 消费入账（原 cnt 只加不减，w_head_ok 恒松，
+                    // 弹出可超前在写域读旧值→KS 缺失/值不符）；净入账=同拍 push-消费
+                    w_ks_cnt <= w_ks_push ? ((KS_AW+1)'(64) - (KS_AW+1)'(w_head_need))
+                                         : (w_ks_cnt - (KS_AW+1)'(w_head_need));
+                end
+            end
+            else if (w_ks_push) begin
+                w_ks_cnt <= w_ks_cnt + (KS_AW+1)'(64);
             end
         end
     end

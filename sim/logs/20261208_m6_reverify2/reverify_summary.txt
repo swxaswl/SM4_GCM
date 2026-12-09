@@ -1,0 +1,20 @@
+== DEF-4 复验 + XOR 比对（对照 def4_fail_baseline.md）TAG=20261208_m6_reverify2 ==
+-- [tb_unit_gcm_ctl] TB_RESULT=PASS BUBBLELESS=PASS TC-M6-1~10 回退=无
+  TC-M6-11: PASS OBS(res=4/2 acc=4 gh=4/2) EXPECT(res=4/2) [基线->PASS]
+  TC-M6-12: PASS OBS(res=2/1 acc=5 gh=2/1) EXPECT(res=2/1) [基线->PASS]
+  TC-M6-13: PASS OBS(res=4/2 acc=6 gh=2/1) EXPECT(res=4/2) [基线->PASS]
+  XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=71 cmp_bytes=512 resid_beats=0 resid_ks=64
+  XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=106 cmp_bytes=704 resid_beats=0 resid_ks=64
+  XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=106 cmp_bytes=960 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=106 cmp_bytes=1088 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=106 cmp_bytes=1344 resid_beats=0 resid_ks=0
+-- [bubbleless] TB_RESULT=PASS BUBBLELESS=PASS TC-M6-1~10 回退=无
+  TC-M6-11: PASS OBS(res=4/2 acc=4 gh=4/2) EXPECT(res=4/2) [基线->PASS]
+  TC-M6-12: PASS OBS(res=2/1 acc=5 gh=2/1) EXPECT(res=2/1) [基线->PASS]
+  TC-M6-13: PASS OBS(res=4/2 acc=6 gh=2/1) EXPECT(res=4/2) [基线->PASS]
+  XOR-CHK TC-M6-9 (AAD 多拍 alen>=128 + 载荷 XOR): mismatch=71 cmp_bytes=512 resid_beats=0 resid_ks=64
+  XOR-CHK TC-M6-10 (混合段 alen%64!=0，DEF-4 修复域；res 停等则 resid>0 标注): mismatch=106 cmp_bytes=704 resid_beats=0 resid_ks=64
+  XOR-CHK TC-M6-11 (零气泡 2x2 拍，载荷 XOR): mismatch=106 cmp_bytes=960 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-12 (零气泡 REJ+探针，REJ 拍不比对、探针载荷 XOR): mismatch=106 cmp_bytes=1088 resid_beats=0 resid_ks=0
+  XOR-CHK TC-M6-13 (零气泡混合流：正常载荷 XOR + 旁路直通 + REJ 不比对): mismatch=106 cmp_bytes=1344 resid_beats=0 resid_ks=0
+VERDICT: REVERIFY-FAIL
