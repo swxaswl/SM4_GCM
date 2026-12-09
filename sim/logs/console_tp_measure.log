@@ -1,0 +1,120 @@
+[SFTP] tb_tp_measure.sv uploaded
+>>> cd /home/songwenlong/work/SM4_GCM/sim && source /opt/tools/synopsys/env.sh 2>/dev/null; make flists run_analysis run_elaboration TB=tb_tp_measure 2>&1 | tail -25
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_TB" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/feature/tb_tp_measure.sv'
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+
+Error-[IND] Identifier not declared
+../tb/feature/tb_tp_measure.sv, 222
+  Identifier 'bypass_mode' has not been declared yet. If this error is not 
+  expected, please check if you have set `default_nettype to none.
+  
+
+2 warnings
+1 error
+CPU time: .117 seconds to compile
+make: *** [Makefile:143: run_analysis] Error 255
+
+>>> cd /home/songwenlong/work/SM4_GCM/sim && ./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=A +TP_PPS=2 +TP_BYPASS -l vcs_work/log/tp_smoke_bypass.log 2>&1 | grep -E 'HB|TP-MEAS|TESTCASE|XOR|TP-WARN|TP-TIMEOUT|TB_RESULT|ERR-PULSE|DRV' | head -30
+[HB] t=10000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=20000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=30000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=40000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=50000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=60000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=70000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=80000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=90000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=100000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=110000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=120000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=130000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=140000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=150000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=160000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=170000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=180000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=190000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=200000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=210000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=220000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=230000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=240000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=250000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=260000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=270000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=280000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=290000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=300000000 rst_data_n=1 soft_data_n=1 in_beats=10 out_beats=0 dec_done=0 s_rdy=0 s_val=1 m_val=0
+
+>>> cd /home/songwenlong/work/SM4_GCM/sim && ./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABCVD -l vcs_work/log/tp_measure_FIXED_s1.log 2>&1 | grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|ERR-PULSE|FD-CONSIST|====' 
+==== TB_TP_MEASURE start dist=FIXED seed=1 pps=16 phases=ABCVD ====
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+
+>>> cd /home/songwenlong/work/SM4_GCM/sim && ./vcs_work/simv_tb_tp_measure +TP_DIST=RANDOM +TP_SEED=1 +TP_PHASES=ABCVD -l vcs_work/log/tp_measure_RANDOM_s1.log 2>&1 | grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|ERR-PULSE|FD-CONSIST|====' 
+==== TB_TP_MEASURE start dist=RANDOM seed=1 pps=24 phases=ABCVD ====
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+
+>>> echo '== which =='; which vcf vcformal jaspergold jg sby yosys symbiyosys verilator vlogan vcs urg 2>/dev/null; echo '== /opt =='; ls /opt 2>/dev/null; echo '== synopsys2023 =='; ls /opt/synopsys2023 2>/dev/null; echo '== vc dir =='; ls /opt/synopsys2023/vc 2>/dev/null; ls /opt/synopsys2023/vc/*/bin 2>/dev/null | head -30; echo '== fm/spyglass/scl =='; ls /opt/synopsys2023/fm 2>/dev/null; ls /opt/synopsys2023/spyglass 2>/dev/null; ls -d /opt/synopsys2023/scl/*/linux64/bin 2>/dev/null; echo '== /opt/Synopsys =='; ls /opt/Synopsys 2>/dev/null | head -20; echo '== formal dirs =='; ls -d /opt/cadence* /opt/jasper* /opt/cad* 2>/dev/null; echo '== find =='; find /opt -maxdepth 4 \( -iname '*jasper*' -o -iname 'vcf' -o -iname 'vcf_bin' -o -iname 'sby' -o -iname 'yosys' \) 2>/dev/null | head -10; echo '== versions =='; yosys -V 2>/dev/null; sby --version 2>/dev/null; echo '== lmstat =='; find /opt/synopsys2023/scl /opt/Synopsys -maxdepth 4 -name 'lmutil' 2>/dev/null | head -3
+== which ==
+/usr/bin/verilator
+== /opt ==
+altera_pro
+pango
+Quartus
+quartus_license
+Synopsys
+synopsys2023
+tools
+ubuntu-22.04.5-live-server-amd64.iso
+vivado
+== synopsys2023 ==
+fm
+installer
+lc
+prime
+scl
+spyglass
+syn
+vc
+vcs
+verdi
+== vc dir ==
+vc_formal
+== fm/spyglass/scl ==
+fm
+spyglass
+== /opt/Synopsys ==
+batch_installer
+container
+container_setup.sh
+doc
+install_bin
+installer
+installer.log
+scl
+setup.sh
+vcs-mx
+verdi
+== formal dirs ==
+== find ==
+== versions ==
+== lmstat ==
+
+[SFTP] <- vcs_work/log/tp_smoke_bypass.log
+[SFTP] <- vcs_work/log/tp_measure_FIXED_s1.log
+[SFTP] <- vcs_work/log/tp_measure_RANDOM_s1.log
+==== remote_tp_measure done ====
