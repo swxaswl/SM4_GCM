@@ -540,5 +540,20 @@
 <!-- 以下实施随访段已归位至 D-2026-12-07-7 条目（2026-12-09 经理核实：内容为 M2/M3 BRAM 改造实施随访，与本条 D-2026-12-09-4 无关，系此前粘贴错位） -->
 
 
+### D-2026-12-10-9 DEF-6 定案（C1-a∗C1-b 复合）+ 双修落地、双门绿
+- 事项：小刘 DEF6B 判别探针（gcm_ctl.sv `ifdef 临时打点，HB 周期采 w_bf_cnt/w_ks_cnt/w_head_need/w_wr_enc_words_cnt + 事件，TB 零改动、跑毕删除）GCM PPS=2 复现：p8 稳态 bf=25 ks=16 need=64 wrw=999（words<1024 ⇒ C1 系，C2 排除），算术闭合（1024 组−被清 25 组=63936B vs beat1..999 消费 63920B，残 16B=alen<64）。定案：**C1-a（:833-835 清零吞 p8 已入账 25 组，[D6P-TLP] ksp_d=25@cyc43533）∗ C1-b（:729 sid 滤波丢收口包尾组 25 次，[D6P-KSD] 包界 3/5/3/3/3/5/3——包尾"借用下一包组"错字节并把 p7 TLP 拖后放大清零量）**；C1-c 排除（[D6P-ADVZ]=0、advin=advout=8192 全发）。口径修正：「p8 仅 1 拍受理」系探针静默误读（实测全 1024 拍受理，卡 beat1000 起 25 拍）。
+- 决策（经理裁定口径，小刘执行）：双修落地（仅 gcm_ctl.sv）——C1-b 回流按记录 sid 认领（放行 BF 队头在排包在途组）；C1-a 清零改「在途组入账后再清」（w_ks_keep+BF 拍 epoch 打标，仅丢残留 R=cnt−keep；keep=0 退化原全清=DEF-4 ②包尾域逐拍等价、①同拍 push 语义不变）。双门绿（vlogan EXIT=0/Error=0；verilator lint UNDRIVEN/UNUSED/WARN=0）；自证推演（p8 TLAST 逐拍表）落 DEF-6 §10.3；修后不跑仿真，统一复测小孙执行。
+- 影响：DEF-6 冻结链闭环待统一复测实证；顺带消除「包尾借用错字节」XOR 隐患（GCM XOR 复测观察项）；TP-MEAS 出数闸口开闸条件=统一复测绿。
+
 ---
+### D-2026-12-10-9 E4 修复 P1 交付（包序 FIFO 化锁存）
+- 事项：小豪 P1 交付（仅 ghash_core.sv，19+/9-）：**选型=按包序 FIFO 化锁存**（exp 到达序压入、比对包序弹出，深 8=exp 在途上限实测峰值 2）——否决按 sid 锁存（需新增 i_tag_exp_sid 口=接口级改动，FIFO 零接口变化）；配对表 7/7 修正（修前 calc k↔tag k+1 六失配+滞留=off-by-one 指纹，修后 calc k↔tag k 全对、第 7 包收口不滞留）；双门绿（M5 vlogan+lint；"Errors=1"系 LNX_OS_VERUN 正文词误计非编译错）；缺陷单 §9 已补。
+- 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
+- 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
+
+### D-2026-12-10-10 SafeNet 落盘加密事件处置（decision_log 无损恢复）
+- 事项：doc/decision_log.md 对 node 通道（read/Edit 工具）呈现 SafeNet 密文（binary/not-UTF-8 拒读），python/rg/git 通道透明解密正常；545 行经 rg→python 字节级重建（size=81379 无损、utf8_ok、无 LOCK 头），D-2026-12-09-23~D-10-8 增量 105 行已 commit 保底（27a7b89）。
+- 决策（经理裁定）：处置经验入 lessons：SafeNet 加密态下 **git/python/rg 可读写、read/Edit 拒**——恢复法=rg 全量导出+python 写回；doc/ 编辑后及时 commit 保底；复现时先 git diff 核完整性再重建。本条目起 doc/ 增补走 python 追加通道（Edit 恢复正常前）。
+- 影响：决策链完整性无损；文档环境事件处置机制成型（与 SafeNet 密文视图陷阱同册）。
+
 *新条目追加在本节之后，按日期倒序维护。*
