@@ -166,6 +166,10 @@ module gcm_ctl
     localparam logic [10:0] ST_CTL_DROP    = 11'h200;
     localparam logic [10:0] ST_CTL_BYP     = 11'h400;
 
+    // BEAT_FIFO/keystream 缓冲参数（时序逻辑 B 使用；DEF-2026-12-09-6 声明序前置）
+    localparam int BF_AW = 6;                  // BEAT_FIFO 深 64（≥ENC_LAT 在途余量）
+    localparam int KS_AW = 12;                 // keystream 字节缓冲 4KB（33 拍在途）
+
     // =====================================================================
     // TUSER 解码（仅 SOP 拍采样〔ICD §3〕）
     // =====================================================================
@@ -217,6 +221,10 @@ module gcm_ctl
     logic [STREAM_NUM-1:0] w_bank_q, w_vld_q;
     // 每流在途包计数（o_ctx_idle 用）
     logic [1:0] w_infl [0:STREAM_NUM-1];
+    // DEF-2026-12-09-6 C1-a：收口拍应保留的「下一包已入账组」字节数 + SOP epoch 打标
+    logic [KS_AW:0] w_ks_keep;
+    logic           w_ks_ep;
+    logic           w_bf_ep [0:(1<<BF_AW)-1];
 
     // FSM
     logic [10:0] w_state, w_state_n;
@@ -345,10 +353,12 @@ module gcm_ctl
             w_tag_vld   <= '0;
             w_match_vld <= '0;
             w_match_res <= '0;
+            w_ks_ep     <= 1'b0;   // DEF-2026-12-09-6 C1-a：与 :403 翻转同块统一驱动
             w_state     <= ST_CTL_IDLE;
         end
         else if (i_soft_rst) begin
             w_state     <= ST_CTL_IDLE;
+            w_ks_ep     <= 1'b0;   // DEF-2026-12-09-6 C1-a：与 :403 翻转同块统一驱动
             w_cur_drop  <= 1'b0;
             w_aad_left  <= '0;
             w_e1_r <= 1'b0; w_e2_r <= 1'b0; w_e3_r <= 1'b0;
@@ -392,6 +402,7 @@ module gcm_ctl
                               (w_tu_alen - AAD_LEN_W'(64)) : '0;
 
                 w_pl_blkcnt <= w_pl_blkcnt_n;   // DEF-2026-12-08-5 ③域复核：与组合直算同源
+                w_ks_ep     <= ~w_ks_ep;        // DEF-2026-12-09-6 C1-a：epoch 翻转（BF 拍随写打标）
                 w_cur_drop <= w_j_e3 || w_j_e5;
                 w_br_rej   <= w_j_rej;
                 w_br_e3    <= w_j_e3;
@@ -451,8 +462,7 @@ module gcm_ctl
     wire w_j0_inject = w_j0_pend && !w_m3_data;
 
     // ---- 结果流：BEAT_FIFO + keystream 字节流（载荷字节按序 XOR）----
-    localparam int BF_AW = 6;                  // BEAT_FIFO 深 64（≥ENC_LAT 在途余量）
-    localparam int KS_AW = 12;                 // keystream 字节缓冲 4KB（33 拍在途）
+    // BF_AW/KS_AW 已前置声明（常量区，DEF-2026-12-09-6 声明序）
     logic [DATA_W-1:0]     w_bf_data [0:(1<<BF_AW)-1];
     logic [DATA_W/8-1:0]   w_bf_keep [0:(1<<BF_AW)-1];
     logic [DATA_W/8-1:0]   w_bf_mask [0:(1<<BF_AW)-1];    // 1=载荷字节（需 XOR）
@@ -549,7 +559,9 @@ module gcm_ctl
     assign o_pkt_start         = w_acc && i_blk_sop && (w_state == ST_CTL_IDLE)
                                  && !w_j_rej && !w_j_e3 && !w_j_e5 && !w_j_byp
                                  && i_rk_valid[w_tu_sid];
-    assign o_pkt_sid           = w_cur_sid;
+    assign o_pkt_sid           = (i_blk_sop && (w_state == ST_CTL_IDLE))
+                                 ? w_tu_sid : w_cur_sid;  // DEF-2026-12-09-4 ①：SOP 拍组合直算
+                                 // 采样（同 :555 ③先例），消除包 2+ 旧锁存 sid 致 w_ks_push 全拒
     // DEF-2026-12-08-5 ③域复核：pkt_start 同拍输出组合值（M4 同拍采样），
     // 其余拍回退寄存值（w_pl_blkcnt 自 T+1 起同值，仅供观察/保持 ICD 口径）
     assign o_pkt_payload_blocks= (i_blk_sop && (w_state == ST_CTL_IDLE))
@@ -639,7 +651,10 @@ module gcm_ctl
                            && (!w_hold_need || w_hold_room)
                            && (w_state != ST_CTL_SOP)  // DEF-2026-12-08-4：SOP 译码拍不收任何拍（零气泡第 2 拍防吞/防孤儿）
                            && (!i_blk_sop || (w_state == ST_CTL_IDLE)));
-    assign o_bypass     = w_eff_byp;   // SOP 拍直出当包值〔D-2026-12-09-9 次生②：消除滞后一包，M7 SOP 采样对齐〕
+    // 次生②返工〔D-2026-12-09-13〕：o_bypass=纯配置源 w_j_byp〔②-8 i_byp_*「旁路配置」口径〕。
+    // M7 在其输入 FIFO pop 侧 SOP 拍锁存（该拍=M6 SOP 接纳拍，同拍同源，零窗口一致）；
+    // 原 w_eff_byp 驱动在 M7 push 拍=M6 上一包锁存值（滞后一包）已废。
+    assign o_bypass     = w_j_byp;
     assign o_ctx_idle   = w_idle_vec;   // chunk C 组合
     assign o_verify_fail        = w_e4_r;
     assign o_verify_fail_sticky = w_vf_sticky_r;
@@ -718,16 +733,25 @@ module gcm_ctl
         end
     end
 
-    // keystream 写入（仅收本包 SID 的回流；字序同 [m*128] 块序〔R-M6-4〕）
+    // keystream 写入（回流按记录 sid 认领；字序同 [m*128] 块序〔R-M6-4〕）
     logic w_ks_push;
     always_comb begin
-        w_ks_push = (i_enc_valid != 4'b0) && (i_enc_sid == w_cur_sid);
+        // DEF-2026-12-09-6 C1-b：在途组放宽——M3 回流带记录 sid，除当前包外，
+        // BF 队头在排包（收口包）的在途回流同样放行（串行 FSM 下回流序=BF 写序，
+        // 恒与消费序对齐）；原仅收 w_cur_sid 丢收口包尾组（每包 3~5 组）。
+        w_ks_push = (i_enc_valid != 4'b0)
+                    && ((i_enc_sid == w_cur_sid)
+                        || ((w_bf_cnt != '0) && (i_enc_sid == w_bf_sid[w_bf_rp])));
     end
+    // 下一包组判定（epoch 不同于 BF 队头拍 = 晚于收口包 SOP 的回流）+ 含同拍有效量
+    wire w_ks_push_new = w_ks_push && (w_bf_cnt != '0) && (w_ks_ep != w_bf_ep[w_bf_rp]);
+    wire [KS_AW:0] w_ks_keep_nx = w_ks_keep + (w_ks_push_new ? (KS_AW+1)'(64) : (KS_AW+1)'(0));
 
     always_ff @(posedge clk_data or negedge rst_data_n) begin
         if (!rst_data_n) begin
             w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
+            w_ks_keep <= '0;   // DEF-2026-12-09-6 C1-a（w_ks_ep 复位移至状态块统一驱动，消 ICPD 双驱动）
             w_pkt_pos <= '0;
             w_adv_q1 <= 1'b0; w_adv_q2 <= 1'b0;
             w_adv_last_q1 <= 1'b0; w_adv_last_q2 <= 1'b0;
@@ -740,6 +764,7 @@ module gcm_ctl
         else if (i_soft_rst) begin
             w_bf_cnt <= '0; w_bf_wp <= '0; w_bf_rp <= '0;
             w_ks_wp <= '0; w_ks_rp <= '0; w_ks_cnt <= '0;
+            w_ks_keep <= '0;   // DEF-2026-12-09-6 C1-a（w_ks_ep 复位移至状态块统一驱动，消 ICPD 双驱动）
             w_pkt_pos <= '0;
             w_adv_q1 <= 1'b0; w_adv_q2 <= 1'b0;
             w_adv_last_q1 <= 1'b0; w_adv_last_q2 <= 1'b0;
@@ -784,6 +809,8 @@ module gcm_ctl
                 w_bf_byp[w_bf_wp]  <= w_eff_byp;               // 整改②：本拍生效值
                 w_bf_sid[w_bf_wp]  <= (i_blk_sop && (w_state == ST_CTL_IDLE))
                                       ? w_tu_sid : w_cur_sid;
+                w_bf_ep[w_bf_wp]  <= (i_blk_sop && (w_state == ST_CTL_IDLE))
+                                      ? ~w_ks_ep : w_ks_ep;  // DEF-2026-12-09-6 C1-a
                 w_bf_wp   <= w_bf_wp + 1;
                 if (!(o_res_valid && i_res_tready && (w_bf_cnt != '0)))
                     w_bf_cnt <= w_bf_cnt + 1;
@@ -810,6 +837,10 @@ module gcm_ctl
                 w_ks_wp   <= w_ks_wp + KS_AW'(64);
             end
 
+            // ---- DEF-2026-12-09-6 C1-a：下一包已入账组计数（收口拍保留量）----
+            if (o_res_valid && i_res_tready && o_res_tlast) w_ks_keep <= '0;
+            else if (w_ks_push_new)                         w_ks_keep <= w_ks_keep_nx;
+
             // ---- BF 弹出（结果流被 M7 收走）----
             if (o_res_valid && i_res_tready) begin
                 w_bf_rp   <= w_bf_rp + 1'b1;
@@ -825,15 +856,22 @@ module gcm_ctl
                     // DEF-2026-12-08-5 ①（同拍 push 归零域）：同拍 push 的新包首组写在
                     // 旧 wp（上方写口），收口基址改跟随写入址——原固定 wp=64/cnt=64 假定
                     // 写在 0..63，读侧归零后从 0 读到旧包残留（新包首组错位）；非同拍全零
-                    w_ks_cnt <= w_ks_push ? (KS_AW+1)'(64) : '0;
-                    w_ks_rp  <= w_ks_push ? w_ks_wp : '0;
-                    w_ks_wp  <= w_ks_push ? (w_ks_wp + KS_AW'(64)) : '0;
+                    // DEF-2026-12-09-6 C1-a：清零改「在途组入账后再清」——仅丢旧包残留
+                    // （R=cnt-keep），已入账的下一包组保留（rp=新组起点、cnt=keep、wp 随写口）；
+                    // keep=0（下一包未入账）退化为原全清语义（DEF-4 ② 包尾联动域不动）
+                    w_ks_cnt <= w_ks_keep_nx;
+                    w_ks_rp  <= w_ks_wp + (w_ks_push ? KS_AW'(64) : KS_AW'(0))
+                                - KS_AW'(w_ks_keep_nx);
+                    w_ks_wp  <= w_ks_push ? (w_ks_wp + KS_AW'(64)) : w_ks_wp;
                 end
                 else begin
                     // DEF-2026-12-08-5 ①：KS 消费入账（原 cnt 只加不减，w_head_ok 恒松，
                     // 弹出可超前在写域读旧值→KS 缺失/值不符）；净入账=同拍 push-消费
-                    w_ks_cnt <= w_ks_push ? ((KS_AW+1)'(64) - (KS_AW+1)'(w_head_need))
-                                         : (w_ks_cnt - (KS_AW+1)'(w_head_need));
+                    // DEF-2026-12-09-4 ②：结存累加正确式（原 64-need 丢旧结存，包尾 ~4 拍
+                    // 饿死→TLAST 不弹→out_beats=0；同拍 push 用累加而非置数，位宽显式扩展）
+                    w_ks_cnt <= ((KS_AW+1)'(w_ks_cnt)
+                                 + (w_ks_push ? (KS_AW+1)'(64) : (KS_AW+1)'(0))
+                                 - (KS_AW+1)'(w_head_need));
                 end
             end
             else if (w_ks_push) begin
