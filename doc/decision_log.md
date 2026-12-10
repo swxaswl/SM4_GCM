@@ -551,6 +551,11 @@
 - 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
 - 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
 
+### D-2026-12-10-15 首批 TP-MEAS 数值（ENC 节流口径 ~18.2Gbps）+ E4 全失配签名
+- 事项：统一复测二轮出**首批 TP-MEAS**（PPS=2 节流口径，win_cyc/gbps_full/gbps_outwin）：TC-TP-1 ENC=18.164/20.968、TC-TP-1F ENC=18.166/20.968、TC-TP-2 ENC=18.475/19.125 Gbps（bytes=exp_bytes 全交付零丢包）；**TC-TP-1D/1F DEC=0**（E4 全丢）。口径警示：PPS=2 激励占空 ~18%（5773 拍/包 vs 饱和 1024 拍/包）——**此为跟手吞吐非饱和峰值**，饱和数值待 PPS=300 跑。E4 残留：d_e4=64/32 包=**全失配签名**（P1 后签名变化：旧 6 失配+滞留→新全失配无滞留）；J0 幂等论证（同 IV 同值+per-sid 存）使 DEF-5 ②污染假说降权——主候选收窄 P1 后向错位/TB 孤儿期望/DEC calc 链。另发现 FD-CONSIST capC vs capA dup_err=8182（全双工 ENC 漂移，疑 TB 捕获口径）；paramiko 通道 2400s 超时杀死 PPS=300 长仿真（脚本缺陷）。
+- 决策（经理裁定）：①脚本改 **nohup+轮询**模式（通道不杀仿真）立即重跑 PPS=300 FIXED/RANDOM（ENC 饱和峰值=用户第一优先）；②E4 定位走 **calc/exp 对拍探针**（TB 打点比对拍 calc 值 vs exp 值 vs sid，一锤定音裁决配对错位 vs calc 错误）；③DEC 数值挂 E4 修复后出；FD-CONSIST dup_err 列复盘项。
+- 影响：性能交付进入出数阶段（ENC 通路全交付实证）；DEC 差 Tag 一环；饱和口径数据在途。
+
 ### D-2026-12-10-14 多驱动编译门事件（w_ks_ep ICPD）+ 门禁教训
 - 事项：统一复测首轮在编译门拦住：gcm_ctl.sv **w_ks_ep 双驱动**（DEF-6 C1-a 修复引入：:403 SOP 翻转在状态块、:752/:765 复位在 BF 块——跨 always_ff 非法）；小刘"双门绿"漏检原因=**vlogan 分析不含 elaboration**（ICPD 系 elaboration 期检查，remote_vlogan_check_m6.py 仅 run_analysis）；lint 同样不查多驱动。经理兜底修复：复位归并状态块（:334 复位/soft_rst 分支各加 w_ks_ep<=0，BF 块两处复位删除），翻转/复位同块统一驱动，功能语义零变化；重编 elaboration 过、simv 链接就绪（Verdi KDB 92 error 系已知无害）。
 - 决策（经理裁定）：①修复入交叉验证待补清单（agent 恢复后一并审 DEF-6 双修+本修复）；②**门禁教训入 lessons**：双门（vlogan+lint）不含 elaboration——**修复类任务门禁须加 run_elaboration**（或 make 全链），防 ICPD 类漏检；后续派单模板更新门禁要求；③统一复测二轮已启动（编译过）。
