@@ -551,6 +551,11 @@
 - 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
 - 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
 
+### D-2026-12-10-20 R2 定案（ENC GHASH 串喂明文实锤）+ 修复派单
+- 事项：经理代析（小刘空跑仅丢报告，产物完整 sim/logs/20261210_r2_blockcmp/，simv_r2 隔离构建+仿真成功）三方块流对拍定案：**E 侧（ENC GHASH 入块）数据=线性 ramp 图案**（步进恒 -29=TB 明文图案特征，非密文伪随机）且 E[16:32] 不在 COUT 密文流中；**D 侧（DEC GHASH 入块）=真密文**（与 COUT 对账命中）；E[0]=D[0]=AAD 块同值、分歧恰自块 1（首个密文块）起 ⇒ **预登记嫌疑精确命中：ENC 侧 GHASH 喂给点取到密文 XOR 点之前的明文**（gcm_ctl o_gh_blk_data/w_hold_data 语义域）——ENC calc=GHASH(明文)≠标准、DEC calc=GHASH(密文)≠ENC，两链互斥与 golden 双不中全部解释；附带：跨包 2 字节 ramp 相位漂移（取值点次级问题一并核）。
+- 决策（经理裁定）：修复派小豪（gcm_ctl.sv o_gh_blk_data 喂给点改密文=XOR 后值；与 R1 闸门修复同文件零冲突〔其本人修复〕）；修复后 DEC 复测判据=E4=0+dec_done+golden 对拍（ENC/DEC tag 双双命中 golden 才算 R2 闭环）；R1 elaboration 门守护并行。
+- 影响：E4 双缺陷（R1 竞态+R2 串喂）全部定案，DEC 修复进入最后实施；"集成喂给点错误"系集成断点链又一实证（单元绿≠集成绿第 5 例）。
+
 ### D-2026-12-10-19 R2 阶段收口（golden IV 错误证伪）+ 并行隔离构建裁决
 - 事项：小刘 R2 阶段报告：①TB 探针就绪（[GBLK] 逐块+长度块+J0/[COUT] capA 源）但 urt2 占用 simv 禁 make，块流对拍待时窗；②**golden 基参数错误定位并证伪**——golden 脚本把 IV_INIT_W2 写成 33333333（实录 33330000），E4"48 变体零命中"结论**整组作废**（跑在错 IV 上）；③实录 KEY/IV 重算仍双不中（96 配置零命中）→ 三方互斥维持，喂给点嫌疑聚焦 gcm_ctl o_gh_blk_data（w_hold_data 密文 XOR 前/后）；④u_ctr_enc/dec 同构同源、TUSER 切分与 TB 一致（两嫌疑排除）。
 - 决策（经理裁定）：**并行隔离构建破局**——R2 块流对拍不等 urt2.flag，改独立构建目录（独立 vlogan 库+simv_r2 输出，零触碰 vcs_work/lib_rtl/lib_tb 等运行中产物）立即执行；R1 elaboration 门维持等 flag（守护自动补跑，全链 make 与运行中 simv 冲突不可隔离〔同名产物〕，等无冲突时窗）；golden 修正后仍双不中⇒calc 链错误概率上升，块流对拍为最终裁决。
