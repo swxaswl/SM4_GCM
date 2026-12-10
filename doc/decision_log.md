@@ -551,6 +551,11 @@
 - 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
 - 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
 
+### D-2026-12-10-18 R1 修复交付（tag 提交令牌闸门）
+- 事项：小豪 R1 修复（选 A 提交等待闸门，14+/1- 仅 gcm_ctl.sv）：w_tag_rdy 提交令牌（:432 写拍同拍置位、包尾弹出清零、后写胜出）+ w_tag_wait 闸门（非 byp/drop 包尾拍在 i_gh_tag_valid 提交前不放行）；pkt7 逐拍表自证（读出拍 +1≥写入拍、tag7 正确锁存）；常规 7 包写先于读 7~19 拍→令牌已置闸门透明**零附加延迟**；边界保证无死锁（ghash 调度不依赖 res 弹出，等待上界=GHASH 尾窗）；vlogan+lint 双门绿（单 always_ff 驱动防 ICPD 复发）。
+- 决策（经理裁定）：R1 状态=**待 elaboration 门闭**（服务器 simv 在跑 R2 回归禁重链，小豪已挂定时守护 aut_25e3039 自动补跑三关门禁并回写缺陷单）——门闭前 R1 不算全绿；残余风险备案：同 sid 双提交超前覆写（需 ≥4 包滞留 BF，结构性排除、加固列 P 级）、E2-drop 令牌泄漏（行为不劣化）。
+- 影响：R1 收口差 elaboration 一环；DEC 修复差 R2（小刘块级定位在途）一环。
+
 ### D-2026-12-10-17 E4 三分裁决（R1 读写竞态实锤）+ ENC≠DEC calc 链互斥（R2）
 - 事项：小豪三分定位：①A=B=C 全 8 包同值——M7 tag 值链/TB 捕获忠实，错值源头=ENC tag 生成侧；②**R1 行级实锤：gcm_ctl 读写竞态**——pkt7 tag 读出拍（:640 o_res_tag=w_tag_reg[sid]）早于写入拍（:432）**5 拍**→读到 pkt3 per-sid 残留（stride-4 粘滞成因），其余 7 包写先于读 7~19 拍；③**重锤：ENC calc 链≠DEC calc 链全 8 包**（集合不相交）⇒ 两链同数据结构性互斥、**必有一错**；golden 对拍（Python SM4-GCM 过 GmSSL GCM-D01 自证）两链皆不中、48 映射变体零命中——"双错"未排除，且 golden 基参数映射（KEY/IV 来源应取 TB [AXI-WR] 实录）亦待复核。
 - 决策（经理裁定）：双线并行——①**R1 修复**派小豪（gcm_ctl tag 读出等 i_gh_tag_valid 提交后放行/旁路直供，最小 diff）；②**R2 块级定位**派小刘（只读+TB 探针）：三方块流对拍（ENC ghash 入块 vs DEC ghash 入块 vs TB capA 回放密文）+ golden 逐块（基参数取 TB 实录 KEY/IV/AXI 写）——裁决 ENC 链喂错（明文/密文串喂）/DEC 链喂错/TB 回放数据错/golden 映射错；③R1/R2 全闭环后 DEC 复测（E4=0+dec_done）。

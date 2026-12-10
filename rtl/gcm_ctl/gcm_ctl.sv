@@ -259,6 +259,7 @@ module gcm_ctl
     // Tag/比对事件（sid 级，多流在途就绪〔R-M6-1〕）
     logic [TAG_W-1:0]  w_tag_reg [0:STREAM_NUM-1];
     logic [STREAM_NUM-1:0] w_tag_vld;
+    logic [STREAM_NUM-1:0] w_tag_rdy;   // R1：Tag 提交令牌（置=i_gh_tag_valid/清=包尾弹出）
     logic [STREAM_NUM-1:0] w_match_vld, w_match_res;
     // stride-3 调度（chunk C 驱动）
     logic w_gh_grant;
@@ -351,6 +352,7 @@ module gcm_ctl
                 w_tag_reg[si] <= '0;
             end
             w_tag_vld   <= '0;
+            w_tag_rdy   <= '0;
             w_match_vld <= '0;
             w_match_res <= '0;
             w_ks_ep     <= 1'b0;   // DEF-2026-12-09-6 C1-a：与 :403 翻转同块统一驱动
@@ -365,6 +367,7 @@ module gcm_ctl
             w_e4_r <= 1'b0; w_e5_r <= 1'b0;
             w_vf_sticky_r <= 1'b0;
             w_tag_vld   <= '0;
+            w_tag_rdy   <= '0;
             w_match_vld <= '0;
             for (si = 0; si < STREAM_NUM; si++)
                 w_infl[si] <= 2'd0;
@@ -428,9 +431,14 @@ module gcm_ctl
             if (i_ctr_err_len) w_e1_r <= 1'b1;
 
             // Tag/比对事件按流锁存（R-M6-1 流级）
+            // R1（DEF-2026-12-09-6 §13）：包尾弹出清提交令牌；置位语句在后（同拍
+            // 置>清），防 byp/drop 同拍弹出吞掉本拍新提交令牌
+            if (o_res_valid && i_res_tready && o_res_tlast)
+                w_tag_rdy[o_res_sid] <= 1'b0;   // 弹出项 sid=o_res_sid（声明序免前移）
             if (i_gh_tag_valid) begin
                 w_tag_reg[i_gh_tag_sid] <= i_gh_tag_calc;
                 w_tag_vld[i_gh_tag_sid] <= 1'b1;
+                w_tag_rdy[i_gh_tag_sid] <= 1'b1;   // R1：GHASH 提交置位
             end
             if (i_tag_match_valid) begin
                 w_match_vld[i_tag_match_sid] <= 1'b1;
@@ -632,7 +640,12 @@ module gcm_ctl
     assign o_res_tdata  = w_res_xor;
     assign o_res_tkeep  = w_bf_keep[w_bf_rp];
     assign o_res_tlast  = w_bf_last[w_bf_rp];
-    assign o_res_valid  = w_head_ok;
+    // R1（DEF-2026-12-09-6 §13）：非 byp/drop 包尾（Tag 字段拍）须待本包
+    // i_gh_tag_valid 提交令牌后放行，消除读出先于写入的 per-sid 残留竞态；
+    // byp/drop 包不出 Tag（旁路 '0/concl=0）不设闸不置令牌，恒零等待
+    wire w_tag_wait = w_bf_last[w_bf_rp] && !w_bf_byp[w_bf_rp]
+                      && !w_bf_drop[w_bf_rp] && !w_tag_rdy[w_bf_sid[w_bf_rp]];
+    assign o_res_valid  = w_head_ok && !w_tag_wait;
     // 结论：丢弃标记 或 DEC 比对失败包尾 = 0〔描述符结论〕
     assign o_res_concl  = !(w_bf_drop[w_bf_rp]
                             || ((DIR_DEC != 0) && w_bf_last[w_bf_rp]
