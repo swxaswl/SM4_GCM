@@ -202,9 +202,16 @@ module ghash_core
 
     // Tag / 比对
     logic [BLK_W-1:0] w_j0_enc [0:STREAM_NUM-1];
-    logic [BLK_W-1:0] w_tag_exp_r;
-    logic             w_tag_exp_v;
     logic             w_tag_done_r;     // Tag 已算出、待比对（ENC 侧保持无害）
+    // 〔E4 P1 修复〕期望 Tag 包序 FIFO（深 8 ≥ exp 在途上限〔M7 DEC exp-FIFO 同源〕；
+    //   exp 按到达序压入、比对按包序弹出 ⇒ calc k↔tag k，消除单寄存器盲覆写 off-by-one）
+    logic [BLK_W-1:0] w_exp_fifo [0:7];
+    logic [2:0]       w_exp_rd_ptr, w_exp_wr_ptr;
+    logic [3:0]       w_exp_cnt;
+    wire [BLK_W-1:0]  w_tag_exp_r = w_exp_fifo[w_exp_rd_ptr]; // 比对读口=FIFO 头（契约时序不变）
+    wire              w_tag_exp_v = (w_exp_cnt != 4'd0);
+    wire              w_exp_push  = i_tag_exp_valid && (w_exp_cnt != 4'd8); // 满丢新防覆写（M5 无 ready 口）
+    wire              w_exp_pop   = w_tag_done_r && w_tag_exp_v;
 
     // =========================================================================
     // 组合：H 幂小乘法器迭代步
@@ -471,8 +478,9 @@ module ghash_core
             w_s2_last    <= 1'b0;
             w_s2_valid   <= 1'b0;
             w_y_acc      <= '0;
-            w_tag_exp_r  <= '0;
-            w_tag_exp_v  <= 1'b0;
+            w_exp_rd_ptr <= '0;
+            w_exp_wr_ptr <= '0;
+            w_exp_cnt    <= '0;   // FIFO 体不复位（w_exp_cnt 门控有效性）
             w_tag_done_r <= 1'b0;
             o_y_acc      <= '0;
             o_tag_calc   <= '0;
@@ -550,12 +558,14 @@ module ghash_core
             end
 
             // -------------------------------------------------------------
-            // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）
+            // 期望 Tag 锁存（可早到/迟到〔U-2/U-3〕）：包序 FIFO 压入/计数
             // -------------------------------------------------------------
-            if (i_tag_exp_valid) begin
-                w_tag_exp_r <= i_tag_exp;
-                w_tag_exp_v <= 1'b1;
+            if (w_exp_push) begin
+                w_exp_fifo[w_exp_wr_ptr] <= i_tag_exp;
+                w_exp_wr_ptr             <= w_exp_wr_ptr + 3'd1;
             end
+            if (w_exp_push && !w_exp_pop)      w_exp_cnt <= w_exp_cnt + 4'd1;
+            else if (w_exp_pop && !w_exp_push) w_exp_cnt <= w_exp_cnt - 4'd1;
 
             // -------------------------------------------------------------
             // 包级 FSM（状态名取微架构 §2 M5 原文）
@@ -643,7 +653,7 @@ module ghash_core
             if (w_tag_done_r && w_tag_exp_v) begin
                 o_tag_match       <= (o_tag_calc == w_tag_exp_r);
                 o_tag_match_valid <= 1'b1;
-                w_tag_exp_v       <= 1'b0;
+                w_exp_rd_ptr      <= w_exp_rd_ptr + 3'd1; // 包序弹出（配对不乱序）
                 w_tag_done_r      <= 1'b0;
             end
 

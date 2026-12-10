@@ -14,7 +14,7 @@
 
 | # | 任务 | 状态 | 恢复操作 |
 |---|---|---|---|
-| 1 | **TC-TP 性能数值**（用户裁决 D-11：不设达标门槛、要具体性能） | **差最后一步**：GCM 数据通路已通（in/out 8192 全流、GCM 模式 XOR=0），短窗口测量被切换中断 | 服务器跑：`cd sim && ./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABC +TP_PPS=300 -l vcs_work/log/tp_meas_short.log`（grep TP-MEAS）；随后 RANDOM 分布+全双工组 |
+| 1 | **TC-TP 性能数值**（用户裁决 D-11：不设达标门槛、要具体性能） | **被阻塞**（D-2026-12-09-14 更正：原"GCM 已通"系误读——8192 全流实为 byp 冒烟、"XOR=0"系零样本空证据；GCM 域仍冻结 1095/1101 拍、out_beats=0） | **先修 GCM 域断点**（M6 消费→发射链残余），修复后复测：`cd sim && ./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABC +TP_PPS=300 -l vcs_work/log/tp_meas_short.log`（grep TP-MEAS）；随后 RANDOM 分布+全双工组；命令组已验证就绪（sim/logs/20261209_tp_measure_final/） |
 | 2 | **byp 域 XOR-FAIL 数据错位**（恒差 0xAF，字节错位特征） | 已发现未立单 | 候选 DEF-2026-12-09-3：byp 直出包数据与期望流错位（修复① pass_ok 放行后首次暴露）；定位 M7 byp 数据拼装/字节对齐 |
 | 3 | DEF-2026-12-09-2 交叉验证 | 待补 | agent 系统故障期经理代执行修复①②（gcm_axis_if pass_ok 直通、gcm_ctl o_bypass=w_eff_byp），双门绿；待小刘/小豪复核 |
 | 4 | L1 全链联调 + ILA 三源对拍（R-M6-2）+ R-M6-6/7 核对 | TB 就绪未跑 | tb/top/ 需建（小刘任务曾空跑）；小豪 L1 状态确认 |

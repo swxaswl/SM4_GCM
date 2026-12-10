@@ -1,0 +1,18 @@
+==== IV=33330000(实录) ====
+sid=0 sp=0 golden=6a3093b1ac39fd86dfacfdbc7877122b enc=2ab6055d55cbd703d03245d536164819 dec=1b67bfab5819c73f1b9921b63d1b9ff9 HIT=-
+sid=0 sp=1 golden=a1bffb2bb04514b28a7ecbea63a8ad8d enc=d08e6e36206dff735b802f8b0a8dfbf5 dec=8909e696428d2a92a64f7729b708d2f1 HIT=-
+sid=1 sp=0 golden=cb5a5d042d879a18f01b74be09f1c280 enc=2b680e9e253dc46398308f65098507be dec=12dadfc87bac84d885b28c9abd9ba892 HIT=-
+sid=1 sp=1 golden=bb3e27035278bdc2b6d3c91de43eedac enc=d9118cbc4e007828996371dcfc9d2eb7 dec=fd6ed7f625cddfc1bd8fe75a9c207b3b HIT=-
+sid=2 sp=0 golden=5d7c86a0fb6f3e0bc6463af93d8e9d87 enc=714d810b020a2fabfe9442f1ec1da4d4 dec=eda451d63f38f6700da31a3781f794ce HIT=-
+sid=2 sp=1 golden=469182e77fe7cfcf0906edd6c4781398 enc=8539d6fea8fb2d193384ed81da98ee88 dec=fc9bb30cefe8244c1ac37f4a7d3f9d92 HIT=-
+sid=3 sp=0 golden=4f0c9afae4a195b0d1a179aa88396841 enc=7170442862497af606c527ad28eef60f dec=a6706aa66e5c26fa676b27e81d3083e9 HIT=-
+sid=3 sp=1 golden=d9052ab976db7430ae053422faeb729a enc=ec2f190be7c1c253329870a071458f7a dec=c7bff75c8fc2140b86e4246f24e1507a HIT=-
+==== IV=33333333(旧笔误) ====
+sid=0 sp=0 golden=e197d5d42dc470f215b3b1eca9d135a0 enc=2ab6055d55cbd703d03245d536164819 dec=1b67bfab5819c73f1b9921b63d1b9ff9 HIT=-
+sid=0 sp=1 golden=09e07b2e841a979ec27529efaf279a6d enc=d08e6e36206dff735b802f8b0a8dfbf5 dec=8909e696428d2a92a64f7729b708d2f1 HIT=-
+sid=1 sp=0 golden=cd2e6b64a174098bc3e32351b953988d enc=2b680e9e253dc46398308f65098507be dec=12dadfc87bac84d885b28c9abd9ba892 HIT=-
+sid=1 sp=1 golden=214f1c1f33a8c9fed0affcfc975f4be2 enc=d9118cbc4e007828996371dcfc9d2eb7 dec=fd6ed7f625cddfc1bd8fe75a9c207b3b HIT=-
+sid=2 sp=0 golden=774c9cd7bdb3ebb74e4242cb9d2ffca5 enc=714d810b020a2fabfe9442f1ec1da4d4 dec=eda451d63f38f6700da31a3781f794ce HIT=-
+sid=2 sp=1 golden=72a6ba3938652bee57aff07eed7a3fae enc=8539d6fea8fb2d193384ed81da98ee88 dec=fc9bb30cefe8244c1ac37f4a7d3f9d92 HIT=-
+sid=3 sp=0 golden=e542897722de95573b7e9fee22de2f86 enc=7170442862497af606c527ad28eef60f dec=a6706aa66e5c26fa676b27e81d3083e9 HIT=-
+sid=3 sp=1 golden=8f77bd5365bc14cddeac0e09b2912966 enc=ec2f190be7c1c253329870a071458f7a dec=c7bff75c8fc2140b86e4246f24e1507a HIT=-

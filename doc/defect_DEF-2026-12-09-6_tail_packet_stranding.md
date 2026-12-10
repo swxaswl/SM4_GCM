@@ -1,7 +1,7 @@
 # 缺陷单 DEF-2026-12-09-6：GCM 域尾包滞留（p8 描述符静默丢弃）
 
 - 发现：性能复测（2026-12-09，sim/logs/20261209_tp_final/）｜定位：小刘（D-2026-12-09-24）
-- 状态：OPEN（已定位到两候选路径，差 1 拍分辨）
+- 状态：OPEN（定案 C1-a∗C1-b + 双修已落地、双门绿，待统一复测关闭）
 - 严重度：高（阻塞 TP-MEAS 出数=性能交付）
 
 ## 1. 现象
@@ -76,9 +76,9 @@ TP_PROBE 复跑（小豪 DEF-3 修复落地后同编译窗口，小孙执行）�
   最大队长 2≤8 无溢出；修前 6 失配+第 7 包滞留（off-by-one 指纹）→ 修后 7 包全正确配对、无滞留。预测闭环判据（待 P2 合批后复测）：dec_done=7、[DEC-E4]=0、第 7 包不滞留、join 不挂。
 - 残余风险：① **P2 未修**（gcm_ctl:593 o_exp_tag_ready 恒 1）——上游无节拍灌入 >8 exp 时 FIFO 满**丢新**（保旧序不覆写，仍会断供错配；系统级反压归 P2/P3 合批）；② w_tag_done_r 单挂起位：exp 迟到超 1 包时长且下一 calc 先提交仍会覆写 o_tag_calc（PDEC inflight=1 下不触发，留观，与 E4 定位 §5 险 2 同项）；③ TB-DEC-PAIR 孤儿期望链行为不变（包序 FIFO 对孤儿 exp 与原盲覆写同效，仍为 TB 侧契约问题，旧裁决"TB 缺陷"复议归经理）。
 
-## 8. 定案与修复（2026-12-10，小刘，D-2026-12-10-6 事 1/2）
+## 10. 定案与修复（2026-12-10，小刘，D-2026-12-10-6 事 1/2）
 
-### 8.1 判别探针（1 点判别，自有探针流程，TB 零改动）
+### 10.1 判别探针（1 点判别，自有探针流程，TB 零改动）
 `ifdef DEF6B_PROBE` 临时块打点于 gcm_ctl.sv（HB 周期 2000 拍采 w_bf_cnt/w_ks_cnt/w_head_need/w_wr_enc_words_cnt（层级引用）+ 事件 SOP/PKS/TLA/TLP/KSD/ADVZ），跑毕整体删除；GCM PPS=2 短测复现 DEF-6。证据：sim/logs/20261210_def6b_probe/（tp_def6b_probe.log）。
 
 **判别（C1 系定案，C2 排除）**：p8 滞留稳态 `bf=25 ks=16 need=64 wrw=999`（words=999<1024、TLAST 未达写口≠C2 的 1024）；算术闭合：p8 入账 1024 组−被清 25 组=999×64=63936B，beat1..999 消费 48+998×64=63920B，残 16B（=alen）<64=beat1000 need ⇒ 冻结，与探针逐项吻合。
@@ -88,11 +88,11 @@ TP_PROBE 复跑（小豪 DEF-3 修复落地后同编译窗口，小孙执行）�
 
 **口径修正（同步小孙）**：「p8 仅 1 拍受理」系探针仅打 SOP/TLAST 两点的静默误读——实测 p8 全 1024 拍受理（TLA@49491）、res 侧 999 拍出、卡 beat1000 起 25 拍。
 
-### 8.2 修复（仅 gcm_ctl.sv，最小 diff）
+### 10.2 修复（仅 gcm_ctl.sv，最小 diff）
 1. **C1-b**（:729）：M3 回流带记录 sid，放行「当前包 **或** BF 队头在排包」（w_bf_sid[w_bf_rp]，BF 空不放行防收口后残渣回流）——串行 FSM 下回流序=BF 写序=消费序，恒对齐；
 2. **C1-a**（:833-835）：清零改「**在途组入账后再清**」——SOP epoch 给 BF 拍打标（w_bf_ep），w_ks_keep 计数 epoch≠队头的已入账组；收口拍仅丢残留 R=cnt−keep（rp=新组起点、cnt=keep、wp 随写口）。keep=0（下一包未入账）**退化为原全清语义**。
 
-### 8.3 自证推演（p8 TLAST 拍逐拍表；修后不跑仿真，统一复测小孙执行）
+### 10.3 自证推演（p8 TLAST 拍逐拍表；修后不跑仿真，统一复测小孙执行）
 
 | 拍序（cyc，实测锚点+推演） | 事件 | ks_cnt | wp/rp | 判定 |
 |---|---|---|---|---|
@@ -105,5 +105,59 @@ TP_PROBE 复跑（小豪 DEF-3 修复落地后同编译窗口，小孙执行）�
 
 竞态窗（case A，TLP 被 i_res_tready 反压拖后、下一包组已入账）不变量：keep=下一包入账字节 ⇒ 清零后 rp=其组起点、cnt=keep，**在途组保留零丢失**；同拍 push（DEF-4 ①域）：rp=wp、cnt=64、wp+64 与原逐拍一致。
 
-### 8.4 双门
+### 10.4 双门
 vlogan（remote_vlogan_check_m6.py）EXIT=0、Error=0（sim/vlogan_m6/vlogan_m6.log）；verilator lint（remote_lint_check_m6.py）EXIT=0、UNDRIVEN/UNUSED/WARN 全 0（sim/vlogan_m6/lint_gcm_ctl.log）。探针块已整体删除，交付 diff=修复本体。
+
+
+## 12. E4 二分结论（2026-12-10，小刘，D-2026-12-10-15 只读定位+TB 对拍探针）
+
+背景：E4 P1（exp-tag 按包序 FIFO 化锁存）后 DEC 仍全失配但签名变化（旧=6 失配+1 滞留 → 新=全失配、无滞留）。本轮激励=多流交错（N=4 流，sid 序 0,3,2,1，PPS=2，TP_PHASES=AB）。手段：tb_tp_measure.sv 加 +TP_PROBE 门控对拍探针（[CCALC]/[CEXP]/[CTAG] 逐比对记录 calc/exp/sid/包序/FIFO 指针，纯观测零行为改动、RTL 零改动），服务器 make flists run_analysis run_elaboration 全链重编后短测。日志：sim/logs/20261210_e4_bisect/{e4_bisect.log, def3_probe.log}。
+
+**二分裁决：「exp/calc 值全不同」支＝值链错误；非比对通路（无同值误判）、非配对错位（错位模式=无）。**
+
+证据（CTAG 表样例，pkt=比对包序=calc 完成序，rdp=FIFO 弹出指针）：
+
+| pkt | cyc | sid | calc | exp | MATCH | rdp |
+|---|---|---|---|---|---|---|
+| 1 | 16695 | 0 | 1b67bfab…9ff9 | 2ab6055d…4819 | 0 | 0 |
+| 2 | 20803 | 3 | a6706aa6…83e9 | 71704428…f60f | 0 | 1 |
+| 3 | 26957 | 2 | eda451d6…94ce | **714d810b…a4d4** | 0 | 2 |
+| 4 | 33112 | 1 | 12dadfc8…a892 | 2b680e9e…07be | 0 | 3 |
+| 7 | 43375 | 2 | fc9bb30c…d992 | **714d810b…a4d4** | 0 | 5 |
+
+- 8 包 calc 值集合 ∩ exp 值集合 = **空集**（A/B 两轮 16 比对全 MATCH=0），不存在 exp[i]=calc[j] 任何配对 ⇒ 配对错位置换假说（P1 FIFO「按包序配对」在多流交错失效）**排除**：弹出序与 calc 完成序严格 1:1（rdp 0→7 递增、cnt 正常），P1 FIFO 假设在交错流下成立。
+- **exp 侧错值实锤**：sid=2 两包 exp 同值 714d810b…（e=3/e=7），而 capA 回放喂 DEC 得两包 calc 不同（eda4≠fc9b）⇒ 两包密文必不同 ⇒ 真实 ENC tag 必不同 ⇒ exp 值必错（TB 捕获为逐 tag_enc_valid 采样、无重复逻辑；128b 碰撞概率 ~2^-125）。重复呈 stride-4 周期＝按 sid 粘滞特征。
+- calc 侧 8 包 A/B 两轮完全复现同值（确定性、非随机），但无 golden 对照**不自证正确**；主嫌疑＝exp 值链（ENC tag 生成 / E_K(J0) 按 sid 粘滞 / M7 exp 供给）系统性错值，calc 链待 golden 复算对拍后才可结案（不排除双错）。
+
+次疑点 TB 回环 exp 供给序：**排除**（到达序=包序、无错位）；但 exp **值**错误保留——错误在 exp 值的生成/传输链而非顺序。指向：① ENC 侧 u_ghash_enc tag/E_K(J0) 生成链（sid 粘滞）② M7 exp 通路取值。建议下一步：ENC 侧 o_tag_calc 提交拍对拍 Python GHASH golden（复用 tools/m5_gf_check.py），或 unit 级 tb_unit_ghash_tag 向量 vs 本系统 ENC 同输入对拍。
+
+
+## 13. R1 修复：gcm_ctl res-tag 读出竞态（2026-12-10，小豪，D-2026-12-10-17 R1）
+
+### 13.1 实锤（三分定位）
+pkt7 tag 读出拍（gcm_ctl.sv :640 o_res_tag=w_tag_reg[w_bf_sid[w_bf_rp]]，经 gcm_axis_if :857/:879 desc 锁存）**早于**写入拍（:432 w_tag_reg[i_gh_tag_sid]<=i_gh_tag_calc）5 拍 → desc 锁到 pkt3 per-sid 残留（stride-4 粘滞，与 §12 exp 同值签名 e=3/e=7 714d810b 一致；但 R1 不能解释全部 exp 失配，calc 链冲突归 R2）。其余 7 包写先于读 7~19 拍侥幸通过。
+
+### 13.2 修复（选 A：提交等待，最小 diff 14+/1-，仅 rtl/gcm_ctl/gcm_ctl.sv）
+- w_tag_rdy[STREAM_NUM-1:0] 提交令牌（:262 声明）：置= i_gh_tag_valid 提交（:437，与 w_tag_reg 同拍）、清= 任何包尾弹出（:434-435 o_res_valid&&i_res_tready&&o_res_tlast，sid 取 o_res_sid 免声明序前移）；**置位语句后写=同拍置>清**（防 byp/drop 同拍弹出吞新令牌）；复位/软复位清零（:355/:370）。
+- 闸门（:643-647）：w_tag_wait = w_bf_last && !w_bf_byp && !w_bf_drop && !w_tag_rdy[sid]；o_res_valid = w_head_ok && !w_tag_wait。非 byp/drop 包尾（Tag 字段拍）须待本包提交令牌后放行；byp/drop 包不出 Tag（旁路 '0/concl=0）不置令牌不设闸，恒零等待。
+- 单 always_ff 驱动 w_tag_rdy（D-10-14 ICPD 教训）；w_tag_vld/o_tag_valid/BF 计数/ks epoch-keep 域零改动（DEF-2/4/6 零回退）。
+
+### 13.3 自证推演（pkt7 逐拍表，W=写入拍=0 基准）
+| 拍 | 事件 | w_tag_rdy[sid7] | o_res_valid(p7 TLAST) | desc tag 锁存 |
+|---|---|---|---|---|
+| -5（修前读出拍） | BF 队头=p7 TLAST、w_head_ok=1 | 0 | 修前 1→锁 pkt3 残留；**修后 0（w_tag_wait=1）** | 修后不锁存 |
+| -4..-1 | p7 TLAST 被闸（下游就绪亦无效） | 0 | 0 | — |
+| 0（W） | :432 写入 w_tag_reg[sid7]=tag7、令牌置位（拍末生效） | 0→1 | 0 | — |
+| +1 | 令牌=1 且 w_tag_reg=tag7 可见 | 1 | 1 | **tag7 ✓（读出拍 +1 ≥ 写入拍 0）** |
+| +2 | 弹出，:435 令牌清零 | 0 | — | — |
+
+常规 7 包：写先于读 7~19 拍 ⇒ 读出拍令牌已置、闸门透明，**常规路径零附加延迟**（仅包尾拍多一个组合 AND）。边界保证：p7 全部 GHASH 块在其收拍已入 M5 保持寄存器→ghash_core，提交事件必然到达（ghash 调度不依赖 res 弹出），等待上界=GHASH 尾窗+ST_GH_FINAL 提交延迟（实测 ~5 拍量级）；无死锁（byp/drop/REJ 不置令牌亦不设闸）。
+
+### 13.4 双门与 elaboration
+- vlogan（remote_vlogan_check_m6.py，独立目录 sim/vlogan_m6）：EXIT=0、Error=0（首次 IND 声明序报错已修——w_bf_rp/w_bf_sid 声明晚于 block A，改用端口 o_res_sid 同值等价）。
+- verilator lint（remote_lint_check_m6.py）：EXIT=0，UNDRIVEN/UNUSED/WARN 全 0。
+- **elaboration（make run_analysis run_elaboration）挂起**：服务器 simv_tb_tp_measure（urt2_FIXED_pps300，小刘 R2 探针回归）在跑 1h01m+、urt2.flag 未出现，按派单不 make 重链 simv；flag 出现后补跑全链并回贴日志（已挂定时检查）。
+
+### 13.5 残余风险（2 项，均不劣于修前）
+1. **同 sid 双提交超前覆写**：同 sid 两包提交均先于前包弹出到达时，弹出取最新值错位。触达需 ≥4 包（stride-4 同 sid 间距）同时滞留 BF，受 BF=64 深 + 现行 ≥130 拍/包经 BF 满闸结构性排除；≤15 拍/包微包 + 长反压可触。加固建议（后续 P 级）：per-sid Tag 2 深提交队列或 BF 项内嵌 tag。
+2. **E2-drop 包令牌泄漏**：E2 包（长度错，包尾 drop=1）GHASH 已提交但包尾弹出不消费令牌，残留令牌可使下一同 sid 包尾提前放行读到 E2 包 tag（错误注入场景）；其间任何包尾弹出自然清污。修前该场景本就读残留，行为不劣化。

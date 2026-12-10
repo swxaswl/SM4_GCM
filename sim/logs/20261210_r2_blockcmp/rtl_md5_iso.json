@@ -1,0 +1,17 @@
+{
+ "rtl/ghash_core/ghash_core.sv": {
+  "local": "5356f836",
+  "remote": "5356f836",
+  "match": true
+ },
+ "rtl/gcm_ctl/gcm_ctl.sv": {
+  "local": "cfeeec4b",
+  "remote": "cfeeec4b",
+  "match": true
+ },
+ "rtl/gcm_ctr/gcm_ctr.sv": {
+  "local": "42f31872",
+  "remote": "42f31872",
+  "match": true
+ }
+}

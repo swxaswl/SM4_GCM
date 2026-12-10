@@ -1,0 +1,121 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/run_def6/byp/../../vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=A +TP_PPS=2 +TP_BYPASS -l tp_byp_smoke.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec 10 04:57 2026
+==== TB_TP_MEASURE start dist=FIXED seed=1 pps=2 phases=A ====
+[PHASE] A begin @595000
+[CFG] VERSION(pre)=00010000 @635000
+[AXI-WR] 100 <= 01234567 @635000
+[AXI-WR-DONE] 100 @665000
+[AXI-WR] 104 <= 89abcdef @665000
+[AXI-WR-DONE] 104 @695000
+[AXI-WR] 108 <= 00112233 @695000
+[AXI-WR-DONE] 108 @725000
+[AXI-WR] 10c <= 44556677 @725000
+[AXI-WR-DONE] 10c @755000
+[AXI-WR] 110 <= 11110000 @755000
+[AXI-WR-DONE] 110 @785000
+[AXI-WR] 114 <= 22220000 @785000
+[AXI-WR-DONE] 114 @815000
+[AXI-WR] 118 <= 33330000 @815000
+[AXI-WR-DONE] 118 @845000
+[AXI-WR] 11c <= 00000003 @845000
+[AXI-WR-DONE] 11c @875000
+[AXI-WR] 11c <= 00000001 @875000
+[AXI-WR-DONE] 11c @905000
+[AXI-WR] 140 <= 01234568 @905000
+[AXI-WR-DONE] 140 @935000
+[AXI-WR] 144 <= 89abcdef @935000
+[AXI-WR-DONE] 144 @965000
+[AXI-WR] 148 <= 00112233 @965000
+[AXI-WR-DONE] 148 @995000
+[AXI-WR] 14c <= 44556678 @995000
+[AXI-WR-DONE] 14c @1025000
+[AXI-WR] 150 <= 11110001 @1025000
+[AXI-WR-DONE] 150 @1055000
+[AXI-WR] 154 <= 22220000 @1055000
+[AXI-WR-DONE] 154 @1085000
+[AXI-WR] 158 <= 33330000 @1085000
+[AXI-WR-DONE] 158 @1115000
+[AXI-WR] 15c <= 00000003 @1115000
+[AXI-WR-DONE] 15c @1145000
+[AXI-WR] 15c <= 00000001 @1145000
+[AXI-WR-DONE] 15c @1175000
+[AXI-WR] 180 <= 01234569 @1175000
+[AXI-WR-DONE] 180 @1205000
+[AXI-WR] 184 <= 89abcdef @1205000
+[AXI-WR-DONE] 184 @1235000
+[AXI-WR] 188 <= 00112233 @1235000
+[AXI-WR-DONE] 188 @1265000
+[AXI-WR] 18c <= 44556679 @1265000
+[AXI-WR-DONE] 18c @1295000
+[AXI-WR] 190 <= 11110002 @1295000
+[AXI-WR-DONE] 190 @1325000
+[AXI-WR] 194 <= 22220000 @1325000
+[AXI-WR-DONE] 194 @1355000
+[AXI-WR] 198 <= 33330000 @1355000
+[AXI-WR-DONE] 198 @1385000
+[AXI-WR] 19c <= 00000003 @1385000
+[AXI-WR-DONE] 19c @1415000
+[AXI-WR] 19c <= 00000001 @1415000
+[AXI-WR-DONE] 19c @1445000
+[AXI-WR] 1c0 <= 0123456a @1445000
+[AXI-WR-DONE] 1c0 @1475000
+[AXI-WR] 1c4 <= 89abcdef @1475000
+[AXI-WR-DONE] 1c4 @1505000
+[AXI-WR] 1c8 <= 00112233 @1505000
+[AXI-WR-DONE] 1c8 @1535000
+[AXI-WR] 1cc <= 4455667a @1535000
+[AXI-WR-DONE] 1cc @1565000
+[AXI-WR] 1d0 <= 11110003 @1565000
+[AXI-WR-DONE] 1d0 @1595000
+[AXI-WR] 1d4 <= 22220000 @1595000
+[AXI-WR-DONE] 1d4 @1625000
+[AXI-WR] 1d8 <= 33330000 @1625000
+[AXI-WR-DONE] 1d8 @1655000
+[AXI-WR] 1dc <= 00000003 @1655000
+[AXI-WR-DONE] 1dc @1685000
+[AXI-WR] 1dc <= 00000001 @1685000
+[AXI-WR-DONE] 1dc @1715000
+[AXI-WR] 004 <= 00000005 @1715000
+[AXI-WR-DONE] 004 @1745000
+[HB] t=10000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=20000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[CFG] VERSION(post)=00010000
+[CFG] KEY0_W0(readback)=01234567 (exp 01234567)
+[HB] t=30000000 rst_data_n=1 soft_data_n=1 in_beats=1635 out_beats=606 dec_done=0 s_rdy=1 s_val=1 m_val=1
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=0 exp=83 got=db
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=1 exp=a0 got=f8
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=2 exp=bd got=15
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=3 exp=da got=32
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=4 exp=f7 got=4f
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=5 exp=14 got=6c
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=6 exp=31 got=89
+[XOR-FAIL] 37263000 sid=0 sp=1 pos=7 exp=4e got=a6
+[HB] t=40000000 rst_data_n=1 soft_data_n=1 in_beats=3633 out_beats=2600 dec_done=1 s_rdy=1 s_val=1 m_val=1
+[HB] t=50000000 rst_data_n=1 soft_data_n=1 in_beats=5627 out_beats=4594 dec_done=3 s_rdy=1 s_val=1 m_val=1
+[HB] t=60000000 rst_data_n=1 soft_data_n=1 in_beats=7621 out_beats=6588 dec_done=5 s_rdy=1 s_val=1 m_val=1
+[DRV] enc_driver done @62853000
+[DRV] tag_driver done @68038000
+[DRV] dec_driver done @68043000
+[HB] t=70000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=7 s_rdy=1 s_val=0 m_val=0
+TP-MEAS case=TC-TP-1 dist=FIXED dir=ENC bytes=524288 exp_bytes=524288 win_cyc=9242 gbps_full=90.766 gbps_outwin=102.138
+[TESTCASE] TC-TP-1 dist=FIXED dir=ENC gbps_full=90.766 thr=100.0 judge=FAIL
+XOR-CHK phase=A mismatch=458752 cmp_bytes=524288
+==== TP SUMMARY dist=FIXED seed=1 ====
+XOR_RESULT: FAIL (mismatch=458752 cmp_bytes=524288)
+ERR-PULSE total=0 verify_fail=0 timeout=0 byte_err=0 dup_err=0
+TB_RESULT: FAIL
+$finish called from file "../tb/feature/tb_tp_measure.sv", line 749.
+$finish at simulation time             73192500
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1070: tb_tp_measure.dut.unnamed$$_6, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1069: tb_tp_measure.dut.unnamed$$_5, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1068: tb_tp_measure.dut.unnamed$$_4, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1067: tb_tp_measure.dut.unnamed$$_3, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1066: tb_tp_measure.dut.unnamed$$_2, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1065: tb_tp_measure.dut.unnamed$$_1, 14638 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1064: tb_tp_measure.dut.unnamed$$_0, 14638 attempts, 0 total match, 0 first match
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 73192500 ps
+CPU Time:      0.290 seconds;       Data structure size:   0.5Mb
+Thu Dec 10 04:57:20 2026

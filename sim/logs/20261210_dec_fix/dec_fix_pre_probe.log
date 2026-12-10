@@ -1,0 +1,120 @@
+[PROBE] DEF-2026-12-09-3 打点启动（ENC/DEC 写侧包界+desc 对账+DEC FSM 停态）
+[PWR-ENC] pkt=0 SOP cyc=4403 real_start=0 wr_state=0 byp_eff=0
+[PWR-ENC] pkt=0 TLAST cyc=10562 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=0 push cyc=10563 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=0 real_words=1024
+[DEF6-DESC] n=1 cyc=10563 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=0 deq cyc=10564 head_raw=556c0abaab97ae07a0648baa6c2c9032800002000100000 rd_ext=0 rd_state=0
+[DEF6-DEQ] n=1 cyc=10564 pass_ok=1 head_raw=556c0abaab97ae07a0648baa6c2c9032800002000100000
+[PWR-ENC] pkt=1 SOP cyc=10566 real_start=400 wr_state=0 byp_eff=0
+[POUT-ENC] pkt=0 SOP cyc=10566 tuser=100001 data0=f24d8ed7bfdf2944a79734810aca09cfa13aa06ab23c56b0bc9412a1a2e4f5f234896283d99f9273075fe8b922b5970cb396795c3f2205e8cbae9174573a1d00
+[E3-DEC] hit n=1 cyc=10570
+[PWR-DEC] pkt=0 SOP cyc=10571 real_start=0 wr_state=0 byp_eff=0 owner=0 inflight=0
+[PWR-DEC] pkt=0 TLAST cyc=11595 real_words=1024 wr_state=1
+[PDESC-DEC] pkt=0 push cyc=11596 desc_start=0 desc_words=1024 byp=0 concl=0 | real_start=0 real_words=1024
+[DEF6-DDESC] n=1 cyc=11596 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=1 cyc=11597 pass_ok=0 head_raw=2000100000
+[PWR-ENC] pkt=1 TLAST cyc=14703 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=1 push cyc=14704 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=400 real_words=1024
+[DEF6-DESC] n=2 cyc=14704 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=1 deq cyc=14705 head_raw=e2e08850c492f5ec0d8a4f5a51ddec1ee00002000100000 rd_ext=400 rd_state=0
+[DEF6-DEQ] n=2 cyc=14705 pass_ok=1 head_raw=e2e08850c492f5ec0d8a4f5a51ddec1ee00002000100000
+[POUT-ENC] pkt=1 SOP cyc=14707 tuser=10000d data0=a45ecf90fb6686021aa6d3d4e2ccefd9c973af0e60b2cc9dfc34f0c55f43f123e3114d6e5d26252a3e11c2f77b99cece8e7154371afde0c3a6896c4f3215f8db
+[PWR-ENC] pkt=2 SOP cyc=14709 real_start=0 wr_state=0 byp_eff=0
+[E3-DEC] hit n=2 cyc=14711
+[PWR-DEC] pkt=1 SOP cyc=14712 real_start=400 wr_state=0 byp_eff=0 owner=0 inflight=0
+[PWR-DEC] pkt=1 TLAST cyc=15736 real_words=1024 wr_state=1
+[PDESC-DEC] pkt=1 push cyc=15737 desc_start=0 desc_words=1024 byp=0 concl=0 | real_start=400 real_words=1024
+[DEF6-DDESC] n=2 cyc=15737 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=2 cyc=15738 pass_ok=0 head_raw=600002000100000
+[PDEC] cyc=19999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PWR-ENC] pkt=2 TLAST cyc=20876 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=2 push cyc=20877 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=0 real_words=1024
+[DEF6-DESC] n=3 cyc=20877 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=2 deq cyc=20878 head_raw=e29b021604145f57fd2885e3d83b49a8c00002000100000 rd_ext=0 rd_state=0
+[DEF6-DEQ] n=3 cyc=20878 pass_ok=1 head_raw=e29b021604145f57fd2885e3d83b49a8c00002000100000
+[POUT-ENC] pkt=2 SOP cyc=20880 tuser=100009 data0=2ae4456b0c58e30e31f8f2304bb30cc008be513fc682d654ea9c4beece68c24508f28e4361a16ef4a35c2d53ab4f7a7645280beed1b4977a5d402306e9ccaf92
+[PWR-ENC] pkt=3 SOP cyc=20882 real_start=400 wr_state=0 byp_eff=0
+[E3-DEC] hit n=3 cyc=20884
+[PWR-DEC] pkt=2 SOP cyc=20885 real_start=0 wr_state=0 byp_eff=0 owner=0 inflight=0
+[PWR-DEC] pkt=2 TLAST cyc=21909 real_words=1024 wr_state=1
+[PDESC-DEC] pkt=2 push cyc=21910 desc_start=0 desc_words=1024 byp=0 concl=0 | real_start=0 real_words=1024
+[DEF6-DDESC] n=3 cyc=21910 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=3 cyc=21911 pass_ok=0 head_raw=400002000100000
+[PWR-ENC] pkt=3 TLAST cyc=27049 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=3 push cyc=27050 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=400 real_words=1024
+[DEF6-DESC] n=4 cyc=27050 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=3 deq cyc=27051 head_raw=56d01d3c4a7b88c730611eca130a0f7ca00002000100000 rd_ext=400 rd_state=0
+[DEF6-DEQ] n=4 cyc=27051 pass_ok=1 head_raw=56d01d3c4a7b88c730611eca130a0f7ca00002000100000
+[PWR-ENC] pkt=4 SOP cyc=27055 real_start=0 wr_state=0 byp_eff=0
+[E3-DEC] hit n=4 cyc=27057
+[PWR-DEC] pkt=3 SOP cyc=27058 real_start=400 wr_state=0 byp_eff=0 owner=0 inflight=0
+[PWR-DEC] pkt=3 TLAST cyc=28082 real_words=1024 wr_state=1
+[PDESC-DEC] pkt=3 push cyc=28083 desc_start=0 desc_words=1024 byp=0 concl=0 | real_start=400 real_words=1024
+[DEF6-DDESC] n=4 cyc=28083 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=4 cyc=28084 pass_ok=0 head_raw=200002000100000
+[PWR-ENC] pkt=4 TLAST cyc=33190 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=4 push cyc=33191 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=0 real_words=1024
+[DEF6-DESC] n=5 cyc=33191 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=4 deq cyc=33192 head_raw=1a11cdc6c40dbfee6b7005f16151bf7ea800002000100000 rd_ext=0 rd_state=0
+[DEF6-DEQ] n=5 cyc=33192 pass_ok=1 head_raw=1a11cdc6c40dbfee6b7005f16151bf7ea800002000100000
+[PWR-ENC] pkt=5 SOP cyc=33194 real_start=400 wr_state=0 byp_eff=0
+[E3-DEC] hit n=5 cyc=33198
+[DEF6-DDESC] n=5 cyc=34224 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=5 cyc=34225 pass_ok=0 head_raw=2000100000
+[PWR-ENC] pkt=5 TLAST cyc=37359 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=5 push cyc=37360 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=400 real_words=1024
+[DEF6-DESC] n=6 cyc=37360 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=5 deq cyc=37361 head_raw=1d85e3217cf8384a66530e140e28b1ef4e00002000100000 rd_ext=400 rd_state=0
+[DEF6-DEQ] n=6 cyc=37361 pass_ok=1 head_raw=1d85e3217cf8384a66530e140e28b1ef4e00002000100000
+[PWR-ENC] pkt=6 SOP cyc=37365 real_start=0 wr_state=0 byp_eff=0
+[E3-DEC] hit n=6 cyc=37367
+[DEF6-DDESC] n=6 cyc=38393 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=6 cyc=38394 pass_ok=0 head_raw=600002000100000
+[PDEC] cyc=39999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PWR-ENC] pkt=6 TLAST cyc=43532 real_words=1024 wr_state=1
+[PDESC-ENC] pkt=6 push cyc=43533 desc_start=0 desc_words=1024 byp=0 concl=1 | real_start=0 real_words=1024
+[DEF6-DESC] n=7 cyc=43533 start=0 words=1024 byp=0 concl=1
+[PRD-ENC] pkt=6 deq cyc=43534 head_raw=10a73adfd51f65a326709db03b531dd10c00002000100000 rd_ext=0 rd_state=0
+[DEF6-DEQ] n=7 cyc=43534 pass_ok=1 head_raw=10a73adfd51f65a326709db03b531dd10c00002000100000
+[PWR-ENC] pkt=7 SOP cyc=43538 real_start=400 wr_state=0 byp_eff=0
+[E3-DEC] hit n=7 cyc=43540
+[DEF6-DDESC] n=7 cyc=44566 start=0 words=1024 byp=0 concl=0
+[DEF6-DDISC] n=7 cyc=44567 pass_ok=0 head_raw=400002000100000
+[PDEC] cyc=59999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=79999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=99999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=119999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=139999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=159999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=179999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=199999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=219999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=239999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=259999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=279999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=299999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=319999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=339999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=359999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=379999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=399999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=419999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=439999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=459999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=479999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=499999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=519999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=539999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=559999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=579999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=599999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=619999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=639999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=659999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=679999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=699999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=719999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=739999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=759999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=779999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0
+[PDEC] cyc=799999 in_st=0 wr_st=0 rd_st=0 owner=0 inflight=0 desc_cnt=0 wr_acc=0 res_gnt=0 byp_gnt=0 res_vld=0 byp_dec=0 byp_eff=0 s_rdy=1 skid_pop=0 deq=0 disc=0 m_val=0

@@ -1,0 +1,186 @@
+[FLISTS] lib_tb = TB 公共子集 + ../tb/feature/tb_tp_measure.sv
+[FLISTS] lib_rtl 文件数: 7
+==== [ANALYSIS] vlogan lib_rtl ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Thu Dec 10 04:56:44 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../rtl/sm4_gcm_pkg.sv'
+Parsing design file '../rtl/gcm_ctr/gcm_ctr.sv'
+Parsing design file '../rtl/sm4_key_exp/sm4_key_exp.sv'
+Parsing design file '../rtl/sm4_enc_core/sm4_enc_core.sv'
+Parsing design file '../rtl/ghash_core/ghash_core.sv'
+Parsing design file '../rtl/gcm_ctl/gcm_ctl.sv'
+Parsing design file '../rtl/gcm_regs/gcm_regs.sv'
+CPU time: .177 seconds to compile
+==== [ANALYSIS] vlogan lib_tb ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Thu Dec 10 04:56:44 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_TB" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Parsing design file '../tb/common/tb_utils_pkg.sv'
+Parsing design file '../tb/common/golden_file_pkg.sv'
+Parsing design file '../tb/common/ghash_stream_pkg.sv'
+Parsing design file '../tb/feature/tb_tp_measure.sv'
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+CPU time: .145 seconds to compile
+==== [ELABORATION] vcs -top tb_tp_measure ====
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+Doing common elaboration 
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'PRETTY_NAME=Ubuntu' is not supported on '22.04.5' officially,
+  assuming linux compatibility by default. Set VCS_ARCH_OVERRIDE to linux or 
+  suse32 to override.
+  Please refer to release notes for information on supported platforms.
+  The error message report included the following additional information: LTS 
+  NAME=Ubuntu VERSION_ID=22.04 VERSION=22.04.5 LTS Jammy Jellyfish 
+  VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian 
+  HOME_URL=https://www.ubuntu.com/ SUPPORT_URL=https://help.ubuntu.com/ 
+  BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/ 
+  PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+  UBUNTU_CODENAME=jammy x86_64 
+
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP1_Full64 -- Thu Dec 10 04:56:45 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_TB" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+
+Warning-[KDB-OPTIONS] Kdb options are inconsistent.
+  Kdb options of library "LIB_RTL" are inconsistent with current command.
+  Please check your kdb options while compiling the design.
+
+Top Level Modules:
+       tb_tp_measure
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+10 modules and 0 UDP read.
+recompiling module tb_tp_measure
+recompiling module sm4_gcm_top
+recompiling module gcm_ctl
+recompiling module gcm_cfg_cdc
+4 of 10 modules done
+	However, due to incremental compilation, only 4 modules need to be compiled. 
+
+Warning-[KDB-ELAB-E] Verdi KDB elaboration with error
+  Verdi KDB elaboration finished with 74 error(s) and 0 warning(s).
+  Please look at this Verdi elaboration log file for details. 
+  /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure.daidir/elabcomLog/compiler.log
+
+make[1]: Entering directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+make[1]: Leaving directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+make[1]: Entering directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_tp_measure.daidir -Wl,-rpath=./simv_tb_tp_measure.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _3580710_archive_1.so _prev_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure up to date
+make[1]: Leaving directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+CPU time: 3.507 seconds to compile + .261 seconds to elab + .271 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 74 error(s), 0 warning(s)
+Please look at this Verdi elaboration log file for details: vcs_work/simv_tb_tp_measure.daidir/elabcomLog/compiler.log

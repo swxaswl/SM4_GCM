@@ -112,6 +112,15 @@ module tb_tp_measure;
   tag_t  sh_tag_q[$];        // 影子回环 Tag FIFO
   bit    sh_src_done = 0;
   longint gen_bytes = 0;     // 本次激励生成总字节（=期望输出字节）
+  int aad_rec_q[STREAM_NUM][$];  // TB 发包记录：每包 AAD_LEN（激励自身已知量）——
+                             // 案 B〔D-2026-12-10-5〕DEC 输入 AAD_LEN 上游/TB 义务，
+                             // 回环捕获时按 per-SID 序补值（M7 口 AAD_LEN=0 为契约，勿改判据）
+
+  // ---- E4 三分定位探针声明（D-2026-12-10-16，+TP_PROBE 门控，纯观测）----
+  // 前置声明防前向引用编译缺陷（参照 bypass_mode 前移先例）；probe_fd 由 :394 前移至此。
+  bit    tri_probe_en = 0;
+  int    probe_fd = 0;
+  longint triW_n = 0, triR_n = 0, triA_n = 0, triB_n = 0, triCp_n = 0, triCr_n = 0;
 
   // ---------------- 图案与随机 ----------------
   int rnd_state;
@@ -141,6 +150,7 @@ module tb_tp_measure;
       enc_tx_q.push_back(bt);
     end
     gen_bytes += plen;
+    aad_rec_q[sid].push_back(alen);   // 发包记录（DEC 输入 TUSER.AAD_LEN 补值源，非 DUT 信号）
   endtask
 
   task automatic gen_enc_pkts(input int pps, input bit rand_len);
@@ -255,7 +265,7 @@ module tb_tp_measure;
       if (src == 1) begin
         if (sh_q.size() > 0) b = sh_q.pop_front();
         else if (sh_src_done) break;
-        else begin @(posedge clk_data); continue; end
+        else begin s_dec_tvalid <= 1'b0; s_dec_tlast <= 1'b0; @(posedge clk_data); continue; end  // 空窗插气泡：撤 TVALID 防上一拍重复握手〔DEF-3 触发源修复〕
       end else begin
         if (dec_tx_q.size() > 0) b = dec_tx_q.pop_front();
         else break;
@@ -279,6 +289,11 @@ module tb_tp_measure;
       end else begin
         if (dec_tag_q.size() > 0) t = dec_tag_q.pop_front();
         else break;
+      end
+      // [TP-CR] 点C 回放取出值（tag_driver 弹出拍，D-2026-12-10-16，纯观测）
+      if (tri_probe_en && triCr_n < 32) begin
+        triCr_n++;
+        $fdisplay(probe_fd, "[TP-CR] n=%0d cyc=%0d tag=%032h sid=%0d", triCr_n, cyc, t.tag, t.sid);
       end
       tag_dec_data <= t.tag; tag_dec_sid <= t.sid; tag_dec_valid <= 1'b1;
       @(posedge clk_data);
@@ -320,14 +335,36 @@ module tb_tp_measure;
     if (m_enc_tvalid && m_enc_tready) begin
       m_beat.data = m_enc_tdata; m_beat.keep = m_enc_tkeep;
       m_beat.user = m_enc_tuser; m_beat.last = m_enc_tlast;
+      //  B〔D-2026-12-10-5〕DEC 修复：M7 出口 TUSER.AAD_LEN=0 为契约（ICD §3:122），
+      // DEC 输入 AAD_LEN 属上游/TB 义务 → 回环 SOP 拍按 TB 发包记录（per-SID 序）补真实值；
+      // 其余字段（PKT_LEN/SID/err/SOP）口径不动。判据/期望值/XOR 改动。
+      if (m_beat.user[0] && aad_rec_q[int'(m_beat.user[3:2])].size() > 0)
+        m_beat.user[47:40] = 8'(aad_rec_q[int'(m_beat.user[3:2])].pop_front());
       if (cap_sel == 1) capA_q.push_back(m_beat);
       if (cap_sel == 2) capC_q.push_back(m_beat);
       if (shadow_en)    sh_q.push_back(m_beat);
     end
     if (tag_enc_valid && tag_enc_ready) begin
       m_tag.tag = tag_enc_data; m_tag.sid = tag_enc_sid;
-      if (cap_sel == 1) tagA_q.push_back(m_tag);
-      if (cap_sel == 2) tagC_q.push_back(m_tag);
+      // [TP-B] 点B M7 Tag口出口值（TB 端口捕获拍）/ [TP-CP] 点C 存入值，D-2026-12-10-16
+      if (tri_probe_en && triB_n < 32) begin
+        triB_n++;
+        $fdisplay(probe_fd, "[TP-B] n=%0d cyc=%0d tag=%032h sid=%0d", triB_n, cyc, tag_enc_data, tag_enc_sid);
+      end
+      if (cap_sel == 1) begin
+        tagA_q.push_back(m_tag);
+        if (tri_probe_en && triCp_n < 32) begin
+          triCp_n++;
+          $fdisplay(probe_fd, "[TP-CP] n=%0d cyc=%0d tag=%032h sid=%0d", triCp_n, cyc, m_tag.tag, m_tag.sid);
+        end
+      end
+      if (cap_sel == 2) begin
+        tagC_q.push_back(m_tag);
+        if (tri_probe_en && triCp_n < 32) begin
+          triCp_n++;
+          $fdisplay(probe_fd, "[TP-CP] n=%0d cyc=%0d tag=%032h sid=%0d", triCp_n, cyc, m_tag.tag, m_tag.sid);
+        end
+      end
       if (shadow_en)    sh_tag_q.push_back(m_tag);
     end
   end
@@ -375,6 +412,357 @@ module tb_tp_measure;
       end
       if (m_dec_tlast) begin dec_pos = 0; dec_done_pkts++; end
       else dec_pos += KEEP_W;
+    end
+  end
+
+  // ---------------- DEF-2026-12-09-3 波形收敛打点（+TP_PROBE 门控，纯观测） ----------------
+  // 红线：仅 TB 侧层级引用 dut.u_axis_if.*，零 RTL 改动、不改行为。
+  // 目的：① desc start vs 真实起址逐包对账（126 拍偏移唯一解）② DEC 死锁 FSM 停态。
+  bit   probe_en = 0;
+  longint pr_cyc_cnt = 0, pr_dump_cnt = 0;
+  longint pr_enc_wr_pkt = 0, pr_dec_wr_pkt = 0;
+  longint pr_enc_rd_pkt = 0, pr_dec_rd_pkt = 0;
+  longint pr_enc_out_pkt = 0, pr_dec_out_pkt = 0;
+  bit     pr_enc_in_pkt = 0, pr_dec_in_pkt = 0;
+  longint pr_enc_start = 0, pr_dec_start = 0, pr_enc_words = 0, pr_dec_words = 0;
+  longint pr_enc_lstart = 0, pr_dec_lstart = 0, pr_enc_lwords = 0, pr_dec_lwords = 0;
+
+  initial begin
+    probe_en = $test$plusargs("TP_PROBE");
+    tri_probe_en = probe_en;
+    if (probe_en) begin
+      probe_fd = $fopen("def3_probe.log", "w");
+      if (probe_fd == 0) probe_fd = 1;
+      $fdisplay(probe_fd, "[PROBE] DEF-2026-12-09-3 打点启动（ENC/DEC 写侧包界+desc 对账+DEC FSM 停态）");
+    end
+  end
+
+  always @(posedge clk_data) if (probe_en) begin
+    pr_cyc_cnt++;
+    // ---- ENC 写侧包界（真实起址=wr_ext 当拍值）----
+    // 探针口径（防误读，2026-12-10 刘口径修正）：[PWR-ENC] 仅在 SOP/TLAST 两点打印，
+    //   中间拍静默 pr_enc_words++（不打日志）——每包恰 2 属正常口径，
+    //   「日志无中间拍行」≠「仅 1 受理」；受理拍数以 TLAST 行 real_words 为准。
+    if (dut.u_axis_if.w_wr_enc_accept) begin
+      if (!pr_enc_in_pkt) begin
+        pr_enc_in_pkt = 1; pr_enc_words = 1;
+        pr_enc_start = longint'(dut.u_axis_if.w_buf_enc_wr_ext);
+        if (pr_enc_wr_pkt < 8)
+          $fdisplay(probe_fd, "[PWR-ENC] pkt=%0d SOP cyc=%0d real_start=%0h wr_state=%0d byp_eff=%b",
+                    pr_enc_wr_pkt, cyc, dut.u_axis_if.w_buf_enc_wr_ext,
+                    dut.u_axis_if.w_out_enc_wr_state, dut.u_axis_if.w_out_enc_byp_eff);
+      end else pr_enc_words++;
+      if (dut.u_axis_if.w_wr_enc_last) begin
+        pr_enc_lstart = pr_enc_start; pr_enc_lwords = pr_enc_words;
+        if (pr_enc_wr_pkt < 8)
+          $fdisplay(probe_fd, "[PWR-ENC] pkt=%0d TLAST cyc=%0d real_words=%0d wr_state=%0d",
+                    pr_enc_wr_pkt, cyc, pr_enc_words, dut.u_axis_if.w_out_enc_wr_state);
+        pr_enc_in_pkt = 0; pr_enc_wr_pkt++;
+      end
+    end
+    if (dut.u_axis_if.w_desc_enc_push && pr_enc_wr_pkt <= 8 && pr_enc_wr_pkt > 0)
+      $fdisplay(probe_fd, "[PDESC-ENC] pkt=%0d push cyc=%0d desc_start=%0h desc_words=%0d byp=%b concl=%b | real_start=%0h real_words=%0d",
+                pr_enc_wr_pkt-1, cyc, dut.u_axis_if.w_desc_enc_start_r,
+                dut.u_axis_if.w_desc_enc_words_r, dut.u_axis_if.w_desc_enc_byp_r,
+                dut.u_axis_if.w_desc_enc_concl_r, pr_enc_lstart, pr_enc_lwords);
+    if (dut.u_axis_if.w_rd_enc_deq && pr_enc_rd_pkt < 8) begin
+      $fdisplay(probe_fd, "[PRD-ENC] pkt=%0d deq cyc=%0d head_raw=%0h rd_ext=%0h rd_state=%0d",
+                pr_enc_rd_pkt, cyc, dut.u_axis_if.w_desc_enc_head,
+                dut.u_axis_if.w_buf_enc_rd_ext, dut.u_axis_if.w_out_enc_rd_state);
+      pr_enc_rd_pkt++;
+    end
+    if (m_enc_tvalid && m_enc_tready && m_enc_tuser[0] && pr_enc_out_pkt < 3) begin
+      $fdisplay(probe_fd, "[POUT-ENC] pkt=%0d SOP cyc=%0d tuser=%0h data0=%0h",
+                pr_enc_out_pkt, cyc, m_enc_tuser, m_enc_tdata);
+      pr_enc_out_pkt++;
+    end
+
+    // ---- DEC 写侧包界 + desc 对账 ----
+    if (dut.u_axis_if.w_wr_dec_accept) begin
+      if (!pr_dec_in_pkt) begin
+        pr_dec_in_pkt = 1; pr_dec_words = 1;
+        pr_dec_start = longint'(dut.u_axis_if.w_buf_dec_wr_ext);
+        if (pr_dec_wr_pkt < 4)
+          $fdisplay(probe_fd, "[PWR-DEC] pkt=%0d SOP cyc=%0d real_start=%0h wr_state=%0d byp_eff=%b owner=%0d inflight=%0d",
+                    pr_dec_wr_pkt, cyc, dut.u_axis_if.w_buf_dec_wr_ext,
+                    dut.u_axis_if.w_out_dec_wr_state, dut.u_axis_if.w_out_dec_byp_eff,
+                    dut.u_axis_if.w_wr_dec_owner, dut.u_axis_if.w_inflight_dec);
+      end else pr_dec_words++;
+      if (dut.u_axis_if.w_wr_dec_last) begin
+        pr_dec_lstart = pr_dec_start; pr_dec_lwords = pr_dec_words;
+        if (pr_dec_wr_pkt < 4)
+          $fdisplay(probe_fd, "[PWR-DEC] pkt=%0d TLAST cyc=%0d real_words=%0d wr_state=%0d",
+                    pr_dec_wr_pkt, cyc, pr_dec_words, dut.u_axis_if.w_out_dec_wr_state);
+        pr_dec_in_pkt = 0; pr_dec_wr_pkt++;
+      end
+    end
+    if (dut.u_axis_if.w_desc_dec_push && pr_dec_wr_pkt <= 4 && pr_dec_wr_pkt > 0)
+      $fdisplay(probe_fd, "[PDESC-DEC] pkt=%0d push cyc=%0d desc_start=%0h desc_words=%0d byp=%b concl=%b | real_start=%0h real_words=%0d",
+                pr_dec_wr_pkt-1, cyc, dut.u_axis_if.w_desc_dec_start_r,
+                dut.u_axis_if.w_desc_dec_words_r, dut.u_axis_if.w_desc_dec_byp_r,
+                dut.u_axis_if.w_desc_dec_concl_r, pr_dec_lstart, pr_dec_lwords);
+    if (dut.u_axis_if.w_rd_dec_deq && pr_dec_rd_pkt < 4) begin
+      $fdisplay(probe_fd, "[PRD-DEC] pkt=%0d deq cyc=%0d head_raw=%0h rd_ext=%0h rd_state=%0d",
+                pr_dec_rd_pkt, cyc, dut.u_axis_if.w_desc_dec_head,
+                dut.u_axis_if.w_buf_dec_rd_ext, dut.u_axis_if.w_out_dec_rd_state);
+      pr_dec_rd_pkt++;
+    end
+    if (m_dec_tvalid && m_dec_tready && m_dec_tuser[0] && pr_dec_out_pkt < 4) begin
+      $fdisplay(probe_fd, "[POUT-DEC] pkt=%0d SOP cyc=%0d tuser=%0h data0=%0h",
+                pr_dec_out_pkt, cyc, m_dec_tuser, m_dec_tdata);
+      pr_dec_out_pkt++;
+    end
+
+    // ---- DEC 全局 FSM 停态周期快照（上限 40 条，防日志爆炸）----
+    if ((pr_cyc_cnt % 20000) == 0 && pr_dump_cnt < 40) begin
+      pr_dump_cnt++;
+      $fdisplay(probe_fd, "[PDEC] cyc=%0d in_st=%0d wr_st=%0d rd_st=%0d owner=%0d inflight=%0d desc_cnt=%0d wr_acc=%0d res_gnt=%0d byp_gnt=%0d res_vld=%0d byp_dec=%0d byp_eff=%0d s_rdy=%b skid_pop=%0d deq=%0d disc=%0d m_val=%b",
+                cyc, dut.u_axis_if.w_in_dec_state, dut.u_axis_if.w_out_dec_wr_state,
+                dut.u_axis_if.w_out_dec_rd_state, dut.u_axis_if.w_wr_dec_owner,
+                dut.u_axis_if.w_inflight_dec, dut.u_axis_if.w_desc_dec_cnt,
+                dut.u_axis_if.w_wr_dec_accept, dut.u_axis_if.w_res_dec_grant,
+                dut.u_axis_if.w_byp_dec_grant, dut.u_axis_if.i_res_dec_valid,
+                dut.w_byp_dec, dut.u_axis_if.w_out_dec_byp_eff, s_dec_tready,
+                dut.u_axis_if.w_skid_dec_pop, dut.u_axis_if.w_rd_dec_deq,
+                dut.u_axis_if.w_rd_dec_discard, m_dec_tvalid);
+    end
+  end
+
+  // ---------------- DEF-6 一拍分辨探针（+TP_PROBE 门控，纯观测） ----------------
+  // 分辨判据（DEF-2026-12-09-6 §4）：p8（pkt=7）[DEF6-DESC] concl 与 desc push 有无
+  //   concl=0 → 候选①（E2 口径错位 gcm_ctl:234）；desc 未 push → 候选②（CHECK 空洞家族）；
+  //   [DEF6-E2]/[DEF6-DISC] 为一拍事件实证（E2 命中拍 / desc 静默丢弃拍）。
+  longint def6_desc_n = 0, def6_ddesc_n = 0, def6_deq_n = 0, def6_disc_n = 0, def6_ddisc_n = 0, def6_e2_n = 0;
+  always @(posedge clk_data) if (probe_en) begin
+    if (dut.u_axis_if.w_desc_enc_push) begin
+      def6_desc_n++;
+      $fdisplay(probe_fd, "[DEF6-DESC] n=%0d cyc=%0d start=%0h words=%0d byp=%b concl=%b",
+                def6_desc_n, cyc, dut.u_axis_if.w_desc_enc_start_r,
+                dut.u_axis_if.w_desc_enc_words_r, dut.u_axis_if.w_desc_enc_byp_r,
+                dut.u_axis_if.w_desc_enc_concl_r);
+    end
+    if (dut.u_ctl_enc.w_e2_hit) begin
+      def6_e2_n++;
+      $fdisplay(probe_fd, "[DEF6-E2] n=%0d cyc=%0d plen=%0d blk_cnt=%0d",
+                def6_e2_n, cyc, dut.u_ctl_enc.w_cur_plen,
+                dut.u_ctl_enc.i_blk_pkt_byte_cnt);
+    end
+    if (dut.u_axis_if.w_rd_enc_deq) begin
+      def6_deq_n++;
+      $fdisplay(probe_fd, "[DEF6-DEQ] n=%0d cyc=%0d pass_ok=%b head_raw=%0h",
+                def6_deq_n, cyc, dut.u_axis_if.w_rd_enc_pass_ok,
+                dut.u_axis_if.w_desc_enc_head);
+    end
+    if (dut.u_axis_if.w_rd_enc_discard) begin
+      def6_disc_n++;
+      $fdisplay(probe_fd, "[DEF6-DISC] n=%0d cyc=%0d pass_ok=%b head_raw=%0h",
+                def6_disc_n, cyc, dut.u_axis_if.w_rd_enc_pass_ok,
+                dut.u_axis_if.w_desc_enc_head);
+    end
+    if (dut.u_axis_if.w_desc_dec_push) begin
+      def6_ddesc_n++;
+      $fdisplay(probe_fd, "[DEF6-DDESC] n=%0d cyc=%0d start=%0h words=%0d byp=%b concl=%b",
+                def6_ddesc_n, cyc, dut.u_axis_if.w_desc_dec_start_r,
+                dut.u_axis_if.w_desc_dec_words_r, dut.u_axis_if.w_desc_dec_byp_r,
+                dut.u_axis_if.w_desc_dec_concl_r);
+    end
+    if (dut.u_axis_if.w_rd_dec_discard) begin
+      def6_ddisc_n++;
+      $fdisplay(probe_fd, "[DEF6-DDISC] n=%0d cyc=%0d pass_ok=%b head_raw=%0h",
+                def6_ddisc_n, cyc, dut.u_axis_if.w_rd_dec_pass_ok,
+                dut.u_axis_if.w_desc_dec_head);
+    end
+  end
+
+  // ---------------- E3 闭证探针（案 B〔D-2026-12-10-5〕：DEC 输入 AAD_LEN=0→DROP 链闭证，纯观测） ----------------
+  // 口径：w_j_e3 为组合比较（i_blk_tuser[47:40]==0），空闲拍恒 1——命中=E3 丢弃判定拍，
+  //       须 SOP 受理拍限定（=gcm_ctl:383/:402 w_e3_r 位条件）；w_e3_r 为命中后粘滞拍计数。
+  longint e3_dec_pulse = 0, e3_dec_sticky = 0;
+  longint d_sop_n = 0, d_e2_n = 0, d_e4_n = 0;
+  always @(posedge clk_data) if (probe_en) begin
+    if (dut.u_ctl_dec.w_acc && dut.u_ctl_dec.i_blk_sop && dut.u_ctl_dec.w_j_e3) begin
+      e3_dec_pulse++;
+      if (e3_dec_pulse <= 8) $fdisplay(probe_fd, "[E3-DEC] hit n=%0d cyc=%0d", e3_dec_pulse, cyc);
+    end
+    if (dut.u_ctl_dec.w_e3_r) e3_dec_sticky++;
+    // DEC 第二丢弃源分辨（E3 修复后 concl=0 余，移交小刘/小豪）：SOP 决向量 + E2/E4
+    if (dut.u_ctl_dec.w_acc && dut.u_ctl_dec.i_blk_sop) begin
+      d_sop_n++;
+      if (d_sop_n <= 8)
+        $fdisplay(probe_fd, "[DEC-SOP] n=%0d cyc=%0d plen=%0d alen=%0d rej=%b e1z=%b e3=%b e5=%b byp=%b",
+                  d_sop_n, cyc, dut.u_ctl_dec.w_tu_plen, dut.u_ctl_dec.w_tu_alen,
+                  dut.u_ctl_dec.w_j_rej, dut.u_ctl_dec.w_j_e1z,
+                  dut.u_ctl_dec.w_j_e3, dut.u_ctl_dec.w_j_e5, dut.u_ctl_dec.w_j_byp);
+    end
+    if (dut.u_ctl_dec.w_e2_hit) begin
+      d_e2_n++;
+      if (d_e2_n <= 8)
+        $fdisplay(probe_fd, "[DEC-E2] n=%0d cyc=%0d byte_cnt=%0d tu_plen=%0d cur_plen=%0d",
+                  d_e2_n, cyc, dut.u_ctl_dec.i_blk_pkt_byte_cnt,
+                  dut.u_ctl_dec.w_tu_plen, dut.u_ctl_dec.w_cur_plen);
+    end
+    if (dut.u_ctl_dec.w_e4_r_next) begin
+      d_e4_n++;
+      if (d_e4_n <= 8) $fdisplay(probe_fd, "[DEC-E4] n=%0d cyc=%0d", d_e4_n, cyc);
+    end
+  end
+
+  // ---------------- E4 二分对拍探针（+TP_PROBE 门控，纯观测零行为改动） ----------------
+  // 目的：D-2026-12-10-15 E4 全失配二分——逐比对记录 calc/exp/sid/包序，
+  //       判「同值误判 / 配对错位 / calc 链错」三选一。
+  // 口径：calc 侧 sid 在 Tag 提交拍入队（u_ghash_dec:636 提交条件 w_state==4 && w_s2_valid && w_s2_last），
+  //       比对拍（:653 w_tag_done_r && w_tag_exp_v）出队打印；exp 到达序另记 [CEXP] 对账。
+  // 红线：仅 TB 侧层级读取 dut.u_ghash_dec.*，零 RTL 改动、不改行为。
+  longint ctag_calc_n = 0, ctag_exp_n = 0, ctag_cmp_n = 0;
+  int     ctag_sid;
+  int     ctag_calc_sid_q[$];
+  always @(posedge clk_data) if (probe_en) begin
+    // calc 提交序（含被 w_tag_done_r 单挂起位覆写丢弃者，供 calc 序 vs 比对序对账）
+    if (dut.u_ghash_dec.w_state == 3'd4 && dut.u_ghash_dec.w_s2_valid
+        && dut.u_ghash_dec.w_s2_last) begin
+      ctag_calc_n++;
+      ctag_calc_sid_q.push_back(int'(dut.u_ghash_dec.w_s2_sid));
+      if (ctag_calc_n <= 64)
+        $fdisplay(probe_fd, "[CCALC] k=%0d cyc=%0d sid=%0d calc=%032h",
+                  ctag_calc_n, cyc, dut.u_ghash_dec.w_s2_sid,
+                  dut.u_ghash_dec.w_s3_sum ^ dut.u_ghash_dec.w_j0_enc[dut.u_ghash_dec.w_s2_sid]);
+    end
+    // exp 到达序（M7 描述符序压入）——与 [CTAG] 弹出序对账定位错位置换模式
+    if (dut.u_ghash_dec.w_exp_push) begin
+      ctag_exp_n++;
+      if (ctag_exp_n <= 64)
+        $fdisplay(probe_fd, "[CEXP] e=%0d cyc=%0d exp=%032h cnt=%0d wrp=%0d",
+                  ctag_exp_n, cyc, dut.u_ghash_dec.i_tag_exp,
+                  dut.u_ghash_dec.w_exp_cnt, dut.u_ghash_dec.w_exp_wr_ptr);
+    end
+    // 比对拍：calc（o_tag_calc 保持值）↔ exp（FIFO 头）逐包一行
+    if (dut.u_ghash_dec.w_tag_done_r && dut.u_ghash_dec.w_tag_exp_v) begin
+      ctag_cmp_n++;
+      ctag_sid = (ctag_calc_sid_q.size() > 0) ? ctag_calc_sid_q.pop_front() : -1;
+      if (ctag_cmp_n <= 64)
+        $fdisplay(probe_fd, "[CTAG] pkt=%0d cyc=%0d sid=%0d calc=%032h exp=%032h MATCH=%0d rdp=%0d cnt=%0d",
+                  ctag_cmp_n, cyc, ctag_sid, dut.u_ghash_dec.o_tag_calc,
+                  dut.u_ghash_dec.w_tag_exp_r,
+                  (dut.u_ghash_dec.o_tag_calc == dut.u_ghash_dec.w_tag_exp_r),
+                  dut.u_ghash_dec.w_exp_rd_ptr, dut.u_ghash_dec.w_exp_cnt);
+    end
+  end
+
+  // ---------------- E4 三分定位探针（D-2026-12-10-16，+TP_PROBE 门控，纯观测零行为改动） ----------------
+  // 点 A：M7 ENC Tag FIFO 推入值（w_tag_enc_push=desc 弹出拍，tag=desc tag 字段）
+  //       [TP-R] 读出拍（M7 写侧 w_wr_enc_tag 锁存=w_tag_reg 读出时刻值）
+  //       [TP-W] 写侧源头（gcm_ctl(ENC) i_gh_tag_valid 拍，gcm_ctl:431-433 w_tag_reg 写）
+  // 点 B/C：TB 端口捕获/队列存取（[TP-B]/[TP-CP]/[TP-CR]，捕获块与 tag_driver 内打点）
+  // 红线：仅 TB 层级读取 dut.*，零 RTL 改动。
+  always @(posedge clk_data) if (tri_probe_en) begin
+    if (dut.u_ctl_enc.i_gh_tag_valid) begin
+      triW_n++;
+      if (triW_n <= 32)
+        $fdisplay(probe_fd, "[TP-W] n=%0d cyc=%0d calc=%032h sid=%0d",
+                  triW_n, cyc, dut.u_ctl_enc.i_gh_tag_calc, dut.u_ctl_enc.i_gh_tag_sid);
+    end
+    if (dut.u_axis_if.w_wr_enc_accept && dut.u_axis_if.w_wr_enc_last) begin
+      triR_n++;
+      if (triR_n <= 32)
+        $fdisplay(probe_fd, "[TP-R] n=%0d cyc=%0d tag=%032h sid=%0d",
+                  triR_n, cyc, dut.u_axis_if.w_wr_enc_tag, dut.u_axis_if.w_wr_enc_sid);
+    end
+    if (dut.u_axis_if.w_tag_enc_push) begin
+      triA_n++;
+      if (triA_n <= 32)
+        $fdisplay(probe_fd, "[TP-A] n=%0d cyc=%0d tag=%032h sid=%0d head=%0h",
+                  triA_n, cyc,
+                  dut.u_axis_if.w_desc_enc_head[dut.u_axis_if.DESC_TAG_LSB +: TAG_W],
+                  dut.u_axis_if.w_desc_enc_head[dut.u_axis_if.DESC_SID_LSB +: SID_W],
+                  dut.u_axis_if.w_desc_enc_head);
+    end
+  end
+
+  // ---------------- R2 GHASH 块流探针（D-2026-12-10-17，+TP_PROBE 门控，纯观测零行为改动） ----------------
+  // 的：ENC/DEC 两条 GHASH calc 链互斥根因——逐块 dump 两侧 ghash 入块流
+  //       （消费拍 = i_blk_adv && o_blk_ready，1 拍 = 4×128b 按 i_blk_valid 掩码展开），
+  //       + 度块（u_ghash_*.w_len_blk 于 tlast 消费拍采样，ghash 内部由 TUSER 算）
+  //       + J0（gcm_ctr o_j0，包内电平取上升沿）/ E_K(J0)（1 拍脉冲）。
+  // [COUT]：TB capA 捕获源（ENC 输出 M_AXIS 拍）——DEC 回放输入即此流，三方块流对拍第三路。
+  // 红线：仅 TB 层级读取 dut.*，零 RTL 改动、不改行为。
+  longint gblkE_n = 0, gblkD_n = 0, cout_n = 0, j0E_n = 0, j0D_n = 0, ej0E_n = 0, ej0D_n = 0;
+  int gblkE_pkt = 0, gblkD_pkt = 0, gblkE_idx = 0, gblkD_idx = 0;
+  int gblkE_sid = -1, gblkD_sid = -1;
+  int cout_pkt = 0, cout_idx = 0, cout_sid = -1;
+  int gblkE_sp[4], gblkD_sp[4], cout_sp[4];
+  bit j0vE_r = 0, j0vD_r = 0;
+  always @(posedge clk_data) if (tri_probe_en) begin
+    // ---- ENC 侧 GHASH 入块流 ----
+    if (dut.w_enc_gh_blk_adv && dut.w_enc_gh_ready) begin
+      if (dut.w_enc_gh_tuser[0]) begin          // SOP 拍：新包（ghash TUSER 仅 SOP 采样）
+        gblkE_pkt++; gblkE_idx = 0;
+        gblkE_sid = int'(dut.w_enc_gh_tuser[3:2]);
+      end
+      for (int k = 0; k < 4; k++) begin
+        if (dut.w_enc_gh_blk_valid[k]) begin
+          $fdisplay(probe_fd, "[GBLK] side=E pkt=%0d sid=%0d idx=%0d kind=D blk=%032h",
+                    gblkE_pkt, gblkE_sid, gblkE_idx, dut.w_enc_gh_blk_data[k*128 +: 128]);
+          gblkE_n++; gblkE_idx++;
+        end
+      end
+      if (dut.w_enc_gh_tlast) begin
+        $fdisplay(probe_fd, "[GBLK] side=E pkt=%0d sid=%0d idx=%0d kind=L blk=%032h",
+                  gblkE_pkt, gblkE_sid, gblkE_idx, dut.u_ghash_enc.w_len_blk);
+        gblkE_n++; gblkE_idx++;
+      end
+    end
+    // ---- DEC 侧 GHASH 入块流 ----
+    if (dut.w_dec_gh_blk_adv && dut.w_dec_gh_ready) begin
+      if (dut.w_dec_gh_tuser[0]) begin
+        gblkD_pkt++; gblkD_idx = 0;
+        gblkD_sid = int'(dut.w_dec_gh_tuser[3:2]);
+      end
+      for (int k = 0; k < 4; k++) begin
+        if (dut.w_dec_gh_blk_valid[k]) begin
+          $fdisplay(probe_fd, "[GBLK] side=D pkt=%0d sid=%0d idx=%0d kind=D blk=%032h",
+                    gblkD_pkt, gblkD_sid, gblkD_idx, dut.w_dec_gh_blk_data[k*128 +: 128]);
+          gblkD_n++; gblkD_idx++;
+        end
+      end
+      if (dut.w_dec_gh_tlast) begin
+        $fdisplay(probe_fd, "[GBLK] side=D pkt=%0d sid=%0d idx=%0d kind=L blk=%032h",
+                  gblkD_pkt, gblkD_sid, gblkD_idx, dut.u_ghash_dec.w_len_blk);
+        gblkD_n++; gblkD_idx++;
+      end
+    end
+    // ---- J0（gcm_ctr o_j0={IV,CNT_J0=1}，包内电平→上升沿登记）/ E_K(J0)（M3 回收 1 拍脉冲）----
+    j0vE_r <= dut.w_enc_ctr_j0_valid;
+    j0vD_r <= dut.w_dec_ctr_j0_valid;
+    if (dut.w_enc_ctr_j0_valid && !j0vE_r) begin
+      j0E_n++;
+      $fdisplay(probe_fd, "[GBLK] side=E pkt=%0d sid=%0d idx=-1 kind=J0 blk=%032h",
+                gblkE_pkt + 1, int'(dut.w_enc_ctr_sid), dut.w_enc_ctr_j0);
+    end
+    if (dut.w_dec_ctr_j0_valid && !j0vD_r) begin
+      j0D_n++;
+      $fdisplay(probe_fd, "[GBLK] side=D pkt=%0d sid=%0d idx=-1 kind=J0 blk=%032h",
+                gblkD_pkt + 1, int'(dut.w_dec_ctr_sid), dut.w_dec_ctr_j0);
+    end
+    if (dut.w_enc_gh_j0_valid) begin
+      ej0E_n++;
+      $fdisplay(probe_fd, "[GBLK] side=E pkt=? sid=%0d idx=-2 kind=EJ0 blk=%032h",
+                int'(dut.w_enc_gh_j0_sid), dut.w_enc_gh_j0_enc);
+    end
+    if (dut.w_dec_gh_j0_valid) begin
+      ej0D_n++;
+      $fdisplay(probe_fd, "[GBLK] side=D pkt=? sid=%0d idx=-2 kind=EJ0 blk=%032h",
+                int'(dut.w_dec_gh_j0_sid), dut.w_dec_gh_j0_enc);
+    end
+    // ---- [COUT] ENC 输出拍（= capA 捕获源 = DEC 回放输入）----
+    if (m_enc_tvalid && m_enc_tready) begin
+      if (m_enc_tuser[0]) begin
+        cout_pkt++; cout_idx = 0;
+        cout_sid = int'(m_enc_tuser[3:2]);
+      end
+      $fdisplay(probe_fd, "[COUT] pkt=%0d sid=%0d beat=%0d keep=%0h last=%b user=%012h data=%016h",
+                cout_pkt, cout_sid, cout_idx, m_enc_tkeep, m_enc_tlast,
+                m_enc_tuser, m_enc_tdata);
+      cout_n++; cout_idx++;
     end
   end
 
@@ -447,9 +835,9 @@ module tb_tp_measure;
   initial begin
     forever begin
       #10000;   // 10µs
-      $display("[HB] t=%0t rst_data_n=%b soft_data_n=%b in_beats=%0d out_beats=%0d dec_done=%0d s_rdy=%b s_val=%b m_val=%b",
+      $display("[HB] t=%0t rst_data_n=%b soft_data_n=%b in_beats=%0d out_beats=%0d dec_done=%0d e3_hit=%0d e3r_cyc=%0d d_e2=%0d d_e4=%0d s_rdy=%b s_val=%b m_val=%b",
                $time, dut.rst_data_n, dut.w_soft_data_n, enc_in_beats, enc_out_beats,
-               dec_done_pkts, s_enc_tready, s_enc_tvalid, m_enc_tvalid);
+               dec_done_pkts, e3_dec_pulse, e3_dec_sticky, d_e2_n, d_e4_n, s_enc_tready, s_enc_tvalid, m_enc_tvalid);
     end
   end
 
@@ -585,6 +973,7 @@ module tb_tp_measure;
              (xor_err == 0) ? "PASS" : "FAIL", xor_err, xor_cmp_bytes);
     $display("ERR-PULSE total=%0d verify_fail=%0d timeout=%0d byte_err=%0d dup_err=%0d",
              err_pulse_cnt, vfy_fail_cnt, timeout_err, byte_err, dup_err);
+    $display("E3-DEC pulse=%0d sticky_cyc=%0d", e3_dec_pulse, e3_dec_sticky);
     if (judged_pass && xor_err == 0 && timeout_err == 0 && byte_err == 0 &&
         err_pulse_cnt == 0 && vfy_fail_cnt == 0)
       $display("TB_RESULT: PASS");

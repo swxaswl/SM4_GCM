@@ -1,0 +1,203 @@
+[SYNC][OK] rtl/gcm_ctl/gcm_ctl.sv md5=941fad58e7a982bce86b3046e660e292
+[SYNC][OK] tb/feature/tb_tp_measure.sv md5=8eb58220fdfb0a83633f8dd78c27b862
+>>> cd /home/songwenlong/work/SM4_GCM/sim && source /opt/tools/synopsys/env.sh 2>/dev/null; make flists run_analysis run_elaboration TB=tb_tp_measure 2>&1 | tee vcs_work/log/tp_final_make.log | tail -12; echo MAKE_RC=${PIPESTATUS[0]}
+
+make[1]: Entering directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+make[1]: Leaving directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+make[1]: Entering directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure ]; then chmod a-x /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure; fi
+g++  -o /home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure   -no-pie    -Wl,-E -rdynamic -Wl,-rpath='$ORIGIN'/simv_tb_tp_measure.daidir -Wl,-rpath=./simv_tb_tp_measure.daidir -Wl,-rpath=/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -L/opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib -Wl,-rpath-link=./ -Wl,--no-as-needed   objs/amcQw_d.o  _3535614_archive_1.so _prev_archive_1.so  SIM_l.o       rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -lvirsim -lreader_common /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/libBA.a -luclinative /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive       _vcs_pli_stub_.o   /opt/synopsys2023/vcs/vcs/V-2023.12-SP1/linux64/lib/vcs_save_restore_new.o /opt/synopsys2023/verdi/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/home/songwenlong/work/SM4_GCM/sim/vcs_work/simv_tb_tp_measure up to date
+make[1]: Leaving directory '/home/songwenlong/work/SM4_GCM/sim/vcs_work/csrc_tb_tp_measure'
+CPU time: 3.357 seconds to compile + .261 seconds to elab + .252 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 52 error(s), 0 warning(s)
+Please look at this Verdi elaboration log file for details: vcs_work/simv_tb_tp_measure.daidir/elabcomLog/compiler.log
+MAKE_RC=0
+
+[RC] 0
+[MAKE] OK attempt=1
+>>> cd /home/songwenlong/work/SM4_GCM/sim && ( cd /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed && ../../vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABC +TP_PPS=300 -l tp_final_FIXED_pps300.log > console.txt 2>&1 ) & ( cd /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random && ../../vcs_work/simv_tb_tp_measure +TP_DIST=RANDOM +TP_SEED=1 +TP_PHASES=ABC +TP_PPS=300 -l tp_final_RANDOM_pps300.log > console.txt 2>&1 ) & wait; echo ALL_DONE
+ALL_DONE
+
+[RC] 0
+>>> grep -c 'TP-MEAS' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/tp_final_FIXED_pps300.log 2>/dev/null || true
+
+[RC] 0
+[FALLBACK] FIXED PPS=300 鏃?TP-MEAS锛屾敼 +TP_PPS=2 +TP_PPS_GAP=2 +TP_PHASES=ABCD
+>>> ( cd /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed && ../../vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=ABCD +TP_PPS=2 +TP_PPS_GAP=2 -l tp_final_FIXED_pps2_abcd.log > console.txt 2>&1 )
+
+[RC] 0
+>>> grep -c 'TP-MEAS' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/tp_final_RANDOM_pps300.log 2>/dev/null || true
+
+[RC] 0
+[FALLBACK] RANDOM PPS=300 鏃?TP-MEAS锛屾敼 +TP_PPS=2 +TP_PPS_GAP=2 +TP_PHASES=ABCD
+>>> ( cd /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random && ../../vcs_work/simv_tb_tp_measure +TP_DIST=RANDOM +TP_SEED=1 +TP_PHASES=ABCD +TP_PPS=2 +TP_PPS_GAP=2 -l tp_final_RANDOM_pps2_abcd.log > console.txt 2>&1 )
+
+[RC] 0
+>>> ( cd /home/songwenlong/work/SM4_GCM/sim/run_tp_final/byp && ../../vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=A +TP_PPS=2 +TP_BYPASS -l tp_final_byp_smoke.log > console.txt 2>&1 )
+
+[RC] 0
+[SFTP] <- fixed/tp_final_FIXED_pps300.log
+[SFTP] <- random/tp_final_RANDOM_pps300.log
+[SFTP] <- fixed/console.txt
+[SFTP] <- random/console.txt
+[SFTP] <- byp/tp_final_byp_smoke.log
+[SFTP] <- fixed/tp_final_FIXED_pps2_abcd.log
+[SFTP] <- random/tp_final_RANDOM_pps2_abcd.log
+>>> if [ -f /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps300.log ]; then echo '== fixed/tp_final_FIXED_pps300.log =='; grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|HB|PHASE|ERR-PULSE|FD-CONSIST|====' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps300.log | tail -25; echo XOR_FAIL_CNT=$(grep -c 'XOR-FAIL' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps300.log); echo HB_LAST=$(grep '\[HB\]' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps300.log | tail -2 | tr '\n' '|'); fi
+== fixed/tp_final_FIXED_pps300.log ==
+[HB] t=49770000000 rst_data_n=1 soft_data_n=1 in_beats=284540 out_beats=283648 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49780000000 rst_data_n=1 soft_data_n=1 in_beats=284594 out_beats=283648 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49790000000 rst_data_n=1 soft_data_n=1 in_beats=284648 out_beats=283648 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49800000000 rst_data_n=1 soft_data_n=1 in_beats=284702 out_beats=283648 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49810000000 rst_data_n=1 soft_data_n=1 in_beats=284756 out_beats=284050 dec_done=0 s_rdy=0 s_val=1 m_val=1
+[HB] t=49820000000 rst_data_n=1 soft_data_n=1 in_beats=284810 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49830000000 rst_data_n=1 soft_data_n=1 in_beats=284865 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49840000000 rst_data_n=1 soft_data_n=1 in_beats=284919 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49850000000 rst_data_n=1 soft_data_n=1 in_beats=284973 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49860000000 rst_data_n=1 soft_data_n=1 in_beats=285027 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49870000000 rst_data_n=1 soft_data_n=1 in_beats=285081 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49880000000 rst_data_n=1 soft_data_n=1 in_beats=285135 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49890000000 rst_data_n=1 soft_data_n=1 in_beats=285189 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49900000000 rst_data_n=1 soft_data_n=1 in_beats=285243 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49910000000 rst_data_n=1 soft_data_n=1 in_beats=285297 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49920000000 rst_data_n=1 soft_data_n=1 in_beats=285351 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49930000000 rst_data_n=1 soft_data_n=1 in_beats=285405 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49940000000 rst_data_n=1 soft_data_n=1 in_beats=285459 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49950000000 rst_data_n=1 soft_data_n=1 in_beats=285513 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49960000000 rst_data_n=1 soft_data_n=1 in_beats=285567 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49970000000 rst_data_n=1 soft_data_n=1 in_beats=285621 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=285675 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=285729 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+XOR_FAIL_CNT=0
+HB_LAST=[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=285675 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0|[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=285729 out_beats=284672 dec_done=0 s_rdy=0 s_val=1 m_val=0|
+
+[RC] 0
+>>> if [ -f /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps300.log ]; then echo '== random/tp_final_RANDOM_pps300.log =='; grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|HB|PHASE|ERR-PULSE|FD-CONSIST|====' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps300.log | tail -25; echo XOR_FAIL_CNT=$(grep -c 'XOR-FAIL' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps300.log); echo HB_LAST=$(grep '\[HB\]' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps300.log | tail -2 | tr '\n' '|'); fi
+== random/tp_final_RANDOM_pps300.log ==
+[HB] t=49770000000 rst_data_n=1 soft_data_n=1 in_beats=292448 out_beats=277516 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49780000000 rst_data_n=1 soft_data_n=1 in_beats=292502 out_beats=277516 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49790000000 rst_data_n=1 soft_data_n=1 in_beats=292556 out_beats=277516 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49800000000 rst_data_n=1 soft_data_n=1 in_beats=292610 out_beats=277516 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49810000000 rst_data_n=1 soft_data_n=1 in_beats=292664 out_beats=278070 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49820000000 rst_data_n=1 soft_data_n=1 in_beats=292718 out_beats=278070 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49830000000 rst_data_n=1 soft_data_n=1 in_beats=292772 out_beats=278186 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49840000000 rst_data_n=1 soft_data_n=1 in_beats=292826 out_beats=278186 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49850000000 rst_data_n=1 soft_data_n=1 in_beats=292880 out_beats=278186 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49860000000 rst_data_n=1 soft_data_n=1 in_beats=292935 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49870000000 rst_data_n=1 soft_data_n=1 in_beats=292989 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49880000000 rst_data_n=1 soft_data_n=1 in_beats=293043 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49890000000 rst_data_n=1 soft_data_n=1 in_beats=293097 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49900000000 rst_data_n=1 soft_data_n=1 in_beats=293151 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49910000000 rst_data_n=1 soft_data_n=1 in_beats=293205 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49920000000 rst_data_n=1 soft_data_n=1 in_beats=293259 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49930000000 rst_data_n=1 soft_data_n=1 in_beats=293313 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49940000000 rst_data_n=1 soft_data_n=1 in_beats=293367 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49950000000 rst_data_n=1 soft_data_n=1 in_beats=293421 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49960000000 rst_data_n=1 soft_data_n=1 in_beats=293475 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49970000000 rst_data_n=1 soft_data_n=1 in_beats=293529 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=293583 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=293637 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+XOR_FAIL_CNT=0
+HB_LAST=[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=293583 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0|[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=293637 out_beats=278326 dec_done=0 s_rdy=0 s_val=1 m_val=0|
+
+[RC] 0
+>>> if [ -f /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps2_abcd.log ]; then echo '== fixed/tp_final_FIXED_pps2_abcd.log =='; grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|HB|PHASE|ERR-PULSE|FD-CONSIST|====' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps2_abcd.log | tail -25; echo XOR_FAIL_CNT=$(grep -c 'XOR-FAIL' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps2_abcd.log); echo HB_LAST=$(grep '\[HB\]' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/fixed/tp_final_FIXED_pps2_abcd.log | tail -2 | tr '\n' '|'); fi
+== fixed/tp_final_FIXED_pps2_abcd.log ==
+[HB] t=49770000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49780000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49790000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49800000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49810000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49820000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49830000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49840000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49850000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49860000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49870000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49880000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49890000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49900000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49910000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49920000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49930000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49940000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49950000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49960000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49970000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+XOR_FAIL_CNT=0
+HB_LAST=[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0|[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7168 dec_done=0 s_rdy=1 s_val=0 m_val=0|
+
+[RC] 0
+>>> if [ -f /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps2_abcd.log ]; then echo '== random/tp_final_RANDOM_pps2_abcd.log =='; grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|HB|PHASE|ERR-PULSE|FD-CONSIST|====' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps2_abcd.log | tail -25; echo XOR_FAIL_CNT=$(grep -c 'XOR-FAIL' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps2_abcd.log); echo HB_LAST=$(grep '\[HB\]' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/random/tp_final_RANDOM_pps2_abcd.log | tail -2 | tr '\n' '|'); fi
+== random/tp_final_RANDOM_pps2_abcd.log ==
+[HB] t=49770000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49780000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49790000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49800000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49810000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49820000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49830000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49840000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49850000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49860000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49870000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49880000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49890000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49900000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49910000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49920000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49930000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49940000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49950000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49960000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49970000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+XOR_FAIL_CNT=0
+HB_LAST=[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0|[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=3037 out_beats=3005 dec_done=0 s_rdy=1 s_val=0 m_val=0|
+
+[RC] 0
+>>> if [ -f /home/songwenlong/work/SM4_GCM/sim/run_tp_final/byp/tp_final_byp_smoke.log ]; then echo '== byp/tp_final_byp_smoke.log =='; grep -E 'TP-MEAS|TESTCASE|XOR|TP-SUMMARY|TP-WARN|TP-TIMEOUT|TB_RESULT|HB|PHASE|ERR-PULSE|FD-CONSIST|====' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/byp/tp_final_byp_smoke.log | tail -25; echo XOR_FAIL_CNT=$(grep -c 'XOR-FAIL' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/byp/tp_final_byp_smoke.log); echo HB_LAST=$(grep '\[HB\]' /home/songwenlong/work/SM4_GCM/sim/run_tp_final/byp/tp_final_byp_smoke.log | tail -2 | tr '\n' '|'); fi
+== byp/tp_final_byp_smoke.log ==
+[HB] t=49770000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49780000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49790000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49800000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49810000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49820000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49830000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49840000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49850000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49860000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49870000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49880000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49890000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49900000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49910000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49920000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49930000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49940000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49950000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49960000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49970000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0
+[TP-TIMEOUT] 鍏ㄥ眬瓒呮椂 50ms
+TB_RESULT: FAIL
+XOR_FAIL_CNT=8
+HB_LAST=[HB] t=49980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0|[HB] t=49990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=3 s_rdy=1 s_val=0 m_val=0|
+
+[RC] 0
+==== remote_tp_final done fallback={'FIXED': True, 'RANDOM': True} ====

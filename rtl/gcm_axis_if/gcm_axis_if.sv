@@ -192,7 +192,8 @@ module gcm_axis_if
     logic [$clog2(IN_FIFO_DEPTH)-1:0]    w_fifo_enc_wr_ptr;
     logic [$clog2(IN_FIFO_DEPTH+1)-1:0]  w_fifo_enc_cnt;
     logic [PKT_LEN_W-1:0]        w_in_enc_byte_cnt;
-    logic                        w_in_enc_byp;      // 本包旁路标记（SOP 锁定）
+    logic                        w_in_enc_byp;      // 本包旁路标记（SOP 锁定）〔次生②返工后仅供 FIFO 字写入，读侧不消费〕
+    logic                        w_out_enc_byp_r;   // pop 侧 byp 随包锁存〔次生②返工〕
     logic [FIFO_BEAT_W-1:0]      w_fifo_enc_out;
     logic                        w_fifo_enc_out_valid;
     logic                        w_fifo_enc_pop;
@@ -208,6 +209,7 @@ module gcm_axis_if
     logic [$clog2(IN_FIFO_DEPTH+1)-1:0]  w_fifo_dec_cnt;
     logic [PKT_LEN_W-1:0]        w_in_dec_byte_cnt;
     logic                        w_in_dec_byp;
+    logic                        w_out_dec_byp_r;   // pop 侧 byp 随包锁存〔次生②返工〕
     logic [FIFO_BEAT_W-1:0]      w_fifo_dec_out;
     logic                        w_fifo_dec_out_valid;
     logic                        w_fifo_dec_pop;
@@ -271,9 +273,15 @@ module gcm_axis_if
     assign o_s_axis_enc_tready = w_skid_enc_in_ready;
 
     // FIFO 出口侧：非旁路拍→M6 核；旁路拍→存转入口旁路支路（段 2 接 w_byp_enc_ready）
+    // 次生②返工：byp 判定移至 pop 侧 SOP 拍（与 M6 SOP 接纳拍同拍、同源 i_byp_enc
+    // =o_bypass=w_j_byp 纯配置值），随包锁存 w_out_enc_byp_r；废除 push 侧
+    // BEAT_BYP_LSB 滞后读点（FIFO 字内该段保留不消费）
+    wire w_fifo_enc_sop    = w_fifo_enc_out_valid &&
+                             w_fifo_enc_out[BEAT_USER_LSB + TUSER_SOP_LSB];
+    wire w_out_enc_byp_eff = w_fifo_enc_sop ? i_byp_enc : w_out_enc_byp_r;
     assign w_fifo_enc_pop = w_fifo_enc_out_valid &&
-                            (w_fifo_enc_out[BEAT_BYP_LSB] ? w_byp_enc_ready
-                                                          : i_core_enc_tready);
+                            (w_out_enc_byp_eff ? w_byp_enc_ready
+                                               : i_core_enc_tready);
 
     // M6 口径块流（tuser 原样透传；sop 拍采样〔ICD §3〕；36b 字节计数=本拍累计）
     assign o_core_enc_tdata        = w_fifo_enc_out[BEAT_DATA_LSB +: DATA_W];
@@ -285,7 +293,7 @@ module gcm_axis_if
                                      w_fifo_enc_out[BEAT_USER_LSB + TUSER_SOP_LSB];
     assign o_core_enc_pkt_byte_cnt = w_fifo_enc_out[BEAT_CNT_LSB +: PKT_LEN_W];
     assign o_core_enc_valid        = w_fifo_enc_out_valid &&
-                                     !w_fifo_enc_out[BEAT_BYP_LSB];
+                                     !w_out_enc_byp_eff;
 
     assign w_pkt_enc_start = (w_in_enc_state == ST_IN_IDLE) && w_skid_enc_pop;
     assign w_pkt_enc_rej   = w_pkt_enc_start &&
@@ -312,6 +320,7 @@ module gcm_axis_if
             w_fifo_enc_cnt    <= '0;
             w_in_enc_byte_cnt <= '0;
             w_in_enc_byp      <= 1'b0;
+            w_out_enc_byp_r   <= 1'b0;
             for (int idx = 0; idx < SKID_DEPTH; idx = idx + 1) begin
                 w_skid_enc_beat[idx] <= '0;
             end
@@ -330,6 +339,7 @@ module gcm_axis_if
             w_fifo_enc_cnt    <= '0;
             w_in_enc_byte_cnt <= '0;
             w_in_enc_byp      <= 1'b0;
+            w_out_enc_byp_r   <= 1'b0;
         end
         else begin
             // ---- skid 队列（1b 指针环形 2 深；进出同拍不丢）----
@@ -373,6 +383,11 @@ module gcm_axis_if
             // ---- FIFO 读指针 ----
             if (w_fifo_enc_pop) begin
                 w_fifo_enc_rd_ptr <= w_fifo_enc_rd_ptr + $bits(w_fifo_enc_rd_ptr)'(1);
+            end
+
+            // 次生②返工：pop 侧 byp 随包锁存（SOP pop 拍采样配置源，非 SOP 拍沿用）
+            if (w_fifo_enc_pop && w_fifo_enc_sop) begin
+                w_out_enc_byp_r <= i_byp_enc;
             end
 
             // ---- 入口 FSM + TUSER 解析 + 36b 字节计数 ----
@@ -450,9 +465,13 @@ module gcm_axis_if
     assign w_fifo_dec_out_valid = (w_fifo_dec_cnt != '0);
     assign o_s_axis_dec_tready = w_skid_dec_in_ready;
 
+    // 次生②返工：DEC 同构——byp 判定移至 pop 侧 SOP 拍，随包锁存 w_out_dec_byp_r
+    wire w_fifo_dec_sop    = w_fifo_dec_out_valid &&
+                             w_fifo_dec_out[BEAT_USER_LSB + TUSER_SOP_LSB];
+    wire w_out_dec_byp_eff = w_fifo_dec_sop ? i_byp_dec : w_out_dec_byp_r;
     assign w_fifo_dec_pop = w_fifo_dec_out_valid &&
-                            (w_fifo_dec_out[BEAT_BYP_LSB] ? w_byp_dec_ready
-                                                          : i_core_dec_tready);
+                            (w_out_dec_byp_eff ? w_byp_dec_ready
+                                               : i_core_dec_tready);
 
     assign o_core_dec_tdata        = w_fifo_dec_out[BEAT_DATA_LSB +: DATA_W];
     assign o_core_dec_tkeep        = w_fifo_dec_out[BEAT_KEEP_LSB +: DATA_W/8];
@@ -463,7 +482,7 @@ module gcm_axis_if
                                      w_fifo_dec_out[BEAT_USER_LSB + TUSER_SOP_LSB];
     assign o_core_dec_pkt_byte_cnt = w_fifo_dec_out[BEAT_CNT_LSB +: PKT_LEN_W];
     assign o_core_dec_valid        = w_fifo_dec_out_valid &&
-                                     !w_fifo_dec_out[BEAT_BYP_LSB];
+                                     !w_out_dec_byp_eff;
 
     assign w_pkt_dec_start = (w_in_dec_state == ST_IN_IDLE) && w_skid_dec_pop;
     assign w_pkt_dec_rej   = w_pkt_dec_start &&
@@ -488,6 +507,7 @@ module gcm_axis_if
             w_fifo_dec_cnt    <= '0;
             w_in_dec_byte_cnt <= '0;
             w_in_dec_byp      <= 1'b0;
+            w_out_dec_byp_r   <= 1'b0;
             for (int idx = 0; idx < SKID_DEPTH; idx = idx + 1) begin
                 w_skid_dec_beat[idx] <= '0;
             end
@@ -505,6 +525,7 @@ module gcm_axis_if
             w_fifo_dec_cnt    <= '0;
             w_in_dec_byte_cnt <= '0;
             w_in_dec_byp      <= 1'b0;
+            w_out_dec_byp_r   <= 1'b0;
         end
         else begin
             // ---- skid 队列（1b 指针环形 2 深；进出同拍不丢）----
@@ -546,6 +567,11 @@ module gcm_axis_if
 
             if (w_fifo_dec_pop) begin
                 w_fifo_dec_rd_ptr <= w_fifo_dec_rd_ptr + $bits(w_fifo_dec_rd_ptr)'(1);
+            end
+
+            // 次生②返工：pop 侧 byp 随包锁存（SOP pop 拍采样配置源，非 SOP 拍沿用）
+            if (w_fifo_dec_pop && w_fifo_dec_sop) begin
+                w_out_dec_byp_r <= i_byp_dec;
             end
 
             // ---- 入口 FSM + TUSER 解析 + 36b 字节计数 ----
@@ -689,16 +715,19 @@ module gcm_axis_if
     endfunction
 
     // ---- 写侧组合：2:1 入口选通 + 互斥仲裁 ----
+    // DEF-2026-12-09-3②：CHECK 拍可登记 1 拍包（在途 push 于本拍），满判据须计入防 desc 溢出
+    wire w_desc_enc_room = ((w_desc_enc_cnt + $bits(w_desc_enc_cnt)'(w_out_enc_wr_state == ST_OUT_CHECK))
+                            < $bits(w_desc_enc_cnt)'(DESC_DEPTH));
     assign w_buf_enc_used = w_buf_enc_wr_ext - w_buf_enc_rd_ext;
     assign w_res_enc_pkt_done = i_res_enc_valid && i_res_enc_tlast && w_res_enc_grant;
     assign w_res_enc_grant = i_res_enc_valid &&
                              (w_wr_enc_owner != 2'd2) && (w_buf_enc_used != (BUF_AW+1)'(BUF_WORDS)) &&
-                             (!i_res_enc_tlast || (w_desc_enc_cnt != $bits(w_desc_enc_cnt)'(DESC_DEPTH)));
-    assign w_byp_enc_grant = w_fifo_enc_out_valid && w_fifo_enc_out[BEAT_BYP_LSB] &&
+                             (!i_res_enc_tlast || w_desc_enc_room);
+    assign w_byp_enc_grant = w_fifo_enc_out_valid && w_out_enc_byp_eff &&
                              (w_wr_enc_owner != 2'd1) &&
                              ((w_wr_enc_owner == 2'd2) || (w_inflight_enc == '0)) &&
                              (w_buf_enc_used != (BUF_AW+1)'(BUF_WORDS)) &&
-                             (!w_fifo_enc_out[BEAT_LAST_LSB] || (w_desc_enc_cnt != $bits(w_desc_enc_cnt)'(DESC_DEPTH))) &&
+                             (!w_fifo_enc_out[BEAT_LAST_LSB] || w_desc_enc_room) &&
                              !(i_res_enc_valid && (w_wr_enc_owner == 2'd0));
     assign w_wr_enc_accept   = w_res_enc_grant || w_byp_enc_grant;
     assign w_wr_enc_data     = w_res_enc_grant ? i_res_enc_tdata
@@ -779,11 +808,11 @@ module gcm_axis_if
         end
         else begin
             // 在途 GCM 包计数（进核 TLAST − 结果写完；旁路保包序互锁用）
-            if (w_fifo_enc_pop && !w_fifo_enc_out[BEAT_BYP_LSB] &&
+            if (w_fifo_enc_pop && !w_out_enc_byp_eff &&
                 w_fifo_enc_out[BEAT_LAST_LSB] && !w_res_enc_pkt_done) begin
                 w_inflight_enc <= w_inflight_enc + 1'b1;
             end
-            else if (!(w_fifo_enc_pop && !w_fifo_enc_out[BEAT_BYP_LSB] &&
+            else if (!(w_fifo_enc_pop && !w_out_enc_byp_eff &&
                        w_fifo_enc_out[BEAT_LAST_LSB]) && w_res_enc_pkt_done) begin
                 w_inflight_enc <= w_inflight_enc - 1'b1;
             end
@@ -810,14 +839,17 @@ module gcm_axis_if
             end
 
             // 写 FSM：ST_OUT_IDLE → ST_OUT_FILL → ST_OUT_CHECK → ST_OUT_IDLE
+            // DEF-2026-12-09-3①②：CHECK 拍与 IDLE 同权受理新包首拍（start 随 accept 锁存），
+            //   不再吞拍/不泄 byte_cnt·words_cnt（TLAST 拍误并入下一包登记即此空洞）；
+            //   ③ words_r 改累计拍数（含 CHECK 拍），不再恒 1
             case (w_out_enc_wr_state)
-                ST_OUT_IDLE: begin
+                ST_OUT_IDLE, ST_OUT_CHECK: begin
                     if (w_wr_enc_accept) begin
                         w_buf_enc_start <= w_buf_enc_wr_ext[BUF_AW-1:0];
                         if (w_wr_enc_last) begin
                             w_out_enc_wr_state <= ST_OUT_CHECK;
                             w_desc_enc_start_r <= w_buf_enc_wr_ext[BUF_AW-1:0];
-                            w_desc_enc_words_r <= (BUF_AW+1)'(1);
+                            w_desc_enc_words_r <= w_wr_enc_words_cnt + 1'b1;
                             w_desc_enc_cnt_r   <= w_wr_enc_byte_cnt + w_wr_enc_beat_bytes;
                             w_desc_enc_sid_r   <= w_wr_enc_sid;
                             w_desc_enc_concl_r <= w_wr_enc_concl;
@@ -829,6 +861,9 @@ module gcm_axis_if
                         else begin
                             w_out_enc_wr_state <= ST_OUT_FILL;
                         end
+                    end
+                    else begin
+                        w_out_enc_wr_state <= ST_OUT_IDLE;  // CHECK 无受理拍即回 IDLE（防重复 push）
                     end
                 end
 
@@ -845,11 +880,6 @@ module gcm_axis_if
                         w_wr_enc_byte_cnt  <= '0;
                         w_wr_enc_words_cnt <= '0;
                     end
-                end
-
-                ST_OUT_CHECK: begin
-                    // 包尾结论落描述符（登记由描述符 FIFO 拍完成）
-                    w_out_enc_wr_state <= ST_OUT_IDLE;
                 end
 
                 default: begin
@@ -1075,16 +1105,19 @@ module gcm_axis_if
     logic [$clog2(TAG_FIFO_DEPTH_DEC+1)-1:0] w_tag_dec_cnt;
 
     // ---- DEC 写侧组合（旁路 2:1 入口选通 + 互斥仲裁）----
+    // DEF-2026-12-09-3②：同 ENC，满判据计入 CHECK 拍在途 push
+    wire w_desc_dec_room = ((w_desc_dec_cnt + $bits(w_desc_dec_cnt)'(w_out_dec_wr_state == ST_OUT_CHECK))
+                            < $bits(w_desc_dec_cnt)'(DESC_DEPTH));
     assign w_buf_dec_used = w_buf_dec_wr_ext - w_buf_dec_rd_ext;
     assign w_res_dec_pkt_done = i_res_dec_valid && i_res_dec_tlast && w_res_dec_grant;
     assign w_res_dec_grant = i_res_dec_valid &&
                              (w_wr_dec_owner != 2'd2) && (w_buf_dec_used != (BUF_AW+1)'(BUF_WORDS)) &&
-                             (!i_res_dec_tlast || (w_desc_dec_cnt != $bits(w_desc_dec_cnt)'(DESC_DEPTH)));
-    assign w_byp_dec_grant = w_fifo_dec_out_valid && w_fifo_dec_out[BEAT_BYP_LSB] &&
+                             (!i_res_dec_tlast || w_desc_dec_room);
+    assign w_byp_dec_grant = w_fifo_dec_out_valid && w_out_dec_byp_eff &&
                              (w_wr_dec_owner != 2'd1) &&
                              ((w_wr_dec_owner == 2'd2) || (w_inflight_dec == '0)) &&
                              (w_buf_dec_used != (BUF_AW+1)'(BUF_WORDS)) &&
-                             (!w_fifo_dec_out[BEAT_LAST_LSB] || (w_desc_dec_cnt != $bits(w_desc_dec_cnt)'(DESC_DEPTH))) &&
+                             (!w_fifo_dec_out[BEAT_LAST_LSB] || w_desc_dec_room) &&
                              !(i_res_dec_valid && (w_wr_dec_owner == 2'd0));
     assign w_wr_dec_accept   = w_res_dec_grant || w_byp_dec_grant;
     assign w_wr_dec_data     = w_res_dec_grant ? i_res_dec_tdata
@@ -1152,11 +1185,11 @@ module gcm_axis_if
             w_out_dec_wr_state <= ST_OUT_IDLE;
         end
         else begin
-            if (w_fifo_dec_pop && !w_fifo_dec_out[BEAT_BYP_LSB] &&
+            if (w_fifo_dec_pop && !w_out_dec_byp_eff &&
                 w_fifo_dec_out[BEAT_LAST_LSB] && !w_res_dec_pkt_done) begin
                 w_inflight_dec <= w_inflight_dec + 1'b1;
             end
-            else if (!(w_fifo_dec_pop && !w_fifo_dec_out[BEAT_BYP_LSB] &&
+            else if (!(w_fifo_dec_pop && !w_out_dec_byp_eff &&
                        w_fifo_dec_out[BEAT_LAST_LSB]) && w_res_dec_pkt_done) begin
                 w_inflight_dec <= w_inflight_dec - 1'b1;
             end
@@ -1181,13 +1214,14 @@ module gcm_axis_if
             end
 
             case (w_out_dec_wr_state)
-                ST_OUT_IDLE: begin
+                // DEF-2026-12-09-3①②③：同 ENC——CHECK 拍受理新包首拍/不泄计数/words_r 累计
+                ST_OUT_IDLE, ST_OUT_CHECK: begin
                     if (w_wr_dec_accept) begin
                         w_buf_dec_start <= w_buf_dec_wr_ext[BUF_AW-1:0];
                         if (w_wr_dec_last) begin
                             w_out_dec_wr_state <= ST_OUT_CHECK;
                             w_desc_dec_start_r <= w_buf_dec_wr_ext[BUF_AW-1:0];
-                            w_desc_dec_words_r <= (BUF_AW+1)'(1);
+                            w_desc_dec_words_r <= w_wr_dec_words_cnt + 1'b1;
                             w_desc_dec_cnt_r   <= w_wr_dec_byte_cnt + w_wr_dec_beat_bytes;
                             w_desc_dec_sid_r   <= w_wr_dec_sid;
                             w_desc_dec_concl_r <= w_wr_dec_concl;
@@ -1198,6 +1232,9 @@ module gcm_axis_if
                         else begin
                             w_out_dec_wr_state <= ST_OUT_FILL;
                         end
+                    end
+                    else begin
+                        w_out_dec_wr_state <= ST_OUT_IDLE;  // CHECK 无受理拍即回 IDLE（防重复 push）
                     end
                 end
 
@@ -1213,10 +1250,6 @@ module gcm_axis_if
                         w_wr_dec_byte_cnt  <= '0;
                         w_wr_dec_words_cnt <= '0;
                     end
-                end
-
-                ST_OUT_CHECK: begin
-                    w_out_dec_wr_state <= ST_OUT_IDLE;
                 end
 
                 default: begin

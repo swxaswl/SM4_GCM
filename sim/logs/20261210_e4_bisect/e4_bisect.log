@@ -1,0 +1,744 @@
+Command: /home/songwenlong/work/SM4_GCM/sim/./vcs_work/simv_tb_tp_measure +TP_DIST=FIXED +TP_SEED=1 +TP_PHASES=AB +TP_PPS=2 +TP_PROBE -l vcs_work/log/e4_bisect.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1_Full64; Runtime version V-2023.12-SP1_Full64;  Dec 10 15:34 2026
+==== TB_TP_MEASURE start dist=FIXED seed=1 pps=2 phases=AB ====
+[PHASE] A begin @595000
+[CFG] VERSION(pre)=00010000 @635000
+[AXI-WR] 100 <= 01234567 @635000
+[AXI-WR-DONE] 100 @665000
+[AXI-WR] 104 <= 89abcdef @665000
+[AXI-WR-DONE] 104 @695000
+[AXI-WR] 108 <= 00112233 @695000
+[AXI-WR-DONE] 108 @725000
+[AXI-WR] 10c <= 44556677 @725000
+[AXI-WR-DONE] 10c @755000
+[AXI-WR] 110 <= 11110000 @755000
+[AXI-WR-DONE] 110 @785000
+[AXI-WR] 114 <= 22220000 @785000
+[AXI-WR-DONE] 114 @815000
+[AXI-WR] 118 <= 33330000 @815000
+[AXI-WR-DONE] 118 @845000
+[AXI-WR] 11c <= 00000003 @845000
+[AXI-WR-DONE] 11c @875000
+[AXI-WR] 11c <= 00000001 @875000
+[AXI-WR-DONE] 11c @905000
+[AXI-WR] 140 <= 01234568 @905000
+[AXI-WR-DONE] 140 @935000
+[AXI-WR] 144 <= 89abcdef @935000
+[AXI-WR-DONE] 144 @965000
+[AXI-WR] 148 <= 00112233 @965000
+[AXI-WR-DONE] 148 @995000
+[AXI-WR] 14c <= 44556678 @995000
+[AXI-WR-DONE] 14c @1025000
+[AXI-WR] 150 <= 11110001 @1025000
+[AXI-WR-DONE] 150 @1055000
+[AXI-WR] 154 <= 22220000 @1055000
+[AXI-WR-DONE] 154 @1085000
+[AXI-WR] 158 <= 33330000 @1085000
+[AXI-WR-DONE] 158 @1115000
+[AXI-WR] 15c <= 00000003 @1115000
+[AXI-WR-DONE] 15c @1145000
+[AXI-WR] 15c <= 00000001 @1145000
+[AXI-WR-DONE] 15c @1175000
+[AXI-WR] 180 <= 01234569 @1175000
+[AXI-WR-DONE] 180 @1205000
+[AXI-WR] 184 <= 89abcdef @1205000
+[AXI-WR-DONE] 184 @1235000
+[AXI-WR] 188 <= 00112233 @1235000
+[AXI-WR-DONE] 188 @1265000
+[AXI-WR] 18c <= 44556679 @1265000
+[AXI-WR-DONE] 18c @1295000
+[AXI-WR] 190 <= 11110002 @1295000
+[AXI-WR-DONE] 190 @1325000
+[AXI-WR] 194 <= 22220000 @1325000
+[AXI-WR-DONE] 194 @1355000
+[AXI-WR] 198 <= 33330000 @1355000
+[AXI-WR-DONE] 198 @1385000
+[AXI-WR] 19c <= 00000003 @1385000
+[AXI-WR-DONE] 19c @1415000
+[AXI-WR] 19c <= 00000001 @1415000
+[AXI-WR-DONE] 19c @1445000
+[AXI-WR] 1c0 <= 0123456a @1445000
+[AXI-WR-DONE] 1c0 @1475000
+[AXI-WR] 1c4 <= 89abcdef @1475000
+[AXI-WR-DONE] 1c4 @1505000
+[AXI-WR] 1c8 <= 00112233 @1505000
+[AXI-WR-DONE] 1c8 @1535000
+[AXI-WR] 1cc <= 4455667a @1535000
+[AXI-WR-DONE] 1cc @1565000
+[AXI-WR] 1d0 <= 11110003 @1565000
+[AXI-WR-DONE] 1d0 @1595000
+[AXI-WR] 1d4 <= 22220000 @1595000
+[AXI-WR-DONE] 1d4 @1625000
+[AXI-WR] 1d8 <= 33330000 @1625000
+[AXI-WR-DONE] 1d8 @1655000
+[AXI-WR] 1dc <= 00000003 @1655000
+[AXI-WR-DONE] 1dc @1685000
+[AXI-WR] 1dc <= 00000001 @1685000
+[AXI-WR-DONE] 1dc @1715000
+[AXI-WR] 004 <= 00000004 @1715000
+[AXI-WR-DONE] 004 @1745000
+[HB] t=10000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=1 s_val=0 m_val=0
+[HB] t=20000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=1 s_val=0 m_val=0
+[CFG] VERSION(post)=00010000
+[CFG] KEY0_W0(readback)=01234567 (exp 01234567)
+[HB] t=30000000 rst_data_n=1 soft_data_n=1 in_beats=283 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=40000000 rst_data_n=1 soft_data_n=1 in_beats=616 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=1 s_val=1 m_val=0
+[HB] t=50000000 rst_data_n=1 soft_data_n=1 in_beats=950 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=60000000 rst_data_n=1 soft_data_n=1 in_beats=1405 out_beats=1024 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=70000000 rst_data_n=1 soft_data_n=1 in_beats=1905 out_beats=1024 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=0 s_val=1 m_val=0
+[HB] t=80000000 rst_data_n=1 soft_data_n=1 in_beats=2287 out_beats=2048 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=0 s_rdy=1 s_val=1 m_val=0
+[HB] t=90000000 rst_data_n=1 soft_data_n=1 in_beats=2621 out_beats=2048 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=1 s_rdy=0 s_val=1 m_val=0
+[HB] t=100000000 rst_data_n=1 soft_data_n=1 in_beats=2954 out_beats=2048 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=1 s_rdy=0 s_val=1 m_val=0
+[HB] t=110000000 rst_data_n=1 soft_data_n=1 in_beats=3286 out_beats=3072 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=2 s_rdy=0 s_val=1 m_val=0
+[HB] t=120000000 rst_data_n=1 soft_data_n=1 in_beats=3619 out_beats=3072 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=2 s_rdy=0 s_val=1 m_val=0
+[HB] t=130000000 rst_data_n=1 soft_data_n=1 in_beats=3952 out_beats=3072 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=2 s_rdy=0 s_val=1 m_val=0
+[HB] t=140000000 rst_data_n=1 soft_data_n=1 in_beats=4284 out_beats=4096 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=3 s_rdy=0 s_val=1 m_val=0
+[HB] t=150000000 rst_data_n=1 soft_data_n=1 in_beats=4617 out_beats=4096 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=3 s_rdy=0 s_val=1 m_val=0
+[HB] t=160000000 rst_data_n=1 soft_data_n=1 in_beats=4950 out_beats=4096 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=3 s_rdy=1 s_val=1 m_val=0
+[HB] t=170000000 rst_data_n=1 soft_data_n=1 in_beats=5358 out_beats=4995 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=4 s_rdy=0 s_val=1 m_val=1
+[HB] t=180000000 rst_data_n=1 soft_data_n=1 in_beats=5858 out_beats=5120 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=4 s_rdy=0 s_val=1 m_val=0
+[HB] t=190000000 rst_data_n=1 soft_data_n=1 in_beats=6288 out_beats=5902 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=4 s_rdy=0 s_val=1 m_val=1
+[HB] t=200000000 rst_data_n=1 soft_data_n=1 in_beats=6621 out_beats=6144 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=5 s_rdy=1 s_val=1 m_val=0
+[HB] t=210000000 rst_data_n=1 soft_data_n=1 in_beats=6955 out_beats=6144 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=5 s_rdy=0 s_val=1 m_val=0
+[HB] t=220000000 rst_data_n=1 soft_data_n=1 in_beats=7286 out_beats=6793 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=6 s_rdy=0 s_val=1 m_val=1
+[HB] t=230000000 rst_data_n=1 soft_data_n=1 in_beats=7620 out_beats=7168 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=6 s_rdy=0 s_val=1 m_val=0
+[HB] t=240000000 rst_data_n=1 soft_data_n=1 in_beats=7953 out_beats=7168 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=6 s_rdy=0 s_val=1 m_val=0
+[DRV] enc_driver done @247158000
+[HB] t=250000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=7644 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=7 s_rdy=1 s_val=0 m_val=1
+[DRV] tag_driver done @252743000
+[HB] t=260000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=7 s_rdy=1 s_val=0 m_val=0
+[HB] t=270000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=7 s_rdy=1 s_val=0 m_val=0
+[DRV] dec_driver done @278043000
+[HB] t=280000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=290000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=300000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=310000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=320000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=330000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=340000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=350000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=360000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=370000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=380000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=390000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=400000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=410000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=420000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=430000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=440000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=450000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=460000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=470000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=480000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=490000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=500000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=510000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=520000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=530000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=540000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=550000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=560000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=570000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=580000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=590000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=600000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=610000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=620000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=630000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=640000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=650000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=660000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=670000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=680000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=690000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=700000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=710000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=720000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=730000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=740000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=750000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=760000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=770000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=780000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=790000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=800000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=810000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=820000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=830000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=840000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=850000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=860000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=870000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=880000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=890000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=900000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=910000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=920000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=930000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=940000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=950000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=960000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=970000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1000000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1010000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1020000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1030000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1040000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1050000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1060000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1070000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1080000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1090000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1100000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1110000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1120000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1130000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1140000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1150000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1160000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1170000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1180000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1190000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1200000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1210000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1220000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1230000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1240000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1250000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1260000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1270000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1280000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1290000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1300000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1310000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1320000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1330000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1340000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1350000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1360000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1370000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1380000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1390000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1400000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1410000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1420000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1430000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1440000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1450000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1460000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1470000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1480000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1490000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1500000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1510000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1520000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1530000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1540000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1550000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1560000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1570000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1580000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1590000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1600000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1610000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1620000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1630000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1640000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1650000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1660000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1670000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1680000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1690000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1700000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1710000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1720000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1730000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1740000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1750000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1760000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1770000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1780000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1790000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1800000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1810000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1820000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1830000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1840000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1850000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1860000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1870000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1880000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1890000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1900000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1910000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1920000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1930000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1940000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1950000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1960000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1970000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1980000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=1990000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2000000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2010000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2020000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2030000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2040000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2050000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2060000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2070000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2080000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2090000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2100000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2110000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2120000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2130000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2140000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2150000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2160000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2170000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2180000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2190000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2200000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2210000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2220000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2230000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2240000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2250000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2260000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2270000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2280000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2290000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2300000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2310000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2320000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2330000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2340000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2350000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2360000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2370000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2380000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2390000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2400000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2410000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2420000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2430000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2440000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2450000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2460000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2470000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2480000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2490000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2500000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2510000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2520000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2530000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2540000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2550000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2560000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2570000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2580000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2590000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2600000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2610000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2620000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2630000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2640000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2650000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2660000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2670000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2680000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2690000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2700000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2710000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2720000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2730000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2740000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2750000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2760000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2770000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[TP-TIMEOUT] A dec_done_pkts=0 exp=8
+TP-MEAS case=TC-TP-1 dist=FIXED dir=ENC bytes=524288 exp_bytes=524288 win_cyc=46183 gbps_full=18.164 gbps_outwin=20.968
+[TESTCASE] TC-TP-1 dist=FIXED dir=ENC gbps_full=18.164 thr=100.0 judge=FAIL
+XOR-CHK phase=A mismatch=0 cmp_bytes=0
+[CFG] VERSION(pre)=00010000 @2778075000
+[AXI-WR] 100 <= 01234567 @2778075000
+[AXI-WR-DONE] 100 @2778105000
+[AXI-WR] 104 <= 89abcdef @2778105000
+[AXI-WR-DONE] 104 @2778135000
+[AXI-WR] 108 <= 00112233 @2778135000
+[AXI-WR-DONE] 108 @2778165000
+[AXI-WR] 10c <= 44556677 @2778165000
+[AXI-WR-DONE] 10c @2778195000
+[AXI-WR] 110 <= 11110000 @2778195000
+[AXI-WR-DONE] 110 @2778225000
+[AXI-WR] 114 <= 22220000 @2778225000
+[AXI-WR-DONE] 114 @2778255000
+[AXI-WR] 118 <= 33330000 @2778255000
+[AXI-WR-DONE] 118 @2778285000
+[AXI-WR] 11c <= 00000003 @2778285000
+[AXI-WR-DONE] 11c @2778315000
+[AXI-WR] 11c <= 00000001 @2778315000
+[AXI-WR-DONE] 11c @2778345000
+[AXI-WR] 140 <= 01234568 @2778345000
+[AXI-WR-DONE] 140 @2778375000
+[AXI-WR] 144 <= 89abcdef @2778375000
+[AXI-WR-DONE] 144 @2778405000
+[AXI-WR] 148 <= 00112233 @2778405000
+[AXI-WR-DONE] 148 @2778435000
+[AXI-WR] 14c <= 44556678 @2778435000
+[AXI-WR-DONE] 14c @2778465000
+[AXI-WR] 150 <= 11110001 @2778465000
+[AXI-WR-DONE] 150 @2778495000
+[AXI-WR] 154 <= 22220000 @2778495000
+[AXI-WR-DONE] 154 @2778525000
+[AXI-WR] 158 <= 33330000 @2778525000
+[AXI-WR-DONE] 158 @2778555000
+[AXI-WR] 15c <= 00000003 @2778555000
+[AXI-WR-DONE] 15c @2778585000
+[AXI-WR] 15c <= 00000001 @2778585000
+[AXI-WR-DONE] 15c @2778615000
+[AXI-WR] 180 <= 01234569 @2778615000
+[AXI-WR-DONE] 180 @2778645000
+[AXI-WR] 184 <= 89abcdef @2778645000
+[AXI-WR-DONE] 184 @2778675000
+[AXI-WR] 188 <= 00112233 @2778675000
+[AXI-WR-DONE] 188 @2778705000
+[AXI-WR] 18c <= 44556679 @2778705000
+[AXI-WR-DONE] 18c @2778735000
+[AXI-WR] 190 <= 11110002 @2778735000
+[AXI-WR-DONE] 190 @2778765000
+[AXI-WR] 194 <= 22220000 @2778765000
+[AXI-WR-DONE] 194 @2778795000
+[AXI-WR] 198 <= 33330000 @2778795000
+[AXI-WR-DONE] 198 @2778825000
+[AXI-WR] 19c <= 00000003 @2778825000
+[AXI-WR-DONE] 19c @2778855000
+[AXI-WR] 19c <= 00000001 @2778855000
+[AXI-WR-DONE] 19c @2778885000
+[AXI-WR] 1c0 <= 0123456a @2778885000
+[AXI-WR-DONE] 1c0 @2778915000
+[AXI-WR] 1c4 <= 89abcdef @2778915000
+[AXI-WR-DONE] 1c4 @2778945000
+[AXI-WR] 1c8 <= 00112233 @2778945000
+[AXI-WR-DONE] 1c8 @2778975000
+[AXI-WR] 1cc <= 4455667a @2778975000
+[AXI-WR-DONE] 1cc @2779005000
+[AXI-WR] 1d0 <= 11110003 @2779005000
+[AXI-WR-DONE] 1d0 @2779035000
+[AXI-WR] 1d4 <= 22220000 @2779035000
+[AXI-WR-DONE] 1d4 @2779065000
+[AXI-WR] 1d8 <= 33330000 @2779065000
+[AXI-WR-DONE] 1d8 @2779095000
+[AXI-WR] 1dc <= 00000003 @2779095000
+[AXI-WR-DONE] 1dc @2779125000
+[AXI-WR] 1dc <= 00000001 @2779125000
+[AXI-WR-DONE] 1dc @2779155000
+[AXI-WR] 004 <= 00000004 @2779155000
+[AXI-WR-DONE] 004 @2779185000
+[HB] t=2780000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2790000000 rst_data_n=1 soft_data_n=1 in_beats=8192 out_beats=8192 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[CFG] VERSION(post)=00010000
+[CFG] KEY0_W0(readback)=01234567 (exp 01234567)
+[DRV] tag_driver done @2799303000
+[HB] t=2800000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2810000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2820000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2830000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=8 s_rdy=1 s_val=0 m_val=0
+[HB] t=2840000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=9 s_rdy=1 s_val=0 m_val=0
+[HB] t=2850000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=9 s_rdy=1 s_val=0 m_val=0
+[HB] t=2860000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=10 s_rdy=1 s_val=0 m_val=0
+[HB] t=2870000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=10 s_rdy=1 s_val=0 m_val=0
+[HB] t=2880000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=10 s_rdy=1 s_val=0 m_val=0
+[HB] t=2890000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=11 s_rdy=1 s_val=0 m_val=0
+[HB] t=2900000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=11 s_rdy=1 s_val=0 m_val=0
+[HB] t=2910000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=11 s_rdy=1 s_val=0 m_val=0
+[HB] t=2920000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=12 s_rdy=1 s_val=0 m_val=0
+[HB] t=2930000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=12 s_rdy=1 s_val=0 m_val=0
+[HB] t=2940000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=12 s_rdy=1 s_val=0 m_val=0
+[HB] t=2950000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=13 s_rdy=1 s_val=0 m_val=0
+[HB] t=2960000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=13 s_rdy=1 s_val=0 m_val=0
+[HB] t=2970000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=14 s_rdy=1 s_val=0 m_val=0
+[HB] t=2980000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=14 s_rdy=1 s_val=0 m_val=0
+[HB] t=2990000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=14 s_rdy=1 s_val=0 m_val=0
+[HB] t=3000000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=15 s_rdy=1 s_val=0 m_val=0
+[HB] t=3010000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=15 s_rdy=1 s_val=0 m_val=0
+[HB] t=3020000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=15 s_rdy=1 s_val=0 m_val=0
+[DRV] dec_driver done @3024603000
+[HB] t=3030000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3040000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3050000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3060000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3070000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3080000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3090000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3100000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3110000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3120000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3130000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3140000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3150000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3160000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3170000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3180000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3190000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3200000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3210000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3220000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3230000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3240000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3250000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3260000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3270000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3280000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3290000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3300000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3310000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3320000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3330000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3340000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3350000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3360000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3370000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3380000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3390000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3400000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3410000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3420000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3430000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3440000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3450000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3460000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3470000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3480000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3490000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3500000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3510000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3520000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3530000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3540000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3550000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3560000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3570000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3580000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3590000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3600000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3610000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3620000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3630000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3640000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3650000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3660000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3670000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3680000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3690000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3700000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3710000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3720000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3730000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3740000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3750000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3760000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3770000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3780000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3790000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3800000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3810000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3820000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3830000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3840000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3850000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3860000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3870000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3880000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3890000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3900000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3910000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3920000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3930000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3940000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3950000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3960000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3970000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3980000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=3990000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4000000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4010000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4020000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4030000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4040000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4050000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4060000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4070000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4080000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4090000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4100000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4110000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4120000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4130000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4140000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4150000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4160000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4170000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4180000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4190000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4200000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4210000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4220000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4230000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4240000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4250000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4260000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4270000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4280000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4290000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4300000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4310000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4320000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4330000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4340000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4350000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4360000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4370000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4380000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4390000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4400000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4410000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4420000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4430000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4440000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4450000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4460000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4470000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4480000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4490000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4500000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4510000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4520000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4530000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4540000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4550000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4560000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4570000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4580000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4590000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4600000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4610000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4620000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4630000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4640000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4650000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4660000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4670000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4680000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4690000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4700000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4710000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4720000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4730000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4740000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4750000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4760000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4770000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4780000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4790000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4800000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4810000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4820000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4830000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4840000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4850000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4860000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4870000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4880000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4890000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4900000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4910000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4920000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4930000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4940000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4950000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4960000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4970000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4980000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=4990000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5000000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5010000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5020000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5030000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5040000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5050000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5060000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5070000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5080000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5090000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5100000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5110000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5120000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5130000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5140000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5150000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5160000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5170000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5180000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5190000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5200000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5210000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5220000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5230000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5240000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5250000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5260000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5270000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5280000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5290000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5300000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5310000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5320000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5330000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5340000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5350000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5360000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5370000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5380000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5390000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5400000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5410000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5420000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5430000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5440000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5450000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5460000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5470000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5480000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5490000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5500000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5510000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[HB] t=5520000000 rst_data_n=1 soft_data_n=1 in_beats=0 out_beats=0 dec_done=0 e3_hit=0 e3r_cyc=0 d_e2=0 d_e4=16 s_rdy=1 s_val=0 m_val=0
+[TP-TIMEOUT] B dec_done_pkts=0 exp=8
+TP-MEAS case=TC-TP-1D dist=FIXED dir=DEC bytes=0 exp_bytes=524288 win_cyc=-559852 gbps_full=-0.000 gbps_outwin=0.000
+[TP-WARN] TC-TP-1D DEC 输出字节 0 != 期望 524288
+[TESTCASE] TC-TP-1D dist=FIXED dir=DEC gbps_full=-0.000 thr=100.0 judge=FAIL
+XOR-CHK phase=B mismatch=0 cmp_bytes=0
+==== TP SUMMARY dist=FIXED seed=1 ====
+XOR_RESULT: PASS (mismatch=0 cmp_bytes=0)
+ERR-PULSE total=0 verify_fail=0 timeout=2 byte_err=1 dup_err=0
+E3-DEC pulse=0 sticky_cyc=0
+TB_RESULT: FAIL
+$finish called from file "../tb/feature/tb_tp_measure.sv", line 836.
+$finish at simulation time           5524602500
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1070: tb_tp_measure.dut.unnamed$$_6, 1104920 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1069: tb_tp_measure.dut.unnamed$$_5, 1104920 attempts, 0 total match, 0 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1068: tb_tp_measure.dut.unnamed$$_4, 1104920 attempts, 4108 total match, 4108 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1067: tb_tp_measure.dut.unnamed$$_3, 1104920 attempts, 6 total match, 6 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1066: tb_tp_measure.dut.unnamed$$_2, 1104920 attempts, 8 total match, 8 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1065: tb_tp_measure.dut.unnamed$$_1, 1104920 attempts, 6 total match, 6 first match
+"../rtl/sm4_gcm_top/sm4_gcm_top.sv", 1064: tb_tp_measure.dut.unnamed$$_0, 1104920 attempts, 8 total match, 8 first match
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 5524602500 ps
+CPU Time:     67.310 seconds;       Data structure size:   0.5Mb
+Thu Dec 10 15:35:45 2026
