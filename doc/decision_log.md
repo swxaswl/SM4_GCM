@@ -551,6 +551,11 @@
 - 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
 - 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
 
+### D-2026-12-10-16 E4 二分裁决（exp 侧错值，sid 粘滞特征）+ 三分派单
+- 事项：小刘对拍探针二分：命中「exp/calc 值全不同」支=值链错误；**P1 FIFO 多流配对假设成立排除**（弹出序与 calc 完成序严格 1:1）；比对通路排除（无同值误判）；**exp 侧错值实锤**——sid=2 两包 exp 同值 714d…（e=3/e=7）而两包 calc 不同（eda4≠fc9b）⇒ 密文必不同 ⇒ 真实 ENC tag 必不同 ⇒ exp 必错（128b 碰撞概率~2⁻¹²⁵）；**重复呈 stride-4=按 sid 粘滞特征**；[CEXP] 到达序=包序（TB 供给序排除、值错保留）；calc 侧 A/B 复现同值但无 golden 不自证（双错未排除）。
+- 决策（经理裁定）：**三分定位**派小豪（只读+TB 探针）——头对头三点：①ENC 侧 tag 推入值（gcm_ctl w_tag_reg[sid]:432 读出/M7 tag FIFO push 值）②ENC tag 端口输出值 ③TB 捕获/回放值——同包三点一致则错在 TB 存储（per-sid 缓存嫌疑），①≠②/③ 则 RTL 值链错（w_tag_reg per-sid 读出时序/粘滞）；同时 ENC o_tag_calc 对拍 tools/m5_gf_check.py golden（关"双错"风险①）。PPS=300 饱和跑（nohup 批次）并行出数。
+- 影响：E4 从"配对域"收敛到"per-sid 值链域"（最后一环）；DEC 修复临近。
+
 ### D-2026-12-10-15 首批 TP-MEAS 数值（ENC 节流口径 ~18.2Gbps）+ E4 全失配签名
 - 事项：统一复测二轮出**首批 TP-MEAS**（PPS=2 节流口径，win_cyc/gbps_full/gbps_outwin）：TC-TP-1 ENC=18.164/20.968、TC-TP-1F ENC=18.166/20.968、TC-TP-2 ENC=18.475/19.125 Gbps（bytes=exp_bytes 全交付零丢包）；**TC-TP-1D/1F DEC=0**（E4 全丢）。口径警示：PPS=2 激励占空 ~18%（5773 拍/包 vs 饱和 1024 拍/包）——**此为跟手吞吐非饱和峰值**，饱和数值待 PPS=300 跑。E4 残留：d_e4=64/32 包=**全失配签名**（P1 后签名变化：旧 6 失配+滞留→新全失配无滞留）；J0 幂等论证（同 IV 同值+per-sid 存）使 DEF-5 ②污染假说降权——主候选收窄 P1 后向错位/TB 孤儿期望/DEC calc 链。另发现 FD-CONSIST capC vs capA dup_err=8182（全双工 ENC 漂移，疑 TB 捕获口径）；paramiko 通道 2400s 超时杀死 PPS=300 长仿真（脚本缺陷）。
 - 决策（经理裁定）：①脚本改 **nohup+轮询**模式（通道不杀仿真）立即重跑 PPS=300 FIXED/RANDOM（ENC 饱和峰值=用户第一优先）；②E4 定位走 **calc/exp 对拍探针**（TB 打点比对拍 calc 值 vs exp 值 vs sid，一锤定音裁决配对错位 vs calc 错误）；③DEC 数值挂 E4 修复后出；FD-CONSIST dup_err 列复盘项。
