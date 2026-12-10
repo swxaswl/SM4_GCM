@@ -551,6 +551,11 @@
 - 决策（经理裁定）：P1 交叉验证排小刘 DEF-6 落地后（配对规则：小豪修→小刘审；防同人双任务）；P2（gcm_ctl:593 ready 恒 1 反压）同批合修（小刘避让解除后）；P1 残留风险备案：exp FIFO 满丢新（>8 在途才触发，P2 修后根治）、w_tag_done_r 单挂起位（inflight=1 下不触发留观）；TB-DEC-PAIR"孤儿期望"旧裁决复议归统一复测复盘。
 - 影响：E4 修复差 P2+交叉验证+复测三环；DEC 零输出修复链临近收口。
 
+### D-2026-12-10-17 E4 三分裁决（R1 读写竞态实锤）+ ENC≠DEC calc 链互斥（R2）
+- 事项：小豪三分定位：①A=B=C 全 8 包同值——M7 tag 值链/TB 捕获忠实，错值源头=ENC tag 生成侧；②**R1 行级实锤：gcm_ctl 读写竞态**——pkt7 tag 读出拍（:640 o_res_tag=w_tag_reg[sid]）早于写入拍（:432）**5 拍**→读到 pkt3 per-sid 残留（stride-4 粘滞成因），其余 7 包写先于读 7~19 拍；③**重锤：ENC calc 链≠DEC calc 链全 8 包**（集合不相交）⇒ 两链同数据结构性互斥、**必有一错**；golden 对拍（Python SM4-GCM 过 GmSSL GCM-D01 自证）两链皆不中、48 映射变体零命中——"双错"未排除，且 golden 基参数映射（KEY/IV 来源应取 TB [AXI-WR] 实录）亦待复核。
+- 决策（经理裁定）：双线并行——①**R1 修复**派小豪（gcm_ctl tag 读出等 i_gh_tag_valid 提交后放行/旁路直供，最小 diff）；②**R2 块级定位**派小刘（只读+TB 探针）：三方块流对拍（ENC ghash 入块 vs DEC ghash 入块 vs TB capA 回放密文）+ golden 逐块（基参数取 TB 实录 KEY/IV/AXI 写）——裁决 ENC 链喂错（明文/密文串喂）/DEC 链喂错/TB 回放数据错/golden 映射错；③R1/R2 全闭环后 DEC 复测（E4=0+dec_done）。
+- 影响：E4 双缺陷并立（R1 竞态+R2 值链），DEC 修复须两案齐闭；calc 链互斥若实锤为 RTL 结构错=验证门重大发现（集成级 Tag 正确性需重验）。
+
 ### D-2026-12-10-16 E4 二分裁决（exp 侧错值，sid 粘滞特征）+ 三分派单
 - 事项：小刘对拍探针二分：命中「exp/calc 值全不同」支=值链错误；**P1 FIFO 多流配对假设成立排除**（弹出序与 calc 完成序严格 1:1）；比对通路排除（无同值误判）；**exp 侧错值实锤**——sid=2 两包 exp 同值 714d…（e=3/e=7）而两包 calc 不同（eda4≠fc9b）⇒ 密文必不同 ⇒ 真实 ENC tag 必不同 ⇒ exp 必错（128b 碰撞概率~2⁻¹²⁵）；**重复呈 stride-4=按 sid 粘滞特征**；[CEXP] 到达序=包序（TB 供给序排除、值错保留）；calc 侧 A/B 复现同值但无 golden 不自证（双错未排除）。
 - 决策（经理裁定）：**三分定位**派小豪（只读+TB 探针）——头对头三点：①ENC 侧 tag 推入值（gcm_ctl w_tag_reg[sid]:432 读出/M7 tag FIFO push 值）②ENC tag 端口输出值 ③TB 捕获/回放值——同包三点一致则错在 TB 存储（per-sid 缓存嫌疑），①≠②/③ 则 RTL 值链错（w_tag_reg per-sid 读出时序/粘滞）；同时 ENC o_tag_calc 对拍 tools/m5_gf_check.py golden（关"双错"风险①）。PPS=300 饱和跑（nohup 批次）并行出数。
