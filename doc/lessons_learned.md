@@ -34,3 +34,9 @@
 ---
 
 ## 暂无记录
+
+## 2026-12-10-1 门禁覆盖≠错误覆盖：双门绿仍漏多驱动
+
+- **事件**：DEF-6 修复（w_ks_ep epoch）跨 always_ff 双驱动，vlogan+lint 双门均绿，elaboration 才报 ICPD——vlogan run_analysis 不含 elaboration 期检查（多驱动/ICPD/未解析例化等）。
+- **教训**：修复类任务的门禁必须含 `make run_elaboration`（或全链），"双门绿"不等于可仿真；另有探针静默误读（只打两点误判"1 拍受理"）与 TB 假激励（驱动空窗保持）同日连发——**验证环境自身是缺陷源**，证据口径要先审环境再审 DUT。
+- **固化**：派单模板门禁要求= vlogan + lint + **elaboration** 三关；探针须限定有效拍并在报告注明采样口径。
